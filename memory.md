@@ -4,11 +4,11 @@
 
 ## Now
 - **Gate A: passed 2026-12-14.** ADRs 0001–0014 accepted; no open conflicts ([docs/adr/README.md](docs/adr/README.md)). Application code may start. Gates D1 and D2 not started.
-- **Next feature:** B01 (monorepo skeleton). D1 can run alongside in its own session.
+- **Next feature:** B02 (local Supabase + pgTAP). B01 done; PR #1 still draft, waiting for the user to review and merge. Vercel projects aren't git-linked yet (CLI deploys only). D1 can run alongside in its own session.
 - **Waiting on the user:** accounts before B01 ([BUILD_PLAN §9](docs/BUILD_PLAN.md)); 5 MTN + 5 Airtel statements (Q10) for B09–B11; 20 receipt photos (Q11) for B14.
 
 ## Last session
-**2026-12-14 · session 6 · Gate A close-out.** The user approved A1–A7, including Frankfurt and the high-res receipt tier. ADRs 0001–0014 are marked accepted, and the 5 Stage A conflicts are fixed on the ADR's side (BUILD_PLAN §2 and §5, SEC-05, threat-model TB3, flows §4, ai-pipeline §9.3, §11 and §12, CLAUDE.md). The FigJam board was not re-synced. Full entry: [sessions.md](docs/history/sessions.md). **Next:** B01.
+**2026-12-14 · session 10 · B01 closed out.** Git link still `repo_not_found`, so deployed with the Vercel CLI (token in `.env.local`). Created `kitabo-api` + `kitabo-web`; first deploys went to Production (V49, user OK'd). Fixed `ERR_MODULE_NOT_FOUND` with `rewriteRelativeImportExtensions` (V50); added `.vercelignore` (V51). api preview `/health` → 200, `region: fra1`; web preview 200. Commits `4a4dd5f`, `7b22677`. **Next:** B02.
 
 ## Feature registry
 
@@ -38,7 +38,7 @@
 ### Stage B: backend
 | ID | Feature | Status | Plan | Evidence |
 |---|---|---|---|---|
-| B01 | Monorepo skeleton, env validation, /health, CI | todo | — | — |
+| B01 | Monorepo skeleton, env validation, /health, CI | done | [B01-monorepo-skeleton.md](plans/B01-monorepo-skeleton.md) | steps 1–9 local green (s8); PR #1 CI green, run 49240461894 (s9); api preview `/health` 200 `region: fra1` (kitabo-15yfz39bq), web preview 200 (kitabo-n6dgr4l6x); CI run 49244974088 green on `7b22677` (s10) |
 | B02 | Local Supabase + pgTAP harness | todo | — | — |
 | B03 | Schema 1 (businesses, memberships, consents, audit_log) + RLS | todo | — | — |
 | B04 | Schema 2 (accounts, sources, transactions, …) + RLS | todo | — | — |

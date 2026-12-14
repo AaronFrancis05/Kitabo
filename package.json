@@ -1,0 +1,22 @@
+{
+  "name": "kitabo",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.15.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "pnpm -r --no-bail typecheck && tsc -p tsconfig.tooling.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "eslint": "10.17.0",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2"
+  }
+}

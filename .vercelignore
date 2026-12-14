@@ -1,0 +1,29 @@
+# Files the Vercel CLI must never upload. CLI deploys send the whole repo root
+# (the workspace packages are needed), so secrets and local-only files are listed here.
+
+# env and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# real customer documents
+evals/
+
+# local tooling, docs and agent files (not needed to build)
+.claude/
+.githooks/
+.github/
+docs/
+plans/
+infra/
+memory.md
+CLAUDE.md
+
+# build and test output
+node_modules/
+.next/
+coverage/
+.turbo/
+*.tsbuildinfo

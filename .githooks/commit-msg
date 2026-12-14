@@ -1,0 +1,8 @@
+#!/bin/sh
+# Reject AI attribution in commit messages (CLAUDE.md "No AI attribution" rule).
+# Commits carry only the user's GitHub account. Enable once per clone:
+#   git config core.hooksPath .githooks
+if grep -v '^#' "$1" | grep -qiE 'co-authored-by:.*(claude|anthropic)|noreply@anthropic\.com|generated with \[?claude code|claude\.ai/code|^claude-session:'; then
+  echo "commit-msg: remove the Claude/Anthropic attribution line from the commit message." >&2
+  exit 1
+fi

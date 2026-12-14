@@ -1,0 +1,118 @@
+// Import boundaries from ADR-0001's allowed-imports table, made machine-checked.
+// Flat config REPLACES (does not merge) a rule set by a later block for the same file,
+// so each file group below gets its complete no-restricted-imports list from `imports()`.
+// tooling/test/lint-boundaries.test.ts proves each rule by linting files that must fail.
+import { builtinModules } from "node:module";
+import { defineConfig, globalIgnores } from "eslint/config";
+import tseslint from "typescript-eslint";
+
+/**
+ * @typedef {{ name: string, message: string }} PathRule
+ * @typedef {{ group: string[], message: string } | { regex: string, message: string }} PatternRule
+ * @typedef {{ paths?: PathRule[], patterns?: PatternRule[] }} Part
+ */
+
+/** @type {{ [K in "noApps" | "noSystem" | "noPlatform" | "web" | "apiNoWeb" | "noInternal" | "noNode"]: Part }} */
+const R = {
+  // Nothing imports an app (ADR-0001).
+  noApps: {
+    paths: [
+      { name: "@kitabo/api", message: "Nothing may import an app (ADR-0001)." },
+      { name: "@kitabo/web", message: "Nothing may import an app (ADR-0001)." },
+    ],
+    patterns: [{ group: ["**/apps/*/**", "@kitabo/api/*", "@kitabo/web/*"], message: "Nothing may import an app (ADR-0001)." }],
+  },
+  // Only apps/api/src/system/** may reach privileged code (invariant 2, SEC-24).
+  noSystem: {
+    patterns: [{ group: ["**/system", "**/system/**"], message: "Only apps/api/src/system/** may import system code (SEC-24)." }],
+  },
+  // App code stays platform-free; only src/entry/** knows Vercel or Node (ADR-0002).
+  noPlatform: {
+    patterns: [
+      { group: ["@vercel/*", "@hono/node-server", "@hono/node-server/*"], message: "Platform imports belong in apps/api/src/entry/** (ADR-0002)." },
+    ],
+  },
+  web: {
+    paths: [
+      { name: "@kitabo/ai", message: "apps/web may not import packages/ai (ADR-0001)." },
+      { name: "@kitabo/country-packs", message: "apps/web may not import country packs (ADR-0001)." },
+      { name: "@kitabo/domain", message: "apps/web may import only @kitabo/domain/display (ADR-0001)." },
+    ],
+    patterns: [
+      { group: ["@kitabo/ai/*", "@kitabo/country-packs/*"], message: "apps/web may not import packages/ai or country packs (ADR-0001)." },
+      { group: ["@kitabo/domain/*", "!@kitabo/domain/display"], message: "apps/web may import only @kitabo/domain/display (ADR-0001)." },
+      // A relative path that climbs out of apps/web into the api has no "apps/" in it.
+      { regex: "^(\\.\\./)+api(/|$)", message: "apps/web may not import apps/api (ADR-0001)." },
+    ],
+  },
+  // ...and the same climb from apps/api into the web app.
+  apiNoWeb: {
+    patterns: [{ regex: "^(\\.\\./)+web(/|$)", message: "apps/api may not import apps/web (ADR-0001)." }],
+  },
+  // contracts and domain import nothing internal (ADR-0001).
+  noInternal: {
+    patterns: [{ group: ["@kitabo/*", "**/packages/**"], message: "This package imports nothing internal (ADR-0001)." }],
+  },
+  // domain does no I/O (invariant 4).
+  noNode: {
+    paths: builtinModules.filter((m) => !m.startsWith("_")).map((name) => ({ name, message: "packages/domain does no I/O (invariant 4)." })),
+    patterns: [{ group: ["node:*"], message: "packages/domain does no I/O (invariant 4)." }],
+  },
+};
+
+/**
+ * Merges rule fragments into one complete no-restricted-imports entry.
+ * @param {...Part} parts
+ * @returns {import("eslint").Linter.RulesRecord}
+ */
+function imports(...parts) {
+  return {
+    "no-restricted-imports": [
+      "error",
+      { paths: parts.flatMap((p) => p.paths ?? []), patterns: parts.flatMap((p) => p.patterns ?? []) },
+    ],
+  };
+}
+
+const TS = "**/*.{ts,tsx,mts,cts,js,mjs,cjs}";
+
+export default defineConfig(
+  globalIgnores([
+    "**/node_modules/**",
+    "**/.next/**",
+    "**/coverage/**",
+    "**/next-env.d.ts",
+    "tooling/lint-fixtures/**", // files that must FAIL lint; linted only by their test
+  ]),
+  tseslint.configs.recommended,
+  {
+    rules: {
+      "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
+    },
+  },
+  // Default for every file not matched by a narrower group below.
+  { files: [TS], rules: imports(R.noApps, R.noSystem) },
+  { files: ["apps/web/**/" + TS.slice(3)], rules: imports(R.noApps, R.noSystem, R.web) },
+  { files: ["packages/contracts/**/" + TS.slice(3)], rules: imports(R.noApps, R.noSystem, R.noInternal) },
+  {
+    files: ["packages/domain/src/**/" + TS.slice(3)],
+    rules: {
+      ...imports(R.noApps, R.noSystem, R.noInternal, R.noNode),
+      // Domain code never reads the clock or env (invariant 4): time is passed in.
+      "no-restricted-globals": [
+        "error",
+        { name: "process", message: "packages/domain reads no env (invariant 4)." },
+        { name: "fetch", message: "packages/domain does no I/O (invariant 4)." },
+      ],
+      "no-restricted-syntax": [
+        "error",
+        { selector: "NewExpression[callee.name='Date'][arguments.length=0]", message: "Pass the time in; packages/domain reads no clock (invariant 4)." },
+        { selector: "CallExpression[callee.object.name='Date'][callee.property.name='now']", message: "Pass the time in; packages/domain reads no clock (invariant 4)." },
+        { selector: "MemberExpression[object.name='globalThis'][property.name='process']", message: "packages/domain reads no env (invariant 4)." },
+      ],
+    },
+  },
+  { files: ["apps/api/**/" + TS.slice(3)], rules: imports(R.noApps, R.noSystem, R.noPlatform, R.apiNoWeb) },
+  { files: ["apps/api/src/entry/**/" + TS.slice(3)], rules: imports(R.noApps, R.noSystem, R.apiNoWeb) },
+  { files: ["apps/api/src/system/**/" + TS.slice(3)], rules: imports(R.noApps, R.noPlatform, R.apiNoWeb) },
+);

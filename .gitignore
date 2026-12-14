@@ -9,6 +9,8 @@ build/
 out/
 .turbo/
 *.tsbuildinfo
+next-env.d.ts
+.vercel/
 
 # env and secrets — never commit
 .env

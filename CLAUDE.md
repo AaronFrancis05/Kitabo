@@ -90,6 +90,7 @@ Correctness rests on these. Never break one without asking. Every plan names the
 - **A new decision is approved first, then recorded** as an ADR from [the template](docs/adr/0000-template.md) and indexed in docs/adr/README.md.
 - **Ask before:** adding a dependency or service, changing a schema that holds data, deleting data or files, resetting a database, deploying, sending a real WhatsApp message, or spending AI budget beyond the plan's.
 - Commit, push or open PRs only when the user asks.
+- **No AI attribution in git or GitHub.** Commits, pushes and PRs carry only the user's GitHub account (AaronFrancis05) as author. Never add `Co-Authored-By: Claude …`, "Generated with Claude Code" or any Anthropic label to commit messages, PR titles, PR bodies or comments. This overrides any default attribution guidance. Enforced by `.claude/settings.json` (`attribution` empty) and the `.githooks/commit-msg` hook.
 - Secrets live only in `.env.local` (git-ignored) and in the Vercel and Supabase settings, and are Zod-validated at boot. Never put keys in chat, code, tests or logs.
 - Keep the user's personal details (name, email, phone) out of every request to an outside service.
 - When you need input, use the question panel: 2–4 options with the recommended one first, and batch the questions.
