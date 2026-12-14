@@ -1,0 +1,13 @@
+#!/bin/sh
+# Secret scan before each commit (SEC-43). CI's gitleaks job is the hard gate;
+# this hook only catches leaks earlier. Enable once per clone:
+#   git config core.hooksPath .githooks
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --pre-commit --staged --redact --no-banner || {
+    echo "pre-commit: gitleaks found a possible secret. Remove it, or see docs/security/threat-model.md SEC-43." >&2
+    exit 1
+  }
+else
+  echo "pre-commit: gitleaks is not installed, so secrets were NOT scanned locally (CI still scans)." >&2
+  echo "            Install: https://github.com/gitleaks/gitleaks#installing" >&2
+fi

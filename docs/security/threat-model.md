@@ -177,7 +177,7 @@ Each control is done only when its test exists and passes. Its status is tracked
 | SEC-21 | Neutral replies for unknown numbers on the web sign-in. The hook sends nothing and still returns 200 | B23 | test | todo |
 | SEC-22 | A payment callback only queues a verify job, and its body is ignored. A payment is paid only after **our authenticated GET status call** matches amount, currency and payer. Polling at +1, +5, +15 and +60 min. `provider_ref` is unique | B27 | spoofed-callback test fails safely; mismatch test | todo |
 | SEC-23 | Admin "mark paid" needs a reason and an external reference, writes `verified_by=admin` plus an audit entry, and shows up in a daily admin digest | B27/B28 | test | todo |
-| SEC-24 | The service-role key is loaded only in `apps/api/src/system/**`, enforced by an ESLint `no-restricted-imports` rule and a CI grep. The key is never in `apps/web` | B01/B06 | lint fails on a violating fixture | todo |
+| SEC-24 | The service-role key is loaded only in `apps/api/src/system/**`, enforced by an ESLint `no-restricted-imports` rule and a CI grep. The key is never in `apps/web` | B01/B06 | lint fails on a violating fixture | in-progress (B01 guard built: lint fixture + `scripts/check-service-role.mjs`, both proved by breaking them; B06 loads the key) |
 | SEC-25 | A CI check fails if any table in `public` lacks RLS. Supabase security advisors must be clean | B03/B04 | SQL check in CI; advisors output | todo |
 | SEC-26 | System paths get `business_id` only from verified identity (phone hash → membership) or from the job row created in that context. Never from model output or the payload | B18–B21 | test: a payload `business_id` is ignored | todo |
 | SEC-27 | `audit_log`: `REVOKE UPDATE, DELETE` from every role. Inserts only through a SECURITY DEFINER function | B03 | pgTAP: update and delete are refused | todo |
@@ -196,11 +196,11 @@ Each control is done only when its test exists and passes. Its status is tracked
 | SEC-40 | **Provenance labels in loan packs:** the share of turnover backed by reconciled statements, by receipts and by manual entry; "uploaded by owner, not verified with MTN"; manual items marked. PDF metadata anomalies (edited after issue) are flagged | B25/B26 | test on the figures; flagged fixture | todo |
 | SEC-41 | Admin needs TOTP (aal2) plus an `admin` claim set server-side only. Admin sessions last ≤ 8 h | B23/B28 | e2e | todo |
 | SEC-42 | Viewing a tenant's documents as admin needs a typed reason, is audited, and is listed in that owner's data-access log | B28 | test | todo |
-| SEC-43 | pnpm with a committed lockfile and `onlyBuiltDependencies` (install scripts blocked by default), Dependabot, `pnpm audit --prod` in CI (fails on high), and few dependencies | B01 | CI log | todo |
-| SEC-44 | GitHub Actions pinned to full commit SHAs, `permissions: read` by default, no secrets in PR workflows from forks | B01 | workflow lint | todo |
-| SEC-45 | `.env*` git-ignored (done in A1), gitleaks in CI and as a pre-commit hook, separate keys per environment, a rotation runbook | A1/B01 | gitleaks output | in-progress |
+| SEC-43 | pnpm with a committed lockfile and `allowBuilds` (install scripts blocked by default, V44), Dependabot, `pnpm audit --prod` in CI (fails on high), and few dependencies | B01 | CI log | in-progress (B01 local: `allowBuilds` denies esbuild, audit clean; CI log at B01 step 10) |
+| SEC-44 | GitHub Actions pinned to full commit SHAs, `permissions: read` by default, no secrets in PR workflows from forks | B01 | workflow lint | in-progress (B01: SHAs pinned, `permissions: contents: read`, `scripts/check-actions-pinned.mjs` green; first CI run at step 10) |
+| SEC-45 | `.env*` git-ignored (done in A1), gitleaks in CI and as a pre-commit hook, separate keys per environment, a rotation runbook | A1/B01 | gitleaks output | in-progress (B01: gitleaks v8.30.1 clean on files + history, `.githooks/pre-commit`, CI job; per-env keys and runbook later) |
 | SEC-46 | HTTP headers on web and api: HSTS (with preload once the domain is stable), `X-Content-Type-Options: nosniff`, `Permissions-Policy` minimal, CORS on api limited to the web origin | B06/F01 | header test | todo |
-| SEC-47 | Env validated with Zod at boot; the app fails closed if a secret is missing | B01 | test | todo |
+| SEC-47 | Env validated with Zod at boot; the app fails closed if a secret is missing | B01 | test | done (B01: api + web `loadEnv` tests; node, Docker and `next build` exit 1 naming only the key) |
 | SEC-48 | WhatsApp number health: no unsolicited messages; templates only after opt-in during onboarding; an easy "STOP" for the Monday summary; the quality rating watched in admin | B19/B24/B28 | template opt-in test; admin panel | todo |
 
 ## 6. Privacy and legal (to be confirmed by a lawyer in L4)

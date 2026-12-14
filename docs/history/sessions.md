@@ -141,3 +141,30 @@
   - Mermaid rendering of the edited flows.md §4 line (not rendered).
 - **Decisions:** ADRs 0001–0014 accepted by the user.
 - **Next step:** B01, monorepo skeleton. Needs the accounts in BUILD_PLAN §9 first.
+
+### 2026-12-14 · session 7 · B01 plan
+- **Goal:** load B01's context, write its plan, and stop for approval before any code.
+- **Decisions (user):**
+  - apps/web is a bare Next.js shell with no UI, so Gate D2 holds.
+  - Build and check locally, then publish to GitHub and deploy the Vercel previews together with the user.
+  - The gitleaks pre-commit is a plain `.githooks` script; CI is the hard gate.
+- **Defaults picked:** TypeScript 6.0.3 (typescript-eslint 8.75.0 peer `<6.1.0`), no build step for api (Node 24 type stripping, falling back to tsx), Vitest, `createApp(deps)` factory, the SEC-24 and SEC-44 checks as Node scripts, scope `@kitabo/*`.
+- **Changed:** created [plans/B01-monorepo-skeleton.md](../../plans/B01-monorepo-skeleton.md); [memory.md](../../memory.md) B01 row, Now, and Last session.
+- **Verified:** `pnpm view` versions (hono 5.0.2, @hono/node-server 2.1.11, zod 4.6.7, eslint 10.17.0, typescript-eslint 8.75.0, vitest 5.1.2, next 16.5.1, react 19.3.1, typescript latest 7.0.2 / 6.0.3 chosen); `git remote -v` is empty (no GitHub remote).
+- **NOT verified:** Vercel's Frankfurt region code and the `VERCEL_REGION` variable; pnpm 12's install-script setting name; Node type stripping on workspace packages; whether the gitleaks action needs a licence. Each is a step in the plan.
+- **Next step:** the user approves the plan; build B01 in a fresh session.
+- **Approval:** the user approved the plan ("Approve, build in a fresh session"); plan status set to approved.
+
+### 2026-12-14 · session 8 · B01 build, steps 1–9
+- **Goal:** build B01 from the approved plan up to step 9, then stop so the user can publish and deploy together (step 10).
+- **Changed:** branch `b01-monorepo-skeleton`. Created the pnpm workspace (root `package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`, `tsconfig.tooling.json`, `vitest.config.ts`, `eslint.config.js`, `.nvmrc`, `pnpm-lock.yaml`); `packages/contracts` (HealthResponse), `packages/domain` (empty); `apps/api` (env, Runtime, `createApp`, `/health`, Node and Vercel entries, `vercel.json` → `fra1`, `src/system/README.md`); `apps/web` bare shell (plain "Kitabo" page, env, `next.config.ts`); `tooling/lint-fixtures` (16 fail, 4 pass) + test; `scripts/check-service-role.mjs`, `scripts/check-actions-pinned.mjs` + tests; `infra/docker/api.Dockerfile`, `.dockerignore`; `.github/workflows/ci.yml`, `.github/dependabot.yml`; `.githooks/pre-commit`; `.env.example`. Edited `.gitignore` (`next-env.d.ts`, `.vercel/`), [facts.md](../facts.md) (V44–V48; Q24 Vercel half, Q25 answered), [threat-model.md](../security/threat-model.md) §5 (SEC-24/43/44/45/47 statuses; SEC-43 now names `allowBuilds`).
+- **Verified:**
+  - `pnpm lint` exit 0; `pnpm typecheck` exit 0 (4 packages + tooling); `pnpm test` → 8 files, 38 tests passed; `pnpm audit --prod --audit-level high` → no known vulnerabilities.
+  - Node entry: `curl /health` → `{"status":"ok","env":"development","version":"dev","region":null}`; with `KITABO_ENV` unset → "Invalid or missing environment variables: KITABO_ENV", exit 1.
+  - `pnpm --filter @kitabo/web build` exit 0 with `NEXT_PUBLIC_API_URL`; exit 1 without it, naming only the key.
+  - Docker: image builds; `docker run` without env → exit 1; with `KITABO_ENV=production` → `{"status":"ok","env":"production","version":"local-b01","region":null}`, user `node`.
+  - Broke it on purpose: removing the SEC-24 rule fails `non-system-imports-system.ts`; removing the ADR-0002 rule fails both platform fixtures; restored → 20/20. A planted key name in `apps/api/src` fails `check-service-role.mjs` (exit 1).
+  - gitleaks v8.30.1 (Docker): 103 files and 1 commit, no leaks. `check-actions-pinned.mjs` green.
+- **NOT verified:** CI on GitHub, the Vercel previews and the `fra1` region from a live `/health` (step 10). Vercel's bundling of the Hono entry with workspace TS source is still untested.
+- **Decisions (defaults, for the user to confirm):** `esbuild: false` in `allowBuilds` (its postinstall only re-checks a binary shipped as an optional dep); the Vercel entry's Runtime is a no-op until B07 adds `@vercel/functions` (not added: new dependency); `@types/react` 19.3.3 and `@types/react-dom` 19.3.0 added as dev deps of apps/web (type-only, needed by Next + TS); Next's `agentRules: false` so `next dev` writes no `apps/web/AGENTS.md` (V41, V48); the Docker image installs the workspace subset rather than `pnpm deploy`, so workspace `.ts` stays out of `node_modules` (V47); extra regex rules block relative imports between apps/web and apps/api (the glob rule missed `../../api/...`).
+- **Next step:** B01 step 10 with the user: create the private repo, push, draft PR, CI green, Vercel previews.

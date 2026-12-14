@@ -4,11 +4,11 @@
 
 ## Now
 - **Gate A: passed 2026-12-14.** ADRs 0001–0014 accepted; no open conflicts ([docs/adr/README.md](docs/adr/README.md)). Application code may start. Gates D1 and D2 not started.
-- **Next feature:** B01 (monorepo skeleton). D1 can run alongside in its own session.
+- **Next feature:** B01 step 10 only (publish + deploy, with the user). Steps 1–9 built and checked locally on branch `b01-monorepo-skeleton`, nothing committed. D1 can run alongside in its own session.
 - **Waiting on the user:** accounts before B01 ([BUILD_PLAN §9](docs/BUILD_PLAN.md)); 5 MTN + 5 Airtel statements (Q10) for B09–B11; 20 receipt photos (Q11) for B14.
 
 ## Last session
-**2026-12-14 · session 6 · Gate A close-out.** The user approved A1–A7, including Frankfurt and the high-res receipt tier. ADRs 0001–0014 are marked accepted, and the 5 Stage A conflicts are fixed on the ADR's side (BUILD_PLAN §2 and §5, SEC-05, threat-model TB3, flows §4, ai-pipeline §9.3, §11 and §12, CLAUDE.md). The FigJam board was not re-synced. Full entry: [sessions.md](docs/history/sessions.md). **Next:** B01.
+**2026-12-14 · session 8 · B01 build, steps 1–9.** Workspace, contracts, domain, api (`/health`, env, Node + Vercel entries, `fra1`), bare web shell, import-boundary lint + 20 fixtures, SEC-24/SEC-44 scripts, Docker image, CI workflow, gitleaks hook. lint/typecheck/38 tests/audit green; Docker `/health` green; gitleaks clean; boundary rules proved by breaking them. Defaults to confirm are in [sessions.md](docs/history/sessions.md). **Next:** step 10 with the user (GitHub repo, PR, CI, Vercel previews).
 
 ## Feature registry
 
@@ -38,7 +38,7 @@
 ### Stage B: backend
 | ID | Feature | Status | Plan | Evidence |
 |---|---|---|---|---|
-| B01 | Monorepo skeleton, env validation, /health, CI | todo | — | — |
+| B01 | Monorepo skeleton, env validation, /health, CI | in-progress | [B01-monorepo-skeleton.md](plans/B01-monorepo-skeleton.md) (approved) | steps 1–9 local: lint/typecheck/test 38/38/audit green, Docker `/health` green, gitleaks clean (s8); step 10 pending |
 | B02 | Local Supabase + pgTAP harness | todo | — | — |
 | B03 | Schema 1 (businesses, memberships, consents, audit_log) + RLS | todo | — | — |
 | B04 | Schema 2 (accounts, sources, transactions, …) + RLS | todo | — | — |
