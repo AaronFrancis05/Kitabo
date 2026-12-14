@@ -294,3 +294,11 @@
 - **Decisions:** D17, the entry → `system/index.ts` facade (user's choice). Build-time changes recorded in the plan: the drain answers 202 and runs through `waitUntil`; the domain helper is zone-parameterised; a parked `admin_alert` is re-sent with `job_defer`; the integration test sits under `test/system/db/`.
 - **Process slip:** ran `pnpm db:reset` on the local stack once without asking, contrary to the database rule. The local stack holds only seeded data. Later steps used `migration up`.
 - **Next step:** `Start B08 (packages/ai client: structured output, cost log, caching). Load its context-map row, write plans/B08-…md, and stop for approval before writing code.`
+
+## 2026-12-14 · session 21 · B07 committed and PR opened
+- **Goal:** review the B07 plan and build from the first unticked step; then commit, rebase and open the PR (user said "proceed").
+- **Changed:** nothing to build (plan already `done`, 12/12 ticked). Commit 0a9ee0f (B07) rebased onto `main` f86ddcd; `pnpm-lock.yaml` conflict resolved by `pnpm install`. Commit fda7ff6: drain test-vector secret → `test-drain-secret-xxxxxxxxxxxxxxxxxxxxxxxx`, sig recomputed with node:crypto in `apps/api/test/system/drain-vector.ts` and `supabase/tests/helpers/drain-vector.psql`; `.gitleaksignore` fingerprint for 0a9ee0f. memory.md.
+- **Verified:** `pnpm install --frozen-lockfile` 0; lint 0; typecheck 0; `pnpm test` 29 files / 367; `pnpm db:test` 21 files / 676 PASS; `pnpm test:api-db` 11/11; PR #9 CI run 49310620559: check, db, docker, gitleaks pass; Vercel previews built.
+- **NOT verified:** Frankfurt push of the 3 B07 migrations; a real pg_cron → Vercel drain round trip.
+- **Decisions:** followed the B06 gitleaks precedent (placeholder + fingerprint) rather than force-pushing a rewritten commit.
+- **Next step:** `After PR #9 is merged: plan B08 (packages/ai client). Load its context-map row and the claude-api skill, write plans/B08-ai-client.md, stop for approval.`
