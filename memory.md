@@ -4,11 +4,11 @@
 
 ## Now
 - **Gate A: passed 2026-12-14.** ADRs 0001–0014 accepted; no open conflicts ([docs/adr/README.md](docs/adr/README.md)). Application code may start. Gates D1 and D2 not started.
-- **Next feature:** B02 built and green locally; only the CI `db` job run is left, after the user approves a push of `b02-local-supabase-pgtap` (stacked on B01). Then B03. B01 done; PR #1 still draft, waiting for the user to review and merge. Vercel projects aren't git-linked yet (CLI deploys only). D1 can run alongside in its own session.
+- **Next feature:** B03 (schema 1 + RLS). B02 done; draft PR #3 is stacked on #1, so retarget it to `main` after #1 merges. B01 done; PR #1 still draft, waiting for the user to review and merge. Vercel projects aren't git-linked yet (CLI deploys only). D1 can run alongside in its own session.
 - **Waiting on the user:** accounts before B01 ([BUILD_PLAN §9](docs/BUILD_PLAN.md)); 5 MTN + 5 Airtel statements (Q10) for B09–B11; 20 receipt photos (Q11) for B14.
 
 ## Last session
-**2026-12-14 · session 12 · B02 built.** Repo linked to `bqmskqgomarrtlgrxjmi`, with no migrations on either side. Trimmed local stack (db, auth, rest, kong) uses ~254 MiB. `pnpm db:test` → 2 files, 6 tests, PASS. The SEC-25 guard fails with a no-RLS table present and passes once it is dropped. Q26 answered (V53): PostgREST sends `bigint` as a JSON number, so money must be cast `::text`. CI `db` job written, not run. Gotcha: `link` pins remote PostgREST v17.1, which has no public image; `.temp/rest-version` moved aside. **Next:** push (user approves), confirm the CI `db` job, close B02.
+**2026-12-14 · session 12 · B02 built.** Repo linked to `bqmskqgomarrtlgrxjmi`, with no migrations on either side. Trimmed local stack (db, auth, rest, kong) uses ~254 MiB. `pnpm db:test` → 2 files, 6 tests, PASS. The SEC-25 guard fails with a no-RLS table present and passes once it is dropped. Q26 answered (V53): PostgREST sends `bigint` as a JSON number, so money must be cast `::text`. CI `db` job green on PR #3 (the first attempt hit a port-54322 clash; the rerun passed). Gotcha: `link` pins remote PostgREST v17.1, which has no public image; `.temp/rest-version` moved aside. **Next:** B03.
 
 ## Feature registry
 
@@ -39,7 +39,7 @@
 | ID | Feature | Status | Plan | Evidence |
 |---|---|---|---|---|
 | B01 | Monorepo skeleton, env validation, /health, CI | done | [B01-monorepo-skeleton.md](plans/B01-monorepo-skeleton.md) | steps 1–9 local green (s8); PR #1 CI green, run 49240461894 (s9); api preview `/health` 200 `region: fra1` (kitabo-15yfz39bq), web preview 200 (kitabo-n6dgr4l6x); CI run 49244974088 green on `7b22677` (s10) |
-| B02 | Local Supabase + pgTAP harness | in-progress | [B02-local-supabase-pgtap.md](plans/B02-local-supabase-pgtap.md) | Q24 measured, V52; Supabase `bqmskqgomarrtlgrxjmi` region `eu-central-1` (MCP, s11); `pnpm db:test` PASS 2 files / 6 tests, guard break → FAIL → PASS, Q26 → V53 (s12); CI `db` job not run yet |
+| B02 | Local Supabase + pgTAP harness | done | [B02-local-supabase-pgtap.md](plans/B02-local-supabase-pgtap.md) | Q24 measured, V52; Supabase `bqmskqgomarrtlgrxjmi` region `eu-central-1` (MCP, s11); `pnpm db:test` PASS 2 files / 6 tests, guard break → FAIL → PASS, Q26 → V53 (s12); PR #3 CI `db` PASS 2 files / 6 tests ([job](https://github.com/AaronFrancis05/Kitabo/actions/runs/49259230040/job/151549711137)) |
 | B03 | Schema 1 (businesses, memberships, consents, audit_log) + RLS | todo | — | — |
 | B04 | Schema 2 (accounts, sources, transactions, …) + RLS | todo | — | — |
 | B05 | packages/domain: money, dates, tax calculator | todo | — | — |

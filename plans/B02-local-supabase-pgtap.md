@@ -1,6 +1,6 @@
 # B02 · Local Supabase + pgTAP harness (and the Frankfurt cloud project)
 
-Status: in-progress
+Status: done
 
 <!-- review → approved → in-progress → done, or dropped. Only the user approves. -->
 
@@ -70,7 +70,7 @@ No AI calls and no WhatsApp sends. The Supabase Free plan is $0 (V17: it pauses 
 - [x] 6. `001_rls_guard.test.sql` (check: passes on an empty `public`).
 - [x] 7. **Break it:** create an untracked `create table public.scratch(id int)` through psql → `pnpm db:test` fails on the guard → drop it → passes (check: both result lines recorded).
 - [x] 8. Q26: create a temporary table with a bigint `9007199254740993` through psql, `notify pgrst, 'reload schema'`, `fetch` through kong at `/rest/v1/…` with the local publishable key, print the raw body and the `JSON.parse` value, then drop the table (check: V53 written; Q26 answered; database.md gotcha line proposed).
-- [x] 9. CI `db` job in `ci.yml` (same pinned SHAs, `timeout-minutes: 15`) (check: `node scripts/check-actions-pinned.mjs` passes locally; CI green once the user asks for a push). s12: pin check ✅; **CI run not done yet** (no push).
+- [x] 9. CI `db` job in `ci.yml` (same pinned SHAs, `timeout-minutes: 15`) (check: `node scripts/check-actions-pinned.mjs` passes locally; CI green once the user asks for a push). s12: pin check ✅; CI `db` job on PR #3 → `Files=2, Tests=6 … Result: PASS` (https://github.com/AaronFrancis05/Kitabo/actions/runs/49259230040/job/151549711137). The first attempt failed: port 54322 was already in use on the runner, which looks like a flake; the rerun passed.
 - [x] 10. Close out: `pnpm lint && pnpm typecheck && pnpm test` still green; Result filled in; memory.md and sessions.md updated; propose the CLAUDE.md Commands line (`pnpm db:test`) and database.md edits.
 
 ## Files
@@ -102,11 +102,11 @@ No AI calls and no WhatsApp sends. The Supabase Free plan is $0 (V17: it pauses 
 ## Progress
 
 - 2026-12-14 · s11 · step 1 done while planning (V52). The user deleted the Ireland project and created Frankfurt `bqmskqgomarrtlgrxjmi` (step 3 done). The user chose remote data + local tests (step 3b added). Plan waiting for approval.
-- 2026-12-14 · s12 · steps 2, 3b, 4–10 built and green locally. Only the CI `db` job run is left (needs a push).
+- 2026-12-14 · s12 · steps 2, 3b, 4–10 built and green locally. PR #3 opened as a draft, stacked on #1. CI `db` job green on the rerun. B02 done.
 
 ## Result
 
-The local harness works. `pnpm db:start` brings up db, auth, rest and kong in about 254 MiB. `pnpm db:test` → `Files=2, Tests=6 … Result: PASS`. The SEC-25 guard fails on a table without RLS (`Unexpected records: (scratch)`) and passes once it is dropped. The repo is linked to `bqmskqgomarrtlgrxjmi` (`migration list` → `[]`). Q26 is answered (V53). The CI `db` job is written but not run yet.
+The local harness works. `pnpm db:start` brings up db, auth, rest and kong in about 254 MiB. `pnpm db:test` → `Files=2, Tests=6 … Result: PASS`. The SEC-25 guard fails on a table without RLS (`Unexpected records: (scratch)`) and passes once it is dropped. The repo is linked to `bqmskqgomarrtlgrxjmi` (`migration list` → `[]`). Q26 is answered (V53). The CI `db` job is green on PR #3.
 
 Files: `supabase/config.jsonc` (generated; `project_id` set to `kitabo`; one comment reworded for SEC-24), `supabase/.gitignore`, `supabase/README.md` (generated), `supabase/migrations/.gitkeep`, `supabase/tests/helpers/auth.psql`, `supabase/tests/database/000_harness.test.sql`, `supabase/tests/database/001_rls_guard.test.sql`, `package.json` (db scripts), `.github/workflows/ci.yml` (db job), `docs/facts.md` (V53, Q26).
 
@@ -121,4 +121,4 @@ Files: `supabase/config.jsonc` (generated; `project_id` set to `kitabo`; one com
 
 ## Next session
 
-After the user pushes the branch: confirm the CI `db` job is green, record the run URL in the B02 evidence, and set this plan and B02 to `done`. Then B03.
+B03 (schema 1 + RLS). If the CI `db` job hits the port 54322 clash again, move the local ports below 32768 in config.jsonc.
