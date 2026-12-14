@@ -1,6 +1,6 @@
 # B01 · Monorepo skeleton, env validation, /health, CI
 
-Status: in-progress
+Status: done
 
 <!-- review → approved → in-progress → done, or dropped. Only the user approves. -->
 
@@ -109,7 +109,7 @@ Each step fits in one sitting and has its own check. Tick a step the moment its 
 - [x] 7. ESLint flat config with every boundary rule above, plus `tooling/lint-fixtures/` (web→api, web→ai, app.ts→@vercel/functions, a non-system file→system, domain→`process`) and a Vitest test that runs ESLint on each fixture and expects ≥ 1 error. Then `scripts/check-service-role.mjs` and `scripts/check-actions-pinned.mjs`, with tests. (check: `pnpm lint` green on real code; the fixture test green)
 - [x] 8. `infra/docker/api.Dockerfile` + `.dockerignore`; `docker build` and `docker run`, then curl `/health`. `.github/workflows/ci.yml` with SHA-pinned actions, plus `dependabot.yml`. (check: the curl from the container; `node scripts/check-actions-pinned.mjs` green)
 - [x] 9. `.githooks/pre-commit` (gitleaks if present, warn if not), `git config core.hooksPath .githooks`, `.env.example`. Run gitleaks over the repo if it's installed, else via its Docker image. (check: gitleaks reports no leaks, or its warning path prints)
-- [ ] 10. **With the user:** create the private GitHub repo, push the branch, open a draft PR, and wait for CI to go green. The user creates the two Vercel projects (or OKs the CLI), sets env vars, and deploys the previews. curl `/health` on the api preview (`region` = Frankfurt) and open the web preview. (check: CI run URL green; the curl output; the web preview URL)
+- [x] 10. **With the user:** create the private GitHub repo, push the branch, open a draft PR, and wait for CI to go green. The user creates the two Vercel projects (or OKs the CLI), sets env vars, and deploys the previews. curl `/health` on the api preview (`region` = Frankfurt) and open the web preview. (check: CI run URL green; the curl output; the web preview URL)
 
 ## Files
 
@@ -147,8 +147,23 @@ Each step fits in one sitting and has its own check. Tick a step the moment its 
 - 2026-12-14 · session 8 · steps 1–9 built and ticked; each check passed (evidence in docs/history/sessions.md, session 8). Stopped before step 10 as asked. Risks closed: pnpm 12 uses `allowBuilds` (V44); Node runs workspace `.ts` through symlinks, no tsx (V47); gitleaks-action needs no licence on a personal account. Still open: Vercel bundling the Hono entry with workspace TS (step 10).
 - 2026-12-14 · session 9 · step 10 part 1: committed, pushed, draft PR #1, CI green (run 49240461894) after two fixes (gitleaks `pull-requests: read`; root `apps/api/server.ts` for Vercel entry detection). Vercel blocked: the Vercel GitHub App cannot see the repo (`repo_not_found`).
 
+- 2026-12-14 · session 10 · step 10 part 2: Vercel previews via the CLI (token in `.env.local`) after the GitHub App link still failed. Projects `kitabo-api` and `kitabo-web` created by the Vercel MCP; first deploys went to Production as Vercel requires (user OK'd, production api has no `KITABO_ENV`). Fix commit `7b22677`: `rewriteRelativeImportExtensions` (V50) and `.vercelignore` (V51).
+
 ## Result
+
+B01 is done. The workspace, env validation, `/health`, lint boundaries, Docker image and CI all work, and both apps run on Vercel previews.
+- CI: PR #1, run 49240461894 green (check, docker, gitleaks); re-run on `7b22677` recorded in docs/history/sessions.md (s10).
+- api preview: `GET https://kitabo-15yfz39bq-aaron-francis.vercel.app/health` → 200 `{"status":"ok","env":"preview","version":"4a4dd5f…","region":"fra1"}`, `cache-control: no-store`, `x-vercel-id: iad1::fra1::…`.
+- web preview: `https://kitabo-n6dgr4l6x-aaron-francis.vercel.app/` → 200, renders "Kitabo".
+- Not done: the projects aren't git-linked (pushes don't auto-deploy); api production still runs the first build, which crashes at import (it predates the V50 fix; a redeploy was not approved).
 
 ## What we learned
 
+- Vercel's Node builder keeps `.ts` import specifiers; `rewriteRelativeImportExtensions` fixes it without a bundler (V50). The plan's "may need a build tool" risk didn't materialise.
+- A new Vercel project's first deploy is always Production (V49), so "preview only" needs a Production deploy first.
+- CLI deploys upload the working directory, so `.vercelignore` is the secret boundary (V51). A token was nearly committed to `.env.example`; it was moved to `.env.local` before any commit.
+- The Vercel GitHub App selection in GitHub didn't make the repo visible to Vercel's `search_repo` in the same session; cause unknown.
+
 ## Next session
+
+Git-link both projects when Vercel can see the repo (`vercel git connect`), then B02: "Start B02 (local Supabase + pgTAP harness). Load its context-map row, write plans/B02-…md, and stop for approval before writing code."

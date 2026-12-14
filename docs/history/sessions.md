@@ -179,3 +179,16 @@
 - **NOT verified:** Vercel previews. `create_git_project` for `kitabo-api` (root `apps/api`) and `kitabo-web` (root `apps/web`) failed with `repo_not_found`; Vercel `search_repo` for "Kitabo" returns no repos, so the Vercel GitHub App has no access to the repo. No Vercel project was created. Live `/health` region and the workspace TS bundling are still untested.
 - **Decisions:** the root `server.ts` shim (no new dependency); the job-level gitleaks permission (least privilege, workflow default stays `contents: read`).
 - **Next step:** the user grants the Vercel GitHub App access to `AaronFrancis05/Kitabo`; then create both projects, set `KITABO_ENV=preview` (api) and `NEXT_PUBLIC_API_URL` (web), deploy, curl `/health`, close out B01.
+
+### 2026-12-14 · session 10 · B01 step 10 (part 2: Vercel) and close-out
+- **Goal:** deploy the api and web Vercel previews, confirm `/health` reports `fra1`, close out B01.
+- **Changed:** `4a4dd5f` attribution enforcement (CLAUDE.md line, `.claude/settings.json`, `.githooks/commit-msg`). `7b22677` `tsconfig.base.json` gets `rewriteRelativeImportExtensions: true`; new `.vercelignore`. Docs: facts V49–V51, plan B01 done (Result, learned, next), memory.md. Vercel: projects `kitabo-api` (prj_HV42fizS83F7lQApVmEyCkZQQpBU, root `apps/api`, Hono, preview `KITABO_ENV=preview`) and `kitabo-web` (prj_dIEm2LqTYKBwBwgZw6QyjCzsZ5DD, root `apps/web`, Next, `NEXT_PUBLIC_API_URL` preview = api preview URL, production = https://kitabo-api.vercel.app).
+- **Verified:**
+  - api preview: `web_fetch_vercel_url https://kitabo-15yfz39bq-aaron-francis.vercel.app/health` → 200 `{"status":"ok","env":"preview","version":"4a4dd5f…","region":"fra1"}`, `x-vercel-id iad1::fra1::…`.
+  - web preview: `https://kitabo-n6dgr4l6x-aaron-francis.vercel.app/` → 200, `<p>Kitabo</p>`.
+  - Local: `pnpm typecheck` done, `pnpm test` 38/38, `pnpm lint` clean after the tsconfig change.
+  - CI on `7b22677`: https://github.com/AaronFrancis05/Kitabo/actions/runs/49244974088 → check ✅ docker ✅ gitleaks ✅.
+- **NOT verified:** git link (still `repo_not_found` after the user's GitHub App change); api production fail-closed on the fixed build (the production redeploy was blocked; production still runs the first build, which crashes with `ERR_MODULE_NOT_FOUND`). The preview `version` shows `4a4dd5f` because the fix was deployed from the working tree before it was committed as `7b22677`.
+- **Incident:** the Vercel token was first saved into the tracked `.env.example`. It was moved to `.env.local` and `.env.example` restored before any commit; never pushed. The token has no expiry.
+- **Decisions:** CLI deploys with the token from `.env.local` (user); first deploy of each project to Production with no production `KITABO_ENV` (user); `/health` read via the Vercel MCP with protection on (user); `rewriteRelativeImportExtensions` instead of a bundler (no new dependency).
+- **Next step:** B02. Before that, the user reviews and merges PR #1, and git-links both projects once Vercel can see the repo.
