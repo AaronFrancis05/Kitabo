@@ -4,6 +4,6 @@ export const DRAIN_VECTOR = {
   ts: 1765700000,
   nonce: "00112233445566778899aabbccddeeff",
   body: "{}",
-  secret: "kitabo-test-drain-secret-0123456789abcdef",
-  sig: "f05d4f12f909eb94da820391bfb28c288240f550638338de69c0b0c29e31152c",
+  secret: "test-drain-secret-xxxxxxxxxxxxxxxxxxxxxxxx",
+  sig: "2623673ac3d68c291b03682a4aeddbc3289549a57a7a55f2abc6461db118de8b",
 } as const;
