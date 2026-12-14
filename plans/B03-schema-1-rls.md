@@ -1,6 +1,6 @@
 # B03 · Schema 1: businesses, profiles, memberships, consents, audit_log + RLS
 
-Status: in-progress
+Status: done
 
 <!-- review → approved → in-progress → done, or dropped. Only the user approves. -->
 
@@ -132,7 +132,7 @@ More than 6 steps, so I recommend building in a fresh session.
 - [x] 9. **Break it:** replace `is_member()` with `select true` in a scratch psql session → the cross-tenant tests FAIL → `pnpm db:reset` → PASS. Then `grant update on audit_log to authenticated` → `014` FAILS → reset → PASS (check: both result lines recorded). s13: break 1 (`is_member()` → `true`) → `Result: FAIL`, 68 failed assertions (cross-tenant selects, non-owner updates, outsider). Break 2 changed: a `grant update` alone breaks nothing, because RLS has no update policy, so the trigger was dropped instead → FAIL on exactly tests 48–49 ("the table owner cannot update/delete audit_log"). `pnpm db:reset` → `Files=8, Tests=223 … Result: PASS`.
 - [x] 10. **Ask you first**, then `pnpm dlx supabase@3.6.0 db push` to `bqmskqgomarrtlgrxjmi`; MCP `get_advisors` security + performance (check: `migration list --linked` shows both migrations on both sides; advisors report no security lints for these tables). s13: approved by the user; `db push --remote` applied both migrations; `migration list --linked` shows local = remote. Remote check: `kitabo_definer` is bypassrls/nologin, and both definer functions are owned by it with `search_path=""` (Q27 holds remotely). Advisors: security had 2 WARNs (0028/0029) on the platform's `public.rls_auto_enable()`, none on B03 objects. With the user's approval, a third migration, `b03_revoke_rls_auto_enable`, was pushed → security advisors `[]` (V58). Performance: only INFO `unused_index` ×4 on the empty tables.
 - [x] 10b. (added s13, user-approved) The SEC-24 check flagged the Postgres role name `service_role` in SQL. `scripts/check-service-role.mjs` now matches only the key's name in `supabase/**/*.sql|psql`; a unit test covers both cases (check: `pnpm test` → 39 passed).
-- [ ] 11. Close out: `pnpm lint && pnpm typecheck && pnpm test` still green; CI `db` job green on the B03 PR once you ask for a push; Result, What we learned, memory.md, sessions.md; propose database.md and context-map edits.
+- [x] 11. Close out: `pnpm lint && pnpm typecheck && pnpm test` still green; CI `db` job green on the B03 PR once you ask for a push; Result, What we learned, memory.md, sessions.md; propose database.md and context-map edits. s13: CI on PR #4 green: `db` → `Files=8, Tests=223 … Result: PASS` (https://github.com/AaronFrancis05/Kitabo/actions/runs/49265472355/job/151569967983); check, docker, gitleaks and both Vercel previews pass.
 
 ## Files
 
@@ -192,7 +192,7 @@ More than 6 steps, so I recommend building in a fresh session.
 - `db push --remote` → 3 migrations; `migration list --linked` local = remote.
 - MCP `get_advisors` security → `[]`; performance → INFO `unused_index` ×4 only.
 
-**Not verified:** CI `db` job on this branch; whether the `ensure_rls` event trigger still fires after the revoke (V58).
+**Not verified:** whether the `ensure_rls` event trigger still fires after the revoke (V58).
 
 **One-pass prompt:** "Build B03: five tables with RLS; definer helpers in a non-exposed `private` schema, owned by a `nologin bypassrls` role (grants before `alter owner`, `SELECT (id)` for `RETURNING`, JWT claims read without `auth.*`); a matrix pgTAP runner that always rolls back; push and clear advisors, including the platform's `rls_auto_enable`."
 
