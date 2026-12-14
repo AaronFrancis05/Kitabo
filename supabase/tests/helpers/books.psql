@@ -1,0 +1,156 @@
+-- Books fixture for both tenants (B04). Load after tenants.psql, inside a test's transaction:
+--   \ir ../helpers/auth.psql
+--   \ir ../helpers/tenants.psql
+--   \ir ../helpers/books.psql
+--   select tests.seed_two_tenants();
+--   select tests.seed_books();
+-- Per tenant x in (a, b), names for tests.id():
+--   x_mtn, x_cash (accounts); x_cat_sales, x_cat_stock, x_cat_fees (categories); x_cp (counterparty);
+--   x_src (an extracted MTN statement); x_sale (confirmed, captured by x_staff);
+--   x_fee (needs_review, captured by x_owner); x_tr_out, x_tr_in (a transfer pair); x_rule.
+-- Everything is rolled back with the test. The deferred ledger checks run when a test calls
+-- `set constraints all immediate`.
+
+-- A minimal pack: the real one is packages/country-packs/ug/categories.json (B05/B19).
+create or replace function tests.category_pack()
+returns jsonb
+language sql
+immutable
+as $$
+  select '[
+    {"code": "sales",      "name_en": "Sales",                 "name_lg": "Okutunda", "allowed_kinds": ["sale"]},
+    {"code": "stock",      "name_en": "Stock",                 "name_lg": null,       "allowed_kinds": ["stock_purchase"]},
+    {"code": "mm_charges", "name_en": "Mobile money charges",  "name_lg": null,       "allowed_kinds": ["fee", "expense"]}
+  ]'::jsonb
+$$;
+
+create or replace function tests.seed_books()
+returns void
+language plpgsql
+as $$
+declare
+  v_t     text;
+  v_biz   uuid;
+  v_id    uuid;
+  v_src   uuid;
+  v_group uuid;
+begin
+  foreach v_t in array array['a', 'b'] loop
+    v_biz := tests.id('biz_' || v_t);
+
+    insert into public.accounts (business_id, kind, provider, display_name, msisdn_hash, msisdn_masked)
+    values (v_biz, 'mobile_money', 'mtn_momo', 'MTN MoMo', 'msisdn-' || v_t, '2567XXXXX00' || (case v_t when 'a' then '1' else '2' end))
+    returning id into v_id;
+    insert into _t values (v_t || '_mtn', v_id);
+    insert into public.accounts (business_id, kind, display_name) values (v_biz, 'cash', 'Cash') returning id into v_id;
+    insert into _t values (v_t || '_cash', v_id);
+
+    perform private.seed_categories(v_biz, tests.category_pack());
+    insert into _t select v_t || '_cat_sales', id from public.categories where business_id = v_biz and code = 'sales';
+    insert into _t select v_t || '_cat_stock', id from public.categories where business_id = v_biz and code = 'stock';
+    insert into _t select v_t || '_cat_fees',  id from public.categories where business_id = v_biz and code = 'mm_charges';
+
+    insert into public.counterparties (business_id, display_name, phone_hash, phone_masked)
+    values (v_biz, 'Mukasa Traders', 'cp-' || v_t, '2567XXXXX777') returning id into v_id;
+    insert into _t values (v_t || '_cp', v_id);
+
+    insert into public.sources (business_id, kind, storage_path, sha256, mime, bytes, received_via, created_by)
+    values (v_biz, 'momo_statement', v_biz || '/' || gen_random_uuid() || '.pdf',
+            encode(sha256(convert_to('statement ' || v_t, 'UTF8')), 'hex'), 'application/pdf', 1234, 'whatsapp',
+            tests.id(v_t || '_owner'))
+    returning id into v_src;
+    update public.sources set status = 'stored'     where id = v_src;
+    update public.sources set status = 'extracting' where id = v_src;
+    update public.sources set status = 'extracted', parsed_at = now() where id = v_src;
+    insert into _t values (v_t || '_src', v_src);
+
+    -- A customer pays 25,000 (confirmed), captured by staff.
+    insert into public.transactions (business_id, account_id, kind, direction, amount_minor, currency, occurred_at,
+                                     category_id, counterparty_id, confidence_bp, status, extractor_version,
+                                     prompt_version, external_ref, captured_by)
+    values (v_biz, tests.id(v_t || '_mtn'), 'sale', 'in', 25000, 'UGX', '2026-03-03 09:00+03',
+            tests.id(v_t || '_cat_sales'), tests.id(v_t || '_cp'), 9500, 'confirmed', 'mtn-csv@1', 'none',
+            'FT-' || v_t || '-1', tests.id(v_t || '_staff'))
+    returning id into v_id;
+    insert into _t values (v_t || '_sale', v_id);
+    insert into public.transaction_sources (business_id, transaction_id, source_id, locator, excerpt)
+    values (v_biz, v_id, v_src, '{"page": 1, "line": 1}', 'Payment received 25,000');
+
+    -- A fee of 3,500 the model wasn't sure about, captured by the owner.
+    insert into public.transactions (business_id, account_id, kind, direction, amount_minor, currency, occurred_at,
+                                     category_id, confidence_bp, status, extractor_version, prompt_version, captured_by)
+    values (v_biz, tests.id(v_t || '_mtn'), 'fee', 'out', 3500, 'UGX', '2026-03-03 10:00+03',
+            tests.id(v_t || '_cat_fees'), 6000, 'needs_review', 'mtn-csv@1', 'none', tests.id(v_t || '_owner'))
+    returning id into v_id;
+    insert into _t values (v_t || '_fee', v_id);
+    insert into public.transaction_sources (business_id, transaction_id, source_id, locator)
+    values (v_biz, v_id, v_src, '{"page": 1, "line": 2}');
+
+    -- The owner withdraws 200,000 at an agent: a transfer pair MTN → cash.
+    v_group := gen_random_uuid();
+    insert into public.transactions (business_id, account_id, kind, direction, amount_minor, currency, occurred_at,
+                                     transfer_group_id, confidence_bp, status, extractor_version, prompt_version)
+    values (v_biz, tests.id(v_t || '_mtn'), 'transfer', 'out', 200000, 'UGX', '2026-03-03 10:00+03',
+            v_group, 9000, 'confirmed', 'mtn-csv@1', 'none')
+    returning id into v_id;
+    insert into _t values (v_t || '_tr_out', v_id);
+    insert into public.transaction_sources (business_id, transaction_id, source_id, locator)
+    values (v_biz, v_id, v_src, '{"page": 1, "line": 3}');
+    insert into public.transactions (business_id, account_id, kind, direction, amount_minor, currency, occurred_at,
+                                     transfer_group_id, confidence_bp, status, extractor_version, prompt_version)
+    values (v_biz, tests.id(v_t || '_cash'), 'transfer', 'in', 200000, 'UGX', '2026-03-03 10:00+03',
+            v_group, 9000, 'confirmed', 'mtn-csv@1', 'none')
+    returning id into v_id;
+    insert into _t values (v_t || '_tr_in', v_id);
+    insert into public.transaction_sources (business_id, transaction_id, source_id, locator)
+    values (v_biz, v_id, v_src, '{"page": 1, "line": 3}');
+
+    insert into public.categorization_rules (business_id, priority, match, set_category_id, created_by)
+    values (v_biz, 10, '{"counterparty_hash": "cp"}', tests.id(v_t || '_cat_stock'), tests.id(v_t || '_owner'))
+    returning id into v_id;
+    insert into _t values (v_t || '_rule', v_id);
+  end loop;
+end;
+$$;
+
+grant execute on all functions in schema tests to anon, authenticated, service_role;
+
+-- Inserts one transaction (as the caller) plus, unless p_with_source is false, a proof row citing
+-- the tenant's statement. Returns its id. Defaults: a needs_review expense of 1,000 on MTN.
+create or replace function tests.new_txn(
+  p_tenant       text,
+  p_kind         public.txn_kind      default 'expense',
+  p_direction    public.txn_direction default 'out',
+  p_amount       bigint               default 1000,
+  p_status       public.txn_status    default 'needs_review',
+  p_confidence   smallint             default 5000,
+  p_account      uuid                 default null,
+  p_category     uuid                 default null,
+  p_counterparty uuid                 default null,
+  p_group        uuid                 default null,
+  p_currency     char(3)              default 'UGX',
+  p_occurred_at  timestamptz          default '2026-03-03 12:00+03',
+  p_with_source  boolean              default true
+)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_biz uuid := tests.id('biz_' || p_tenant);
+  v_id  uuid;
+begin
+  insert into public.transactions (business_id, account_id, kind, direction, amount_minor, currency, occurred_at,
+                                   category_id, counterparty_id, transfer_group_id, confidence_bp, status,
+                                   extractor_version, prompt_version)
+  values (v_biz, coalesce(p_account, tests.id(p_tenant || '_mtn')), p_kind, p_direction, p_amount, p_currency,
+          p_occurred_at, p_category, p_counterparty, p_group, p_confidence, p_status, 'test@1', 'none')
+  returning id into v_id;
+  if p_with_source then
+    insert into public.transaction_sources (business_id, transaction_id, source_id, locator)
+    values (v_biz, v_id, tests.id(p_tenant || '_src'), '{"page": 2, "line": 1}');
+  end if;
+  return v_id;
+end;
+$$;
+
+grant execute on all functions in schema tests to anon, authenticated, service_role;

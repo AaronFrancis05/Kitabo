@@ -10,7 +10,10 @@ Specs: domain.md §15 (ERD) and §16 (invariants become constraints), and threat
 ## Every table
 - It has `business_id`, RLS enabled, and policies through `is_member(business_id, roles[])` (SEC-13).
 - It has pgTAP tests for owner, staff, accountant and sacco_viewer × read, insert, update and delete × own and other tenant. A CI check fails if any `public` table lacks RLS, and Supabase advisors must be clean (SEC-25).
-- Reuse `tests.seed_two_tenants()` and `tests.matrix()` from `tests/helpers/tenants.psql` for that matrix.
+- Reuse `tests.seed_two_tenants()` and `tests.matrix()` from `tests/helpers/tenants.psql` for that matrix; for books rows, `tests.seed_books()` and `tests.new_txn()` from `helpers/books.psql`.
+- Child rows reference parents by `(business_id, <parent>_id)`, and parents carry `unique (business_id, id)`, so even the service role can't point across tenants (B04).
+- Tests force deferred constraint triggers with `set constraints all immediate` and always end with `set constraints all deferred`: the mode outlives a passing statement (B04).
+- Index every foreign key before `db push` (advisor lint 0001).
 - Advisors run only on the hosted project (V56): run MCP `get_advisors` after every `db push`.
 - Money is `amount_minor bigint` with a `currency char(3)`, never `numeric` or float (ADR-0008). Timestamps are `timestamptz` in UTC.
 - The domain invariants in domain.md §16 become CHECKs, unique or partial indexes, or deferred constraint triggers. Read the generated SQL to confirm they are there.
