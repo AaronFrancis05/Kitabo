@@ -45,6 +45,8 @@
   - Hobby doesn't allow commercial use: move to Pro before the first paying customer (threat-model §7, accepted risk).
 - **Revisit if:** Vercel Pro's cost or limits become a problem before L6. Then move to the VPS early. The code needs no change.
 
+- **Note (2026-12-14, s18, V64):** Vercel's Hono builder doesn't run a workspace package's `.ts` source, so the Vercel build (`apps/api/vercel.json` `buildCommand` → `pnpm run build`) bundles `src/entry/vercel.ts` with esbuild into `bundle/vercel.js`, inlining `@kitabo/*` and leaving third-party deps external; `server.ts` imports it. Docker and local runs still run the `.ts` source on Node. Only the Vercel entry changed; the decision stands.
+
 ## Verification
 - **B01:**
   - `/health` answers on the Vercel preview and from `docker run` of the built image;

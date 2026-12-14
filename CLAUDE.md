@@ -63,8 +63,8 @@ Correctness rests on these. Never break one without asking. Every plan names the
 
 | # | Invariant | Proved by |
 |---|---|---|
-| 1 | **Tenant isolation.** Every row carries `business_id`, RLS is on every table, and the API queries as the user. System paths take `business_id` only from verified identity or the job row | SEC-13, SEC-25, SEC-26 (pgTAP, 4 roles) |
-| 2 | **Service-role key** is imported only under `apps/api/src/system/**` | SEC-24 (lint fails on a fixture) |
+| 1 | **Tenant isolation.** Every row carries `business_id` (except infra tables in `private`, ADR-0015), RLS is on every table, and the API queries as the user. System paths take `business_id` only from verified identity or the job row | SEC-13, SEC-25, SEC-26 (pgTAP, 4 roles) |
+| 2 | **Secret key** (`sb_secret_…`, formerly service-role, V60) is read only under `apps/api/src/system/**` | SEC-24 (lint fails on a fixture) |
 | 3 | **Money** is `amount_minor bigint` > 0 + ISO currency; `direction` carries the sign; JSON carries strings; rates are integer bp; round once, at the end; never floats | ADR-0008, domain.md §16, B05 tests |
 | 4 | **Time** is stored as UTC `timestamptz`; the business date is derived in `Africa/Kampala`; the tax year runs 1 July–30 June; domain code never reads the clock or env | B05 tests |
 | 5 | **Every number has proof.** Each non-merged transaction has ≥ 1 `transaction_sources` row plus `confidence`, `confidence_signals`, `extractor_version` and `prompt_version` | domain.md §16.5 (deferred trigger) |

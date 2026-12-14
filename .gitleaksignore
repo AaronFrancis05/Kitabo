@@ -1,0 +1,6 @@
+# Fingerprints (commit:file:rule:line) of gitleaks findings checked and judged false positives.
+# Both are made-up test values in commit e0e3037 (B06), replaced by low-entropy placeholders
+# in the next commit: a fake legacy-format key the env test expects to be rejected, and a
+# fake share token the log test expects to be dropped.
+e0e303782b4f2b3e3f2db049763f4af7953b9a64:apps/api/test/env.test.ts:generic-api-key:35
+e0e303782b4f2b3e3f2db049763f4af7953b9a64:apps/api/test/log.test.ts:generic-api-key:39

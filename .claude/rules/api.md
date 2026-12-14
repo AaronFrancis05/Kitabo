@@ -12,11 +12,12 @@ Specs: flows.md §1–7 and threat-model TB1–TB4 and TB9. Decisions: ADR-0002,
 1. Verify the Supabase JWT (`jose` `createRemoteJWKSet` + `jwtVerify`, V24).
 2. Validate the input with the Zod schema from `packages/contracts`.
 3. Query with a client that carries the caller's token, so RLS applies (ADR-0004, V25). Also check the role with `requireRole`, because the UI hiding a button proves nothing (SEC-17).
-- Handlers that change data also check `Origin`/`Sec-Fetch-Site` (SEC-11). Rate limits live in Postgres (SEC-04).
+- Chain (B06): `auth` on `/v1/*` → params → `userDb` → `rateLimitUser` → `requireRole` → `rateLimitBusiness` (after the role check, so strangers can't spend a business's budget). Rate limits live in Postgres (SEC-04, ADR-0015).
+- `originGuard` on writes (SEC-11): a present `Origin` must equal `WEB_ORIGIN`; `Sec-Fetch-Site` decides only when `Origin` is absent, because the web app is cross-site to the API.
 - Errors are `{code, message, request_id}`, with no stack traces or SQL (SEC-16).
 
 ## System paths (`apps/api/src/system/**`)
-- This is the only place that may import the service-role key (SEC-24).
+- This is the only place that may read the secret key (`SUPABASE_SECRET_KEY`, formerly service-role) (SEC-24).
 - `business_id` comes only from verified identity (phone hash → membership) or the job row, never from a payload or model output (SEC-26).
 - Verify before parsing:
   - WhatsApp: HMAC-SHA256 over the **raw** body, constant-time compare (SEC-01).
@@ -38,4 +39,6 @@ Specs: flows.md §1–7 and threat-model TB1–TB4 and TB9. Decisions: ADR-0002,
 - `waitUntil` promises share the function's timeout and are cancelled with it. Use `getDeadline()` to stop the drain in time (V32).
 - The Send SMS hook payload has no client IP, so rate-limit per phone, not per IP (V28, ADR-0005).
 - Vercel runs a Hono app exported as the default export (V31). On Node: `@hono/node-server` (V35).
+- Tests: only `apps/api/test/system/` may import system code. The SEC-24 grep scans tests too, so build key names, `sb_secret_` and the role name from pieces. `pnpm test:api-db` runs integration tests against the local stack (kept out of `pnpm test`).
 - Imports use `.ts` extensions; tsconfig's `rewriteRelativeImportExtensions` makes Vercel's per-file compile work (V50). Don't remove it.
+- Vercel runs `bundle/vercel.js` (esbuild, `pnpm --filter @kitabo/api build`), because it can't run workspace `.ts` at runtime (V64). A new runtime dependency goes in `apps/api/package.json` `dependencies`, or it gets inlined.

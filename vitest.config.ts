@@ -8,6 +8,6 @@ export default defineConfig({
       "scripts/test/**/*.test.ts",
       "tooling/test/**/*.test.ts",
     ],
-    exclude: ["**/node_modules/**", "**/.next/**"],
+    exclude: ["**/node_modules/**", "**/.next/**", "apps/api/test/db/**"], // db tests: pnpm test:api-db
   },
 });

@@ -24,6 +24,7 @@ CLAUDE.md
 # build and test output
 node_modules/
 .next/
+apps/api/bundle/*.js
 coverage/
 .turbo/
 *.tsbuildinfo

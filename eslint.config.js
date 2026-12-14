@@ -69,6 +69,18 @@ const R = {
   },
 };
 
+// The Supabase secret key (or legacy service-role key) is named only under apps/api/src/system/**
+// (invariant 2, SEC-24, V60). scripts/check-service-role.mjs greps for the same in non-JS files.
+// Patterns are split so this file does not trip that grep.
+const SECRET = "Only apps/api/src/system/** may read the Supabase secret key (invariant 2, SEC-24).";
+/** @type {{ selector: string, message: string }[]} */
+const noSecretKey = [
+  { selector: "Identifier[name=/^SUPABASE_(SECRET|SERVICE_ROLE)_KEY$/]", message: SECRET },
+  { selector: "Literal[value=/^SUPABASE_(SECRET|SERVICE_ROLE)_KEY$/]", message: SECRET },
+  { selector: "Literal[value=/^sb[_]secret[_]/]", message: SECRET },
+  { selector: "TemplateElement[value.raw=/SUPABASE_(SECRET|SERVICE_ROLE)_KEY|sb[_]secret[_]/]", message: SECRET },
+];
+
 // Money is bigint minor units: floats and float rounding are banned (invariant 3, ADR-0008 §7).
 const FLOAT = "Money is bigint minor units: use divRound/mulBp or parseAmountText (invariant 3, ADR-0008).";
 /** @type {import("eslint").Linter.RulesRecord} */
@@ -104,6 +116,7 @@ export default defineConfig(
     "**/.next/**",
     "**/coverage/**",
     "**/next-env.d.ts",
+    "apps/api/bundle/*.js", // esbuild output (V64)
     "tooling/lint-fixtures/**", // files that must FAIL lint; linted only by their test
   ]),
   tseslint.configs.recommended,
@@ -113,7 +126,7 @@ export default defineConfig(
     },
   },
   // Default for every file not matched by a narrower group below.
-  { files: [TS], rules: imports(R.noApps, R.noSystem) },
+  { files: [TS], rules: { ...imports(R.noApps, R.noSystem), "no-restricted-syntax": ["error", ...noSecretKey] } },
   { files: ["apps/web/**/" + TS.slice(3)], rules: imports(R.noApps, R.noSystem, R.web) },
   { files: ["packages/contracts/**/" + TS.slice(3)], rules: imports(R.noApps, R.noSystem, R.noInternal) },
   {
@@ -129,6 +142,7 @@ export default defineConfig(
       ],
       "no-restricted-syntax": [
         "error",
+        ...noSecretKey,
         { selector: "NewExpression[callee.name='Date'][arguments.length=0]", message: "Pass the time in; packages/domain reads no clock (invariant 4)." },
         { selector: "CallExpression[callee.object.name='Date'][callee.property.name='now']", message: "Pass the time in; packages/domain reads no clock (invariant 4)." },
         { selector: "MemberExpression[object.name='globalThis'][property.name='process']", message: "packages/domain reads no env (invariant 4)." },
@@ -146,5 +160,7 @@ export default defineConfig(
   },
   { files: ["apps/api/**/" + TS.slice(3)], rules: imports(R.noApps, R.noSystem, R.noPlatform, R.apiNoWeb) },
   { files: ["apps/api/src/entry/**/" + TS.slice(3)], rules: imports(R.noApps, R.noSystem, R.apiNoWeb) },
-  { files: ["apps/api/src/system/**/" + TS.slice(3)], rules: imports(R.noApps, R.noPlatform, R.apiNoWeb) },
+  { files: ["apps/api/src/system/**/" + TS.slice(3)], rules: { ...imports(R.noApps, R.noPlatform, R.apiNoWeb), "no-restricted-syntax": "off" } },
+  // Tests of system code may import it; they are never deployed. They still may not name the key.
+  { files: ["apps/api/test/system/**/" + TS.slice(3)], rules: imports(R.noApps, R.noPlatform, R.apiNoWeb) },
 );
