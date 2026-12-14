@@ -7,12 +7,12 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import tseslint from "typescript-eslint";
 
 /**
- * @typedef {{ name: string, message: string }} PathRule
- * @typedef {{ group: string[], message: string } | { regex: string, message: string }} PatternRule
+ * @typedef {{ name: string, message: string, allowTypeImports?: boolean }} PathRule
+ * @typedef {{ group: string[], message: string, allowTypeImports?: boolean } | { regex: string, message: string }} PatternRule
  * @typedef {{ paths?: PathRule[], patterns?: PatternRule[] }} Part
  */
 
-/** @type {{ [K in "noApps" | "noSystem" | "noPlatform" | "web" | "apiNoWeb" | "noInternal" | "noNode"]: Part }} */
+/** @type {{ [K in "noApps" | "noSystem" | "noPlatform" | "web" | "apiNoWeb" | "noInternal" | "noNode" | "countryPack"]: Part }} */
 const R = {
   // Nothing imports an app (ADR-0001).
   noApps: {
@@ -53,11 +53,45 @@ const R = {
   noInternal: {
     patterns: [{ group: ["@kitabo/*", "**/packages/**"], message: "This package imports nothing internal (ADR-0001)." }],
   },
-  // domain does no I/O (invariant 4).
+  // domain and country-packs do no I/O (invariant 4).
   noNode: {
-    paths: builtinModules.filter((m) => !m.startsWith("_")).map((name) => ({ name, message: "packages/domain does no I/O (invariant 4)." })),
-    patterns: [{ group: ["node:*"], message: "packages/domain does no I/O (invariant 4)." }],
+    paths: builtinModules.filter((m) => !m.startsWith("_")).map((name) => ({ name, message: "packages/domain and country-packs do no I/O (invariant 4)." })),
+    patterns: [{ group: ["node:*"], message: "packages/domain and country-packs do no I/O (invariant 4)." }],
   },
+  // country-packs may import domain types only, and nothing else internal (ADR-0001).
+  countryPack: {
+    paths: [{ name: "@kitabo/domain", allowTypeImports: true, message: "country-packs may import only types from @kitabo/domain (ADR-0001)." }],
+    patterns: [
+      { group: ["@kitabo/domain/*"], allowTypeImports: true, message: "country-packs may import only types from @kitabo/domain (ADR-0001)." },
+      { regex: "^@kitabo/(?!domain(/|$))", message: "country-packs imports nothing internal except domain types (ADR-0001)." },
+      { group: ["**/packages/**"], message: "country-packs imports nothing internal except domain types (ADR-0001)." },
+    ],
+  },
+};
+
+// The Supabase secret key (or legacy service-role key) is named only under apps/api/src/system/**
+// (invariant 2, SEC-24, V60). scripts/check-service-role.mjs greps for the same in non-JS files.
+// Patterns are split so this file does not trip that grep.
+const SECRET = "Only apps/api/src/system/** may read the Supabase secret key (invariant 2, SEC-24).";
+/** @type {{ selector: string, message: string }[]} */
+const noSecretKey = [
+  { selector: "Identifier[name=/^SUPABASE_(SECRET|SERVICE_ROLE)_KEY$/]", message: SECRET },
+  { selector: "Literal[value=/^SUPABASE_(SECRET|SERVICE_ROLE)_KEY$/]", message: SECRET },
+  { selector: "Literal[value=/^sb[_]secret[_]/]", message: SECRET },
+  { selector: "TemplateElement[value.raw=/SUPABASE_(SECRET|SERVICE_ROLE)_KEY|sb[_]secret[_]/]", message: SECRET },
+];
+
+// Money is bigint minor units: floats and float rounding are banned (invariant 3, ADR-0008 §7).
+const FLOAT = "Money is bigint minor units: use divRound/mulBp or parseAmountText (invariant 3, ADR-0008).";
+/** @type {import("eslint").Linter.RulesRecord} */
+const noFloatMoney = {
+  "no-restricted-properties": [
+    "error",
+    { object: "Number", property: "parseFloat", message: FLOAT },
+    { object: "globalThis", property: "parseFloat", message: FLOAT },
+    { object: "Math", property: "round", message: FLOAT },
+    { property: "toFixed", message: FLOAT },
+  ],
 };
 
 /**
@@ -82,6 +116,7 @@ export default defineConfig(
     "**/.next/**",
     "**/coverage/**",
     "**/next-env.d.ts",
+    "apps/api/bundle/*.js", // esbuild output (V64)
     "tooling/lint-fixtures/**", // files that must FAIL lint; linted only by their test
   ]),
   tseslint.configs.recommended,
@@ -91,7 +126,7 @@ export default defineConfig(
     },
   },
   // Default for every file not matched by a narrower group below.
-  { files: [TS], rules: imports(R.noApps, R.noSystem) },
+  { files: [TS], rules: { ...imports(R.noApps, R.noSystem), "no-restricted-syntax": ["error", ...noSecretKey] } },
   { files: ["apps/web/**/" + TS.slice(3)], rules: imports(R.noApps, R.noSystem, R.web) },
   { files: ["packages/contracts/**/" + TS.slice(3)], rules: imports(R.noApps, R.noSystem, R.noInternal) },
   {
@@ -103,16 +138,29 @@ export default defineConfig(
         "error",
         { name: "process", message: "packages/domain reads no env (invariant 4)." },
         { name: "fetch", message: "packages/domain does no I/O (invariant 4)." },
+        { name: "parseFloat", message: FLOAT },
       ],
       "no-restricted-syntax": [
         "error",
+        ...noSecretKey,
         { selector: "NewExpression[callee.name='Date'][arguments.length=0]", message: "Pass the time in; packages/domain reads no clock (invariant 4)." },
         { selector: "CallExpression[callee.object.name='Date'][callee.property.name='now']", message: "Pass the time in; packages/domain reads no clock (invariant 4)." },
         { selector: "MemberExpression[object.name='globalThis'][property.name='process']", message: "packages/domain reads no env (invariant 4)." },
       ],
+      ...noFloatMoney,
+    },
+  },
+  {
+    files: ["packages/country-packs/src/**/" + TS.slice(3)],
+    rules: {
+      ...imports(R.noApps, R.noSystem, R.noNode, R.countryPack),
+      "no-restricted-globals": ["error", { name: "parseFloat", message: FLOAT }],
+      ...noFloatMoney,
     },
   },
   { files: ["apps/api/**/" + TS.slice(3)], rules: imports(R.noApps, R.noSystem, R.noPlatform, R.apiNoWeb) },
   { files: ["apps/api/src/entry/**/" + TS.slice(3)], rules: imports(R.noApps, R.noSystem, R.apiNoWeb) },
-  { files: ["apps/api/src/system/**/" + TS.slice(3)], rules: imports(R.noApps, R.noPlatform, R.apiNoWeb) },
+  { files: ["apps/api/src/system/**/" + TS.slice(3)], rules: { ...imports(R.noApps, R.noPlatform, R.apiNoWeb), "no-restricted-syntax": "off" } },
+  // Tests of system code may import it; they are never deployed. They still may not name the key.
+  { files: ["apps/api/test/system/**/" + TS.slice(3)], rules: imports(R.noApps, R.noPlatform, R.apiNoWeb) },
 );

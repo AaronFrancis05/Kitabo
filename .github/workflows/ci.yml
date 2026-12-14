@@ -58,11 +58,16 @@ jobs:
           if docker run --rm kitabo-api; then echo "::error::started without KITABO_ENV"; exit 1; fi
       - name: GET /health from the container
         run: |
-          docker run -d --name api -p 3000:3000 -e KITABO_ENV=test kitabo-api
+          # Placeholders, not secrets: /health makes no network call.
+          docker run -d --name api -p 3000:3000 -e KITABO_ENV=test \
+            -e SUPABASE_URL=http://127.0.0.1:54321 -e SUPABASE_PUBLISHABLE_KEY=sb_publishable_ci_placeholder \
+            -e WEB_ORIGIN=http://localhost:3001 -e RATE_LIMIT_KEY_SECRET=ci-placeholder-not-a-secret-0123456789 \
+            kitabo-api
           for i in $(seq 1 30); do curl -fsS localhost:3000/health && exit 0; sleep 1; done
           docker logs api; exit 1
 
-  # pgTAP against a local, trimmed Supabase stack. No database secret: tests never touch the remote project (B02).
+  # pgTAP, then apps/api integration tests, against a local, trimmed Supabase stack. No database
+  # secret: tests never touch the remote project (B02, B06).
   db:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -74,8 +79,10 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
+      - run: pnpm install --frozen-lockfile
       - run: pnpm db:start
       - run: pnpm db:test
+      - run: pnpm test:api-db
       - if: always()
         run: pnpm db:stop --no-backup
 

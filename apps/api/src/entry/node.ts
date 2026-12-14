@@ -2,6 +2,9 @@
 import { serve } from "@hono/node-server";
 import { createApp } from "../app.ts";
 import { EnvError, loadEnv, type ApiEnv } from "../env.ts";
+import { supabaseUserDb } from "../db.ts";
+import { createLogger } from "../log.ts";
+import { remoteJwks } from "../middleware/auth.ts";
 import type { Runtime } from "../runtime.ts";
 
 let env: ApiEnv;
@@ -13,6 +16,8 @@ try {
   process.exit(1);
 }
 
+const log = createLogger({ sink: (line) => process.stdout.write(`${line}\n`) });
+
 const pending = new Set<Promise<unknown>>();
 const runtime: Runtime = {
   waitUntil(promise) {
@@ -22,7 +27,7 @@ const runtime: Runtime = {
   deadline: () => null,
 };
 
-const server = serve({ fetch: createApp({ env, runtime }).fetch, port: env.PORT }, (info) => {
+const server = serve({ fetch: createApp({ env, runtime, log, jwks: remoteJwks(env.SUPABASE_URL), userDb: supabaseUserDb(env) }).fetch, port: env.PORT }, (info) => {
   console.log(`kitabo api listening on :${info.port} (${env.KITABO_ENV})`);
 });
 

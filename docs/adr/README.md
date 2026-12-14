@@ -18,6 +18,7 @@ Each ADR records one decision, the options weighed and how we'll know it held. N
 | [0012](0012-prompt-layout-and-data-minimisation.md) | Shared system prompt; minimum personal data in prompts (P4, P6) | accepted 2026-12-14 | B08, B12–B15 | ai-pipeline.md §5.3, §5.4 |
 | [0013](0013-ai-spend-caps-defer-not-drop.md) | Daily AI spend caps; jobs wait, never drop (P8) | accepted 2026-12-14 | B07, B08, B20 | ai-pipeline.md §9.3; SEC-05 |
 | [0014](0014-agent-context-layout.md) | Agent context layout: a small always-loaded core, path-scoped rules, the rest read on demand | accepted 2026-12-14 | A7 (every session) | CLAUDE.md; docs/context-map.md; docs/facts.md |
+| [0015](0015-infra-tables-without-business-id.md) | Infrastructure tables (rate limits) may omit `business_id`: deny-all RLS, definer function, hashed keys | accepted 2026-12-14 | B06 | CLAUDE.md invariant 1; SEC-04 |
 
 ## Open conflicts
 None. The user approved ADRs 0001–0014 at Gate A on 2026-12-14 (session 6), and the five Stage A conflicts were fixed on the ADR's side:

@@ -5,6 +5,8 @@ import { findViolations } from "../check-service-role.mjs";
 
 const KEY = ["SUPABASE", "SERVICE", "ROLE", "KEY"].join("_");
 const ROLE = ["service", "role"].join("_");
+const SECRET = ["SUPABASE", "SECRET", "KEY"].join("_");
+const SECRET_VALUE = ["sb", "secret", "abc123"].join("_");
 
 describe("check-service-role (SEC-24)", () => {
   it("flags the key outside system/**", () => {
@@ -15,9 +17,18 @@ describe("check-service-role (SEC-24)", () => {
     expect(findViolations(files)).toEqual(["apps/api/src/routes/webhook.ts:1", "apps/web/src/env.ts:2"]);
   });
 
+  it("flags the new secret key name and a pasted secret-key value (V60)", () => {
+    const files = [
+      { path: "apps/api/src/app.ts", text: `const k = process.env.${SECRET};` },
+      { path: ".github/workflows/ci.yml", text: `\n\n  KEY: ${SECRET_VALUE}` },
+      { path: "supabase/migrations/20261214_y.sql", text: `-- ${SECRET}` },
+    ];
+    expect(findViolations(files)).toEqual(["apps/api/src/app.ts:1", ".github/workflows/ci.yml:3", "supabase/migrations/20261214_y.sql:1"]);
+  });
+
   it("allows system/**, docs, markdown and .env.example", () => {
-    const text = `${KEY}=`;
-    const files = ["apps/api/src/system/supabase-admin.ts", "docs/adr/0004.md", "plans/B06.md", ".env.example"].map((path) => ({ path, text }));
+    const text = `${KEY}= ${SECRET}= ${SECRET_VALUE}`;
+    const files = ["apps/api/src/system/supabase-admin.ts", "docs/adr/0004.md", "plans/B06.md", ".env.example", "tooling/lint-fixtures/fail/x.ts"].map((path) => ({ path, text }));
     expect(findViolations(files)).toEqual([]);
   });
 
@@ -33,6 +44,6 @@ describe("check-service-role (SEC-24)", () => {
   it("passes on this repo", () => {
     const root = join(import.meta.dirname, "..", "..");
     const out = execFileSync("node", ["scripts/check-service-role.mjs"], { cwd: root, encoding: "utf8" });
-    expect(out).toMatch(/no service-role key outside/);
+    expect(out).toMatch(/no secret or service-role key outside/);
   });
 });

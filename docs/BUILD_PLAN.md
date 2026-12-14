@@ -184,7 +184,7 @@ Rules for every feature:
 | B03 | Schema 1: businesses, memberships, consents, audit_log + RLS | cross-tenant pgTAP tests pass for all 4 roles |
 | B04 | Schema 2: accounts, sources, transactions, transaction_sources, categories, counterparties, rules + RLS | same as B03, plus Supabase advisors clean |
 | B05 | `packages/domain`: money, dates, tax calculator from `tax.json` | tests at band edges (10/30/50/80/150M) and the PDF's examples (40M saves 70k; 120M pays 640k vs 900k) |
-| B06 | API foundation: Hono, JWT check, user-scoped DB client, errors, request IDs, redacting logger, rate limits, headers, OpenAPI | contract tests; log-redaction test |
+| B06 | API foundation: Hono, JWT check, user-scoped DB client, errors, request IDs, redacting logger, rate limits, headers (OpenAPI deferred to the first F routes, s17) | contract tests; log-redaction test |
 | B07 | Job system: pgmq, pg_cron drain, signed internal endpoint, backoff, dead-letter queue | tests for retry, replay rejection and idempotency |
 | B08 | `packages/ai` client: structured output, `ai_usage` cost log, cache layout, refusal handling, spend cap | unit tests with recorded responses |
 | B09 | MTN MoMo CSV parser + reconciliation | **needs 5 real anonymised statements**; balances reconcile |

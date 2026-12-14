@@ -1,0 +1,9 @@
+{
+  "name": "@kitabo/country-packs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -p ." },
+  "devDependencies": { "@kitabo/domain": "workspace:*" }
+}
