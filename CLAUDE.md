@@ -106,7 +106,7 @@ Never write against an API from memory. Check the installed version (`package.js
 The monorepo arrives in B01. Planned checks (BUILD_PLAN §8), each added by the feature named:
 ```bash
 pnpm lint && pnpm typecheck && pnpm test   # B01 (lint includes the import boundaries, SEC-24)
-pnpm dlx supabase test db                   # B02 (pgTAP RLS tests)
+pnpm db:start && pnpm db:test                # B02 (local Supabase + pgTAP RLS tests)
 pnpm evals                                  # B17 (required when AI code or prompts change)
 docker build …                              # B01 (images built in CI from day one)
 ```
@@ -117,6 +117,7 @@ Cross-cutting ones only. Area gotchas live in `.claude/rules/`.
 - `JSON.parse` rounds integers above 2^53, and `JSON.stringify` throws on `BigInt`, so money crosses JSON as strings (V37).
 - Vercel Cron on Hobby runs once a day, and Hobby forbids commercial use, so never use it for the job queue (V01, V02).
 - Supabase Free pauses after 7 days of low activity (V17).
+- Vercel CLI deploys upload the working folder, so `.vercelignore` is the secret boundary; keep `.env*` in it (V51).
 
 ## How we build features
 **Design session** (Stage A or D docs, "plan with me"). No code. Go step by step with one or two questions per turn, each with a recommended answer and its trade-off. Push back when an answer breaks an invariant. End with a summary to approve, then write the doc and add a line to the context map.

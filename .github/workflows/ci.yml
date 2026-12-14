@@ -62,6 +62,23 @@ jobs:
           for i in $(seq 1 30); do curl -fsS localhost:3000/health && exit 0; sleep 1; done
           docker logs api; exit 1
 
+  # pgTAP against a local, trimmed Supabase stack. No database secret: tests never touch the remote project (B02).
+  db:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: pnpm db:start
+      - run: pnpm db:test
+      - if: always()
+        run: pnpm db:stop --no-backup
+
   gitleaks:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
