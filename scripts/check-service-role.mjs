@@ -7,7 +7,17 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-const NEEDLES = [["SUPABASE", "SERVICE", "ROLE", "KEY"].join("_"), ["service", "role"].join("_")];
+const KEY_NEEDLE = ["SUPABASE", "SERVICE", "ROLE", "KEY"].join("_");
+const NEEDLES = [KEY_NEEDLE, ["service", "role"].join("_")];
+
+/**
+ * Database SQL under supabase/ must name the Postgres role (grants, revokes, test helpers),
+ * so there only the key's name counts (B03; user's choice, session 13).
+ * @param {string} path
+ */
+function needlesFor(path) {
+  return path.startsWith("supabase/") && /\.(sql|psql)$/.test(path) ? [KEY_NEEDLE] : NEEDLES;
+}
 
 /**
  * Paths where the name may appear: privileged code, documentation, the env template.
@@ -31,8 +41,9 @@ export function findViolations(files) {
   const out = [];
   for (const { path, text } of files) {
     if (isAllowed(path)) continue;
+    const needles = needlesFor(path);
     text.split("\n").forEach((line, i) => {
-      if (NEEDLES.some((n) => line.includes(n))) out.push(`${path}:${i + 1}`);
+      if (needles.some((n) => line.includes(n))) out.push(`${path}:${i + 1}`);
     });
   }
   return out;

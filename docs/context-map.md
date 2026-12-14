@@ -28,7 +28,7 @@
 | B01 | ADR-0001, ADR-0002, ADR-0007; BP §2; flo §1; thr TB12; SEC-24, SEC-43, SEC-44, SEC-45, SEC-47 | 2 |
 | B02 | ADR-0007 (region, Q24 first); BP §6 B02 | — |
 | B03 | ADR-0004; dom §1, §2, §15, §16; thr TB5; SEC-13, SEC-18, SEC-20, SEC-25, SEC-27, SEC-29; rules database.md | 1, 13 |
-| B04 | ADR-0004, ADR-0008; dom §3–9, §15, §16; flo §9, §10; thr TB5, TB6; SEC-13, SEC-25, SEC-30; rules database.md | 1, 3, 5, 6, 8, 9 |
+| B04 | ADR-0004, ADR-0008; dom §3–9, §15, §16; flo §9, §10; thr TB5, TB6; SEC-13, SEC-25, SEC-30; rules database.md; `supabase/tests/helpers/tenants.psql` (B03) | 1, 3, 5, 6, 8, 9 |
 | B05 | ADR-0008; dom §1, §4 (worked examples), §12, §16; rules domain.md | 3, 4, 14 |
 | B06 | ADR-0002, ADR-0004, ADR-0008; flo §1; thr TB2; SEC-04, SEC-11, SEC-12, SEC-14, SEC-16, SEC-17, SEC-24, SEC-46; rules api.md | 1, 2, 11, 12 |
 | B07 | ADR-0003, ADR-0013; flo §7, §11; aip §9.3; thr TB9; SEC-36; rules database.md, api.md | 8, 9, 11, 15 |

@@ -4,11 +4,11 @@
 
 ## Now
 - **Gate A: passed 2026-12-14.** ADRs 0001–0014 accepted; no open conflicts ([docs/adr/README.md](docs/adr/README.md)). Application code may start. Gates D1 and D2 not started.
-- **Next feature:** B03 (schema 1 + RLS). B02 done; draft PR #3 is stacked on #1, so retarget it to `main` after #1 merges. B01 done; PR #1 still draft, waiting for the user to review and merge. Vercel projects aren't git-linked yet (CLI deploys only). D1 can run alongside in its own session.
+- **Next feature:** close B03 once its CI `db` job is green (branch `b03-schema-1-rls`, not yet committed: the user asks for the commit, push and PR), then B04. Frankfurt now holds B03's 3 migrations. B02 done; draft PR #3 is stacked on #1, so retarget it to `main` after #1 merges. B01 done; PR #1 still draft, waiting for the user to review and merge. Vercel projects aren't git-linked yet (CLI deploys only). D1 can run alongside in its own session.
 - **Waiting on the user:** accounts before B01 ([BUILD_PLAN §9](docs/BUILD_PLAN.md)); 5 MTN + 5 Airtel statements (Q10) for B09–B11; 20 receipt photos (Q11) for B14.
 
 ## Last session
-**2026-12-14 · session 12 · B02 built.** Repo linked to `bqmskqgomarrtlgrxjmi`, with no migrations on either side. Trimmed local stack (db, auth, rest, kong) uses ~254 MiB. `pnpm db:test` → 2 files, 6 tests, PASS. The SEC-25 guard fails with a no-RLS table present and passes once it is dropped. Q26 answered (V53): PostgREST sends `bigint` as a JSON number, so money must be cast `::text`. CI `db` job green on PR #3 (the first attempt hit a port-54322 clash; the rerun passed). Gotcha: `link` pins remote PostgREST v17.1, which has no public image; `.temp/rest-version` moved aside. **Next:** B03.
+**2026-12-14 · session 13 · B03 planned and built.** 5 tables with RLS, plus `private.is_member()` and `private.audit_write()`, owned by NOLOGIN BYPASSRLS `kitabo_definer`; definer functions stay out of `public` (V55, V57). `pnpm db:test` → 8 files, 223 tests, PASS. Breaks: `is_member()`→true fails 68; dropping the audit trigger fails 2; guard scratch table fails 2; each restored → PASS. Pushed to Frankfurt (3 migrations, local = remote); security advisors `[]` after revoking EXECUTE on the platform's `rls_auto_enable()` (V58). SEC-24 script now allows the `service_role` role name in supabase SQL (user's choice). **Not verified:** CI `db` job. **Next:** commit/PR on the user's word, then close B03 and start B04.
 
 ## Feature registry
 
@@ -40,7 +40,7 @@
 |---|---|---|---|---|
 | B01 | Monorepo skeleton, env validation, /health, CI | done | [B01-monorepo-skeleton.md](plans/B01-monorepo-skeleton.md) | steps 1–9 local green (s8); PR #1 CI green, run 49240461894 (s9); api preview `/health` 200 `region: fra1` (kitabo-15yfz39bq), web preview 200 (kitabo-n6dgr4l6x); CI run 49244974088 green on `7b22677` (s10) |
 | B02 | Local Supabase + pgTAP harness | done | [B02-local-supabase-pgtap.md](plans/B02-local-supabase-pgtap.md) | Q24 measured, V52; Supabase `bqmskqgomarrtlgrxjmi` region `eu-central-1` (MCP, s11); `pnpm db:test` PASS 2 files / 6 tests, guard break → FAIL → PASS, Q26 → V53 (s12); PR #3 CI `db` PASS 2 files / 6 tests ([job](https://github.com/AaronFrancis05/Kitabo/actions/runs/49259230040/job/151549711137)) |
-| B03 | Schema 1 (businesses, memberships, consents, audit_log) + RLS | todo | — | — |
+| B03 | Schema 1 (businesses, memberships, consents, audit_log) + RLS | in-progress | [B03-schema-1-rls.md](plans/B03-schema-1-rls.md) | `pnpm db:test` PASS 8 files / 223 tests; breaks FAIL→PASS; remote push + security advisors `[]` (s13); CI `db` job pending |
 | B04 | Schema 2 (accounts, sources, transactions, …) + RLS | todo | — | — |
 | B05 | packages/domain: money, dates, tax calculator | todo | — | — |
 | B06 | API foundation (Hono, JWT, scoped DB, logging, limits) | todo | — | — |
