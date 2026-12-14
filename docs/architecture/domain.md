@@ -86,7 +86,7 @@ Rules:
 ## 6. Sources and provenance
 - `sources(id, business_id, kind, storage_path, sha256, mime, bytes, status, received_via, inbound_message_id, retention_delete_after, parsed_at, error)`
   - `kind`: `momo_statement | airtel_statement | bank_statement | receipt_image | voice_note | text_message | sms_forward | manual_web`.
-  - `status`: `received → stored → extracting → extracted | failed | needs_password`. Encrypted PDF statements go to `needs_password`, and the bot asks for the password once. The password is **never stored**: it is used in memory, then discarded.
+  - `status`: the state machine in [flows.md](flows.md) §10 (`received`, `stored`, `duplicate`, `needs_password`, `extracting`, `extracted`, `failed`, `purged`). Encrypted PDF statements go to `needs_password`, and the bot asks for the password once. The password is **never stored**: it is used in memory, then discarded.
 - `transaction_sources(transaction_id, source_id, locator jsonb)`. `locator` is one of:
   - `{page, line}` for a statement;
   - `{bbox:[x,y,w,h], page}` for an image, normalised 0–1;
@@ -286,7 +286,7 @@ erDiagram
     uuid transfer_group_id
     uuid category_id FK
     uuid counterparty_id FK
-    numeric confidence
+    smallint confidence_bp "0–10000"
     jsonb confidence_signals
     text status "needs_review|confirmed|rejected|merged"
     uuid merged_into_id
