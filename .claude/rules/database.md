@@ -10,11 +10,15 @@ Specs: domain.md §15 (ERD) and §16 (invariants become constraints), and threat
 ## Every table
 - It has `business_id`, RLS enabled, and policies through `is_member(business_id, roles[])` (SEC-13).
 - It has pgTAP tests for owner, staff, accountant and sacco_viewer × read, insert, update and delete × own and other tenant. A CI check fails if any `public` table lacks RLS, and Supabase advisors must be clean (SEC-25).
+- Reuse `tests.seed_two_tenants()` and `tests.matrix()` from `tests/helpers/tenants.psql` for that matrix.
+- Advisors run only on the hosted project (V56): run MCP `get_advisors` after every `db push`.
 - Money is `amount_minor bigint` with a `currency char(3)`, never `numeric` or float (ADR-0008). Timestamps are `timestamptz` in UTC.
 - The domain invariants in domain.md §16 become CHECKs, unique or partial indexes, or deferred constraint triggers. Read the generated SQL to confirm they are there.
 
 ## Functions and grants
 - SECURITY DEFINER functions set `search_path = ''`, use fully qualified names, are owned by a non-login role, and get `EXECUTE` only where needed (SEC-29, V26).
+- They live in the unexposed `private` schema, owned by `kitabo_definer` (nologin, bypassrls). Set `EXECUTE` grants **before** `alter … owner`; `RETURNING` needs `SELECT` on the returned columns (V55, V57).
+- They read the user with `private.jwt_sub()`/`private.jwt_role()`, never `auth.*`: `kitabo_definer` has no USAGE on `auth`.
 - Revoke the default `EXECUTE` on functions from `anon`, `authenticated` and `public` (V27).
 - `audit_log`: `REVOKE UPDATE, DELETE` from every role. Inserts go only through a SECURITY DEFINER function (SEC-27).
 

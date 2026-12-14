@@ -1,0 +1,153 @@
+-- Two-tenant fixture and the role × operation × tenant matrix runner (B03).
+-- Load after auth.psql, inside a test's transaction:
+--   \ir ../helpers/auth.psql
+--   \ir ../helpers/tenants.psql
+--   select tests.seed_two_tenants();
+-- Everything is rolled back with the test.
+
+-- Business A: one user per role. Business B: an owner and a staff member. Plus an outsider.
+create or replace function tests.seed_two_tenants()
+returns void
+language plpgsql
+as $$
+declare
+  v_name text;
+  v_id   uuid;
+  v_n    int := 0;
+begin
+  create temp table if not exists _t (name text primary key, id uuid not null) on commit drop;
+  grant select on _t to anon, authenticated, service_role;
+
+  foreach v_name in array array['a_owner', 'a_staff', 'a_accountant', 'a_viewer', 'b_owner', 'b_staff', 'outsider'] loop
+    v_n := v_n + 1;
+    v_id := tests.create_user(v_name || '@example.test');
+    insert into public.profiles (id, phone_hash, phone_masked)
+    values (v_id, 'hash-' || v_name, '2567XXXXX' || lpad(v_n::text, 3, '0'));
+    insert into _t values (v_name, v_id);
+  end loop;
+
+  insert into public.businesses (name) values ('Shop A') returning id into v_id;
+  insert into _t values ('biz_a', v_id);
+  insert into public.businesses (name) values ('Shop B') returning id into v_id;
+  insert into _t values ('biz_b', v_id);
+
+  insert into public.memberships (business_id, profile_id, role) values
+    (tests.id('biz_a'), tests.id('a_owner'),      'owner'),
+    (tests.id('biz_a'), tests.id('a_staff'),      'staff'),
+    (tests.id('biz_a'), tests.id('a_accountant'), 'accountant'),
+    (tests.id('biz_a'), tests.id('a_viewer'),     'sacco_viewer'),
+    (tests.id('biz_b'), tests.id('b_owner'),      'owner'),
+    (tests.id('biz_b'), tests.id('b_staff'),      'staff');
+
+  insert into public.consents (business_id, profile_id, kind, version)
+  select m.business_id, m.profile_id, 'terms', 'v1' from public.memberships m;
+
+  -- As the table owner (postgres): seeding only. Real inserts go through private.audit_write().
+  insert into public.audit_log (business_id, actor_kind, action, entity)
+  values (tests.id('biz_a'), 'system', 'business.created', 'business'),
+         (tests.id('biz_b'), 'system', 'business.created', 'business');
+end;
+$$;
+
+-- The id of a seeded user or business, by name.
+create or replace function tests.id(p_name text)
+returns uuid
+language plpgsql
+stable
+as $$
+declare
+  v_id uuid;
+begin
+  execute 'select id from pg_temp._t where name = $1' into v_id using p_name;
+  if v_id is null then
+    raise exception 'tests.id: unknown fixture name %', p_name;
+  end if;
+  return v_id;
+end;
+$$;
+
+-- Acts as the service role (a system path): role service_role with a service_role JWT claim.
+create or replace function tests.authenticate_service()
+returns void
+language plpgsql
+as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object('role', 'service_role')::text, true);
+  set local role service_role;
+end;
+$$;
+
+-- Runs p_sql as p_actor ('anon', 'service', or a fixture user name) and ALWAYS rolls it back.
+-- Returns 'allowed' if it touched or returned at least one row, 'denied' if it touched none
+-- or failed with insufficient_privilege (42501: no grant, or an RLS check). Any other error
+-- propagates, so a broken constraint shows up as a test failure, not as "denied".
+-- Placeholders: {biz} the tenant's business id, {me} the actor's id, {out} the outsider's id,
+-- {staff} the tenant's staff member's id.
+create or replace function tests.attempt_as(p_actor text, p_tenant text, p_sql text)
+returns text
+language plpgsql
+as $$
+declare
+  v_sql    text := p_sql;
+  v_n      bigint;
+  v_result text;
+  v_detail text;
+begin
+  v_sql := replace(v_sql, '{biz}',   quote_literal(tests.id('biz_' || lower(p_tenant))));
+  v_sql := replace(v_sql, '{staff}', quote_literal(tests.id(lower(p_tenant) || '_staff')));
+  v_sql := replace(v_sql, '{out}',   quote_literal(tests.id('outsider')));
+  if p_actor not in ('anon', 'service') then
+    v_sql := replace(v_sql, '{me}', quote_literal(tests.id(p_actor)));
+  end if;
+
+  if p_actor = 'anon' then
+    perform tests.clear_authentication();
+  elsif p_actor = 'service' then
+    perform tests.authenticate_service();
+  else
+    perform tests.authenticate_as(tests.id(p_actor));
+  end if;
+
+  begin
+    execute v_sql;
+    get diagnostics v_n = row_count;
+    raise exception 'tests.attempt_as rollback' using errcode = 'TA001', detail = v_n::text;
+  exception
+    when sqlstate 'TA001' then
+      get stacked diagnostics v_detail = pg_exception_detail;
+      v_result := case when v_detail::bigint > 0 then 'allowed' else 'denied' end;
+    when insufficient_privilege then
+      v_result := 'denied';
+  end;
+
+  reset role;
+  perform set_config('request.jwt.claims', '', true);
+  return v_result;
+end;
+$$;
+
+-- One pgTAP assertion per role of business A (owner, staff, accountant, sacco_viewer).
+-- p_expect is 4 letters in that order: Y = allowed, N = denied.
+create or replace function tests.matrix(p_table text, p_op text, p_tenant text, p_expect text, p_sql text)
+returns setof text
+language plpgsql
+as $$
+declare
+  v_actors text[] := array['a_owner', 'a_staff', 'a_accountant', 'a_viewer'];
+  i int;
+begin
+  if char_length(p_expect) <> 4 then
+    raise exception 'tests.matrix: p_expect must have 4 letters, got %', p_expect;
+  end if;
+  for i in 1..4 loop
+    return next is(
+      tests.attempt_as(v_actors[i], p_tenant, p_sql),
+      case substr(p_expect, i, 1) when 'Y' then 'allowed' else 'denied' end,
+      format('%s %s on tenant %s as %s', p_table, p_op, p_tenant, v_actors[i])
+    );
+  end loop;
+end;
+$$;
+
+grant execute on all functions in schema tests to anon, authenticated, service_role;
+grant usage on schema tests to service_role;
