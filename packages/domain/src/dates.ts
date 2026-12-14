@@ -81,3 +81,50 @@ export function fiscalYear(date: BusinessDate, startMonthDay: string): FiscalYea
   const label = startMonthDay === "01-01" ? `${startYear}` : `${startYear}/${pad((startYear + 1) % 100, 2)}`;
   return { label, start, end, days: daysInclusive(start, end) };
 }
+
+const timeFormatters = new Map<string, Intl.DateTimeFormat>();
+function timeFormatterFor(timeZone: string): Intl.DateTimeFormat {
+  let f = timeFormatters.get(timeZone);
+  if (!f) {
+    f = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    });
+    timeFormatters.set(timeZone, f);
+  }
+  return f;
+}
+
+/** How far `timeZone`'s wall clock is ahead of UTC at `ms` (whole seconds). */
+function zoneOffsetMs(ms: number, timeZone: string): number {
+  const parts = timeFormatterFor(timeZone).formatToParts(new Date(ms));
+  const get = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((p) => p.type === type)?.value ?? NaN);
+  const wall = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second"));
+  return wall - (ms - (((ms % 1000) + 1000) % 1000));
+}
+
+/** Upper bound of the jitter added after midnight, so deferred jobs don't all wake at once (ADR-0013 §3). */
+export const MIDNIGHT_JITTER_MS = 30 * 60 * 1000;
+
+/**
+ * The first local midnight in `timeZone` strictly after `now`, plus a jitter of
+ * floor(rand × 30 min). Spend-capped jobs wait until then (ADR-0013 §3, ADR-0003 §8).
+ * Pure: the clock (`now`) and the random number (`rand`, in [0, 1)) are passed in (invariant 4).
+ */
+export function nextLocalMidnightWithJitter(now: Date, timeZone: string, rand: number): Date {
+  const nowMs = now.getTime();
+  if (Number.isNaN(nowMs)) throw new RangeError("Invalid instant");
+  if (!(rand >= 0 && rand < 1)) throw new RangeError("rand must be in [0, 1)");
+  const tomorrow = addDays(businessDate(now, timeZone), 1);
+  const wallMidnight = toUtcMs(tomorrow);
+  // Correct the guess once more at the found instant, for zones whose offset changes that day.
+  let midnight = wallMidnight - zoneOffsetMs(wallMidnight, timeZone);
+  midnight = wallMidnight - zoneOffsetMs(midnight, timeZone);
+  return new Date(midnight + Math.floor(rand * MIDNIGHT_JITTER_MS));
+}

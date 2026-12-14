@@ -12,7 +12,7 @@ import tseslint from "typescript-eslint";
  * @typedef {{ paths?: PathRule[], patterns?: PatternRule[] }} Part
  */
 
-/** @type {{ [K in "noApps" | "noSystem" | "noPlatform" | "web" | "apiNoWeb" | "noInternal" | "noNode" | "countryPack"]: Part }} */
+/** @type {{ [K in "noApps" | "noSystem" | "entrySystemFacade" | "noPlatform" | "web" | "apiNoWeb" | "noInternal" | "noNode" | "countryPack"]: Part }} */
 const R = {
   // Nothing imports an app (ADR-0001).
   noApps: {
@@ -25,6 +25,16 @@ const R = {
   // Only apps/api/src/system/** may reach privileged code (invariant 2, SEC-24).
   noSystem: {
     patterns: [{ group: ["**/system", "**/system/**"], message: "Only apps/api/src/system/** may import system code (SEC-24)." }],
+  },
+  // The entries compose the app, so they may import the system facade and nothing else under
+  // system/ (B07 D17). The facade reads the secrets itself; no key name leaves system/**.
+  entrySystemFacade: {
+    patterns: [
+      {
+        regex: "^(?!\\.\\./system/index\\.ts$).*(^|/)system(/|$)",
+        message: "src/entry/** may import only ../system/index.ts (B07 D17, SEC-24).",
+      },
+    ],
   },
   // App code stays platform-free; only src/entry/** knows Vercel or Node (ADR-0002).
   noPlatform: {
@@ -159,7 +169,7 @@ export default defineConfig(
     },
   },
   { files: ["apps/api/**/" + TS.slice(3)], rules: imports(R.noApps, R.noSystem, R.noPlatform, R.apiNoWeb) },
-  { files: ["apps/api/src/entry/**/" + TS.slice(3)], rules: imports(R.noApps, R.noSystem, R.apiNoWeb) },
+  { files: ["apps/api/src/entry/**/" + TS.slice(3)], rules: imports(R.noApps, R.entrySystemFacade, R.apiNoWeb) },
   { files: ["apps/api/src/system/**/" + TS.slice(3)], rules: { ...imports(R.noApps, R.noPlatform, R.apiNoWeb), "no-restricted-syntax": "off" } },
   // Tests of system code may import it; they are never deployed. They still may not name the key.
   { files: ["apps/api/test/system/**/" + TS.slice(3)], rules: imports(R.noApps, R.noPlatform, R.apiNoWeb) },

@@ -4,3 +4,5 @@
 # fake share token the log test expects to be dropped.
 e0e303782b4f2b3e3f2db049763f4af7953b9a64:apps/api/test/env.test.ts:generic-api-key:35
 e0e303782b4f2b3e3f2db049763f4af7953b9a64:apps/api/test/log.test.ts:generic-api-key:39
+# A made-up drain HMAC test vector secret in commit 0a9ee0f (B07), replaced by a low-entropy placeholder in the next commit.
+0a9ee0f2df86465138e2fa9a9c65340fae014f92:apps/api/test/system/drain-vector.ts:generic-api-key:7
