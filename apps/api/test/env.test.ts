@@ -32,7 +32,7 @@ describe("loadEnv", () => {
   it.each([
     ["SUPABASE_URL", "http://127.0.0.1:54321/"],
     ["SUPABASE_URL", "ftp://example.test"],
-    ["SUPABASE_PUBLISHABLE_KEY", "eyJhbGciOiJIUzI1NiJ9.legacy.anon"],
+    ["SUPABASE_PUBLISHABLE_KEY", "eyJ" + "legacy-format.not-a-key"],
     ["SUPABASE_PUBLISHABLE_KEY", `${SECRET_PREFIX}wrong_kind`],
     ["WEB_ORIGIN", "https://app.kitabo.test/path"],
     ["RATE_LIMIT_KEY_SECRET", "too-short"],

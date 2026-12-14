@@ -162,7 +162,9 @@ Evidence (session 18, all local):
 
 - Vercel preview (s18, after the user set the env and approved the deploy): first deploy failed type-check (`Response.status`, fixed with a structural read in access-log); second built but crashed on load (V64: workspace `.ts` not shipped). User chose esbuild bundling: `esbuild` 0.28.2 devDep, `apps/api/scripts/bundle-vercel.mjs`, `bundle/vercel.d.ts` (committed; `.js` ignored), `vercel.json` `buildCommand`. Deploy `kitabo-b1oco3hax` (dpl_FZhYthfKvBydQ8Pm9GPUtpbtrdwF): `/health` 200 `region: fra1` with CSP, HSTS, X-Request-Id; `/v1/businesses/<uuid>/transactions/<uuid>` no token → 401 `{code, message, request_id}`. Afterwards lint 0, typecheck 0, `pnpm test` 24 / 312.
 
-Not done here: migration not pushed to Frankfurt (needs the user's yes); no signed-in request against the preview (Frankfurt lacks the rate-limit migration); production lacks `KITABO_ENV` (it would boot as misconfigured); nothing committed.
+- Shipped (s18, user asked): commit `e0e3037`, branches b05 + b06 pushed, draft PR #7 (base `b05-domain-money-dates-tax`); CI check, db, docker pass; gitleaks flagged 2 fake test values (fixed + `.gitleaksignore`). `db push --remote` applied `20261214170001_b06_rate_limits` to Frankfurt; `migration list --remote` local = remote; advisors: security INFO `rls_enabled_no_policy` on `private.rate_limits` (intended, ADR-0015), performance INFO `unused_index` only.
+
+Not done here: no signed-in request against the preview (Frankfurt lacks the rate-limit migration); production lacks `KITABO_ENV` (it would boot as misconfigured); nothing committed.
 
 ## What we learned
 

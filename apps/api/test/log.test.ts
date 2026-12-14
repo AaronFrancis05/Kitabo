@@ -9,7 +9,9 @@ const JWT = [
   "c2lnbmF0dXJlLXBsYWNlaG9sZGVy",
 ].join(".");
 const PLANTED = ["+256772123456", "0772123456", "256772123456", "+256 772 123 456", "0772-123-456"];
-const SHARE_PATH = "/share/7Hq2xLr9KpZ0vWm3";
+// Low-entropy placeholder: gitleaks flags random-looking literals next to "token".
+const SHARE_ID = "share-id-placeholder";
+const SHARE_PATH = `/share/${SHARE_ID}`;
 const MESSAGE_BODY = "Nasasula 50,000 ku Mukasa";
 // Split so the SEC-24 guards stay quiet; the logger must still catch the joined value.
 const SECRET_PREFIX = ["sb", "secret", ""].join("_");
@@ -36,14 +38,14 @@ describe("logger redaction (SEC-14)", () => {
       headers: { Authorization: `Bearer ${JWT}`, cookie: "sb=1", "x-ok": "fine" },
       body: MESSAGE_BODY,
       text: MESSAGE_BODY,
-      share_token: "7Hq2xLr9KpZ0vWm3",
+      share_token: SHARE_ID,
       share_path: SHARE_PATH,
       password: "hunter2",
       amount_minor: 9007199254740993n,
     });
     expect(lines).toHaveLength(1);
     const line = lines[0]!;
-    for (const secret of [...PLANTED, JWT, "Bearer ey", "hunter2", MESSAGE_BODY, SHARE_PATH, "7Hq2xLr9KpZ0vWm3", SECRET_PREFIX, "sb_publishable_", "sb=1"]) {
+    for (const secret of [...PLANTED, JWT, "Bearer ey", "hunter2", MESSAGE_BODY, SHARE_PATH, SHARE_ID, SECRET_PREFIX, "sb_publishable_", "sb=1"]) {
       expect(line).not.toContain(secret);
     }
     expect(line).toContain("2567XXXXX456");
@@ -75,7 +77,7 @@ describe("logger redaction (SEC-14)", () => {
     await app.request(SHARE_PATH);
     await app.request("/messages", { method: "POST", body: MESSAGE_BODY, headers: { Authorization: `Bearer ${JWT}` } });
     const all = mem.lines.join("\n");
-    for (const secret of [SHARE_PATH, "7Hq2xLr9KpZ0vWm3", MESSAGE_BODY, "0772123456", JWT]) expect(all).not.toContain(secret);
+    for (const secret of [SHARE_PATH, SHARE_ID, MESSAGE_BODY, "0772123456", JWT]) expect(all).not.toContain(secret);
     const events = mem.parsed();
     expect(events.find((e) => e.event === "http_request" && e.method === "GET")).toMatchObject({ route: "/share/:token", status: 200 });
     expect(events.find((e) => e.event === "unhandled_error")).toMatchObject({ error_class: "Error" });
