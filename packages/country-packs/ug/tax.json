@@ -1,0 +1,26 @@
+[
+  {
+    "regime": "presumptive",
+    "effective_from": "2026-07-01",
+    "source": "Source PDF figures (docs/facts.md Q1); not yet checked against URA",
+    "checked": "2026-12-14",
+    "verified": false,
+    "currency": "UGX",
+    "fiscal_year_start": "07-01",
+    "ceiling_minor": 150000000,
+    "with_records": [
+      { "over": 0, "upto": 10000000, "base": 0, "rate_bp": 0 },
+      { "over": 10000000, "upto": 30000000, "base": 0, "rate_bp": 40 },
+      { "over": 30000000, "upto": 50000000, "base": 80000, "rate_bp": 50 },
+      { "over": 50000000, "upto": 80000000, "base": 180000, "rate_bp": 60 },
+      { "over": 80000000, "upto": 150000000, "base": 360000, "rate_bp": 70 }
+    ],
+    "without_records": [
+      { "over": 0, "upto": 10000000, "amount": 0 },
+      { "over": 10000000, "upto": 30000000, "amount": 80000 },
+      { "over": 30000000, "upto": 50000000, "amount": 200000 },
+      { "over": 50000000, "upto": 80000000, "amount": 400000 },
+      { "over": 80000000, "upto": 150000000, "amount": 900000 }
+    ]
+  }
+]

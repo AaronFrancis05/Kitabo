@@ -68,9 +68,9 @@
 ## Open questions / assumptions pending verification
 | # | Question | Blocks | How to resolve |
 |---|---|---|---|
-| Q1 | Presumptive tax bands and amounts (nil up to 10M; 0.4/0.5/0.6/0.7% bands; fixed 80k/200k/400k/900k without records). These figures come from the source PDF, not yet from URA. Are they current for FY 2026/27? | B05 | Check against the URA presumptive tax page / Income Tax Act. Record the URL and the date the rule takes effect in `ug/tax.json` |
-| Q2 | Band boundaries: assumed lower-exclusive and upper-inclusive (URA wording "exceeds X but not Y") | B05 | Same source as Q1 |
-| Q3 | Rounding rule for the tax estimate (assumed round-half-up to whole UGX) | B05 | URA guidance or an accountant |
+| Q1 | Presumptive tax bands and amounts (nil up to 10M; 0.4/0.5/0.6/0.7% bands; fixed 80k/200k/400k/900k without records). These figures come from the source PDF, not yet from URA. Are they current for FY 2026/27? | B05 | Check against the URA presumptive tax page / Income Tax Act. Record the URL and the date the rule takes effect in `ug/tax.json`  **s16 (2026-12-14):** one web-fetch run, 6 pages, not found. Leads not yet opened: Income Tax Act Cap. 338 https://ulii.org/en/akn/ug/act/1997/11/eng@2024-12-23 ; Income Tax (Amendment) Act 2026 (Act 21 of 2026, 28 Aug 2026) https://ulii.org/en/akn/ug/act/2026/21/eng@2026-08-28 , which may change FY 2026/27 bands; URA laws page https://ura.go.ug/download-category/laws-and-acts/ . `ug/tax.json` stays `verified: false` |
+| Q2 | Band boundaries: assumed lower-exclusive and upper-inclusive (URA wording "exceeds X but not Y") | B05 | Same source as Q1  **s16 (2026-12-14):** not found in the same run; same leads as Q1 |
+| Q3 | Rounding rule for the tax estimate (assumed round-half-up to whole UGX) | B05 | URA guidance or an accountant  **s16 (2026-12-14):** not found in the same run; same leads as Q1 |
 | Q4 | Sunbird AI speech-to-text: does it accept OGG/Opus (WhatsApp voice notes)? Luganda quality, pricing, rate limits, and does it return word timestamps (for voice locators)? | B22 | Sunbird API docs + a test call |
 | Q5 | ~~Exact payload and signature scheme of the Supabase Send SMS hook~~ **Answered (session 4):** payload `user` + `sms` (OTP), Standard Webhooks signature. See Verified facts. B23 still runs a local test | B23 | Done; local test in B23 |
 | Q6 | WhatsApp Cloud API: per-message rates for Uganda (utility, authentication), media URL lifetime (believed to be about 5 minutes), template approval time | B18, B24, cost model | Meta pricing page + docs |
@@ -82,7 +82,7 @@
 | Q12 | Payment rail for subscriptions: MTN MoMo Collections direct, or an aggregator. Manual mark-paid during the pilot | B27 | ADR at B27 time |
 | Q13 | Dribbble "Kept" reference (fetch failed) | D1 | Headless Chrome capture or a screenshot from the user |
 | Q14 | Expected monthly volume per shop (statements, photos, voice notes), to size the AI cost budget | A5 cost model | Pilot data. The A5 estimate assumes 1 statement plus 60 photos plus 20 voice notes plus 30 texts a month |
-| Q15 | Does presumptive tax apply pro-rata to a business that started mid-year? | B05 | URA guidance or an accountant |
+| Q15 | Does presumptive tax apply pro-rata to a business that started mid-year? | B05 | URA guidance or an accountant  **s16 (2026-12-14):** not found in the same run; same leads as Q1 |
 | Q16 | Default retention period N for raw statements (proposed 30 days) | B04, L4 | User decision before the pilot |
 | Q17 | Max function duration for `/internal/jobs/drain` on the current Vercel plan (sets the drain batch size). (Partly answered: `getDeadline()` gives the drain its real deadline at run time, so the loop can stop in time whatever the limit. The per-plan maximum is still unchecked) | B07 | Vercel limits page for the plan in use |
 | Q18 | Trial length, price in UGX, grace period and reminder schedule | B27 | User decision |

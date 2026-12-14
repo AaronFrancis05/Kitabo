@@ -4,11 +4,11 @@
 
 ## Now
 - **Gate A: passed 2026-12-14.** ADRs 0001–0014 accepted; no open conflicts ([docs/adr/README.md](docs/adr/README.md)). Application code may start. Gates D1 and D2 not started.
-- **Next feature:** B05 (packages/domain: money, dates, tax calculator). B04 done; draft PR #5 is stacked on #4. Frankfurt holds B03's 3 + B04's 4 migrations. B03 done; draft PR #4 is stacked on #3, so retarget it after #1 and #3 merge. B02 done; draft PR #3 is stacked on #1, so retarget it to `main` after #1 merges. B01 done; PR #1 still draft, waiting for the user to review and merge. Vercel projects aren't git-linked yet (CLI deploys only). D1 can run alongside in its own session.
+- **Next feature:** B06 (API foundation). B05 done locally (s16), committed on branch `b05-domain-money-dates-tax`, not pushed; push + draft PR (stacked on #5) when the user asks. Tax figures still unverified (Q1/Q2/Q3/Q15 open; an unopened Income Tax (Amendment) Act 2026 may change them). B04 done; draft PR #5 is stacked on #4. Frankfurt holds B03's 3 + B04's 4 migrations. B03 done; draft PR #4 is stacked on #3, so retarget it after #1 and #3 merge. B02 done; draft PR #3 is stacked on #1, so retarget it to `main` after #1 merges. B01 done; PR #1 still draft, waiting for the user to review and merge. Vercel projects aren't git-linked yet (CLI deploys only). D1 can run alongside in its own session.
 - **Waiting on the user:** accounts before B01 ([BUILD_PLAN §9](docs/BUILD_PLAN.md)); 5 MTN + 5 Airtel statements (Q10) for B09–B11; 20 receipt photos (Q11) for B14.
 
 ## Last session
-**2026-12-14 · session 14 · B03 closed; B04 planned and built.** B03 close-out `2fc2c22` (CI green). B04: 4 migrations, 7 tables + private `sources` bucket, composite tenant FKs, status-edge and deferred ledger triggers (proof rows, transfer pairs), a definer audit trigger. `pnpm db:test` → 18 files, 592 tests, PASS. Breaks: proof trigger → 025 #29; `is_member()`→true → 91 B04 fails; account FK → 025 #36; each restored → PASS. Pushed to Frankfurt (local = remote, 7); security advisors `[]`; FK indexes added after the advisor flagged 3 (user OK). Committed `9ccc257`, draft PR #5; CI all green (`db` 592 PASS). database.md +3 lines. **Next:** B05.
+**2026-12-14 · session 16 · B05 built.** `@kitabo/domain` (money, parse-amount, dates, ledger, tax, display) + new `@kitabo/country-packs` (`currencies.json`, `ug/tax.json` `verified: false`); lint bans float APIs, country-packs → domain types only. `pnpm lint`/`typecheck` exit 0; `pnpm test` 15 files, 238 passed. Breaks: continuity → exit 1; half_up truncation → 13 fail; `Math.round` → lint error; each restored. URA run: nothing found, leads in facts.md. Committed locally, not pushed. **Next:** B06.
 
 ## Feature registry
 
@@ -42,7 +42,7 @@
 | B02 | Local Supabase + pgTAP harness | done | [B02-local-supabase-pgtap.md](plans/B02-local-supabase-pgtap.md) | Q24 measured, V52; Supabase `bqmskqgomarrtlgrxjmi` region `eu-central-1` (MCP, s11); `pnpm db:test` PASS 2 files / 6 tests, guard break → FAIL → PASS, Q26 → V53 (s12); PR #3 CI `db` PASS 2 files / 6 tests ([job](https://github.com/AaronFrancis05/Kitabo/actions/runs/49259230040/job/151549711137)) |
 | B03 | Schema 1 (businesses, memberships, consents, audit_log) + RLS | done | [B03-schema-1-rls.md](plans/B03-schema-1-rls.md) | `pnpm db:test` PASS 8 files / 223 tests; breaks FAIL→PASS; remote push + security advisors `[]` (s13); PR #4 CI `db` PASS 223 ([job](https://github.com/AaronFrancis05/Kitabo/actions/runs/49265472355/job/151569967983)) |
 | B04 | Schema 2 (accounts, sources, transactions, …) + RLS | done | [B04-schema-2-rls.md](plans/B04-schema-2-rls.md) | `pnpm db:test` PASS 18 files / 592 tests; 3 breaks FAIL→PASS; Frankfurt push (7 migrations) + security advisors `[]` (s14); PR #5 CI `db` PASS 592 ([job](https://github.com/AaronFrancis05/Kitabo/actions/runs/49280081557/job/151620329327)) |
-| B05 | packages/domain: money, dates, tax calculator | todo | — | — |
+| B05 | packages/domain: money, dates, tax calculator | done | [B05-domain-money-dates-tax.md](plans/B05-domain-money-dates-tax.md) | `pnpm test` 15 files / 238 passed, lint + typecheck exit 0; 3 breaks FAIL→PASS (s16); tax figures unverified (Q1–Q3, Q15); not pushed |
 | B06 | API foundation (Hono, JWT, scoped DB, logging, limits) | todo | — | — |
 | B07 | Job system (pgmq, pg_cron drain, DLQ) | todo | — | — |
 | B08 | packages/ai client (structured output, cost log, caching) | todo | — | — |

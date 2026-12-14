@@ -7,12 +7,12 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import tseslint from "typescript-eslint";
 
 /**
- * @typedef {{ name: string, message: string }} PathRule
- * @typedef {{ group: string[], message: string } | { regex: string, message: string }} PatternRule
+ * @typedef {{ name: string, message: string, allowTypeImports?: boolean }} PathRule
+ * @typedef {{ group: string[], message: string, allowTypeImports?: boolean } | { regex: string, message: string }} PatternRule
  * @typedef {{ paths?: PathRule[], patterns?: PatternRule[] }} Part
  */
 
-/** @type {{ [K in "noApps" | "noSystem" | "noPlatform" | "web" | "apiNoWeb" | "noInternal" | "noNode"]: Part }} */
+/** @type {{ [K in "noApps" | "noSystem" | "noPlatform" | "web" | "apiNoWeb" | "noInternal" | "noNode" | "countryPack"]: Part }} */
 const R = {
   // Nothing imports an app (ADR-0001).
   noApps: {
@@ -53,11 +53,33 @@ const R = {
   noInternal: {
     patterns: [{ group: ["@kitabo/*", "**/packages/**"], message: "This package imports nothing internal (ADR-0001)." }],
   },
-  // domain does no I/O (invariant 4).
+  // domain and country-packs do no I/O (invariant 4).
   noNode: {
-    paths: builtinModules.filter((m) => !m.startsWith("_")).map((name) => ({ name, message: "packages/domain does no I/O (invariant 4)." })),
-    patterns: [{ group: ["node:*"], message: "packages/domain does no I/O (invariant 4)." }],
+    paths: builtinModules.filter((m) => !m.startsWith("_")).map((name) => ({ name, message: "packages/domain and country-packs do no I/O (invariant 4)." })),
+    patterns: [{ group: ["node:*"], message: "packages/domain and country-packs do no I/O (invariant 4)." }],
   },
+  // country-packs may import domain types only, and nothing else internal (ADR-0001).
+  countryPack: {
+    paths: [{ name: "@kitabo/domain", allowTypeImports: true, message: "country-packs may import only types from @kitabo/domain (ADR-0001)." }],
+    patterns: [
+      { group: ["@kitabo/domain/*"], allowTypeImports: true, message: "country-packs may import only types from @kitabo/domain (ADR-0001)." },
+      { regex: "^@kitabo/(?!domain(/|$))", message: "country-packs imports nothing internal except domain types (ADR-0001)." },
+      { group: ["**/packages/**"], message: "country-packs imports nothing internal except domain types (ADR-0001)." },
+    ],
+  },
+};
+
+// Money is bigint minor units: floats and float rounding are banned (invariant 3, ADR-0008 §7).
+const FLOAT = "Money is bigint minor units: use divRound/mulBp or parseAmountText (invariant 3, ADR-0008).";
+/** @type {import("eslint").Linter.RulesRecord} */
+const noFloatMoney = {
+  "no-restricted-properties": [
+    "error",
+    { object: "Number", property: "parseFloat", message: FLOAT },
+    { object: "globalThis", property: "parseFloat", message: FLOAT },
+    { object: "Math", property: "round", message: FLOAT },
+    { property: "toFixed", message: FLOAT },
+  ],
 };
 
 /**
@@ -103,6 +125,7 @@ export default defineConfig(
         "error",
         { name: "process", message: "packages/domain reads no env (invariant 4)." },
         { name: "fetch", message: "packages/domain does no I/O (invariant 4)." },
+        { name: "parseFloat", message: FLOAT },
       ],
       "no-restricted-syntax": [
         "error",
@@ -110,6 +133,15 @@ export default defineConfig(
         { selector: "CallExpression[callee.object.name='Date'][callee.property.name='now']", message: "Pass the time in; packages/domain reads no clock (invariant 4)." },
         { selector: "MemberExpression[object.name='globalThis'][property.name='process']", message: "packages/domain reads no env (invariant 4)." },
       ],
+      ...noFloatMoney,
+    },
+  },
+  {
+    files: ["packages/country-packs/src/**/" + TS.slice(3)],
+    rules: {
+      ...imports(R.noApps, R.noSystem, R.noNode, R.countryPack),
+      "no-restricted-globals": ["error", { name: "parseFloat", message: FLOAT }],
+      ...noFloatMoney,
     },
   },
   { files: ["apps/api/**/" + TS.slice(3)], rules: imports(R.noApps, R.noSystem, R.noPlatform, R.apiNoWeb) },
