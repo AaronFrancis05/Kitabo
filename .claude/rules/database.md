@@ -29,4 +29,6 @@ Specs: domain.md §15 (ERD) and §16 (invariants become constraints), and threat
 ## Gotchas
 - Supabase Free pauses after 7 days of low activity (V17). The CLI runs through `pnpm dlx supabase`.
 - The JWKS endpoint returns **no keys** unless the project uses asymmetric signing keys (V24).
-- Open question: does PostgREST or `supabase-js` return `bigint` as a number? If so, it loses precision above 2^53 (Q26). Answer it before B04 ships money columns to the API.
+- PostgREST returns `bigint` as a JSON number, so `JSON.parse` loses precision above 2^53. Select money as `::text` (V53).
+- Test helpers are `supabase/tests/helpers/*.psql`, pulled in with `\ir ../helpers/<file>.psql`. `pg_prove` runs only `*.sql`, and `test db <path>` mounts only that path, so `db:test` runs the whole tree.
+- `supabase link` pins local images to the remote's versions in `supabase/.temp/*-version`. If `start` can't pull one (as happened with PostgREST v17.1), move that file aside.

@@ -38,3 +38,4 @@ Specs: flows.md §1–7 and threat-model TB1–TB4 and TB9. Decisions: ADR-0002,
 - `waitUntil` promises share the function's timeout and are cancelled with it. Use `getDeadline()` to stop the drain in time (V32).
 - The Send SMS hook payload has no client IP, so rate-limit per phone, not per IP (V28, ADR-0005).
 - Vercel runs a Hono app exported as the default export (V31). On Node: `@hono/node-server` (V35).
+- Imports use `.ts` extensions; tsconfig's `rewriteRelativeImportExtensions` makes Vercel's per-file compile work (V50). Don't remove it.
