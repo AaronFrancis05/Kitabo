@@ -10,11 +10,15 @@ Specs: domain.md §15 (ERD) and §16 (invariants become constraints), and threat
 ## Every table
 - It has `business_id`, RLS enabled, and policies through `is_member(business_id, roles[])` (SEC-13).
 - It has pgTAP tests for owner, staff, accountant and sacco_viewer × read, insert, update and delete × own and other tenant. A CI check fails if any `public` table lacks RLS, and Supabase advisors must be clean (SEC-25).
+- Reuse `tests.seed_two_tenants()` and `tests.matrix()` from `tests/helpers/tenants.psql` for that matrix.
+- Advisors run only on the hosted project (V56): run MCP `get_advisors` after every `db push`.
 - Money is `amount_minor bigint` with a `currency char(3)`, never `numeric` or float (ADR-0008). Timestamps are `timestamptz` in UTC.
 - The domain invariants in domain.md §16 become CHECKs, unique or partial indexes, or deferred constraint triggers. Read the generated SQL to confirm they are there.
 
 ## Functions and grants
 - SECURITY DEFINER functions set `search_path = ''`, use fully qualified names, are owned by a non-login role, and get `EXECUTE` only where needed (SEC-29, V26).
+- They live in the unexposed `private` schema, owned by `kitabo_definer` (nologin, bypassrls). Set `EXECUTE` grants **before** `alter … owner`; `RETURNING` needs `SELECT` on the returned columns (V55, V57).
+- They read the user with `private.jwt_sub()`/`private.jwt_role()`, never `auth.*`: `kitabo_definer` has no USAGE on `auth`.
 - Revoke the default `EXECUTE` on functions from `anon`, `authenticated` and `public` (V27).
 - `audit_log`: `REVOKE UPDATE, DELETE` from every role. Inserts go only through a SECURITY DEFINER function (SEC-27).
 
@@ -29,4 +33,6 @@ Specs: domain.md §15 (ERD) and §16 (invariants become constraints), and threat
 ## Gotchas
 - Supabase Free pauses after 7 days of low activity (V17). The CLI runs through `pnpm dlx supabase`.
 - The JWKS endpoint returns **no keys** unless the project uses asymmetric signing keys (V24).
-- Open question: does PostgREST or `supabase-js` return `bigint` as a number? If so, it loses precision above 2^53 (Q26). Answer it before B04 ships money columns to the API.
+- PostgREST returns `bigint` as a JSON number, so `JSON.parse` loses precision above 2^53. Select money as `::text` (V53).
+- Test helpers are `supabase/tests/helpers/*.psql`, pulled in with `\ir ../helpers/<file>.psql`. `pg_prove` runs only `*.sql`, and `test db <path>` mounts only that path, so `db:test` runs the whole tree.
+- `supabase link` pins local images to the remote's versions in `supabase/.temp/*-version`. If `start` can't pull one (as happened with PostgREST v17.1), move that file aside.

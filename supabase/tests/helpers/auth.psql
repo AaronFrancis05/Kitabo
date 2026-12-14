@@ -1,0 +1,50 @@
+-- Test-only helpers for pgTAP files. Load inside a test's transaction with:
+--   \ir ../helpers/auth.psql
+-- Everything here is created inside that transaction and rolled back with it,
+-- so the `tests` schema never reaches a real database (B02 plan, Decisions).
+
+create extension if not exists pgtap with schema extensions;
+
+create schema if not exists tests;
+grant usage on schema tests to anon, authenticated;
+
+-- Creates a user in auth.users and returns its id. Email only; no password.
+create or replace function tests.create_user(p_email text)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_id uuid := gen_random_uuid();
+begin
+  insert into auth.users (instance_id, id, aud, role, email, created_at, updated_at)
+  values ('00000000-0000-0000-0000-000000000000', v_id, 'authenticated',
+          'authenticated', p_email, now(), now());
+  return v_id;
+end;
+$$;
+
+-- Acts as a signed-in user for the rest of the transaction:
+-- role `authenticated`, with JWT claims so auth.uid() returns p_user_id.
+create or replace function tests.authenticate_as(p_user_id uuid)
+returns void
+language plpgsql
+as $$
+begin
+  perform set_config('request.jwt.claims',
+    json_build_object('sub', p_user_id, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+end;
+$$;
+
+-- Acts as a signed-out visitor: role `anon`, no claims, so auth.uid() is null.
+create or replace function tests.clear_authentication()
+returns void
+language plpgsql
+as $$
+begin
+  perform set_config('request.jwt.claims', '', true);
+  set local role anon;
+end;
+$$;
+
+grant execute on all functions in schema tests to anon, authenticated;

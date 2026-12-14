@@ -21,6 +21,15 @@ describe("check-service-role (SEC-24)", () => {
     expect(findViolations(files)).toEqual([]);
   });
 
+  it("lets supabase SQL name the Postgres role but never the key", () => {
+    const files = [
+      { path: "supabase/migrations/20261214_x.sql", text: `grant select on t to ${ROLE};\n-- ${KEY}` },
+      { path: "supabase/tests/helpers/x.psql", text: `set local role ${ROLE};` },
+      { path: "supabase/config.toml", text: `role = "${ROLE}"` },
+    ];
+    expect(findViolations(files)).toEqual(["supabase/migrations/20261214_x.sql:2", "supabase/config.toml:1"]);
+  });
+
   it("passes on this repo", () => {
     const root = join(import.meta.dirname, "..", "..");
     const out = execFileSync("node", ["scripts/check-service-role.mjs"], { cwd: root, encoding: "utf8" });
