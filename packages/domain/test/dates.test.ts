@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { addDays, businessDate, daysInclusive, fiscalYear, parseBusinessDate as d } from "../src/dates.ts";
+import {
+  addDays,
+  businessDate,
+  daysInclusive,
+  fiscalYear,
+  MIDNIGHT_JITTER_MS,
+  nextLocalMidnightWithJitter,
+  parseBusinessDate as d,
+} from "../src/dates.ts";
 
 const KLA = "Africa/Kampala";
 const at = (iso: string) => new Date(iso);
@@ -78,5 +86,42 @@ describe("fiscalYear (UG: 1 July – 30 June)", () => {
     expect(() => fiscalYear(d("2026-12-31"), "02-29")).toThrow(RangeError);
     expect(() => fiscalYear(d("2026-12-31"), "7-1")).toThrow(RangeError);
     expect(() => fiscalYear(d("2026-12-31"), "02-30")).toThrow(RangeError);
+  });
+});
+
+describe("nextLocalMidnightWithJitter (spend-cap deferral, ADR-0013 §3)", () => {
+  const next = (iso: string, rand: number) => nextLocalMidnightWithJitter(at(iso), KLA, rand).toISOString();
+
+  it("before 21:00Z it is the same UTC day's 21:00Z (00:00 Kampala)", () => {
+    expect(next("2026-12-14T08:15:00Z", 0)).toBe("2026-12-14T21:00:00.000Z");
+    expect(next("2026-12-14T20:59:59.999Z", 0)).toBe("2026-12-14T21:00:00.000Z");
+  });
+
+  it("at or after 21:00Z it is the next day's 21:00Z (strictly after now)", () => {
+    expect(next("2026-12-14T21:00:00Z", 0)).toBe("2026-12-15T21:00:00.000Z");
+    expect(next("2026-12-14T23:30:00Z", 0)).toBe("2026-12-15T21:00:00.000Z");
+  });
+
+  it("adds floor(rand × 30 min) of jitter, never reaching 30 min", () => {
+    expect(next("2026-12-14T08:00:00Z", 0.5)).toBe("2026-12-14T21:15:00.000Z");
+    const max = nextLocalMidnightWithJitter(at("2026-12-14T08:00:00Z"), KLA, 0.999999999).getTime();
+    expect(max - at("2026-12-14T21:00:00Z").getTime()).toBeLessThan(MIDNIGHT_JITTER_MS);
+    expect(max - at("2026-12-14T21:00:00Z").getTime()).toBeGreaterThan(MIDNIGHT_JITTER_MS - 1000);
+  });
+
+  it("crosses the year boundary", () => {
+    expect(next("2026-12-31T20:00:00Z", 0)).toBe("2026-12-31T21:00:00.000Z"); // 00:00 1 Jan 2027 Kampala
+    expect(next("2026-12-31T22:00:00Z", 0)).toBe("2027-01-01T21:00:00.000Z"); // already 1 Jan in Kampala
+  });
+
+  it("follows the zone it is given (UTC)", () => {
+    expect(nextLocalMidnightWithJitter(at("2026-12-14T08:00:00Z"), "UTC", 0).toISOString()).toBe("2026-12-15T00:00:00.000Z");
+  });
+
+  it("refuses rand outside [0, 1) and invalid instants", () => {
+    expect(() => nextLocalMidnightWithJitter(at("2026-12-14T08:00:00Z"), KLA, 1)).toThrow(RangeError);
+    expect(() => nextLocalMidnightWithJitter(at("2026-12-14T08:00:00Z"), KLA, -0.1)).toThrow(RangeError);
+    expect(() => nextLocalMidnightWithJitter(at("2026-12-14T08:00:00Z"), KLA, Number.NaN)).toThrow(RangeError);
+    expect(() => nextLocalMidnightWithJitter(new Date(Number.NaN), KLA, 0)).toThrow(RangeError);
   });
 });

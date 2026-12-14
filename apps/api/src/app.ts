@@ -27,10 +27,15 @@ export interface AppDeps {
   jwks: JwksGetter;
   /** Per-request database as the user: supabaseUserDb() in the entries, a fake in unit tests. */
   userDb: UserDbFactory;
+  /**
+   * /internal (pg_cron's signed drain), built by system/index.ts in the entries (D17). It has its
+   * own signature check and body limit, and no JWT auth. Absent in tests that don't need it.
+   */
+  internal?: Hono<AppEnv>;
 }
 
 /** Builds the API. Reads no env and no platform globals: the entries inject both. */
-export function createApp({ env, log, jwks, userDb }: AppDeps): Hono<AppEnv> {
+export function createApp({ env, log, jwks, userDb, internal }: AppDeps): Hono<AppEnv> {
   const app = new Hono<AppEnv>();
 
   app.use("*", requestId());
@@ -71,6 +76,8 @@ export function createApp({ env, log, jwks, userDb }: AppDeps): Hono<AppEnv> {
   // Everything under /v1 needs a verified user, before params are read or a query runs.
   app.use("/v1/*", auth(env.SUPABASE_URL, jwks));
   app.route("/v1", transactionRoutes(env, userDb));
+
+  if (internal) app.route("/internal", internal);
 
   app.notFound((c) => errorResponse(c, "not_found"));
   // No stack traces, SQL or internals in responses (SEC-16).

@@ -4,7 +4,7 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
-    include: ["apps/api/test/db/**/*.test.ts"],
+    include: ["apps/api/test/db/**/*.test.ts", "apps/api/test/system/db/**/*.test.ts"],
     fileParallelism: false,
   },
 });

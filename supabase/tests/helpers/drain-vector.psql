@@ -1,0 +1,8 @@
+-- The drain signing test vector (SEC-36). Mirrored in apps/api/test/system/drain-vector.ts:
+-- change both together, or SQL signing and TS verifying may silently disagree.
+-- Expected value computed outside Postgres with node:crypto createHmac('sha256', secret).
+\set drain_ts 1765700000
+\set drain_nonce '00112233445566778899aabbccddeeff'
+\set drain_body '{}'
+\set drain_secret 'kitabo-test-drain-secret-0123456789abcdef'
+\set drain_sig 'f05d4f12f909eb94da820391bfb28c288240f550638338de69c0b0c29e31152c'

@@ -32,6 +32,7 @@ Specs: domain.md §15 (ERD) and §16 (invariants become constraints), and threat
 
 ## Queues and cron
 - Background work goes on pgmq queues. Handlers are idempotent by a natural key, because a handler that outlives its visibility timeout runs twice (ADR-0003, V23).
+- pgmq functions are SECURITY INVOKER: `kitabo_definer` gets USAGE on schema `pgmq` plus table rights. API roles get nothing on `pgmq` and reach queues only through the `public.job_*` wrappers, granted to `service_role` (V66).
 - pg_cron calls the signed drain. Keep at most 8 concurrent jobs of up to 10 minutes each (V18).
 
 ## Gotchas

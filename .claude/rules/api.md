@@ -41,4 +41,6 @@ Specs: flows.md §1–7 and threat-model TB1–TB4 and TB9. Decisions: ADR-0002,
 - Vercel runs a Hono app exported as the default export (V31). On Node: `@hono/node-server` (V35).
 - Tests: only `apps/api/test/system/` may import system code. The SEC-24 grep scans tests too, so build key names, `sb_secret_` and the role name from pieces. `pnpm test:api-db` runs integration tests against the local stack (kept out of `pnpm test`).
 - Imports use `.ts` extensions; tsconfig's `rewriteRelativeImportExtensions` makes Vercel's per-file compile work (V50). Don't remove it.
+- `src/entry/**` may import only `src/system/index.ts` (B07 D17); the rest of `system/**` stays behind the lint wall.
+- `/internal/jobs/drain` answers 202 and drains through `runtime.waitUntil`, because pg_net waits only 10 s (B07).
 - Vercel runs `bundle/vercel.js` (esbuild, `pnpm --filter @kitabo/api build`), because it can't run workspace `.ts` at runtime (V64). A new runtime dependency goes in `apps/api/package.json` `dependencies`, or it gets inlined.
