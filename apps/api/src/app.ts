@@ -1,16 +1,61 @@
 import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
+import { cors } from "hono/cors";
+import { HTTPException } from "hono/http-exception";
+import { secureHeaders } from "hono/secure-headers";
 import type { HealthResponse } from "@kitabo/contracts";
+import type { AppEnv } from "./context.ts";
 import type { ApiEnv } from "./env.ts";
+import { ApiError, errorResponse } from "./errors.ts";
+import type { Logger } from "./log.ts";
+import { accessLog } from "./middleware/access-log.ts";
+import { auth, type JwksGetter } from "./middleware/auth.ts";
+import { originGuard } from "./middleware/origin-guard.ts";
+import { requestId } from "./middleware/request-id.ts";
+import { transactionRoutes } from "./routes/transactions.ts";
+import type { UserDbFactory } from "./db.ts";
 import type { Runtime } from "./runtime.ts";
+
+/** Request bodies above this are refused with 413 (SEC-46). */
+export const MAX_BODY_BYTES = 1024 * 1024;
 
 export interface AppDeps {
   env: ApiEnv;
   runtime: Runtime;
+  log: Logger;
+  /** Verification keys for access tokens: remoteJwks() in the entries, a local set in tests. */
+  jwks: JwksGetter;
+  /** Per-request database as the user: supabaseUserDb() in the entries, a fake in unit tests. */
+  userDb: UserDbFactory;
 }
 
 /** Builds the API. Reads no env and no platform globals: the entries inject both. */
-export function createApp({ env }: AppDeps): Hono {
-  const app = new Hono();
+export function createApp({ env, log, jwks, userDb }: AppDeps): Hono<AppEnv> {
+  const app = new Hono<AppEnv>();
+
+  app.use("*", requestId());
+  app.use("*", accessLog(log));
+  // A JSON API: no content to render, frame or script (SEC-12, API half). HSTS + nosniff are defaults.
+  app.use(
+    "*",
+    secureHeaders({
+      contentSecurityPolicy: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] },
+      permissionsPolicy: { camera: false, microphone: false, geolocation: false, payment: false },
+    }),
+  );
+  app.use(
+    "*",
+    cors({
+      origin: env.WEB_ORIGIN,
+      allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+      allowHeaders: ["Authorization", "Content-Type"],
+      exposeHeaders: ["X-Request-Id", "Retry-After"],
+      maxAge: 600,
+      credentials: false,
+    }),
+  );
+  app.use("*", bodyLimit({ maxSize: MAX_BODY_BYTES, onError: (c) => errorResponse(c, "payload_too_large") }));
+  app.use("*", originGuard(env.WEB_ORIGIN));
 
   app.get("/health", (c) => {
     const body: HealthResponse = {
@@ -23,9 +68,25 @@ export function createApp({ env }: AppDeps): Hono {
     return c.json(body);
   });
 
-  app.notFound((c) => c.json({ code: "not_found", message: "Not found" }, 404));
-  // No stack traces or internals in responses (SEC-16). request_id arrives with the logger in B06.
-  app.onError((_err, c) => c.json({ code: "internal", message: "Internal error" }, 500));
+  // Everything under /v1 needs a verified user, before params are read or a query runs.
+  app.use("/v1/*", auth(env.SUPABASE_URL, jwks));
+  app.route("/v1", transactionRoutes(env, userDb));
+
+  app.notFound((c) => errorResponse(c, "not_found"));
+  // No stack traces, SQL or internals in responses (SEC-16).
+  app.onError((err, c) => {
+    const reqLog = c.get("log") ?? log;
+    if (err instanceof ApiError) {
+      // detail is for us, never the client; it still passes through scrub().
+      reqLog.warn("api_error", { code: err.code, detail: err.detail ?? null });
+      if (err.retryAfterS !== undefined) c.header("Retry-After", String(err.retryAfterS));
+      return errorResponse(c, err.code);
+    }
+    if (err instanceof HTTPException && err.status === 413) return errorResponse(c, "payload_too_large");
+    // Class only: a message can carry SQL, phones or tokens (SEC-14, SEC-16).
+    reqLog.error("unhandled_error", { error_class: err.name });
+    return errorResponse(c, "internal");
+  });
 
   return app;
 }

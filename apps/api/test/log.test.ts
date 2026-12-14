@@ -1,0 +1,86 @@
+import { describe, expect, it } from "vitest";
+import { maskPhone, scrub } from "../src/log.ts";
+import { memoryLog, testApp } from "./helpers.ts";
+
+// A syntactically valid (unsigned) JWT, built here so no real token is ever in the repo.
+const JWT = [
+  Buffer.from('{"alg":"ES256","typ":"JWT"}').toString("base64url"),
+  Buffer.from('{"sub":"u1","phone":"256772123456"}').toString("base64url"),
+  "c2lnbmF0dXJlLXBsYWNlaG9sZGVy",
+].join(".");
+const PLANTED = ["+256772123456", "0772123456", "256772123456", "+256 772 123 456", "0772-123-456"];
+const SHARE_PATH = "/share/7Hq2xLr9KpZ0vWm3";
+const MESSAGE_BODY = "Nasasula 50,000 ku Mukasa";
+// Split so the SEC-24 guards stay quiet; the logger must still catch the joined value.
+const SECRET_PREFIX = ["sb", "secret", ""].join("_");
+
+describe("maskPhone (invariant 12)", () => {
+  it.each(PLANTED)("masks %s to 2567XXXXX456", (p) => {
+    expect(maskPhone(`call ${p} now`)).toBe("call 2567XXXXX456 now");
+  });
+
+  it("leaves money, ids and longer digit runs alone", () => {
+    for (const s of ["9007199254740993", "amount 1500000", "20261214093000"]) expect(maskPhone(s)).toBe(s);
+  });
+});
+
+describe("logger redaction (SEC-14)", () => {
+  it("drops secret keys, masks phones and replaces tokens: snapshot", () => {
+    const { log, lines } = memoryLog();
+    log.child({ request_id: "r-1" }).info("planted", {
+      phones: PLANTED,
+      note: `from 0772123456 with Bearer ${JWT}`,
+      jwt_in_text: `token was ${JWT}`,
+      key_in_text: `key ${SECRET_PREFIX}abcdef123 and sb_publishable_xyz`,
+      authorization: `Bearer ${JWT}`,
+      headers: { Authorization: `Bearer ${JWT}`, cookie: "sb=1", "x-ok": "fine" },
+      body: MESSAGE_BODY,
+      text: MESSAGE_BODY,
+      share_token: "7Hq2xLr9KpZ0vWm3",
+      share_path: SHARE_PATH,
+      password: "hunter2",
+      amount_minor: 9007199254740993n,
+    });
+    expect(lines).toHaveLength(1);
+    const line = lines[0]!;
+    for (const secret of [...PLANTED, JWT, "Bearer ey", "hunter2", MESSAGE_BODY, SHARE_PATH, "7Hq2xLr9KpZ0vWm3", SECRET_PREFIX, "sb_publishable_", "sb=1"]) {
+      expect(line).not.toContain(secret);
+    }
+    expect(line).toContain("2567XXXXX456");
+    expect(JSON.parse(line)).toEqual({
+      ts: "2026-12-14T09:00:00.000Z",
+      level: "info",
+      event: "planted",
+      request_id: "r-1",
+      phones: Array(5).fill("2567XXXXX456"),
+      note: "from 2567XXXXX456 with Bearer [redacted]",
+      jwt_in_text: "token was [jwt]",
+      key_in_text: "key [key] and [key]",
+      headers: { "x-ok": "fine" },
+      amount_minor: "9007199254740993",
+    });
+  });
+
+  it("logs an Error as its class only", () => {
+    expect(scrub({ err: new TypeError("select * from businesses where phone='0772123456'") })).toEqual({ err: { error_class: "TypeError" } });
+  });
+
+  it("access log records the route pattern, never the raw path, and no message text", async () => {
+    const mem = memoryLog();
+    const app = testApp({ log: mem.log });
+    app.get("/share/:token", (c) => c.text("ok"));
+    app.post("/messages", () => {
+      throw new Error(`could not insert ${MESSAGE_BODY} from 0772123456`);
+    });
+    await app.request(SHARE_PATH);
+    await app.request("/messages", { method: "POST", body: MESSAGE_BODY, headers: { Authorization: `Bearer ${JWT}` } });
+    const all = mem.lines.join("\n");
+    for (const secret of [SHARE_PATH, "7Hq2xLr9KpZ0vWm3", MESSAGE_BODY, "0772123456", JWT]) expect(all).not.toContain(secret);
+    const events = mem.parsed();
+    expect(events.find((e) => e.event === "http_request" && e.method === "GET")).toMatchObject({ route: "/share/:token", status: 200 });
+    expect(events.find((e) => e.event === "unhandled_error")).toMatchObject({ error_class: "Error" });
+    expect(events.find((e) => e.event === "http_request" && e.method === "POST")).toMatchObject({ route: "/messages", status: 500 });
+    const reqIds = new Set(events.map((e) => e.request_id));
+    expect(reqIds.size).toBe(2);
+  });
+});
