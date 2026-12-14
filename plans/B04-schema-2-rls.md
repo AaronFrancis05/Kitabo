@@ -1,6 +1,6 @@
 # B04 · Schema 2: accounts, categories, counterparties, sources, transactions, transaction_sources, rules + RLS
 
-Status: in-progress
+Status: done
 
 <!-- review → approved → in-progress → done, or dropped. Only the user approves. -->
 
@@ -124,7 +124,7 @@ No AI calls and no WhatsApp sends. Real spend: $0. Cap: $0; any spend needs your
 - [x] 9. `028_storage_bucket` and `029_transactions_audit` (check: PASS; `001_rls_guard` still PASS with 12 tables). s14: `Files=18, Tests=592 … Result: PASS`; `001_rls_guard` PASS over 12 tables.
 - [x] 10. **Break it:** (a) drop the `transactions_have_source` trigger → 025 FAILS; (b) `is_member()` → `true` → cross-tenant cases FAIL; (c) drop the `(business_id, account_id)` composite FK → the cross-tenant-pointer case FAILS. `pnpm db:reset` after each → PASS (check: the three result lines recorded). s14: (a) trigger dropped → `Result: FAIL`, exactly 025 test 29 (the `transaction_sources` side kept its own trigger, so test 30 held); (b) `is_member()` → `true` → FAIL in all 8 B04 files, 91 B04 assertions (plus B03 files); (c) FK dropped → FAIL, exactly 025 test 36. Restored (a) and (c) by hand → PASS; `pnpm db:reset` → `Files=18, Tests=592 … Result: PASS`. Found on the way: a throws_ok that does not throw leaves `set constraints all immediate` on, so every deferred-check case now ends with `set constraints all deferred`.
 - [x] 11. **Ask you first**, then `pnpm dlx supabase@3.6.0 db push` to `bqmskqgomarrtlgrxjmi`; MCP `get_advisors` security + performance (check: `migration list --linked` local = remote; security advisors `[]`). s14: approved by the user; dry run listed exactly the 3 B04 migrations; `db push --remote` applied them; `migration list --linked` local = remote. Advisors: security `[]`; performance INFO only (3 `unindexed_foreign_keys` + `unused_index`). With the user's approval, a 4th migration `b04_fk_indexes` (3 indexes) → `db:test` PASS 592 → pushed → the unindexed-FK lints are gone; security still `[]`; only INFO `unused_index` ×19 on the empty tables. Remote catalog: bucket `sources public=false`, policy present, 3 definers owned by `kitabo_definer` with `search_path=""`, 3 deferred triggers.
-- [ ] 12. Close out: `pnpm lint && pnpm typecheck && pnpm test` green; domain.md §6 and §15 line fixes; CI `db` job green once you ask for a push; Result, What we learned, memory.md, sessions.md; propose database.md and context-map edits.
+- [x] 12. Close out: `pnpm lint && pnpm typecheck && pnpm test` green; domain.md §6 and §15 line fixes; CI `db` job green once you ask for a push; Result, What we learned, memory.md, sessions.md; propose database.md and context-map edits. s14: PR #5 (commit `9ccc257`) CI run 49280081557 all green: gitleaks, check, docker, and `db` → `Files=18, Tests=592 … Result: PASS` ([job](https://github.com/AaronFrancis05/Kitabo/actions/runs/49280081557/job/151620329327)). database.md gained 3 lines (user-approved).
 
 ## Files
 
@@ -159,7 +159,7 @@ No AI calls and no WhatsApp sends. Real spend: $0. Cap: $0; any spend needs your
 
 ## Progress
 
-- 2026-12-14 · session 14 · plan written and approved ("build now"). Steps 1–11 done. Stopped at step 12: CI's `db` job needs a commit and push, which wait for the user.
+- 2026-12-14 · session 14 · plan written and approved ("build now"). Steps 1–11 done. Stopped at step 12 until the user asked for the commit, push and PR; then PR #5 CI was green, and the plan is done.
 
 ## Result
 
@@ -178,9 +178,10 @@ No AI calls and no WhatsApp sends. Real spend: $0. Cap: $0; any spend needs your
 - `pnpm db:test` → `Files=18, Tests=592 … Result: PASS`.
 - Break (a) proof trigger dropped → FAIL on exactly 025 #29. Break (b) `is_member()` → `true` → FAIL in all 8 B04 files (91 B04 assertions). Break (c) account FK dropped → FAIL on exactly 025 #36. Each restored → PASS.
 - `pnpm lint` exit 0; `pnpm typecheck` exit 0; `pnpm test` → 39 passed; SEC-24 → 141 files OK.
+- CI run 49280081557 on PR #5: `db` → `Files=18, Tests=592 … Result: PASS` ([job](https://github.com/AaronFrancis05/Kitabo/actions/runs/49280081557/job/151620329327)); gitleaks, check, docker green.
 - `db push --remote` ×2; `migration list --linked` → local = remote (7). MCP `get_advisors` security → `[]`; performance → INFO `unused_index` only.
 
-**Not verified:** CI `db` job (no commit or push yet); signed URLs and their expiry (Q29, B20); behaviour under a real bulk import (B09). `transaction_sources_business` is now redundant with `(business_id, transaction_id)`; drop it in a later migration.
+**Not verified:** signed URLs and their expiry (Q29, B20); behaviour under a real bulk import (B09). `transaction_sources_business` is now redundant with `(business_id, transaction_id)`; drop it in a later migration.
 
 **One-pass prompt:** "Build B04: books tables with composite `(business_id, id)` FKs; §16 invariants as CHECKs + BEFORE triggers (status edges, derived business_date, category kinds) + deferred constraint triggers (proof rows, transfer pairs); a definer audit trigger writing only changed columns with money as strings; a private bucket with a CASE-guarded folder policy; tests that force deferred checks with `set constraints all immediate` and always set them back; index every FK before pushing."
 
@@ -190,4 +191,4 @@ Deferred constraint triggers turn "a statement import is all or nothing" into a 
 
 ## Next session
 
-Once the user has asked for the commit, push and PR, and CI is green: "Close B04 (tick step 12 with the CI job link, set the plan to done), then start B05 (packages/domain: money, dates, tax calculator). Load its context-map row, write plans/B05-…md, and stop for approval before writing code."
+"Start B05 (packages/domain: money, dates, tax calculator). Load its context-map row, write plans/B05-…md, and stop for approval before writing code."
