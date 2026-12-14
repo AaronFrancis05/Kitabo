@@ -1,0 +1,143 @@
+# Kitabo: session history
+
+> Append-only. **Not read by default**; open it only to answer "why did we…?" or to recover a lost session. Each session appends its full entry here at the end, and memory.md keeps only the latest one under "Last session". Sessions 1–4 were moved here from memory.md on 2026-12-14 (A7, ADR-0014) with only link paths adjusted, so their text still says "memory.md" for facts and questions that now live in [docs/facts.md](../facts.md).
+
+### 2026-12-12 · session 1 · planning + A1
+- **Goal:** turn the "AI bookkeeping assistant: launch and build plan" PDF into an approved build plan, then start Stage A.
+- **Decisions (user):**
+  - Use both design skills: design-taste-frontend for landing-page direction, impeccable for the dashboard and system.
+  - References come from free galleries, because the Mobbin connector isn't signed in.
+  - Prototype on Vercel + Supabase; production later on a VPS with Docker.
+  - Imagery is product UI plus stock photos, with custom photos added later.
+  - Figma designs must be approved before any frontend code.
+  - No AI slop.
+  - Priorities: consistency and reliability.
+- **Changed:**
+  - ran `git init -b main`;
+  - added `.gitignore`, [docs/BUILD_PLAN.md](../BUILD_PLAN.md), [CLAUDE.md](../../CLAUDE.md), this file and [docs/adr/0000-template.md](../adr/0000-template.md);
+  - created the folders `docs/adr`, `docs/architecture` and `docs/security`.
+- **Verified:** `git status` → `No commits yet on main`; the new files are untracked. Tool versions are under Verified facts.
+- **NOT verified:**
+  - the Dribbble "Kept" shot (a fetch returned HTTP 202 with an empty body);
+  - everything under Open questions.
+- **Next step:** A2–A6, then Gate A.
+
+### 2026-12-12 · session 2 (reconstructed) · A2, A3, A4
+- **Note:** this session ended before memory.md was updated. Session 3 wrote this entry from the files on disk.
+- **User rule (standing):** one feature or task per session, then save progress here, so the next session picks up from this file.
+- **Changed:**
+  - [domain.md](../architecture/domain.md) (A2);
+  - [flows.md](../architecture/flows.md) (A3) plus the FigJam board linked at its top;
+  - [threat-model.md](../security/threat-model.md) (A4).
+- **Verified (in session 3):** all three files exist (`wc -l`: 405 / 319 / 223 lines), and flows.md links the board.
+- **NOT verified:**
+  - the board's current state. The earlier session reported 15 diagrams with no overlaps, but saved no screenshot path;
+  - whether the user has reviewed any of the three docs.
+- **Open questions raised:** Q15–Q20 (below).
+
+### 2026-12-12 · session 3 · A5 AI pipeline spec
+- **Goal:** A5 only.
+- **Changed:**
+  - added [ai-pipeline.md](../architecture/ai-pipeline.md);
+  - in this file: registry rows A2–A5, the session 2 entry, new verified facts, and Q15–Q22.
+- **Verified:**
+  - API facts come from the claude-api skill v2.1.339 plus the Vision and PDF-support docs pages, fetched today (see Verified facts);
+  - the cost table and confidence examples were recomputed with `node -e`: typical USD 0.226 per shop-month, worst 0.363; the §7.2 examples give 9500 / 7000 / 8000 bp. This caught one rounding slip, now fixed: the voice/text row reads 0.015, not 0.014.
+- **NOT verified:**
+  - the token counts per call in §9.2 are planning assumptions until B17 measures them;
+  - the confidence weights are uncalibrated starting values;
+  - the 512-token cache minimum (the skill says to check the prompt-caching docs before relying on it);
+  - Q4, Q19, Q21, Q22.
+- **Decisions:** none approved. Proposals P1–P8 are listed in ai-pipeline.md §12 for Gate A.
+- **Next step:** A6, ADRs 0001–0008. Include P1–P8 as ADR candidates. Then the Gate A review of A1–A6.
+
+### 2026-12-12 · session 4 · A6 ADRs
+- **Goal:** A6 only.
+- **Changed:**
+  - added ADRs [0001](../adr/0001-monorepo-pnpm-workspaces.md) to [0013](../adr/0013-ai-spend-caps-defer-not-drop.md) and the index [docs/adr/README.md](../adr/README.md). 0009–0013 carry A5's proposals P1–P8;
+  - in this file: the A6 row, the Decisions section, the new verified facts, Q5/Q7/Q17/Q22 updates, and new Q23 and Q24.
+- **Verified:**
+  - `wc -l docs/adr/*.md`: 13 ADRs of 53–73 lines each, README 26 lines;
+  - a grep for the template's 12 headings (Status, Date, Feature(s), Deciders, Context, Decision, Options considered, Consequences, Good, Bad / accepted risks, Revisit if, Verification): present in all 13 ADRs;
+  - a `node` link check: 63 relative links in docs/adr, 0 broken;
+  - `node -e` checks (Node v24.22.0): the money facts below, the receipt sizes and costs in ADR-0011, the cache saving in ADR-0012, and the largest single call (about USD 0.06) in ADR-0013;
+  - new external facts come from the Supabase and Vercel docs searches and three fetched pages (see Verified facts).
+- **Conflicts found in the Stage A docs** (each is fixed only after Gate A approval; the list is in docs/adr/README.md):
+  - BUILD_PLAN §2 says "EU region (London or Frankfurt)", but London is not in the EU (ADR-0007);
+  - SEC-05 says "hard stop → review queue"; ai-pipeline.md §9.3 says jobs wait (ADR-0013 proposes waiting);
+  - flows.md §4 has the hook rate-limit per IP, but the hook payload has no client IP (ADR-0005);
+  - ai-pipeline.md §9.3 and §11 tell the owner "later today", but capped jobs wait until 00:00 Kampala (ADR-0013);
+  - BUILD_PLAN §5's 1,200 px makes a 1:3 till slip 400 px wide, under the pipeline's own 600 px floor (ADR-0011). Full size costs about USD 0.06 more per shop-month, counting Sonnet retries.
+- **NOT verified:**
+  - Q23, Q24, and Vercel's region code for Frankfurt (`fra1` is expected);
+  - the 512-token cache minimum;
+  - how PostgREST and supabase-js serialise `bigint`;
+  - what spend limits the Anthropic Console offers (added to Q22);
+  - whether the user has reviewed any Stage A doc.
+- **User action:** the user rejected one proposed edit, to ADR-0004's B06 test line ("404" instead of "an empty result" for a cross-tenant read). The line stays as first written.
+- **Decisions:** none approved. 13 ADRs proposed.
+- **Next step:** Gate A. The user reviews A1–A6: domain.md, flows.md + board, threat-model.md, ai-pipeline.md and ADRs 0001–0013. On approval: mark the ADRs accepted, apply the corrections listed in docs/adr/README.md, and commit only if asked. Then B01, with D1 able to run alongside.
+
+### 2026-12-14 · session 5 · A7 agent context layout
+- **Goal:** A7 only. The user asked to restructure the repo for agentic development against context rot, borrowing the setup (not the product) of [jsmastery-pro/admuse](https://github.com/jsmastery-pro/admuse) and its AGENTS.md.
+- **Changed:**
+  - [CLAUDE.md](../../CLAUDE.md): rewritten.
+    - It now imports `@memory.md`.
+    - New sections: "Where truth lives", a "Context budget", "Who owns what", 15 numbered invariants with "Proved by", product rules, "Docs first", gotchas, three build modes, reporting headings and line budgets.
+  - [memory.md](../../memory.md): now a status board (Now, Last session, registry with a Plan column). The decisions table was dropped, because docs/adr/README.md is its home.
+  - [docs/facts.md](../facts.md): new.
+    - Facts V01–V37 moved verbatim, with an ID and a "Used by" column added.
+    - New facts V38–V43 about Claude Code.
+    - Q1–Q24 moved verbatim. New Q25 (Next.js bundled docs) and Q26 (bigint over PostgREST, which session 4 left NOT verified).
+  - This file: sessions 1–4 moved here from memory.md. Only their link paths changed.
+  - `.claude/rules/` (new): `design.md`, `database.md`, `api.md`, `ai.md` and `domain.md`, each with `paths:` frontmatter. Their content was moved from CLAUDE.md or condensed from the ADRs and the SEC table.
+  - [docs/context-map.md](../context-map.md) (new): one row per feature ID, listing the ADRs, doc sections, SEC controls and invariants it needs.
+  - `prompts/` renamed to `plans/`. [TEMPLATE.md](../../plans/TEMPLATE.md) rewritten for Kitabo (it was another project's, still naming Prisma, Cloudinary and Clerk). [README.md](../../plans/README.md) now says the registry is the plan index.
+  - [ADR-0014](../adr/0014-agent-context-layout.md) added (proposed) and indexed. BUILD_PLAN §7 now points to it.
+  - Pointer fixes: links that said "memory.md → Verified facts" or "open question in memory.md" in ADRs 0000–0013, domain.md, ai-pipeline.md and threat-model SEC-35 now point to docs/facts.md. No decision text changed.
+- **Verified:**
+  - `wc -l`: CLAUDE.md 147 (budget 150); memory.md 100 (budget 100); rules 24–41 (budget 60).
+  - Always-loaded characters (`cat CLAUDE.md memory.md | wc -m`): 21,259, down from 35,294 before.
+  - On-demand rule files: 1,337–2,838 characters each, under the 40,000 cut-off (V39).
+  - All 5 rule files have valid `paths:` frontmatter (parsed with node).
+  - A node link check over the repo's Markdown files: 33 files, 129 relative links, 0 broken.
+  - Rule coverage: 60 of 60 rules from the old CLAUDE.md are present in the new CLAUDE.md or an area rule (a node regex check against the backup).
+  - Fact tags were spot-checked row by row (each ID, its text and its "Used by").
+  - V38–V43 come from https://code.claude.com/docs/en/memory, fetched today.
+- **NOT verified:**
+  - That `@memory.md` loads in a fresh session (check with `/memory`).
+  - That the path rules fire. Their folders don't exist until B01.
+  - The context-map rows are judgment until a real feature session uses one. B01 is the first test.
+  - Q25 and Q26.
+- **Backup:** the pre-session files are in the session scratchpad (`…/scratchpad/kitabo-before-A7/`). That folder is temporary, and nothing is committed yet.
+- **Decisions:** none approved. ADR-0014 is proposed for Gate A. Its "rules new to Kitabo" list names what came from the reference project.
+- **Next step:** Gate A. The user reviews A1–A7. On approval, the next session applies "Changes that follow approval" and starts B01.
+
+### 2026-12-14 · session 6 · Gate A close-out
+- **Goal:** pass Gate A. The user said "proceed with the next step", and was asked in the question panel.
+- **User decisions:**
+  - Approve all of A1–A7 (ADRs 0001–0014).
+  - Receipts at the high-resolution tier (ADR-0011).
+  - Frankfurt (ADR-0007).
+  - The spend-cap question was answered about Claude Code's own limits (context window, 5-hour usage window), not Kitabo's caps. ADR-0013 ("jobs wait, never drop") stands through "approve all" and matches the spirit of that answer. Flagged to the user for correction.
+- **Changed:**
+  - ADRs 0001–0014: status `accepted (Gate A, 2026-12-14)`. Follow-up notes in 0005, 0007, 0009 and 0013 were put in the past tense. No decision text changed.
+  - [docs/adr/README.md](../adr/README.md): the 14 rows are accepted; "Changes that follow approval" became "Open conflicts: none", with the list of what was fixed.
+  - [BUILD_PLAN.md](../BUILD_PLAN.md): §2 says Frankfurt; §5 says the high-resolution tier.
+  - [threat-model.md](../security/threat-model.md): SEC-05 now says jobs wait; the TB3 OTP-flooding row now says per IP is left to Supabase Auth (Q20). This TB3 row was a sixth instance of the hook-per-IP conflict, not listed in the index.
+  - [flows.md](../architecture/flows.md) §4: the hook rate-limits per phone only.
+  - [ai-pipeline.md](../architecture/ai-pipeline.md): §4.1 and §9.3 marked decided; "later today" became "tomorrow morning" in §9.3 and §11; §12 is retitled "Decisions approved at Gate A".
+  - domain.md, flows.md, threat-model.md, ai-pipeline.md: status `approved at Gate A (2026-12-14)`.
+  - [CLAUDE.md](../../CLAUDE.md): Gate A line, invariant 15, and the Sonnet-retry rule (ADR-0009); the "5 conflicts" gotcha deleted. `.claude/rules/ai.md`: the receipt-size line. [context-map.md](../context-map.md): the A1–A7 row.
+  - [memory.md](../../memory.md): A1–A7 `done`, plus Now and Last session.
+- **Verified:**
+  - Link check (node, scratchpad `linkcheck.mjs`): 33 files, 132 relative links, 0 broken.
+  - 14 of 14 ADR files and 14 of 14 index rows say accepted (`grep -c`).
+  - No stale markers remain outside this file ("proposed (Gate A)", "draft for Gate A", "London or Frankfurt", "later today", "pending: SEC-05", "still conflict").
+  - `wc -l`: CLAUDE.md 146 (budget 150); memory.md 100 (budget 100); ai.md 35 (budget 60).
+  - Session 5's open item, that `@memory.md` loads in a fresh session, holds: the board was in this session's context from the start.
+- **NOT verified:**
+  - The [FigJam board](https://www.figma.com/board/7bbxr5Yb5pv5OzlnRWIW6n) diagram for sign-in may still show the hook limiting per IP. flows.md's Mermaid is the source of truth; re-sync the board in a design session.
+  - Mermaid rendering of the edited flows.md §4 line (not rendered).
+- **Decisions:** ADRs 0001–0014 accepted by the user.
+- **Next step:** B01, monorepo skeleton. Needs the accounts in BUILD_PLAN §9 first.

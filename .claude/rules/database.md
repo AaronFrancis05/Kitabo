@@ -1,0 +1,32 @@
+---
+paths:
+  - "supabase/**"
+---
+
+# Database rules (supabase/)
+
+Specs: domain.md §15 (ERD) and §16 (invariants become constraints), and threat-model TB5. Decision: ADR-0004.
+
+## Every table
+- It has `business_id`, RLS enabled, and policies through `is_member(business_id, roles[])` (SEC-13).
+- It has pgTAP tests for owner, staff, accountant and sacco_viewer × read, insert, update and delete × own and other tenant. A CI check fails if any `public` table lacks RLS, and Supabase advisors must be clean (SEC-25).
+- Money is `amount_minor bigint` with a `currency char(3)`, never `numeric` or float (ADR-0008). Timestamps are `timestamptz` in UTC.
+- The domain invariants in domain.md §16 become CHECKs, unique or partial indexes, or deferred constraint triggers. Read the generated SQL to confirm they are there.
+
+## Functions and grants
+- SECURITY DEFINER functions set `search_path = ''`, use fully qualified names, are owned by a non-login role, and get `EXECUTE` only where needed (SEC-29, V26).
+- Revoke the default `EXECUTE` on functions from `anon`, `authenticated` and `public` (V27).
+- `audit_log`: `REVOKE UPDATE, DELETE` from every role. Inserts go only through a SECURITY DEFINER function (SEC-27).
+
+## Migrations
+- Migrations are committed and never edited once applied. A change is a new migration.
+- Ask before any migration that changes or drops data that exists, and before resetting a database.
+
+## Queues and cron
+- Background work goes on pgmq queues. Handlers are idempotent by a natural key, because a handler that outlives its visibility timeout runs twice (ADR-0003, V23).
+- pg_cron calls the signed drain. Keep at most 8 concurrent jobs of up to 10 minutes each (V18).
+
+## Gotchas
+- Supabase Free pauses after 7 days of low activity (V17). The CLI runs through `pnpm dlx supabase`.
+- The JWKS endpoint returns **no keys** unless the project uses asymmetric signing keys (V24).
+- Open question: does PostgREST or `supabase-js` return `bigint` as a number? If so, it loses precision above 2^53 (Q26). Answer it before B04 ships money columns to the API.

@@ -1,0 +1,40 @@
+---
+paths:
+  - "apps/api/**"
+  - "packages/contracts/**"
+---
+
+# API rules (apps/api, packages/contracts)
+
+Specs: flows.md §1–7 and threat-model TB1–TB4 and TB9. Decisions: ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0006.
+
+## Every user-facing handler
+1. Verify the Supabase JWT (`jose` `createRemoteJWKSet` + `jwtVerify`, V24).
+2. Validate the input with the Zod schema from `packages/contracts`.
+3. Query with a client that carries the caller's token, so RLS applies (ADR-0004, V25). Also check the role with `requireRole`, because the UI hiding a button proves nothing (SEC-17).
+- Handlers that change data also check `Origin`/`Sec-Fetch-Site` (SEC-11). Rate limits live in Postgres (SEC-04).
+- Errors are `{code, message, request_id}`, with no stack traces or SQL (SEC-16).
+
+## System paths (`apps/api/src/system/**`)
+- This is the only place that may import the service-role key (SEC-24).
+- `business_id` comes only from verified identity (phone hash → membership) or the job row, never from a payload or model output (SEC-26).
+- Verify before parsing:
+  - WhatsApp: HMAC-SHA256 over the **raw** body, constant-time compare (SEC-01).
+  - The internal drain: HMAC over `ts.nonce.body`, within ±60 s, with the nonce kept 5 minutes (SEC-36).
+  - Supabase hooks: Standard Webhooks (SEC-19, V29).
+- The webhook only verifies, stores, enqueues and returns 200 (SEC-06). Slow work runs in the worker.
+- Media is fetched by media ID through the Graph API and copied to private storage on arrival (SEC-08).
+- A payment callback only queues a verify job. It is paid only after our own authenticated GET status call matches it (SEC-22, V03).
+
+## Contracts and data
+- `packages/contracts` (Zod) is the only coupling between web and api. Money crosses JSON as strings (ADR-0008, V37).
+- The logger redacts phones and drops message bodies, tokens, auth headers and share paths (SEC-14).
+
+## Platform
+- Platform specifics sit behind adapters (`Runtime`, `Queue`, `FileStore`, `Messenger`, `SpeechToText`, `PaymentProvider`, `LLM`), so the VPS move swaps adapters, not handlers.
+- Background work goes on pgmq, never Vercel Cron (V01).
+
+## Gotchas
+- `waitUntil` promises share the function's timeout and are cancelled with it. Use `getDeadline()` to stop the drain in time (V32).
+- The Send SMS hook payload has no client IP, so rate-limit per phone, not per IP (V28, ADR-0005).
+- Vercel runs a Hono app exported as the default export (V31). On Node: `@hono/node-server` (V35).

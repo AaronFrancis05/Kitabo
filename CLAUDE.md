@@ -1,0 +1,146 @@
+# Kitabo
+
+Kitabo is a WhatsApp bookkeeping assistant for Kampala shops. Owners send MTN/Airtel MoMo statements, receipt photos and voice notes. Kitabo turns them into books, a presumptive-tax estimate and a loan-ready pack. The roadmap is [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
+
+This file holds only what is **still true**: rules, invariants and gotchas, one line each, with a pointer to where the reasoning lives. When a line stops being true, rewrite or delete it. Keep this file under 150 lines. The status board below is imported, so it is in every session too.
+
+@memory.md
+
+## Where truth lives
+Each kind of knowledge has one home. Elsewhere, link to it and never copy it, because copies drift. When two docs disagree, the ADR wins, and the conflict is listed in [docs/adr/README.md](docs/adr/README.md) until it is fixed.
+
+| Knowledge | Home | When it is in context |
+|---|---|---|
+| Rules, invariants, gotchas | this file + area rules in `.claude/rules/` | always; an area rule loads when you open a file it covers |
+| Status: gates, registry, last session, next step | [memory.md](memory.md) | always (imported) |
+| What to read for one feature | [docs/context-map.md](docs/context-map.md) | grep that feature's row |
+| Decisions and trade-offs | [docs/adr/](docs/adr/README.md) | the ones the context map names |
+| Designs: domain, flows, AI pipeline, threat model | `docs/architecture/`, `docs/security/` | by section, never whole |
+| External facts and open questions | [docs/facts.md](docs/facts.md) | `grep -n "<ID>" docs/facts.md` |
+| The plan for one feature | `plans/<ID>-<slug>.md` | the current one only |
+| Session history, finished plans | [docs/history/sessions.md](docs/history/sessions.md), done plans | never by default; only to answer "why" |
+
+## Session protocol
+1. The status board is already loaded. Take the feature it names as next. **One feature ID per session** (A1…A7, D1…D7, B01…B30, F01…F16, L1…L6), with one branch and one PR per ID.
+2. Load only that feature's context: `grep -n "^| <ID> " docs/context-map.md`, then its plan, then the sections the row lists.
+3. Work in the right mode (see "How we build features"), saving as you go.
+4. Before ending: update memory.md (registry row, "Now", and "Last session" replaced), append the full entry to [docs/history/sessions.md](docs/history/sessions.md) (goal, changed, verified, NOT verified, decisions, next step), then report.
+
+## Gates (hard stops)
+- **Gate A:** passed 2026-12-14; ADRs 0001–0014 are accepted. Changing an accepted decision takes a new ADR that supersedes it.
+- **Gate D1:** the user picks one of 3 design directions before foundations are built.
+- **Gate D2:** **no frontend code** (`apps/web` UI, tokens, components) until the user approves the Figma screens.
+- Design work (Stage D and F) starts by reading [.claude/rules/design.md](.claude/rules/design.md). Figma work opens no repo file, so the rule won't load on its own.
+
+## Context budget
+Context is the scarcest resource. A long session loses early instructions and mixes up old and new versions of a fact.
+1. **Read by section.** Find the heading with `grep -n "^#" <file>`, then Read with `offset`/`limit`. Never read a whole architecture doc to find one section.
+2. **Keep tool output small.** Pipe it through `tail`, `grep` or `head`, and print failures only. Never cat lockfiles, generated files or full logs. Evidence is the command plus its summary line, not the log.
+3. **Outside research:** fetch with the web-fetch agent or Firecrawl and ask for the answer, not the page. Record the fact in docs/facts.md with its URL and date.
+4. **Wide code sweeps** (many files or naming patterns): use the Explore agent, which returns conclusions rather than file dumps.
+5. **Plan and build in separate sessions** when a plan has more than about 6 steps. The plan file must be enough to build from.
+6. **Save as you go.** A session can end at any moment. Tick a plan step as soon as its check passes. Update memory.md's "Last session" when a deliverable exists, not at the end.
+7. **After a compaction or a long detour,** re-read memory.md and the plan's unticked steps. Don't trust a summary for numbers, IDs or statuses.
+8. **End with a handoff:** the exact prompt that starts the next session.
+
+## Who owns what
+Each responsibility has one owner. Ask before moving one.
+- **Identity:** Supabase Auth phone OTP, delivered by the Send SMS hook as a WhatsApp template (ADR-0005). The browser uses Supabase Auth for sign-in only.
+- **Tenancy and roles:** `memberships` (owner, staff, accountant, sacco_viewer) plus RLS through `is_member(business_id, roles[])` (ADR-0004).
+- **Data:** Postgres on Supabase (region in ADR-0007). Migrations and pgTAP tests live in `supabase/`.
+- **HTTP:** `apps/api` (Hono) only. `apps/web` holds no secrets and calls only `apps/api`; the browser never queries Postgres. Privileged code lives in `apps/api/src/system/**`.
+- **Web ↔ API contract:** `packages/contracts` (Zod) is the only coupling.
+- **Money, dates, ledger and tax maths:** `packages/domain` (pure).
+- **Country rules:** `packages/country-packs/<cc>/`, dated by when each rule applies.
+- **AI:** `packages/ai` is the only caller of Claude. Prompts live in `packages/ai/prompts/<purpose>/v<N>.md` (ADR-0012). Note: `plans/` at the root holds feature plans, not AI prompts.
+- **Jobs:** pgmq queues, drained by `waitUntil` plus pg_cron (ADR-0003).
+- **Platform:** adapters `Runtime`, `Queue`, `FileStore`, `Messenger`, `SpeechToText`, `PaymentProvider`, `LLM`. The VPS move swaps adapters, not business code (ADR-0002).
+- **UI (after Gate D2):** `apps/web`, with tokens in `packages/tokens` and icons in `packages/icons`, all from Figma.
+- **Imports:** the allowed-imports table in ADR-0001, enforced by ESLint.
+
+## Invariants
+Correctness rests on these. Never break one without asking. Every plan names the ones it touches. Each is proved by a check, so it doesn't depend on anyone remembering it.
+
+| # | Invariant | Proved by |
+|---|---|---|
+| 1 | **Tenant isolation.** Every row carries `business_id`, RLS is on every table, and the API queries as the user. System paths take `business_id` only from verified identity or the job row | SEC-13, SEC-25, SEC-26 (pgTAP, 4 roles) |
+| 2 | **Service-role key** is imported only under `apps/api/src/system/**` | SEC-24 (lint fails on a fixture) |
+| 3 | **Money** is `amount_minor bigint` > 0 + ISO currency; `direction` carries the sign; JSON carries strings; rates are integer bp; round once, at the end; never floats | ADR-0008, domain.md §16, B05 tests |
+| 4 | **Time** is stored as UTC `timestamptz`; the business date is derived in `Africa/Kampala`; the tax year runs 1 July–30 June; domain code never reads the clock or env | B05 tests |
+| 5 | **Every number has proof.** Each non-merged transaction has ≥ 1 `transaction_sources` row plus `confidence`, `confidence_signals`, `extractor_version` and `prompt_version` | domain.md §16.5 (deferred trigger) |
+| 6 | **Transfers are pairs, not costs.** Withdrawals and wallet-to-wallet moves are `transfer` pairs; only the fee is a cost | domain.md §16.2 |
+| 7 | **Confidence comes from code-checked signals**, not the model's score. Below 0.8 (8000 bp) it goes to `needs_review`. A statement that doesn't reconcile goes to review whole | ADR-0010, SEC-34 |
+| 8 | **Idempotent everywhere:** `wa_message_id` is unique, `external_ref` is unique per business and provider, and every job handler is safe to run twice | SEC-02, ADR-0003 |
+| 9 | **Status changes** only along the state machines in flows.md §8–13 | B04, B07, B27 tests |
+| 10 | **Documents are untrusted.** The model gets no tools, its output is Zod-checked and never followed as instructions, and it never picks tenant, account, status or confidence | SEC-33 (injection evals) |
+| 11 | **Every inbound call is verified before parsing:** WhatsApp `X-Hub-Signature-256` (constant-time), internal HMAC + timestamp + nonce, Supabase hook signature. A payment callback only triggers a status check | SEC-01, SEC-19, SEC-22, SEC-36 |
+| 12 | **Personal data:** phones masked (`2567XXXXX123`) + HMAC for linking; the logger redacts bodies and phones; buckets are private, with 60 s signed URLs; the minimum is sent to outside services | SEC-14, SEC-30, SEC-35 |
+| 13 | **`audit_log` is append-only** | SEC-27 (pgTAP) |
+| 14 | **Country rules are dated data**, never hard-coded. Every tax figure shown is labelled **"estimate, not tax advice"** | domain.md §16.9 |
+| 15 | **AI spend is capped** per business and globally; over-cap jobs wait until 00:00 Kampala and are never dropped (ADR-0013) | SEC-05 |
+
+## Product rules
+- WhatsApp replies stay under 600 characters. The bot does bookkeeping only and politely declines anything else, because Meta's policy bans general-purpose chatbots.
+- Outside the 24-hour window, use approved utility templates only. Copy WhatsApp media to private storage as soon as it arrives.
+- Models: `claude-haiku-5-5` first, then one retry on `claude-sonnet-5-5` only when the output fails validation; a refusal goes to the review queue, not to a retry (ADR-0009). Every call goes through `packages/ai`, which logs cost to `ai_usage`. Prompt changes must pass the eval gate.
+
+## Rules
+- **No external fact without a source.** Prices, API shapes, limits, tax bands and legal rules go in docs/facts.md with a URL and the date checked. If you can't verify something, add an open question. Never fill a gap by guessing.
+- **"Done" needs evidence:** the exact command and its result line, a Figma node link, or a screenshot path. Without evidence, the status stays `in-progress`.
+- **A new decision is approved first, then recorded** as an ADR from [the template](docs/adr/0000-template.md) and indexed in docs/adr/README.md.
+- **Ask before:** adding a dependency or service, changing a schema that holds data, deleting data or files, resetting a database, deploying, sending a real WhatsApp message, or spending AI budget beyond the plan's.
+- Commit, push or open PRs only when the user asks.
+- Secrets live only in `.env.local` (git-ignored) and in the Vercel and Supabase settings, and are Zod-validated at boot. Never put keys in chat, code, tests or logs.
+- Keep the user's personal details (name, email, phone) out of every request to an outside service.
+- When you need input, use the question panel: 2–4 options with the recommended one first, and batch the questions.
+
+## Docs first
+Never write against an API from memory. Check the installed version (`package.json`, `pnpm ls`), then read:
+- **Claude API:** the `claude-api` skill. **Supabase:** Supabase MCP `search_docs`, then supabase.com/docs. **Vercel:** Vercel MCP `search_vercel_documentation`. **Hono:** hono.dev.
+- **Next.js:** the installed package's own docs, if it ships them (Q25).
+- **Figma:** `create_session` first, and the `figma-use` skill before `use_figma`. **Design:** see [.claude/rules/design.md](.claude/rules/design.md).
+- When a skill and the installed package disagree, trust the package.
+
+## Commands
+The monorepo arrives in B01. Planned checks (BUILD_PLAN §8), each added by the feature named:
+```bash
+pnpm lint && pnpm typecheck && pnpm test   # B01 (lint includes the import boundaries, SEC-24)
+pnpm dlx supabase test db                   # B02 (pgTAP RLS tests)
+pnpm evals                                  # B17 (required when AI code or prompts change)
+docker build …                              # B01 (images built in CI from day one)
+```
+Tools on this machine (V20): Node 24, pnpm 12, Docker 29, git, gh. The Supabase CLI runs through `pnpm dlx supabase`. The repo path contains spaces, so quote it.
+
+## Known gotchas
+Cross-cutting ones only. Area gotchas live in `.claude/rules/`.
+- `JSON.parse` rounds integers above 2^53, and `JSON.stringify` throws on `BigInt`, so money crosses JSON as strings (V37).
+- Vercel Cron on Hobby runs once a day, and Hobby forbids commercial use, so never use it for the job queue (V01, V02).
+- Supabase Free pauses after 7 days of low activity (V17).
+
+## How we build features
+**Design session** (Stage A or D docs, "plan with me"). No code. Go step by step with one or two questions per turn, each with a recommended answer and its trade-off. Push back when an answer breaks an invariant. End with a summary to approve, then write the doc and add a line to the context map.
+
+**Small change** (a one-sentence diff, or "just do it"). Do it, run the checks and report.
+
+**Feature** (anything bigger):
+1. **Understand.** Load the context-map row, the skills it names and the installed versions.
+2. **Ask.** If scope, data shape or cost is unclear, ask in the question panel. Pick sensible defaults for the rest and list them.
+3. **Plan.** Copy [plans/TEMPLATE.md](plans/TEMPLATE.md) to `plans/<ID>-<slug>.md`, set it to `review`, and link it in the registry. The plan must be self-contained.
+4. **Stop for approval.** Write no code. Summarise in five lines and offer "Approve and build now", "Approve, build in a fresh session" (recommended above about 6 steps) and "Change something".
+5. **Build** step by step. Tick each step when its check passes. If a step needs something the plan didn't approve, stop and ask.
+6. **Verify** with evidence. Include one check that proves an invariant by breaking it (for example: drop the RLS policy, and pgTAP fails).
+7. **Close out.** Write the plan's Result, What we learned and Next session, and set it to `done`. Propose one-line edits to this file, the area rules and the context map for each lasting choice, and rewrite or delete stale lines. Ask before saving.
+
+## Reporting
+End every session with these headings, leaving out empty ones:
+- **Done:** the outcome, then each file changed.
+- **Verified:** each check with ✅ or ❌ and its evidence. Never ✅ without running it.
+- **Design:** the invariants touched and why they still hold.
+- **Spent:** real AI cost (USD) and real WhatsApp sends.
+- **You need to:** actions only the user can take.
+- **Next session:** the exact prompt to start it.
+
+## Keeping these files honest
+- Budgets: this file ≤ 150 lines, memory.md ≤ 100, each area rule ≤ 60. Check them with `wc -l CLAUDE.md memory.md .claude/rules/*.md`.
+- Files that load by path don't load for Figma or docs-only work. A plan that needs one lists it under Context.
+- At each gate, the user can run `/doctor prompt-audit` to find contradictions between instruction files (V42).

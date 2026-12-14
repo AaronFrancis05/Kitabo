@@ -1,0 +1,41 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# builds
+.next/
+dist/
+build/
+out/
+.turbo/
+*.tsbuildinfo
+
+# env and secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# supabase local
+supabase/.branches/
+supabase/.temp/
+
+# test and tool output
+coverage/
+playwright-report/
+test-results/
+.taste-skill/
+.impeccable/
+
+# eval samples contain real (anonymised) customer documents — keep out of git
+evals/samples/**
+!evals/samples/.gitkeep
+evals/results/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/

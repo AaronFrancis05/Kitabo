@@ -1,0 +1,87 @@
+# Context map: what to read for each feature
+
+> Read one row, never the whole file: `grep -n "^| B07 " docs/context-map.md`. A row lists the smallest set of sections a session needs for that feature. Read each section by heading (`grep -n "^#" <file>`, then Read with `offset`/`limit`). Facts and questions: `grep -n "B07" docs/facts.md`. The invariants (#) are the ones in CLAUDE.md. A plan's Context section starts from its row; close-out corrects the row if the plan needed something else.
+>
+> Abbreviations: **dom** = [architecture/domain.md](architecture/domain.md), **flo** = [architecture/flows.md](architecture/flows.md), **aip** = [architecture/ai-pipeline.md](architecture/ai-pipeline.md), **thr** = [security/threat-model.md](security/threat-model.md) (TB = trust boundary in §4; SEC = control in §5), **BP** = [BUILD_PLAN.md](BUILD_PLAN.md), **ADR-n** = [adr/](adr/README.md). Rules = `.claude/rules/`.
+
+## Stage A: design the logic
+| ID | Read | Invariants |
+|---|---|---|
+| A1–A7 | Done: Gate A passed 2026-12-14. To change an accepted decision, write a new ADR that supersedes it ([ADR index](adr/README.md)) | all |
+| A7 | ADR-0014; CLAUDE.md; this file; plans/TEMPLATE.md | — |
+
+## Stage D: Figma design (rules: design.md, read by hand)
+| ID | Read | Invariants |
+|---|---|---|
+| D1 | BP §1 (references), BP §6 Stage D; skills design-taste-frontend, impeccable | — |
+| D2 | BP §6 Stage D, incl. "What makes Kitabo stand out"; impeccable `init` → PRODUCT.md | 14 |
+| D3 | BP §6 D3; `figma-use` skill | 3 |
+| D4 | BP §6 D4 (icon spec) | — |
+| D5 | BP §6 D5; dom §6 (proof viewer); aip §7 (confidence badge) | 5, 7 |
+| D6 | BP §6 D6; flo §4 (sign-in), §6 (share link); dom §10–13 | 3, 12, 14 |
+| D7 | BP §6 D7; flo §2, §3, §8; dom §14 | 12 |
+| D-review | rules design.md (quality bar); impeccable critique; design:accessibility-review | — |
+
+## Stage B: backend
+| ID | Read | Invariants |
+|---|---|---|
+| B01 | ADR-0001, ADR-0002, ADR-0007; BP §2; flo §1; thr TB12; SEC-24, SEC-43, SEC-44, SEC-45, SEC-47 | 2 |
+| B02 | ADR-0007 (region, Q24 first); BP §6 B02 | — |
+| B03 | ADR-0004; dom §1, §2, §15, §16; thr TB5; SEC-13, SEC-18, SEC-20, SEC-25, SEC-27, SEC-29; rules database.md | 1, 13 |
+| B04 | ADR-0004, ADR-0008; dom §3–9, §15, §16; flo §9, §10; thr TB5, TB6; SEC-13, SEC-25, SEC-30; rules database.md | 1, 3, 5, 6, 8, 9 |
+| B05 | ADR-0008; dom §1, §4 (worked examples), §12, §16; rules domain.md | 3, 4, 14 |
+| B06 | ADR-0002, ADR-0004, ADR-0008; flo §1; thr TB2; SEC-04, SEC-11, SEC-12, SEC-14, SEC-16, SEC-17, SEC-24, SEC-46; rules api.md | 1, 2, 11, 12 |
+| B07 | ADR-0003, ADR-0013; flo §7, §11; aip §9.3; thr TB9; SEC-36; rules database.md, api.md | 8, 9, 11, 15 |
+| B08 | ADR-0009, ADR-0012, ADR-0013; aip §1, §5, §9, §11; thr TB7; SEC-05, SEC-33; skill claude-api; rules ai.md | 10, 12, 15 |
+| B09 | aip §2, §3, §8; dom §7, §8; SEC-34 | 3, 7, 8 |
+| B10 | as B09, plus aip §4.2 | 3, 7, 8 |
+| B11 | as B09, plus aip §4.2 | 3, 7, 8 |
+| B12 | ADR-0012; aip §2, §3, §8; SEC-33, SEC-34; rules ai.md | 7, 10 |
+| B13 | ADR-0008, ADR-0012; aip §3, §4.3 | 3, 10 |
+| B14 | ADR-0011, ADR-0012; aip §3, §4.1; dom §6; SEC-32, SEC-33 | 5, 10 |
+| B15 | ADR-0010, ADR-0012; aip §6, §7; dom §4, §5, §9; flo §9; SEC-34 | 7, 9 |
+| B16 | dom §6, §7; aip §2 | 5, 8 |
+| B17 | ADR-0010; aip §9.2, §10; BP §5 (eval thresholds) | 7, 10 |
+| B18 | flo §2; dom §14; thr TB1; SEC-01, SEC-02, SEC-06, SEC-26; rules api.md | 8, 11, 12 |
+| B19 | flo §8; SEC-03, SEC-26, SEC-48 | 12 |
+| B20 | ADR-0013; flo §2, §10; aip §2, §11; SEC-08, SEC-26, SEC-30, SEC-32 | 5, 8, 12 |
+| B21 | flo §3, §9; dom §5, §9; SEC-07, SEC-26 | 1, 9 |
+| B22 | aip §4.3; thr TB8 | 12 |
+| B23 | ADR-0005; flo §4; thr TB3; SEC-09, SEC-10, SEC-19, SEC-21, SEC-41 | 11, 12 |
+| B24 | dom §14; BP Context, problem 5 (24-hour window); flo §8; SEC-48 | — |
+| B25 | dom §10; aip §9.1–9.2 (Batches comment); V08; SEC-15, SEC-40 | 3, 5, 14 |
+| B26 | dom §11; flo §6, §13; thr TB10; SEC-37, SEC-38, SEC-39, SEC-40 | 1, 12 |
+| B27 | ADR-0006; dom §13; flo §5, §12; thr TB4; SEC-22, SEC-23 | 8, 9, 11 |
+| B28 | ADR-0006; aip §9; thr TB11; SEC-23, SEC-41, SEC-42, SEC-48 | 1, 13 |
+| B29 | thr §6; SEC-31 | 12, 13 |
+| B30 | SEC-14 | 12 |
+
+## Stage F: frontend (after Gate D2; rules: design.md)
+| ID | Read | Invariants |
+|---|---|---|
+| F01 | Figma variables from D3; SEC-12, SEC-46 | — |
+| F02 | Figma components from D5; `figma-design-to-code` skill | — |
+| F03 | the D2 direction; skill design-taste-frontend | — |
+| F04 | flo §4; SEC-09 | 12 |
+| F05 | dom §10; the D6 home frame | 3 |
+| F06 | dom §4, §5; the D6 frame | 3, 6 |
+| F07 | dom §6; flo §9; SEC-30 | 5, 12 |
+| F08 | flo §3; dom §5 | 7, 9 |
+| F09 | dom §10 | 3 |
+| F10 | dom §12 | 14 |
+| F11 | dom §11; flo §13; SEC-39 | 12 |
+| F12 | dom §2; SEC-18 | 1 |
+| F13 | SEC-31 (delete my data) | 12 |
+| F14 | dom §13; flo §12 | 9 |
+| F15 | thr TB11; SEC-41, SEC-42 | 1, 13 |
+| F16 | flo §6, §13; thr TB10; SEC-37, SEC-38 | 12 |
+
+## Stage L: launch hardening
+| ID | Read | Invariants |
+|---|---|---|
+| L1 | thr (re-walk all of §4, §5, §7) | all |
+| L2 | BP §6 L2; aip §9 | 15 |
+| L3 | SEC-28 | — |
+| L4 | thr §6; SEC-35 | 12 |
+| L5 | BP §8 | all |
+| L6 | ADR-0002; BP §2 (How it runs) | — |
