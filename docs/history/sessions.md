@@ -168,3 +168,14 @@
 - **NOT verified:** CI on GitHub, the Vercel previews and the `fra1` region from a live `/health` (step 10). Vercel's bundling of the Hono entry with workspace TS source is still untested.
 - **Decisions (defaults, for the user to confirm):** `esbuild: false` in `allowBuilds` (its postinstall only re-checks a binary shipped as an optional dep); the Vercel entry's Runtime is a no-op until B07 adds `@vercel/functions` (not added: new dependency); `@types/react` 19.3.3 and `@types/react-dom` 19.3.0 added as dev deps of apps/web (type-only, needed by Next + TS); Next's `agentRules: false` so `next dev` writes no `apps/web/AGENTS.md` (V41, V48); the Docker image installs the workspace subset rather than `pnpm deploy`, so workspace `.ts` stays out of `node_modules` (V47); extra regex rules block relative imports between apps/web and apps/api (the glob rule missed `../../api/...`).
 - **Next step:** B01 step 10 with the user: create the private repo, push, draft PR, CI green, Vercel previews.
+
+### 2026-12-14 · session 9 · B01 step 10 (part 1: GitHub + CI)
+- **Goal:** finish B01 step 10 (commit, push, draft PR, CI green, Vercel previews with `/health` in `fra1`), then close out B01.
+- **Changed:** committed steps 1–9 (`9e0e79d`); added origin `AaronFrancis05/Kitabo` (private, already existed); pushed `main` and `b01-monorepo-skeleton`; opened draft PR #1. Fix commit: `.github/workflows/ci.yml` gives the gitleaks job `pull-requests: read` (the action lists PR commits; it got 403 without it); new `apps/api/server.ts` re-exports `src/entry/vercel.ts`, because Vercel's Hono preset picks the entry by file name (root `app|index|server.*`, then `src/app|index|server.*`) and would otherwise take `src/app.ts`; `apps/api/tsconfig.json` includes it.
+- **Verified:**
+  - Local: `pnpm lint` clean, `pnpm typecheck` done, `pnpm test` 38/38; `check-actions-pinned.mjs` green; `node -e` import of `server.ts` → `/health` 200 `{"status":"ok","env":"preview",...}`.
+  - CI run 1 (49240001203): check ✅ docker ✅ gitleaks ❌ (403 "Resource not accessible by integration" on `pulls/1/commits`, not a leak).
+  - CI run 2 (https://github.com/AaronFrancis05/Kitabo/actions/runs/49240461894): check ✅ docker ✅ gitleaks ✅.
+- **NOT verified:** Vercel previews. `create_git_project` for `kitabo-api` (root `apps/api`) and `kitabo-web` (root `apps/web`) failed with `repo_not_found`; Vercel `search_repo` for "Kitabo" returns no repos, so the Vercel GitHub App has no access to the repo. No Vercel project was created. Live `/health` region and the workspace TS bundling are still untested.
+- **Decisions:** the root `server.ts` shim (no new dependency); the job-level gitleaks permission (least privilege, workflow default stays `contents: read`).
+- **Next step:** the user grants the Vercel GitHub App access to `AaronFrancis05/Kitabo`; then create both projects, set `KITABO_ENV=preview` (api) and `NEXT_PUBLIC_API_URL` (web), deploy, curl `/health`, close out B01.

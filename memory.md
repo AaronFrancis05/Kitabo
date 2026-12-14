@@ -4,11 +4,11 @@
 
 ## Now
 - **Gate A: passed 2026-12-14.** ADRs 0001–0014 accepted; no open conflicts ([docs/adr/README.md](docs/adr/README.md)). Application code may start. Gates D1 and D2 not started.
-- **Next feature:** B01 step 10 only (publish + deploy, with the user). Steps 1–9 built and checked locally on branch `b01-monorepo-skeleton`, nothing committed. D1 can run alongside in its own session.
+- **Next feature:** B01 step 10, Vercel half only. GitHub half done: draft PR #1 open, CI green (s9). Blocked on the user granting the Vercel GitHub App access to `AaronFrancis05/Kitabo`. D1 can run alongside in its own session.
 - **Waiting on the user:** accounts before B01 ([BUILD_PLAN §9](docs/BUILD_PLAN.md)); 5 MTN + 5 Airtel statements (Q10) for B09–B11; 20 receipt photos (Q11) for B14.
 
 ## Last session
-**2026-12-14 · session 8 · B01 build, steps 1–9.** Workspace, contracts, domain, api (`/health`, env, Node + Vercel entries, `fra1`), bare web shell, import-boundary lint + 20 fixtures, SEC-24/SEC-44 scripts, Docker image, CI workflow, gitleaks hook. lint/typecheck/38 tests/audit green; Docker `/health` green; gitleaks clean; boundary rules proved by breaking them. Defaults to confirm are in [sessions.md](docs/history/sessions.md). **Next:** step 10 with the user (GitHub repo, PR, CI, Vercel previews).
+**2026-12-14 · session 9 · B01 step 10, part 1.** Committed steps 1–9, pushed `main` + branch, draft PR #1. CI failed once on gitleaks (403 listing PR commits, not a leak); fixed with job-level `pull-requests: read`. Added `apps/api/server.ts` so Vercel's Hono preset finds the real entry. CI green: run 49240461894. Vercel project creation failed: `repo_not_found` (the Vercel GitHub App can't see the repo). **Next:** the user grants access; then create `kitabo-api` + `kitabo-web`, deploy previews, curl `/health` (`fra1`), close out B01.
 
 ## Feature registry
 
@@ -38,7 +38,7 @@
 ### Stage B: backend
 | ID | Feature | Status | Plan | Evidence |
 |---|---|---|---|---|
-| B01 | Monorepo skeleton, env validation, /health, CI | in-progress | [B01-monorepo-skeleton.md](plans/B01-monorepo-skeleton.md) (approved) | steps 1–9 local: lint/typecheck/test 38/38/audit green, Docker `/health` green, gitleaks clean (s8); step 10 pending |
+| B01 | Monorepo skeleton, env validation, /health, CI | in-progress | [B01-monorepo-skeleton.md](plans/B01-monorepo-skeleton.md) (approved) | steps 1–9 local green (s8); PR #1 CI green, run 49240461894 (s9); Vercel previews pending (blocked on repo access) |
 | B02 | Local Supabase + pgTAP harness | todo | — | — |
 | B03 | Schema 1 (businesses, memberships, consents, audit_log) + RLS | todo | — | — |
 | B04 | Schema 2 (accounts, sources, transactions, …) + RLS | todo | — | — |

@@ -145,6 +145,7 @@ Each step fits in one sitting and has its own check. Tick a step the moment its 
 
 - 2026-12-14 · session 7 · plan written; approved by the user the same day ("Approve, build in a fresh session"). No steps started.
 - 2026-12-14 · session 8 · steps 1–9 built and ticked; each check passed (evidence in docs/history/sessions.md, session 8). Stopped before step 10 as asked. Risks closed: pnpm 12 uses `allowBuilds` (V44); Node runs workspace `.ts` through symlinks, no tsx (V47); gitleaks-action needs no licence on a personal account. Still open: Vercel bundling the Hono entry with workspace TS (step 10).
+- 2026-12-14 · session 9 · step 10 part 1: committed, pushed, draft PR #1, CI green (run 49240461894) after two fixes (gitleaks `pull-requests: read`; root `apps/api/server.ts` for Vercel entry detection). Vercel blocked: the Vercel GitHub App cannot see the repo (`repo_not_found`).
 
 ## Result
 
