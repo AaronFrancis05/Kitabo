@@ -1,4 +1,4 @@
-// text_message@1: the output schema for text_message@1 (an owner's typed or forwarded message, B13).
+// text_message@1 and @2: output schemas for an owner's typed or forwarded message (B13, B13 SMS-patterns).
 // The model copies and classifies; code locates every excerpt and parses every amount (aip §1).
 // `amount_minor` is the model's own digit-string reading, used only as an agreement signal (invariant 3).
 // Every field is required and optional means nullable (V67, V12); length, count and pattern bounds
@@ -43,3 +43,24 @@ export const TextMessage = defineOutputSchema(
 
 export type TextMessageOutput = z.infer<typeof TextMessage.zod>;
 export type TextTransactionOutput = z.infer<typeof TextTransaction>;
+
+// text_message@2 (B13 SMS-patterns follow-up): adds intent "notice" (a forwarded SMS where no money moved)
+// and replaces amount_minor with amount_number, a plain decimal as the model reads it ("300000", "23.60").
+// Code scales it by the code-derived currency's exponent, so the cross-check works for USD too.
+export const TextTransactionV2 = TextTransaction.omit({ amount_minor: true }).extend({
+  /** The model's reading as a plain number: digits and at most one ".". Never trusted; compared with code's parse. */
+  amount_number: z.string().regex(/^\d{1,15}(?:\.\d{1,6})?$/),
+});
+
+export const TextMessageV2 = defineOutputSchema(
+  "text_message@2",
+  z.strictObject({
+    intent: z.enum(["record_transaction", "correction", "question_about_books", "notice", "other"]),
+    language: z.enum(["en", "lg", "mixed", "other"]),
+    transactions: z.array(TextTransactionV2).max(MAX_TRANSACTIONS_IN_OUTPUT),
+    flags: z.strictObject({ instructions_seen: z.boolean() }),
+  }),
+);
+
+export type TextMessageV2Output = z.infer<typeof TextMessageV2.zod>;
+export type TextTransactionV2Output = z.infer<typeof TextTransactionV2>;

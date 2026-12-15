@@ -1,28 +1,40 @@
-// text_llm@1.0.0 (aip §3, §4.3): an owner's typed or forwarded message → intent + transaction candidates.
+// text_llm@1.1.0 (aip §3, §4.3): an owner's typed or forwarded message → intent + transaction candidates.
+// v1.1.0 (B13 SMS-patterns): prompt text_message@2; intent "notice" records nothing; every candidate gets a
+// currency found by code (splitCurrency over the pack's table, else the business currency), never the model.
 // tokenise phones (invariant 12) → "Business date" line + wrapDocument (invariants 4, 10) → run()
 // (invariant 15) → code locates every excerpt, parses every amount and bounds every date; anything
 // it can't confirm adds a review reason and is never "fixed" (invariants 3, 5, 7). Pure apart from run().
-import { ugMsisdn } from "@kitabo/country-packs";
-import { addDays, parseBusinessDate, parseTypedAmount, type BusinessDate } from "@kitabo/domain";
+import { currencies as packCurrencies, ugMsisdn } from "@kitabo/country-packs";
+import { addDays, parseAmountText, parseBusinessDate, parseTypedAmount, splitCurrency, type BusinessDate, type CurrencyUnit } from "@kitabo/domain";
 import { wrapDocument, type RandomBytes } from "../document.ts";
 import { PhoneTokeniser, type PhonePattern, type PhoneTokenMap } from "../phone-tokens.ts";
 import { run, type AiDeps } from "../run.ts";
 import { ExcerptLocator, spanOf } from "./locate.ts";
-import { MAX_TRANSACTIONS_PER_MESSAGE, TextMessage, type TextMessageOutput, type TextTransactionOutput } from "./text-message-schema.ts";
-import { withReview, type TextCandidate, type TextContext, type TextExtraction, type TextReviewReason } from "./text-types.ts";
+import {
+  MAX_TRANSACTIONS_PER_MESSAGE,
+  TextMessageV2,
+  type TextMessageV2Output,
+  type TextTransactionV2Output,
+} from "./text-message-schema.ts";
+import {
+  MAX_FUTURE_DAYS,
+  MAX_PAST_DAYS,
+  withReview,
+  type TextCandidate,
+  type TextContext,
+  type TextExtraction,
+  type TextReviewReason,
+} from "./text-types.ts";
 
-export const TEXT_LLM_EXTRACTOR = { id: "text_llm", version: "1.0.0" } as const;
-export const TEXT_MESSAGE_PROMPT = "text_message@1";
+export const TEXT_LLM_EXTRACTOR = { id: "text_llm", version: "1.1.0" } as const;
+export const TEXT_MESSAGE_PROMPT = "text_message@2";
 const EXTRACTOR_VERSION = `${TEXT_LLM_EXTRACTOR.id}@${TEXT_LLM_EXTRACTOR.version}`;
-
-/** aip §7.3: a date more than this many days after the business date is impossible. */
-const MAX_FUTURE_DAYS = 1;
-/** Older than this is allowed, but flagged for review (B13 plan). */
-const MAX_PAST_DAYS = 90;
 
 export interface TextLlmContext extends TextContext {
   /** The country pack's mobile-number pattern; defaults to Uganda's. */
   msisdn?: PhonePattern;
+  /** The country pack's currency table; defaults to currencies.json. */
+  currencies?: readonly CurrencyUnit[];
 }
 
 export interface TextLlmDeps extends AiDeps {
@@ -46,6 +58,7 @@ export function emptyTextExtraction(
     extractor_version: `${extractor.id}@${extractor.version}`,
     prompt_version: promptVersion,
     intent: null,
+    notice: null,
     language: null,
     candidates: [],
     flags: { instructions_seen: false },
@@ -53,7 +66,7 @@ export function emptyTextExtraction(
   };
 }
 
-function checkDate(t: TextTransactionOutput, today: BusinessDate, reasons: TextReviewReason[]): string {
+function checkDate(t: TextTransactionV2Output, today: BusinessDate, reasons: TextReviewReason[]): string {
   if (t.occurred_text === null) return today; // no date words: the message's own business date
   if (t.occurred_date === null) {
     reasons.push("date_invalid");
@@ -74,26 +87,39 @@ function checkDate(t: TextTransactionOutput, today: BusinessDate, reasons: TextR
 /** Turns one validated model output into candidates. Exported for tests; extractText is the entry point. */
 export function normaliseTextOutput(
   message: string,
-  out: TextMessageOutput,
+  out: TextMessageV2Output,
   ctx: TextLlmContext,
   tokens: PhoneTokenMap,
   promptVersion: string,
-): Pick<TextExtraction, "status" | "intent" | "language" | "candidates" | "flags"> {
-  const base = { intent: out.intent, language: out.language, flags: { instructions_seen: out.flags.instructions_seen } };
+): Pick<TextExtraction, "status" | "intent" | "notice" | "language" | "candidates" | "flags"> {
+  const base = { intent: out.intent, notice: null, language: out.language, flags: { instructions_seen: out.flags.instructions_seen } };
   if (out.intent === "other") return { ...base, status: "not_bookkeeping", candidates: [] };
+  // No money moved: nothing is recorded, whatever transactions the model listed (B20 tells the owner).
+  if (out.intent === "notice") return { ...base, notice: { pattern_id: null, reason: null }, status: "ok", candidates: [] };
   // B20/B21 act on corrections and questions; any transactions the model listed with them are dropped.
   if (out.intent !== "record_transaction") return { ...base, status: "ok", candidates: [] };
 
   const today = parseBusinessDate(ctx.businessDate);
+  const table = ctx.currencies ?? packCurrencies;
   const locator = new ExcerptLocator(message, ctx.msisdn ?? ugMsisdn, tokens);
   const overCap = out.transactions.length > MAX_TRANSACTIONS_PER_MESSAGE;
 
   const candidates = out.transactions.slice(0, MAX_TRANSACTIONS_PER_MESSAGE).map((t): TextCandidate => {
     const reasons: TextReviewReason[] = [];
 
-    const amount = parseTypedAmount(t.amount_text, ctx.exponent);
-    if (!amount.ok) reasons.push(amount.reason === "no_numerals" ? "amount_not_code_checked" : "amount_unparsed");
-    else if (amount.minor !== BigInt(t.amount_minor)) reasons.push("amount_disagrees");
+    // Currency by code: the mark in amount_text, else the business currency. Unknown → no amount (invariant 3).
+    const unit = splitCurrency(t.amount_text, table, ctx.currency);
+    let amountMinor: bigint | null = null;
+    let modelMinor: bigint | null = null;
+    if (!unit.ok) reasons.push("currency_unknown");
+    else {
+      const model = parseAmountText(t.amount_number, unit.exponent);
+      modelMinor = model.ok ? model.minor : null;
+      const amount = parseTypedAmount(unit.rest, unit.exponent);
+      if (!amount.ok) reasons.push(amount.reason === "no_numerals" ? "amount_not_code_checked" : "amount_unparsed");
+      else if (amount.minor !== modelMinor) reasons.push("amount_disagrees");
+      amountMinor = amount.ok ? amount.minor : null;
+    }
 
     const spans = [
       locator.locate(t.amount_text, "amount"),
@@ -114,14 +140,18 @@ export function normaliseTextOutput(
 
     return {
       amount_text: t.amount_text,
-      amount_minor: amount.ok ? amount.minor : null,
-      model_amount_minor: t.amount_minor,
+      amount_minor: amountMinor,
+      currency: unit.ok ? unit.currency : null,
+      model_amount_minor: modelMinor === null ? null : modelMinor.toString(),
       direction: t.direction,
       occurred_text: t.occurred_text,
       business_date: date,
+      date_source: t.occurred_text === null ? "arrival" : "text",
       time_known: false,
       counterparty: { name: t.counterparty_name, phone_token: phoneToken },
       description: t.description,
+      provider: null,
+      kind_hint: null,
       external_ref: null,
       fee_text: null,
       fee_minor: null,
@@ -139,14 +169,18 @@ export function normaliseTextOutput(
 
 /** One model call for one message. The caller (extractText) has already checked the length. */
 export async function textLlm(message: string, ctx: TextLlmContext, deps: TextLlmDeps, tokeniser?: PhoneTokeniser): Promise<TextExtraction> {
-  parseBusinessDate(ctx.businessDate); // a bad context is a programming error: throw before any call
+  // A bad context is a programming error: throw before any call.
+  parseBusinessDate(ctx.businessDate);
+  if (!(ctx.currencies ?? packCurrencies).some((c) => c.code === ctx.currency)) {
+    throw new RangeError(`Business currency ${ctx.currency} is not in the currency table`);
+  }
   const t = tokeniser ?? new PhoneTokeniser(ctx.msisdn ?? ugMsisdn);
   const tokenised = t.tokenise(message);
 
-  const r = await run<TextMessageOutput>(deps, {
+  const r = await run<TextMessageV2Output>(deps, {
     purpose: "text_message",
     promptId: TEXT_MESSAGE_PROMPT,
-    schema: TextMessage,
+    schema: TextMessageV2,
     user: textUserTurn(ctx.businessDate, tokenised, deps.randomBytes),
     businessId: ctx.businessId,
     sourceId: ctx.sourceId ?? null,
