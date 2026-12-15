@@ -20,6 +20,12 @@ export function isPhoneToken(s: string): boolean {
   return TOKEN.test(s);
 }
 
+/** A matched phone in E.164. The pattern only matches "0…" (trunk prefix) or "+cc…"/"cc…" (international) forms. */
+export function toE164(raw: string, countryCode: string): string {
+  const digits = raw.replace(/\D/g, "");
+  return digits.startsWith("0") ? `+${countryCode}${digits.slice(1)}` : `+${digits}`;
+}
+
 /** One tokeniser per document, so the same number on two pages gets the same token. */
 export class PhoneTokeniser {
   readonly #re: RegExp;
@@ -38,9 +44,7 @@ export class PhoneTokeniser {
   }
 
   #e164(raw: string): string {
-    // The pattern only matches "0…" (trunk prefix) or "+cc…"/"cc…" (international) forms.
-    const digits = raw.replace(/\D/g, "");
-    return digits.startsWith("0") ? `+${this.#cc}${digits.slice(1)}` : `+${digits}`;
+    return toE164(raw, this.#cc);
   }
 
   /**

@@ -86,6 +86,8 @@ type Candidate = {
 
 **As built (B11, PDF part):** `airtel_pdf_text@1.0.0` reads the text layer through `readPdfText()` (`pdfjs-dist`, V73; subpath `@kitabo/ai/pdf`, so the api bundle carries no pdfjs) and returns the same `StatementExtraction` with `prompt_version: null` and `model_amount_minor: null`. Candidates add `occurred_local` (`YYYY-MM-DDTHH:MM`, converted in Kampala later). Amounts are read by token order (credit, debit, balance), not by x; direction comes from the column. `reconcileStatement()` gained check 4, the statement's own printed totals. `detectAirtelLayout()` lets the router send unknown layouts to `statement_lines_llm`.
 
+**As built (B13):** `extractText()` runs a 2,000-character check (no call), then `sms_regex@1.0.0` on validated pack patterns (no call), then `text_llm@1.0.0` (prompt and schema `text_message@1`). The model copies excerpts; code locates them for `{char_start, char_end}` (whole words and numbers only), parses amounts with `parseTypedAmount()` and bounds dates (+1 day, −90 days). Candidates carry `business_date` and `time_known: false`. Each unconfirmed value adds a review reason. The §7.3 instruction-pattern and amount-ceiling rules are B15.
+
 **Code fills in, never the model:**
 - `business_id` and `account_id`: from the job context (SEC-26);
 - `amount_minor`: re-parsed by code (§7);
@@ -117,7 +119,7 @@ type Candidate = {
    - each prompt stays far below 100K tokens, because above that Haiku 5.5 switches to the higher rate card (USD 0.50 / 2.50).
 
 ### 4.3 Text, SMS and voice
-- **SMS forwards** first try the country pack's provider SMS patterns (`ug/sms-patterns.json`, built from user-supplied samples, Q10). The provider transaction ID in an SMS de-duplicates exactly against the statement line.
+- **SMS forwards** first try the country pack's provider SMS patterns (`ug/sms-patterns.json`, built from user-supplied samples, Q10). The provider transaction ID in an SMS de-duplicates exactly against the statement line. **As built (B13):** the pattern file ships empty until real samples arrive (Q35), so every SMS goes to `text_llm` for now.
 - **Free text** ("paid Mukasa 300k for sugar yesterday") goes to `text_llm`. The user turn carries the business date in Kampala, so "yesterday" can be resolved. The date is never placed in the cached system prompt.
 - **Voice:** the `SpeechToText` adapter (Sunbird, **Q4**) produces a transcript plus a language tag, then the transcript goes to `text_llm`.
   - If the STT returns word timestamps, the locator is `{start_ms, end_ms}`; otherwise it is the whole clip (**Q4**).
