@@ -1,7 +1,7 @@
 {
   "effective_from": "2026-12-15",
   "checked": "2026-12-15",
-  "source": "Uganda statement and SMS wordings seen in real samples (V75, V76; Airtel statement types from B11). Each `description` or `counterparty` regex is anchored at the start, case-insensitive, with no backreferences or quantified groups. Committed tests use invented text of the same shape",
+  "source": "Uganda statement and SMS wordings seen in real samples (V75, V76; Airtel statement types from B11), labelled by the owner (B15 s33). Each `description` or `counterparty` regex is anchored at the start, case-insensitive, with no backreferences or quantified groups. Betting is not a country rule: it is a guess about the owner, so the model proposes it and the unseen-kind hard rule asks. Committed tests use invented text of the same shape",
   "rules": [
     {
       "id": "airtel_statement_withdrawn",
@@ -10,16 +10,46 @@
       "source": "Airtel statement type 'Money Withdrawn' at an agent (B11 parser, airtel-01 sample): cash leaves the wallet for the till, a transfer pair (invariant 6)"
     },
     {
-      "id": "airtel_card_load",
-      "match": { "provider": "airtel_card", "kind_hint": "transfer", "direction": "in" },
+      "id": "airtel_statement_card_load",
+      "match": { "provider": "airtel_money", "counterparty": "^AM Global Pay Collections\\b", "direction": "out" },
       "set": { "kind": "transfer", "category_code": "own_transfer", "counter_account": "mobile_money" },
-      "source": "AirtelCard load SMS (V75; sms-patterns.json airtel_card_load): money moves from the owner's Airtel Money wallet to the card"
+      "source": "Airtel statement rows to 'AM Global Pay Collections' are AirtelCard loads (airtel-01 sample; same counterparty as sms-patterns.json airtel_money_card_load). The card is its own mobile_money account (owner, s33)"
+    },
+    {
+      "id": "airtel_statement_card_unload",
+      "match": { "provider": "airtel_money", "counterparty": "^AM Global Pay Collections\\b", "direction": "in" },
+      "set": { "kind": "transfer", "category_code": "own_transfer", "counter_account": "mobile_money" },
+      "source": "Airtel statement rows from 'AM Global Pay Collections' are AirtelCard unloads (airtel-01 sample; sms-patterns.json airtel_money_card_unload)"
+    },
+    {
+      "id": "card_move_in",
+      "match": { "kind_hint": "transfer", "direction": "in" },
+      "set": { "kind": "transfer", "category_code": "own_transfer", "counter_account": "mobile_money" },
+      "source": "SMS patterns marked kind_hint transfer (sms-patterns.json: AirtelCard load, AirtelCard unload, MTN virtual card offload; V75, V76): one leg of a move between the owner's wallet and card"
+    },
+    {
+      "id": "card_move_out",
+      "match": { "kind_hint": "transfer", "direction": "out" },
+      "set": { "kind": "transfer", "category_code": "own_transfer", "counter_account": "mobile_money" },
+      "source": "SMS patterns marked kind_hint transfer, wallet side (sms-patterns.json airtel_money_card_load; V76)"
     },
     {
       "id": "data_bundle",
-      "match": { "direction": "out", "counterparty": "^(?:Data bundle\\b|DATA BUNDLES\\b)" },
+      "match": { "direction": "out", "counterparty": "^(?:Data bundle\\b|DATA BUNDLES\\b|Bundles Mobile APP\\b)" },
       "set": { "kind": "expense", "category_code": "communication", "counter_account": null },
-      "source": "Airtel statement counterparties 'Data bundle Mobile App' and 'DATA BUNDLES BUSINESS' (airtel-01 sample, B11)"
+      "source": "Airtel data-bundle sellers seen in the airtel-01 statement and AirtelMoney PAID SMS (B11, V76)"
+    },
+    {
+      "id": "mtn_momoadvance_used",
+      "match": { "sms_pattern": "mtn_momoadvance_used", "direction": "in" },
+      "set": { "kind": "loan_in", "category_code": "loan_received", "counter_account": null, "fee": { "kind": "expense", "category_code": "loan_interest" } },
+      "source": "MTN MoMoAdvance drawn (sms-patterns.json mtn_momoadvance_used, V76): a loan, and its access fee is loan interest (owner, s33)"
+    },
+    {
+      "id": "mtn_momoadvance_repaid",
+      "match": { "sms_pattern": "mtn_momoadvance_repaid", "direction": "out" },
+      "set": { "kind": "loan_repayment", "category_code": "loan_repayment", "counter_account": null },
+      "source": "MTN MoMoAdvance repaid (sms-patterns.json mtn_momoadvance_repaid, V76)"
     }
   ]
 }

@@ -97,13 +97,15 @@ const matchSchema = z.strictObject({
   provider: z.string().regex(/^[a-z0-9_]{1,40}$/).optional(),
   provider_txn_type: z.string().min(1).max(60).optional(),
   kind_hint: z.enum(["transfer"]).optional(),
+  /** An SMS pattern id from the same pack (sms-patterns.json). */
+  sms_pattern: z.string().regex(/^[a-z0-9_]{1,64}$/).optional(),
   description: ruleRegex.optional(),
   counterparty: ruleRegex.optional(),
 });
 const ruleSchema = z.strictObject({
   id: z.string().regex(/^[a-z0-9_]{1,64}$/),
   match: matchSchema,
-  set: z.strictObject({ kind, category_code: code, counter_account: z.enum(ACCOUNT_KINDS).nullable() }),
+  set: z.strictObject({ kind, category_code: code, counter_account: z.enum(ACCOUNT_KINDS).nullable(), fee: choice.optional() }),
   source: z.string().min(1),
 });
 const rulesSchema = z.strictObject({ ...dated, rules: z.array(ruleSchema) });
@@ -114,9 +116,12 @@ export interface CountryRule {
   provider: string | null;
   providerTxnType: string | null;
   kindHint: "transfer" | null;
+  smsPattern: string | null;
   description: RegExp | null;
   counterparty: RegExp | null;
   set: CategoryChoice & { counter_account: AccountKind | null };
+  /** How this rule files the row's fee (decision 14); null = the pack's fee category. */
+  fee: CategoryChoice | null;
 }
 
 /**
@@ -138,9 +143,10 @@ export function compileRuleRegex(id: string, source: string): RegExp {
 
 /**
  * Shape, unique ids, a match beyond direction, safe regexes, a category in the pack that allows the kind,
- * a kind allowed in the rule's direction, and a `counter_account` exactly when the kind is `transfer` (invariant 6).
+ * a kind allowed in the rule's direction, a `counter_account` exactly when the kind is `transfer` (invariant 6),
+ * a fee choice that is allowed out, and (when `smsPatternIds` is given) an `sms_pattern` that exists.
  */
-export function validateCategoryRules(raw: unknown, pack: CategoryPack): CountryRule[] {
+export function validateCategoryRules(raw: unknown, pack: CategoryPack, smsPatternIds?: readonly string[]): CountryRule[] {
   const parsed = rulesSchema.safeParse(raw);
   if (!parsed.success) throw new CategoryPackError(`bad category rules: ${issues(parsed.error)}`);
   const seen = new Set<string>();
@@ -152,6 +158,12 @@ export function validateCategoryRules(raw: unknown, pack: CategoryPack): Country
     if (!categoryAllows(pack.categories, r.set, m.direction)) {
       throw new CategoryPackError(`rule ${r.id}: ${r.set.kind}/${r.set.category_code} is not allowed for direction ${m.direction}`);
     }
+    if (r.set.fee !== undefined && !categoryAllows(pack.categories, r.set.fee, "out")) {
+      throw new CategoryPackError(`rule ${r.id}: fee ${r.set.fee.kind}/${r.set.fee.category_code} is not allowed`);
+    }
+    if (m.sms_pattern !== undefined && smsPatternIds !== undefined && !smsPatternIds.includes(m.sms_pattern)) {
+      throw new CategoryPackError(`rule ${r.id}: unknown SMS pattern ${m.sms_pattern}`);
+    }
     if ((r.set.kind === "transfer") !== (r.set.counter_account !== null)) {
       throw new CategoryPackError(`rule ${r.id}: counter_account is set exactly when the kind is transfer`);
     }
@@ -161,9 +173,11 @@ export function validateCategoryRules(raw: unknown, pack: CategoryPack): Country
       provider: m.provider ?? null,
       providerTxnType: m.provider_txn_type ?? null,
       kindHint: m.kind_hint ?? null,
+      smsPattern: m.sms_pattern ?? null,
       description: m.description === undefined ? null : compileRuleRegex(r.id, m.description),
       counterparty: m.counterparty === undefined ? null : compileRuleRegex(r.id, m.counterparty),
-      set: r.set,
+      set: { kind: r.set.kind, category_code: r.set.category_code, counter_account: r.set.counter_account },
+      fee: r.set.fee ?? null,
     };
   });
 }

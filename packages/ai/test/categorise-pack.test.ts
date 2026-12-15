@@ -116,3 +116,19 @@ describe("ug/review-policy.json", () => {
     expect(() => validateReviewPolicy({ ...base, sanity_ceiling_minor: "400000" })).toThrow(/ceiling/);
   });
 });
+
+describe("rule fees and SMS pattern references (decision 14)", () => {
+  const smsIds = ["mtn_momoadvance_used", "mtn_momoadvance_repaid"];
+  it("the MoMoAdvance rule files its access fee as loan interest; other rules use the pack's fee category", () => {
+    const rules = validateCategoryRules(ugCategoryRules, pack, smsIds.concat(["airtel_card_load"]));
+    expect(rules.find((r) => r.id === "mtn_momoadvance_used")?.fee).toEqual({ kind: "expense", category_code: "loan_interest" });
+    expect(rules.filter((r) => r.fee !== null).map((r) => r.id)).toEqual(["mtn_momoadvance_used"]);
+  });
+  it("rejects a fee choice the category doesn't allow, and an SMS pattern id that doesn't exist", () => {
+    const raw = clone(ugCategoryRules) as RawRules;
+    const mo = raw.rules.find((r) => r.id === "mtn_momoadvance_used")!;
+    mo.set.fee = { kind: "fee", category_code: "loan_interest" };
+    expect(() => validateCategoryRules(raw, pack)).toThrow(/fee fee\/loan_interest is not allowed/);
+    expect(() => validateCategoryRules(ugCategoryRules, pack, ["something_else"])).toThrow(/unknown SMS pattern/);
+  });
+});
