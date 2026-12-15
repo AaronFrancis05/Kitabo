@@ -88,3 +88,15 @@ describe("groqErrorToResponse", () => {
     expect(() => groqErrorToResponse(bug, "m")).toThrow(bug);
   });
 });
+
+describe("PDF documents (B12, V67)", () => {
+  it("says it can't read PDFs, and refuses them without calling the API", async () => {
+    const { GroqLLM } = await import("../src/groq-llm.ts");
+    let called = 0;
+    const client = { chat: { completions: { create: async () => { called++; return {}; } } } };
+    const llm = new GroqLLM({ client: client as never });
+    expect(llm.capabilities).toEqual({ pdfInput: false });
+    await expect(llm.complete({ ...REQ, documents: [{ kind: "pdf", base64: "JVBERi0x" }] })).rejects.toThrow(/cannot read PDF/);
+    expect(called).toBe(0);
+  });
+});

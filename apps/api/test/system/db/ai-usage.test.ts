@@ -38,6 +38,7 @@ const Echo = defineOutputSchema("fixture_echo@1", z.strictObject({ ok: z.boolean
 
 class StubLLM implements LLM {
   readonly provider = "groq" as const;
+  readonly capabilities = { pdfInput: false } as const;
   calls = 0;
   async complete(req: LLMRequest): Promise<LLMResponse> {
     this.calls++;

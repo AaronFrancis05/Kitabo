@@ -11,13 +11,26 @@ import { REQUEST_TIMEOUT_MS, SDK_MAX_RETRIES, type BilledPart, type LLM, type LL
 
 export const FALLBACK_BETA = "server-side-fallback-2026-07-01";
 
+/**
+ * The user turn: a plain string, or PDF `document` blocks followed by the text (V72). No
+ * citations: they are incompatible with output_config.format.
+ */
+function userContent(req: LLMRequest): MessageCreateParamsNonStreaming["messages"][number]["content"] {
+  const docs = req.documents ?? [];
+  if (docs.length === 0) return req.user;
+  return [
+    ...docs.map((d) => ({ type: "document" as const, source: { type: "base64" as const, media_type: "application/pdf" as const, data: d.base64 } })),
+    { type: "text" as const, text: req.user },
+  ];
+}
+
 /** The request body. No tools, sampling params, thinking or prefill (SEC-33, V10, V11). */
 export function buildAnthropicRequest(req: LLMRequest): MessageCreateParamsNonStreaming {
   return {
     model: req.model,
     max_tokens: req.maxTokens,
     system: [{ type: "text", text: req.system, cache_control: { type: "ephemeral" } }],
-    messages: [{ role: "user", content: req.user }],
+    messages: [{ role: "user", content: userContent(req) }],
     output_config: { effort: req.effort, format: zodOutputFormat(req.schema.zod) },
   };
 }
@@ -94,6 +107,7 @@ export function toTransportError(err: unknown): unknown {
 
 export class AnthropicLLM implements LLM {
   readonly provider = "anthropic" as const;
+  readonly capabilities = { pdfInput: true } as const;
   readonly #client: Anthropic;
 
   constructor({ apiKey, client }: { apiKey?: string; client?: Anthropic }) {

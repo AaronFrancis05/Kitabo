@@ -8,3 +8,4 @@ export * from "./parse-amount.ts";
 export * from "./dates.ts";
 export * from "./ledger.ts";
 export * from "./tax.ts";
+export * from "./reconcile.ts";

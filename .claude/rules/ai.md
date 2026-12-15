@@ -34,4 +34,5 @@ Load the `claude-api` skill before changing this code. Spec: ai-pipeline.md. Dec
 - The 512-token cache minimum is unverified (V09).
 - `AI_PROVIDER` (`anthropic|groq`) picks the adapter (ADR-0016); Groq has no refusal signal, so unknown `finish_reason` = invalid (V70).
 - Prompts compile into `src/prompts.generated.ts` (`pnpm ai:prompts`); a stale file or a date/`{{` in a system prompt fails the tests.
+- PDF input (`LLMRequest.documents`) works only where `llm.capabilities.pdfInput` is true (Anthropic, V72); Groq throws, so check the flag first and skip the call (B12 scans → `unreadable`).
 - Receipt image size: fit Claude's high-resolution tier (ADR-0011), not 1,200 px. Ask for coordinates in absolute pixels of the image as sent (V15).

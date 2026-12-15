@@ -18,6 +18,22 @@ export interface LLMRequest {
   effort: Effort;
   /** Claude retry only: the server-side refusal fallback (aip §5.1 step 5, V11). */
   serverFallback: boolean;
+  /**
+   * Untrusted documents sent before the user turn (scanned statement pages, aip §4.2 step 3).
+   * Only an adapter whose `capabilities.pdfInput` is true accepts them; others throw.
+   */
+  documents?: readonly LLMDocument[];
+}
+
+/** A PDF, base64 without newlines (V72), already cut to the pages to read. */
+export interface LLMDocument {
+  kind: "pdf";
+  base64: string;
+}
+
+export interface LLMCapabilities {
+  /** Accepts `documents` (Claude: a `document` block, V72). Groq can't read PDFs (V67). */
+  pdfInput: boolean;
 }
 
 /**
@@ -46,6 +62,7 @@ export interface LLMResponse {
 
 export interface LLM {
   readonly provider: Provider;
+  readonly capabilities: LLMCapabilities;
   complete(req: LLMRequest): Promise<LLMResponse>;
 }
 

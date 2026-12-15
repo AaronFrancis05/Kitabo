@@ -36,7 +36,7 @@
 | B09 | aip §2, §3, §8; dom §7, §8; SEC-34 | 3, 7, 8 |
 | B10 | as B09, plus aip §4.2 | 3, 7, 8 |
 | B11 | as B09, plus aip §4.2 | 3, 7, 8 |
-| B12 | ADR-0012; aip §2, §3, §8; SEC-33, SEC-34; rules ai.md | 7, 10 |
+| B12 | ADR-0012; aip §2, §3, §4.2, §8; domain.md §8; SEC-33, SEC-34, SEC-35; V72, Q34; rules ai.md; code `packages/ai/src/extractors/`, `packages/domain/src/reconcile.ts` | 3, 5, 7, 10, 12 |
 | B13 | ADR-0008, ADR-0012; aip §3, §4.3 | 3, 10 |
 | B14 | ADR-0011, ADR-0012; aip §3, §4.1; dom §6; SEC-32, SEC-33 | 5, 10 |
 | B15 | ADR-0010, ADR-0012; aip §6, §7; dom §4, §5, §9; flo §9; SEC-34 | 7, 9 |

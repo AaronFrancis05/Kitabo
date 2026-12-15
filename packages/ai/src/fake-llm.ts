@@ -1,17 +1,19 @@
 // Test double for the LLM port: plays a script of responses or errors and records every request.
 import type { Usage } from "./cost.ts";
-import type { LLM, LLMRequest, LLMResponse, Provider } from "./llm.ts";
+import type { LLM, LLMCapabilities, LLMRequest, LLMResponse, Provider } from "./llm.ts";
 
 export type FakeStep = LLMResponse | { throws: unknown };
 
 export class FakeLLM implements LLM {
   readonly provider: Provider;
+  readonly capabilities: LLMCapabilities;
   readonly requests: LLMRequest[] = [];
   readonly #script: FakeStep[];
 
   constructor(script: FakeStep[], provider: Provider = "anthropic") {
     this.#script = [...script];
     this.provider = provider;
+    this.capabilities = { pdfInput: provider === "anthropic" }; // as the real adapters
   }
 
   async complete(req: LLMRequest): Promise<LLMResponse> {

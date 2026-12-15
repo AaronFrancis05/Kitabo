@@ -5,7 +5,7 @@
 // programming errors (unknown prompt, schema mismatch). Logs never carry prompt or output text.
 import { checkCaps, type AiLogger, type Caps, type UsageRow, type UsageStore } from "./caps.ts";
 import { costMicroUsd } from "./cost.ts";
-import type { LLM, LLMResponse } from "./llm.ts";
+import type { LLM, LLMDocument, LLMResponse } from "./llm.ts";
 import type { OutputSchema } from "./output-schema.ts";
 import { PROMPTS } from "./prompts.generated.ts";
 import type { CompiledPrompt } from "./prompts.ts";
@@ -36,6 +36,13 @@ export interface RunInput<T> {
   sourceId?: string | null;
   job?: { queue: string; msgId: number } | null;
   extractorVersion: string;
+  /**
+   * "retry": one attempt only, straight on the stronger model, for the aip §8 page re-run after a
+   * failed reconciliation. Default "first": the normal first model, then one retry if invalid.
+   */
+  startAt?: "first" | "retry";
+  /** Untrusted PDFs sent before the user turn; only for an LLM with capabilities.pdfInput. */
+  documents?: readonly LLMDocument[];
 }
 
 export type Outcome = UsageRow["outcome"];
@@ -111,6 +118,7 @@ export async function run<T>(deps: AiDeps, input: RunInput<T>): Promise<RunResul
       resp = await deps.llm.complete({
         model: step.model, system: prompt.system, user: input.user, schema: input.schema as OutputSchema<unknown>,
         maxTokens: prompt.maxTokens, effort: step.effort, serverFallback: step.serverFallback,
+        ...(input.documents?.length ? { documents: input.documents } : {}),
       });
     } catch (err) {
       await record({
@@ -139,6 +147,14 @@ export async function run<T>(deps: AiDeps, input: RunInput<T>): Promise<RunResul
     });
     return { verdict, modelUsed: resp.modelUsed };
   };
+
+  if (input.startAt === "retry") {
+    const only = await attempt(route.retry, 1);
+    if (only.verdict.outcome === "ok") {
+      return { outcome: "ok", data: only.verdict.data as T, attempts: 1, modelUsed: only.modelUsed, promptVersion: prompt.id };
+    }
+    return { outcome: only.verdict.outcome, attempts: 1, promptVersion: prompt.id };
+  }
 
   const first = await attempt(route.first, 1);
   if (first.verdict.outcome === "ok") {

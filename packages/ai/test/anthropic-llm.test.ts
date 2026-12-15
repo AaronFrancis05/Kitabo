@@ -149,3 +149,31 @@ describe("wrapDocument", () => {
     expect(documentNonce()).not.toBe(documentNonce());
   });
 });
+
+describe("PDF documents (B12, V72)", () => {
+  it("sends each PDF as a base64 document block before the text, with no citations", () => {
+    const body = buildAnthropicRequest({ ...REQ, documents: [{ kind: "pdf", base64: "JVBERi0x" }] });
+    expect(body.messages).toEqual([{
+      role: "user",
+      content: [
+        { type: "document", source: { type: "base64", media_type: "application/pdf", data: "JVBERi0x" } },
+        { type: "text", text: "USER" },
+      ],
+    }]);
+    expect(JSON.stringify(body)).not.toContain("citations");
+  });
+
+  it("keeps the plain string user turn when there are no documents", () => {
+    expect(buildAnthropicRequest({ ...REQ, documents: [] }).messages).toEqual([{ role: "user", content: "USER" }]);
+  });
+
+  it("the fallback request carries the documents too", () => {
+    const retry = buildAnthropicFallbackRequest({ ...REQ, serverFallback: true, documents: [{ kind: "pdf", base64: "JVBERi0x" }] });
+    expect(JSON.stringify(retry.messages)).toContain('"type":"document"');
+  });
+
+  it("the adapter says it can read PDFs", async () => {
+    const { AnthropicLLM } = await import("../src/anthropic-llm.ts");
+    expect(new AnthropicLLM({ apiKey: "test" }).capabilities).toEqual({ pdfInput: true });
+  });
+});

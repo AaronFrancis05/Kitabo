@@ -1,0 +1,7 @@
+{
+  "country_code": "256",
+  "pattern": "(?<![\\d+])(?:\\+256|256|0)[ -]?7\\d(?:[ -]?\\d){7}(?!\\d)",
+  "source": "Assumed broad shape (+256|256|0)7 + 8 digits, spaces or hyphens allowed; no primary UCC/ITU source found yet (docs/facts.md Q34). Errs toward tokenising",
+  "checked": "2026-12-15",
+  "verified": false
+}

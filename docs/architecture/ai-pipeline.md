@@ -82,6 +82,8 @@ type Candidate = {
 };
 ```
 
+**As built (B12):** statement extractors also return a code-filled `reconciliation` (domain.md §8 checks, the one re-run page, `firstBroken`); the model's `amount_minor` is a digit string kept only as an agreement signal, beside code's `bigint`. `statement_scan_llm` needs PDF input (`LLM.capabilities.pdfInput`, Anthropic only): on Groq it makes no call and returns `unreadable`.
+
 **Code fills in, never the model:**
 - `business_id` and `account_id`: from the job context (SEC-26);
 - `amount_minor`: re-parsed by code (§7);
