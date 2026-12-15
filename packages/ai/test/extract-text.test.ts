@@ -12,7 +12,7 @@ const PACK = validateSmsPatterns({
   source: "invented for tests",
   patterns: [{
     id: "test_sent", provider: "test_wallet", regex: "^TESTPAY sent (?<currency>[A-Z]{3}) (?<amount>[\\d,.]+) ref (?<external_ref>\\d+)$",
-    direction: "out", kind_hint: null, occurred_format: null, source: "invented", checked: "2026-12-15", verified: false,
+    direction: "out", kind_hint: null, occurred_format: null, clock_trusted: false, source: "invented", checked: "2026-12-15", verified: false,
   }],
   notices: [],
 });
@@ -42,7 +42,7 @@ describe("extractText: no call", () => {
   it("an SMS that matches a pack pattern → sms_regex, zero calls", async () => {
     const t = setup([]);
     const r = await extractText("TESTPAY sent UGX 12,500 ref 9876", CTX, { ...t.deps, smsPack: PACK });
-    expect(r).toMatchObject({ status: "ok", extractor_version: "sms_regex@1.1.0", prompt_version: null, intent: "record_transaction", notice: null });
+    expect(r).toMatchObject({ status: "ok", extractor_version: "sms_regex@1.2.0", prompt_version: null, intent: "record_transaction", notice: null });
     expect(r.candidates[0]).toMatchObject({ amount_minor: 12_500n, currency: "UGX", external_ref: "9876", direction: "out", needs_review: false });
     expect(t.usage.rows).toHaveLength(0);
   });
@@ -50,7 +50,7 @@ describe("extractText: no call", () => {
   it("an Airtel Money SENT SMS → the Uganda pack, zero calls, fee apart", async () => {
     const t = setup([]);
     const r = await extractText(SENT, CTX, t.deps);
-    expect(r.extractor_version).toBe("sms_regex@1.1.0");
+    expect(r.extractor_version).toBe("sms_regex@1.2.0");
     expect(r.candidates[0]).toMatchObject({ amount_minor: 25_000n, fee_minor: 500n, external_ref: "111122223333", provider: "airtel_money" });
     expect(r.phoneTokens.get("«P1»")).toBe("+256772123456");
     expect(t.usage.rows).toHaveLength(0);
@@ -60,7 +60,7 @@ describe("extractText: no call", () => {
     const t = setup([]);
     const r = await extractText(REMINDER, CTX, t.deps);
     expect(r).toMatchObject({
-      status: "ok", intent: "notice", candidates: [], extractor_version: "sms_regex@1.1.0", prompt_version: null,
+      status: "ok", intent: "notice", candidates: [], extractor_version: "sms_regex@1.2.0", prompt_version: null,
       notice: { pattern_id: "mtn_momoadvance_unpaid", reason: "loan_reminder" },
     });
     expect(t.usage.rows).toHaveLength(0);
@@ -80,7 +80,7 @@ describe("extractText: no call", () => {
       checked: "2026-12-15", source: "invented for tests", notices: [],
       patterns: [{
         id: "test_loose", provider: "test_wallet", regex: "^TESTPAY sent (?<currency>[A-Z]{3}) (?<amount>[\\d,]+)|zzz$",
-        direction: "out", kind_hint: null, occurred_format: null, source: "invented", checked: "2026-12-15", verified: false,
+        direction: "out", kind_hint: null, occurred_format: null, clock_trusted: false, source: "invented", checked: "2026-12-15", verified: false,
       }],
     });
     const t = setup([ok(output({ flags: { instructions_seen: true }, transactions: [txn({ amount_text: "UGX 12,500", amount_number: "12500", description: "TESTPAY sent UGX 12,500" })] }))]);

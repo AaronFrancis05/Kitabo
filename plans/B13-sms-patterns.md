@@ -131,17 +131,26 @@ When an owner forwards an Airtel Money "SENT UGX …" SMS or an AirtelCard "card
 - 2026-12-15 · session 30 · plan written (review). B13 found merged (PR #14, `9a6577d`); branch `b13-sms-patterns` created from `origin/main`.
 - 2026-12-15 · session 31 · approved by "build … step 1 onwards". Steps 1–9 done: V74 (USD, 2 minor units, SIX list fetched), V75, Q35 narrowed, Q37. The sample file holds **38** SMS, not 39 (A11 + C6 + Q4 + M10 + Z7): 38/38 routed as expected. Samples found two things the drafts missed: "Bal UGX 0" (balance and fee may be zero; the amount still may not) and Q01's `http://` link. Packages/ai 23 files / 399 tests; break (a) 6 FAIL, (b) 2 FAIL → PASS.
 
+- 2026-12-15 · session 32 · committed `7d8ce35`, PR #15. Then **follow-up 2 (money-in, V76)** on the user's direct instruction ("add patterns for the new T and R messages, with a test for each"; no separate plan): see Result.
+
 ## Result
 
 - Built steps 1–12 in session 31. Forwarded Airtel Money "SENT" and AirtelCard "loaded" SMS are read with no model call (amount, fee apart, balance, TID digits, phone token, currency; card load = `in` + `kind_hint: "transfer"` + strict SMS date). Eight pack notices cover the reminder, limit, advert, extension and failed-card wordings seen. Unseen wordings go to `text_llm@1.1.0` / `text_message@2`, which adds intent `notice` and `amount_number`. Every candidate carries a code-derived currency; unknown codes go to review as `currency_unknown`.
 - Checks: lint 0; typecheck 0; `pnpm test` 58 files / 857 passed (was 768); local samples 38/38 routed as expected; `pnpm db:test` 22 files / 736 PASS; `pnpm test:api-db` 3 files / 14 passed; api bundle builds; docker `kitabo-api:b13-sms` build 0, `/health` 200 (dummy non-system env). Breaks: (a) no anchoring → 6 FAIL (validator + the alternation-escape routing test), (b) unknown currency falls back to UGX → 2 FAIL; restored → 72 PASS.
 - Live Groq (`openai/gpt-oss-20b`, free tier): 3 runs. Run 1 hit the 120 s test timeout (rate limits; per-test timeout raised to 600 s). Run 2: 19/20, `loan_received` came back as `notice`. The unreleased v2 prompt was tightened ("a notice never says money was sent, deposited…; a loan credited to the account is record_transaction"). Run 3: 20/20, 18 calls (2 pack messages made none), 0 retries, list price 5,476 micro-USD; free tier = **USD 0**.
 
+- **Follow-up 2 (s32, money-in, V76):** `sms_regex@1.2.0`, with 13 new patterns (7 MTN, 6 AirtelMoney). New `clock_trusted` per pattern: printed times matched arrival on T11, R09, R10, R13 and R14, so only AirtelCard keeps the near-midnight flag. Two new date layouts. Reason and Message free text are matched, never captured. Phone guard: an unrecognised number is dropped, not kept raw (it had been possible since v1.1.0), and a 9-digit `7…` gets its 0. T14's balance (`.06` UGX) goes to review, never rounded (Q39). NOT COVERED types stay in Q35 (no invented patterns; tests prove they reach text_llm).
+  - Checks: lint 0; typecheck 0; `pnpm test` 59 files / 885 passed (was 857); local samples **71/71** routed as expected (38 + 33), each matching at most one pattern; api bundle builds. Breaks: (a) phone guard removed → 1 FAIL; (b) the `(?!MTN MOMO VIRTUAL CARD )` lookahead removed → local test FAIL ("T07: matches 2 patterns"); restored → PASS. Not run: `pnpm db:test`, `pnpm test:api-db`, docker (no DB or API code changed); live model (no prompt change).
+  - For B16 (user): de-duplicate on provider + ID + message type, never the ID alone. Today's key `unique(business_id, account_id, external_ref)` (dom §7, invariant 8) would reject T13 next to T12, so B16 needs an ADR and an index change.
+
 ## What we learned
 
 - Real samples beat drafts: "Bal UGX 0" (fee and balance may be zero, the amount may not) and an `http://` link were both missed by the plan's draft regexes.
 - A textual `^…$` check alone is not anchoring: `^a|b$` passes it. Compiling as `^(?:…)$` closes that, and is what break (a) proves.
 - The model tends to read "loan" as a notice; the prompt has to say that a loan paid into the account is money moving.
+
+- A transaction ID is not an event ID: MTN reuses one ID for the payment and the automatic loan movement behind it.
+- First-match pattern order hides overlaps. A check that every sample matches at most one pattern catches them; break (b) proves it.
 
 ## Next session
 

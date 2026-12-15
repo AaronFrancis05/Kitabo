@@ -1,21 +1,24 @@
-// sms_regex@1.1.0: forwarded MoMo SMS read by country-pack patterns, with no model call (aip §4.3).
+// sms_regex@1.2.0: forwarded MoMo SMS read by country-pack patterns, with no model call (aip §4.3).
+// v1.2.0 (MTN + Airtel money-in, V76): MTN and Airtel date layouts, `clock_trusted` per pattern, and a phone
+// the tokeniser doesn't recognise is dropped (never kept raw, invariant 12); a bare 9-digit 7… gets its 0.
 // Patterns and notices are dated pack data, never code (invariant 14). Every pattern matches the whole
 // trimmed message (^…$), so text the regex didn't read can't ride along (invariant 10). The currency
 // comes from the SMS and the pack's table, never a default (invariant 3); the fee stays apart (invariant 6).
 import { addDays, parseBusinessDate, parseTypedAmount, type BusinessDate, type CurrencyUnit } from "@kitabo/domain";
-import type { SmsNoticeReason } from "@kitabo/country-packs";
+import type { SmsNoticeReason, SmsOccurredFormat } from "@kitabo/country-packs";
 import { z } from "zod";
 import type { PhoneTokeniser } from "../phone-tokens.ts";
 import { MAX_FUTURE_DAYS, MAX_PAST_DAYS, withReview, type TextCandidate, type TextReviewReason } from "./text-types.ts";
 
-export const SMS_REGEX_EXTRACTOR = { id: "sms_regex", version: "1.1.0" } as const;
+export const SMS_REGEX_EXTRACTOR = { id: "sms_regex", version: "1.2.0" } as const;
 const EXTRACTOR_VERSION = `${SMS_REGEX_EXTRACTOR.id}@${SMS_REGEX_EXTRACTOR.version}`;
 
 const REQUIRED_GROUPS = ["amount", "currency"] as const;
 const GROUPS = [...REQUIRED_GROUPS, "external_ref", "counterparty", "phone", "fee", "balance", "occurred"] as const;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-const OCCURRED_FORMATS = ["DD-MM-YYYY HH:mm"] as const;
+const OCCURRED_FORMATS = ["DD-MM-YYYY HH:mm", "YYYY-MM-DD HH:mm:ss", "DD-MMMM-YYYY HH:mm"] as const satisfies readonly SmsOccurredFormat[];
 type OccurredFormat = (typeof OCCURRED_FORMATS)[number];
+const TOKEN = /^«P\d+»$/;
 const NOTICE_REASONS = ["loan_reminder", "loan_notice", "limit_change", "advert", "failed_payment"] as const satisfies readonly SmsNoticeReason[];
 
 const dated = {
@@ -31,6 +34,7 @@ const patternSchema = z.strictObject({
   direction: z.enum(["in", "out"]),
   kind_hint: z.enum(["transfer"]).nullable(),
   occurred_format: z.enum(OCCURRED_FORMATS).nullable(),
+  clock_trusted: z.boolean(),
 });
 const noticeSchema = z.strictObject({ ...dated, reason: z.enum(NOTICE_REASONS) });
 const setSchema = z.strictObject({
@@ -46,6 +50,7 @@ export interface CompiledSmsPattern {
   direction: "in" | "out";
   kindHint: "transfer" | null;
   occurredFormat: OccurredFormat | null;
+  clockTrusted: boolean;
   re: RegExp;
 }
 
@@ -104,7 +109,10 @@ export function validateSmsPatterns(raw: unknown): CompiledSmsPack {
     if (groups.includes("occurred") !== (p.occurred_format !== null)) {
       throw new SmsPatternError(`SMS pattern ${p.id}: occurred_format must be set exactly when there is an (?<occurred>…) group`);
     }
-    return { id: p.id, provider: p.provider, direction: p.direction, kindHint: p.kind_hint, occurredFormat: p.occurred_format, re };
+    return {
+      id: p.id, provider: p.provider, direction: p.direction, kindHint: p.kind_hint, occurredFormat: p.occurred_format,
+      clockTrusted: p.clock_trusted, re,
+    };
   });
 
   const notices = parsed.data.notices.map((n): CompiledSmsNotice => {
@@ -149,7 +157,10 @@ function body(text: string): { s: string; offset: number } {
 
 const SMS_DATE: Record<OccurredFormat, RegExp> = {
   "DD-MM-YYYY HH:mm": /^(?<d>\d{2})-(?<m>\d{2})-(?<y>\d{4}) (?<hh>\d{2}):(?<mm>\d{2})$/,
+  "YYYY-MM-DD HH:mm:ss": /^(?<y>\d{4})-(?<m>\d{2})-(?<d>\d{2}) (?<hh>\d{2}):(?<mm>\d{2}):(?<ss>\d{2})$/,
+  "DD-MMMM-YYYY HH:mm": /^(?<d>\d{2})-(?<month>[A-Z][a-z]{2,8})-(?<y>\d{4}) (?<hh>\d{2}):(?<mm>\d{2})$/,
 };
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 /** Strict parse of a printed SMS date; null when it isn't a real date and time in the declared format. */
 export function parseSmsDate(text: string, format: OccurredFormat): { date: BusinessDate; hour: number; minute: number } | null {
@@ -157,19 +168,25 @@ export function parseSmsDate(text: string, format: OccurredFormat): { date: Busi
   if (!g) return null;
   const hour = Number(g["hh"]);
   const minute = Number(g["mm"]);
-  if (hour > 23 || minute > 59) return null;
+  if (hour > 23 || minute > 59 || Number(g["ss"] ?? 0) > 59) return null;
+  let month = g["m"];
+  if (g["month"] !== undefined) {
+    const i = MONTHS.indexOf(g["month"]);
+    if (i < 0) return null;
+    month = String(i + 1).padStart(2, "0");
+  }
   try {
-    return { date: parseBusinessDate(`${g["y"]}-${g["m"]}-${g["d"]}`), hour, minute };
+    return { date: parseBusinessDate(`${g["y"]}-${month}-${g["d"]}`), hour, minute };
   } catch {
     return null;
   }
 }
 
 /**
- * The SMS's own date, bounded like text_llm's (aip §7.3). The time is never trusted (AirtelCard runs
- * about 1 hour behind the phone, Q37), so a time within 1 hour of midnight flags the day itself.
+ * The SMS's own date, bounded like text_llm's (aip §7.3). Where the pattern's clock isn't trusted
+ * (AirtelCard runs about 1 hour behind the phone, Q37), a time within 1 hour of midnight flags the day.
  */
-function smsDate(text: string, format: OccurredFormat, today: BusinessDate, reasons: TextReviewReason[]): BusinessDate {
+function smsDate(text: string, format: OccurredFormat, clockTrusted: boolean, today: BusinessDate, reasons: TextReviewReason[]): BusinessDate {
   const d = parseSmsDate(text, format);
   if (d === null) {
     reasons.push("date_invalid");
@@ -177,8 +194,19 @@ function smsDate(text: string, format: OccurredFormat, today: BusinessDate, reas
   }
   if (d.date > addDays(today, MAX_FUTURE_DAYS)) reasons.push("date_in_future");
   else if (d.date < addDays(today, -MAX_PAST_DAYS)) reasons.push("date_older_than_90d");
-  if (d.hour === 23 || d.hour === 0) reasons.push("date_near_midnight");
+  if (!clockTrusted && (d.hour === 23 || d.hour === 0)) reasons.push("date_near_midnight");
   return d.date;
+}
+
+/**
+ * A phone group → its token, or null. Airtel can print a bare 9-digit `7…` number (V76), which gets its
+ * national 0 first. A number the pack's MSISDN pattern doesn't recognise is dropped, never kept raw
+ * (invariant 12): only a whole «Pn» token is returned.
+ */
+function tokenisePhone(phone: string | null, tokeniser: PhoneTokeniser): string | null {
+  if (phone === null) return null;
+  const token = tokeniser.tokenise(/^7\d{8}$/.test(phone) ? `0${phone}` : phone);
+  return TOKEN.test(token) ? token : null;
 }
 
 /** The first transaction pattern that matches the whole message gives one candidate; none → null. */
@@ -219,10 +247,10 @@ export function smsRegex(text: string, patterns: readonly CompiledSmsPattern[], 
     const balanceMinor = optional(balanceText, "balance_unparsed");
 
     const occurredText = clean(g["occurred"]);
-    const date = occurredText !== null && p.occurredFormat !== null ? smsDate(occurredText, p.occurredFormat, today, reasons) : today;
+    const date =
+      occurredText !== null && p.occurredFormat !== null ? smsDate(occurredText, p.occurredFormat, p.clockTrusted, today, reasons) : today;
 
-    const phone = clean(g["phone"]);
-    const phoneToken = phone === null ? null : opts.tokeniser.tokenise(phone);
+    const phoneToken = tokenisePhone(clean(g["phone"]), opts.tokeniser);
     const ref = clean(g["external_ref"])?.replace(/\D/g, "") ?? "";
 
     return {

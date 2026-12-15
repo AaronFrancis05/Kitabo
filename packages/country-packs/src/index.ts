@@ -24,7 +24,12 @@ export type SmsPattern = {
   direction: "in" | "out";
   /** "transfer" when the SMS is one leg of a move between the owner's own accounts (invariant 6); B15/B16 use it. */
   kind_hint: "transfer" | null;
-  occurred_format: "DD-MM-YYYY HH:mm" | null;
+  occurred_format: SmsOccurredFormat | null;
+  /**
+   * True when samples show the printed time equals the phone's arrival time (V76). False (AirtelCard, Q37,
+   * or not yet seen) makes a printed time within 1 hour of midnight flag the day for review.
+   */
+  clock_trusted: boolean;
   source: string;
   checked: string;
   verified: boolean;
@@ -39,6 +44,8 @@ export type SmsNotice = {
   checked: string;
   verified: boolean;
 };
+/** Printed SMS date layouts: AirtelCard `14-12-2026 10:05`, MTN `2026-11-19 09:14:58`, Airtel `10-December-2026 21:25`. */
+export type SmsOccurredFormat = "DD-MM-YYYY HH:mm" | "YYYY-MM-DD HH:mm:ss" | "DD-MMMM-YYYY HH:mm";
 export type SmsNoticeReason = "loan_reminder" | "loan_notice" | "limit_change" | "advert" | "failed_payment";
 export type SmsPatternSet = { checked: string; source: string; patterns: SmsPattern[]; notices: SmsNotice[] };
 
@@ -47,5 +54,5 @@ export { currencies };
 export const ugTax: readonly RawTaxRuleSet[] = ugTaxJson as RawTaxRuleSet[];
 /** Uganda mobile numbers; the broad assumed shape until Q34 is answered. */
 export const ugMsisdn: MsisdnRule = ugMsisdnJson;
-/** Uganda forwarded-SMS patterns and notices (V75; MTN and Airtel money-in still open, Q35). Unvalidated: use validateSmsPatterns from @kitabo/ai. */
+/** Uganda forwarded-SMS patterns and notices (V75, V76; agent cash-out, MTN sent to a person and Airtel from a bank still open, Q35). Unvalidated: use validateSmsPatterns from @kitabo/ai. */
 export const ugSmsPatterns: unknown = ugSmsPatternsJson;

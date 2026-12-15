@@ -12,6 +12,7 @@ const TX = {
   direction: "in",
   kind_hint: null,
   occurred_format: null,
+  clock_trusted: false,
   source: "invented",
   checked: "2026-12-15",
   verified: false,
@@ -23,8 +24,14 @@ const opts = (businessDate = "2026-12-15") => ({ currencies, businessDate, token
 const ug = validateSmsPatterns(ugSmsPatterns);
 
 describe("validateSmsPatterns", () => {
-  it("loads the shipped Uganda pack: 2 transaction patterns, 8 notices", () => {
-    expect(ug.patterns.map((p) => p.id)).toEqual(["airtel_money_sent", "airtel_card_load"]);
+  it("loads the shipped Uganda pack: 15 transaction patterns, 8 notices", () => {
+    expect(ug.patterns.map((p) => p.id)).toEqual([
+      "airtel_money_sent", "airtel_card_load",
+      "mtn_momo_card_offload", "mtn_momo_received", "mtn_momo_deposited", "mtn_momoadvance_repaid",
+      "mtn_momo_transferred", "mtn_momo_deducted", "mtn_momoadvance_used",
+      "airtel_money_card_unload", "airtel_money_cash_deposit", "airtel_money_received",
+      "airtel_money_received_short", "airtel_money_paid", "airtel_money_card_load",
+    ]);
     expect(ug.notices).toHaveLength(8);
   });
 
@@ -49,6 +56,7 @@ describe("validateSmsPatterns", () => {
     ["a format without an occurred group", tx({ occurred_format: "DD-MM-YYYY HH:mm" })],
     ["an unknown date format", tx({ occurred_format: "MM/DD" })],
     ["a bad kind hint", tx({ kind_hint: "sale" })],
+    ["no clock_trusted", (() => { const { clock_trusted: _c, ...rest } = TX; return { ...SET, patterns: [rest] }; })()],
     ["a bad direction", tx({ direction: "sideways" })],
     ["an undated pattern", tx({ checked: "soon" })],
     ["an extra field", tx({ category: "sales" })],
@@ -93,7 +101,7 @@ describe("smsRegex: airtel_money_sent", () => {
       fee_text: "500.0",
       fee_minor: 500n,
       balance_after_minor: 12_345n,
-      extractor_version: "sms_regex@1.1.0",
+      extractor_version: "sms_regex@1.2.0",
       prompt_version: null,
       needs_review: false,
       review_reasons: [],
@@ -195,6 +203,16 @@ describe("smsRegex: airtel_card_load", () => {
 });
 
 describe("parseSmsDate", () => {
+  it("parses the MTN and Airtel layouts strictly (V76)", () => {
+    expect(parseSmsDate("2026-11-19 09:14:58", "YYYY-MM-DD HH:mm:ss")).toEqual({ date: "2026-11-19", hour: 9, minute: 14 });
+    expect(parseSmsDate("2026-11-19 09:14:60", "YYYY-MM-DD HH:mm:ss")).toBeNull();
+    expect(parseSmsDate("2026-02-30 09:14:58", "YYYY-MM-DD HH:mm:ss")).toBeNull();
+    expect(parseSmsDate("10-December-2026 21:25", "DD-MMMM-YYYY HH:mm")).toEqual({ date: "2026-12-10", hour: 21, minute: 25 });
+    expect(parseSmsDate("10-Dec-2026 21:25", "DD-MMMM-YYYY HH:mm")).toBeNull();
+    expect(parseSmsDate("10-Decembre-2026 21:25", "DD-MMMM-YYYY HH:mm")).toBeNull();
+    expect(parseSmsDate("31-April-2026 21:25", "DD-MMMM-YYYY HH:mm")).toBeNull();
+  });
+
   it("parses strictly", () => {
     expect(parseSmsDate("04-12-2026 16:28", "DD-MM-YYYY HH:mm")).toEqual({ date: "2026-12-04", hour: 16, minute: 28 });
     expect(parseSmsDate("04-12-2026 24:00", "DD-MM-YYYY HH:mm")).toBeNull();
