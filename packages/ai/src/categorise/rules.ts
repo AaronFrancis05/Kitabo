@@ -119,6 +119,7 @@ function classification(
     fee: classifyFee(row, ctx, extra.rule ?? null),
     counter_account: choice.kind === "transfer" ? (extra.counter_account ?? null) : null,
     hard_rules: [],
+    prompt_version: null,
   };
 }
 

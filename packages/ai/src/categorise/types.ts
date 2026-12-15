@@ -88,8 +88,10 @@ export interface Classification {
   fee: CategoryChoice | null;
   /** The other side of a transfer (invariant 6); null for every other kind. */
   counter_account: AccountKind | null;
-  /** Hard rules the categoriser raised (model_choice_invalid, model_failed). */
+  /** Hard rules the categoriser raised (model_choice_invalid, model_failed, instructions_seen). */
   hard_rules: HardRule[];
+  /** The categoriser prompt asked (`categorise@1`) when the model stage ran for the row; null otherwise. */
+  prompt_version: string | null;
 }
 
 /** Counts of rules that could not be used, so a broken rule is visible rather than silent. */
