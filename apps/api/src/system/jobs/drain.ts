@@ -5,6 +5,7 @@
 // Delivery is at least once: a crash between handler and delete runs the job again, which is
 // safe because handlers are idempotent (invariant 8).
 import { scrub, type Logger } from "../../log.ts";
+import type { AiRunner } from "../ai.ts";
 import { onFailure } from "./backoff.ts";
 import { ADMIN_ALERT, Defer, type Registry } from "./registry.ts";
 import { QUEUES, type JobMessage, type Queue, type QueueName } from "./queue.ts";
@@ -41,6 +42,8 @@ export interface DrainOptions {
   deadline: () => number | null;
   queues?: readonly QueueName[];
   maxMessages?: number;
+  /** Handed to handlers as ctx.ai (B08). */
+  ai?: AiRunner;
 }
 
 type Outcome = "processed" | "deferred" | "retried" | "dead" | "parked";
@@ -100,7 +103,7 @@ export async function drain(opts: DrainOptions): Promise<DrainResult> {
     // Retrying won't fix a payload no schema accepts (D5).
     if (!parsed.success) return dead(m, "invalid_payload", null);
     try {
-      const out = await def.handle(parsed.data, { log, queue: m.queue, msgId: m.msgId, readCt: m.readCt, now });
+      const out = await def.handle(parsed.data, { log, queue: m.queue, msgId: m.msgId, readCt: m.readCt, now, ai: opts.ai });
       if (out instanceof Defer) return defer(m, out.untilMs);
     } catch (err) {
       if (err instanceof Defer) return defer(m, err.untilMs);

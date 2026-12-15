@@ -9,9 +9,9 @@ paths:
 Load the `claude-api` skill before changing this code. Spec: ai-pipeline.md. Decisions: ADR-0009 to ADR-0013. Boundary: threat-model TB7.
 
 ## Calls
-- Every Claude call goes through the `packages/ai` wrapper, which writes its cost to `ai_usage` and enforces the spend caps (SEC-05).
-- Order of attempts: deterministic parser → country-pack rules → learned rules → `claude-haiku-5-5` → a retry on `claude-sonnet-5-5` for invalid output → the review queue (ADR-0009). A refusal goes to review.
-- Structured output uses `messages.parse` + `zodOutputFormat` (V07), then our own Zod check. If that fails, retry once, then send it to the review queue.
+- Every model call goes through `run()` in `packages/ai` (only it may import `@anthropic-ai/sdk` or `groq-sdk`; lint-enforced), which writes its cost to `ai_usage` and enforces the spend caps (SEC-05).
+- Order of attempts: deterministic parser → country-pack rules → learned rules → `claude-haiku-5-5` → a retry on `claude-sonnet-5-5` for invalid output → the review queue (ADR-0009). With `AI_PROVIDER=groq` the same steps use `openai/gpt-oss-20b` → `openai/gpt-oss-120b` (ADR-0016). A refusal goes to review.
+- Structured output uses `messages.create` + `output_config.format: zodOutputFormat(...)`, then our own `JSON.parse` + Zod check (`messages.parse` throws and loses usage, V69). If that fails, retry once, then send it to the review queue.
 
 ## Trust
 - The model gets **no tools**. Document text is data, and model output is never followed as instructions (SEC-33).
@@ -32,4 +32,6 @@ Load the `claude-api` skill before changing this code. Spec: ai-pipeline.md. Dec
 - Structured outputs need `additionalProperties: false` on every object and can't be recursive. Numeric and string-length limits are stripped, so check them ourselves (V12).
 - The SDK retries twice on its own (`maxRetries` 2), and `timeout` is in milliseconds (V13).
 - The 512-token cache minimum is unverified (V09).
+- `AI_PROVIDER` (`anthropic|groq`) picks the adapter (ADR-0016); Groq has no refusal signal, so unknown `finish_reason` = invalid (V70).
+- Prompts compile into `src/prompts.generated.ts` (`pnpm ai:prompts`); a stale file or a date/`{{` in a system prompt fails the tests.
 - Receipt image size: fit Claude's high-resolution tier (ADR-0011), not 1,200 px. Ask for coordinates in absolute pixels of the image as sent (V15).

@@ -52,7 +52,7 @@ Each responsibility has one owner. Ask before moving one.
 - **Web ↔ API contract:** `packages/contracts` (Zod) is the only coupling.
 - **Money, dates, ledger and tax maths:** `packages/domain` (pure).
 - **Country rules:** `packages/country-packs/<cc>/`, dated by when each rule applies.
-- **AI:** `packages/ai` is the only caller of Claude. Prompts live in `packages/ai/prompts/<purpose>/v<N>.md` (ADR-0012). Note: `plans/` at the root holds feature plans, not AI prompts.
+- **AI:** `packages/ai` is the only caller of a model (Claude or Groq, chosen by `AI_PROVIDER`, ADR-0016). Prompts live in `packages/ai/prompts/<purpose>/v<N>.md` (ADR-0012). Note: `plans/` at the root holds feature plans, not AI prompts.
 - **Jobs:** pgmq queues, drained by `waitUntil` plus pg_cron (ADR-0003).
 - **Platform:** adapters `Runtime`, `Queue`, `FileStore`, `Messenger`, `SpeechToText`, `PaymentProvider`, `LLM`. The VPS move swaps adapters, not business code (ADR-0002).
 - **UI (after Gate D2):** `apps/web`, with tokens in `packages/tokens` and icons in `packages/icons`, all from Figma.
@@ -82,7 +82,7 @@ Correctness rests on these. Never break one without asking. Every plan names the
 ## Product rules
 - WhatsApp replies stay under 600 characters. The bot does bookkeeping only and politely declines anything else, because Meta's policy bans general-purpose chatbots.
 - Outside the 24-hour window, use approved utility templates only. Copy WhatsApp media to private storage as soon as it arrives.
-- Models: `claude-haiku-5-5` first, then one retry on `claude-sonnet-5-5` only when the output fails validation; a refusal goes to the review queue, not to a retry (ADR-0009). Every call goes through `packages/ai`, which logs cost to `ai_usage`. Prompt changes must pass the eval gate.
+- Models: by `AI_PROVIDER` (ADR-0016): `claude-haiku-5-5` → `claude-sonnet-5-5`, or `openai/gpt-oss-20b` → `openai/gpt-oss-120b`; one retry only when the output fails validation; a refusal goes to the review queue, not to a retry (ADR-0009). Every call goes through `packages/ai`, which logs cost to `ai_usage`. Prompt changes must pass the eval gate.
 
 ## Rules
 - **No external fact without a source.** Prices, API shapes, limits, tax bands and legal rules go in docs/facts.md with a URL and the date checked. If you can't verify something, add an open question. Never fill a gap by guessing.

@@ -12,7 +12,7 @@ import tseslint from "typescript-eslint";
  * @typedef {{ paths?: PathRule[], patterns?: PatternRule[] }} Part
  */
 
-/** @type {{ [K in "noApps" | "noSystem" | "entrySystemFacade" | "noPlatform" | "web" | "apiNoWeb" | "noInternal" | "noNode" | "countryPack"]: Part }} */
+/** @type {{ [K in "noApps" | "noSystem" | "entrySystemFacade" | "noPlatform" | "web" | "apiNoWeb" | "noLlmSdk" | "noInternal" | "noNode" | "countryPack"]: Part }} */
 const R = {
   // Nothing imports an app (ADR-0001).
   noApps: {
@@ -59,6 +59,14 @@ const R = {
   apiNoWeb: {
     patterns: [{ regex: "^(\\.\\./)+web(/|$)", message: "apps/api may not import apps/web (ADR-0001)." }],
   },
+  // packages/ai is the only caller of a model (CLAUDE.md "Who owns what", ADR-0016, B08 step 9).
+  noLlmSdk: {
+    paths: [
+      { name: "@anthropic-ai/sdk", message: "Only packages/ai may import an LLM SDK (ADR-0009, ADR-0016)." },
+      { name: "groq-sdk", message: "Only packages/ai may import an LLM SDK (ADR-0009, ADR-0016)." },
+    ],
+    patterns: [{ group: ["@anthropic-ai/sdk/*", "groq-sdk/*"], message: "Only packages/ai may import an LLM SDK (ADR-0009, ADR-0016)." }],
+  },
   // contracts and domain import nothing internal (ADR-0001).
   noInternal: {
     patterns: [{ group: ["@kitabo/*", "**/packages/**"], message: "This package imports nothing internal (ADR-0001)." }],
@@ -83,12 +91,17 @@ const R = {
 // (invariant 2, SEC-24, V60). scripts/check-service-role.mjs greps for the same in non-JS files.
 // Patterns are split so this file does not trip that grep.
 const SECRET = "Only apps/api/src/system/** may read the Supabase secret key (invariant 2, SEC-24).";
+const LLM_KEY = "Only apps/api/src/system/** may read an LLM provider key (B08 D3, invariant 2).";
 /** @type {{ selector: string, message: string }[]} */
 const noSecretKey = [
   { selector: "Identifier[name=/^SUPABASE_(SECRET|SERVICE_ROLE)_KEY$/]", message: SECRET },
   { selector: "Literal[value=/^SUPABASE_(SECRET|SERVICE_ROLE)_KEY$/]", message: SECRET },
   { selector: "Literal[value=/^sb[_]secret[_]/]", message: SECRET },
   { selector: "TemplateElement[value.raw=/SUPABASE_(SECRET|SERVICE_ROLE)_KEY|sb[_]secret[_]/]", message: SECRET },
+  // The LLM provider keys follow the same rule (B08 D3).
+  { selector: "Identifier[name=/^(ANTHROPIC|GROQ)_API_KEY$/]", message: LLM_KEY },
+  { selector: "Literal[value=/^(ANTHROPIC|GROQ)_API_KEY$/]", message: LLM_KEY },
+  { selector: "TemplateElement[value.raw=/(ANTHROPIC|GROQ)_API_KEY/]", message: LLM_KEY },
 ];
 
 // Money is bigint minor units: floats and float rounding are banned (invariant 3, ADR-0008 §7).
@@ -136,13 +149,15 @@ export default defineConfig(
     },
   },
   // Default for every file not matched by a narrower group below.
-  { files: [TS], rules: { ...imports(R.noApps, R.noSystem), "no-restricted-syntax": ["error", ...noSecretKey] } },
-  { files: ["apps/web/**/" + TS.slice(3)], rules: imports(R.noApps, R.noSystem, R.web) },
-  { files: ["packages/contracts/**/" + TS.slice(3)], rules: imports(R.noApps, R.noSystem, R.noInternal) },
+  { files: [TS], rules: { ...imports(R.noApps, R.noLlmSdk, R.noSystem), "no-restricted-syntax": ["error", ...noSecretKey] } },
+  // packages/ai alone may import the LLM SDKs; the key-name rule above still applies here.
+  { files: ["packages/ai/**/" + TS.slice(3)], rules: imports(R.noApps, R.noSystem) },
+  { files: ["apps/web/**/" + TS.slice(3)], rules: imports(R.noApps, R.noLlmSdk, R.noSystem, R.web) },
+  { files: ["packages/contracts/**/" + TS.slice(3)], rules: imports(R.noApps, R.noLlmSdk, R.noSystem, R.noInternal) },
   {
     files: ["packages/domain/src/**/" + TS.slice(3)],
     rules: {
-      ...imports(R.noApps, R.noSystem, R.noInternal, R.noNode),
+      ...imports(R.noApps, R.noLlmSdk, R.noSystem, R.noInternal, R.noNode),
       // Domain code never reads the clock or env (invariant 4): time is passed in.
       "no-restricted-globals": [
         "error",
@@ -163,14 +178,14 @@ export default defineConfig(
   {
     files: ["packages/country-packs/src/**/" + TS.slice(3)],
     rules: {
-      ...imports(R.noApps, R.noSystem, R.noNode, R.countryPack),
+      ...imports(R.noApps, R.noLlmSdk, R.noSystem, R.noNode, R.countryPack),
       "no-restricted-globals": ["error", { name: "parseFloat", message: FLOAT }],
       ...noFloatMoney,
     },
   },
-  { files: ["apps/api/**/" + TS.slice(3)], rules: imports(R.noApps, R.noSystem, R.noPlatform, R.apiNoWeb) },
-  { files: ["apps/api/src/entry/**/" + TS.slice(3)], rules: imports(R.noApps, R.entrySystemFacade, R.apiNoWeb) },
-  { files: ["apps/api/src/system/**/" + TS.slice(3)], rules: { ...imports(R.noApps, R.noPlatform, R.apiNoWeb), "no-restricted-syntax": "off" } },
+  { files: ["apps/api/**/" + TS.slice(3)], rules: imports(R.noApps, R.noLlmSdk, R.noSystem, R.noPlatform, R.apiNoWeb) },
+  { files: ["apps/api/src/entry/**/" + TS.slice(3)], rules: imports(R.noApps, R.noLlmSdk, R.entrySystemFacade, R.apiNoWeb) },
+  { files: ["apps/api/src/system/**/" + TS.slice(3)], rules: { ...imports(R.noApps, R.noLlmSdk, R.noPlatform, R.apiNoWeb), "no-restricted-syntax": "off" } },
   // Tests of system code may import it; they are never deployed. They still may not name the key.
-  { files: ["apps/api/test/system/**/" + TS.slice(3)], rules: imports(R.noApps, R.noPlatform, R.apiNoWeb) },
+  { files: ["apps/api/test/system/**/" + TS.slice(3)], rules: imports(R.noApps, R.noLlmSdk, R.noPlatform, R.apiNoWeb) },
 );

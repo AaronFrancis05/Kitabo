@@ -8,7 +8,8 @@ import { errorResponse } from "../errors.ts";
 import type { Logger } from "../log.ts";
 import type { Runtime } from "../runtime.ts";
 import { createSystemDb } from "./db.ts";
-import { loadSystemEnv } from "./env.ts";
+import { createAiRunner } from "./ai.ts";
+import { loadAiEnv, loadSystemEnv } from "./env.ts";
 import { internalRoutes } from "./internal-routes.ts";
 import { createDrainRunner } from "./jobs/kick.ts";
 import { PgmqQueue, QueueError } from "./jobs/queue.ts";
@@ -28,8 +29,10 @@ export interface SystemDeps {
  */
 export function buildInternalRoutes({ env, source, runtime, log }: SystemDeps): Hono<AppEnv> {
   let system;
+  let aiEnv;
   try {
     system = loadSystemEnv(source);
+    aiEnv = loadAiEnv(source); // B08: no provider or key → /internal fails closed (ADR-0016)
   } catch (err) {
     log.error("system_env_invalid", { keys: err instanceof EnvError ? [...err.keys] : [] });
     const broken = new Hono<AppEnv>();
@@ -38,7 +41,8 @@ export function buildInternalRoutes({ env, source, runtime, log }: SystemDeps): 
   }
   const db = createSystemDb(env, system);
   const now = () => Date.now();
-  const runDrain = createDrainRunner({ queue: new PgmqQueue(db), registry: defaultRegistry(), log, runtime, now });
+  const ai = createAiRunner({ env: aiEnv, db, log, now });
+  const runDrain = createDrainRunner({ queue: new PgmqQueue(db), registry: defaultRegistry(), log, runtime, now, ai });
   const useNonce = async (nonce: string) => {
     const { data, error } = await db.rpc("drain_nonce_use", { p_nonce: nonce });
     if (error) throw new QueueError("drain_nonce_use", error.code ?? null);

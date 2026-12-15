@@ -373,8 +373,14 @@ erDiagram
   }
   AI_USAGE {
     uuid id PK
-    text model
+    uuid business_id FK
+    uuid source_id FK
     text purpose
+    int attempt
+    text model_requested
+    text model_used
+    text prompt_version
+    text outcome
     int input_tokens
     int output_tokens
     bigint cost_micro_usd
