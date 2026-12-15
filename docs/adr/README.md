@@ -12,16 +12,19 @@ Each ADR records one decision, the options weighed and how we'll know it held. N
 | [0006](0006-payment-provider-adapter-manual-pilot.md) | `PaymentProvider` adapter; manual confirmation in the pilot | accepted 2026-12-14 | B27, B28 | flows.md §5; SEC-22, SEC-23 |
 | [0007](0007-data-region-eu-frankfurt.md) | Data in Supabase Frankfurt (`eu-central-1`), API next to it | accepted 2026-12-14 | B01, B02 | BUILD_PLAN §2 |
 | [0008](0008-integer-money-minor-units.md) | Money as `bigint` minor units; strings in JSON | accepted 2026-12-14 | B04, B05, B06, B13 | domain.md §1, §12 |
-| [0009](0009-model-routing-haiku-first.md) | Haiku first; Sonnet only for invalid output; refusals to review (P5) | accepted 2026-12-14 | B08 | ai-pipeline.md §5.1 |
+| [0009](0009-model-routing-haiku-first.md) | Haiku first; Sonnet only for invalid output; refusals to review (P5) | accepted 2026-12-14; model names amended by 0016 | B08 | ai-pipeline.md §5.1 |
 | [0010](0010-confidence-from-code-checked-signals.md) | Confidence from code-checked signals, integer bp (P2, P3, P7) | accepted 2026-12-14 | B15, B17 | ai-pipeline.md §7 |
 | [0011](0011-receipt-image-size-high-res-tier.md) | Receipts sized to Claude's high-resolution limits (P1) | accepted 2026-12-14 | B14 | ai-pipeline.md §4.1; BUILD_PLAN §5 |
 | [0012](0012-prompt-layout-and-data-minimisation.md) | Shared system prompt; minimum personal data in prompts (P4, P6) | accepted 2026-12-14 | B08, B12–B15 | ai-pipeline.md §5.3, §5.4 |
 | [0013](0013-ai-spend-caps-defer-not-drop.md) | Daily AI spend caps; jobs wait, never drop (P8) | accepted 2026-12-14 | B07, B08, B20 | ai-pipeline.md §9.3; SEC-05 |
 | [0014](0014-agent-context-layout.md) | Agent context layout: a small always-loaded core, path-scoped rules, the rest read on demand | accepted 2026-12-14 | A7 (every session) | CLAUDE.md; docs/context-map.md; docs/facts.md |
 | [0015](0015-infra-tables-without-business-id.md) | Infrastructure tables (rate limits) may omit `business_id`: deny-all RLS, definer function, hashed keys | accepted 2026-12-14 | B06 | CLAUDE.md invariant 1; SEC-04 |
+| [0016](0016-llm-provider-switch-groq.md) | LLM provider switch (`AI_PROVIDER=anthropic\|groq`), one routing policy | accepted 2026-12-14 | B08, B12–B17 | ai-pipeline.md §5; facts V67, V68, Q33 |
 
 ## Open conflicts
-None. The user approved ADRs 0001–0014 at Gate A on 2026-12-14 (session 6), and the five Stage A conflicts were fixed on the ADR's side:
+- None. (ADR-0016 vs CLAUDE.md, `.claude/rules/ai.md` and ai-pipeline.md §5.1 was cleared in session 23: aip §5.1 and ai.md fixed in B08; the CLAUDE.md "AI" and "Models" lines rewritten with the user's yes on 2026-12-15.)
+
+Earlier: the user approved ADRs 0001–0014 at Gate A on 2026-12-14 (session 6), and the five Stage A conflicts were fixed on the ADR's side:
 - BUILD_PLAN §2's "EU region (London or Frankfurt)" now says Frankfurt (ADR-0007); §5's "at most 1,200 px" now says the high-resolution tier (ADR-0011);
 - SEC-05 changed from "hard stop → review queue" to "jobs wait" (ADR-0013);
 - ai-pipeline.md §9.3 and §11 tell the owner "tomorrow morning" rather than "later today", because capped jobs wait until 00:00 Kampala (ADR-0013);

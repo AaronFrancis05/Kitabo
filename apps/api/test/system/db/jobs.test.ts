@@ -67,7 +67,8 @@ beforeAll(() => {
   const stack = localStack();
   stackUrl = stack.url;
   publishableKey = stack.publishableKey;
-  source = { [KEY_NAME]: secretKey(), INTERNAL_DRAIN_SECRET: DRAIN_SECRET };
+  // B08: /internal needs an AI provider at boot; no job here calls a model.
+  source = { [KEY_NAME]: secretKey(), INTERNAL_DRAIN_SECRET: DRAIN_SECRET, AI_PROVIDER: "groq", [["GROQ", "API", "KEY"].join("_")]: "test-key-not-used-0000000" };
 }, 120_000);
 
 afterAll(() => {

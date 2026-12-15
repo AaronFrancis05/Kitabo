@@ -4,6 +4,7 @@
 // Internal to the API, so it stays out of packages/contracts.
 import { z } from "zod";
 import type { Logger } from "../../log.ts";
+import type { AiRunner } from "../ai.ts";
 import type { QueueName } from "./queue.ts";
 
 /** A handler returns or throws this when the job must wait, e.g. at the spend cap (ADR-0013 §3). */
@@ -22,6 +23,8 @@ export interface JobContext {
   msgId: number;
   readCt: number;
   now: () => number;
+  /** The model runner (B08). Wrap calls in deferOnCap() so a spend cap becomes a Defer. */
+  ai?: AiRunner;
 }
 
 export interface JobDefinition<P = unknown> {

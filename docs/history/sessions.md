@@ -302,3 +302,30 @@
 - **NOT verified:** Frankfurt push of the 3 B07 migrations; a real pg_cron → Vercel drain round trip.
 - **Decisions:** followed the B06 gitleaks precedent (placeholder + fingerprint) rather than force-pushing a rewritten commit.
 - **Next step:** `After PR #9 is merged: plan B08 (packages/ai client). Load its context-map row and the claude-api skill, write plans/B08-ai-client.md, stop for approval.`
+
+## 2026-12-14 · session 22 · B08 planned
+- **Goal:** after PR #9 merged, plan B08 (packages/ai client) and stop for approval.
+- **Changed:** `git checkout main && pull` (ed41004, PR #9 merged 14:39 UTC); branch `b08-ai-client`. Created `plans/B08-ai-client.md` (status `review`). memory.md.
+- **Verified:** `gh pr view 9` → MERGED; Q31/Q32 are unused IDs in docs/facts.md. No code, no checks to run.
+- **NOT verified:** SDK shapes for the beta parse path with `fallbacks` and Zod 4 support in `zodOutputFormat` (Q32, plan step 1); V09's 512-token cache minimum (step 11).
+- **Decisions (proposed, in the plan, pending approval):** `ai_usage` in `public` with deny-all RLS and definer RPCs; caps in env (micro-USD); `LLM` + `UsageStore` ports; SDK import only in packages/ai (lint); prompts compiled to a generated TS module; dated `pricing.json`; phone tokenisation moved to B13; two new dependencies `@anthropic-ai/sdk` and `groq-sdk`. **Groq option (user, mid-session):** "add a grok api key option" → clarified "groq"; researched xAI (dropped: no free credits, ~9× Haiku) then Groq; user chose env switch `AI_PROVIDER=anthropic|groq` with the same routing policy (gpt-oss-20b → gpt-oss-120b) and `groq-sdk`. Recorded ADR-0016 (accepted), facts V67, V68, Q31–Q33; open conflict CLAUDE.md model line vs ADR-0016 listed in docs/adr/README.md.
+- **Next step:** `Build B08 from plans/B08-ai-client.md (approved). Branch b08-ai-client. Start at the first unticked step; load the claude-api skill first.`
+
+## 2026-12-15 · session 23 · B08 built (packages/ai client)
+- **Goal:** build B08 from [the plan](../../plans/B08-ai-client.md), steps 1–12 (11–12 need the user's yes).
+- **Changed:**
+  - New: `packages/ai/` (package.json, tsconfig, pricing.json, `src/{index,run,llm,anthropic-llm,groq-llm,fake-llm,providers,output-schema,cost,caps,prompts,prompts.generated,document,errors}.ts`, `prompts/_fixture/v1.md`, `scripts/compile-prompts.ts`, tests, `test/live/smoke.live.ts`); `supabase/migrations/20261214190001_b08_ai_usage.sql`; `supabase/tests/database/050_ai_usage.test.sql`; `apps/api/src/system/{ai,ai-usage}.ts`; `apps/api/test/system/ai.test.ts`, `db/ai-usage.test.ts`; `vitest.ai-live.config.ts`; lint fixtures `fail/{anthropic-sdk-outside-ai,anthropic-sdk-subpath-outside-ai,groq-sdk-outside-ai,non-system-reads-llm-key}.ts`, `pass/ai-imports-llm-sdks.ts`.
+  - Changed: `apps/api/src/system/{env,index}.ts`, `jobs/{registry,drain,kick}.ts`; `apps/api/package.json`; root `package.json` (`ai:prompts`, `test:ai-live`); `pnpm-lock.yaml` (`@anthropic-ai/sdk` 1.20.0, `groq-sdk` 1.6.0); `eslint.config.js` (`noLlmSdk`, LLM key names); `.env.example`; tests `index.test.ts`, `db/jobs.test.ts`; docs: facts V69–V70, aip §5.1/§9.1/§9.3, domain §15, threat-model SEC-05 (done) and SEC-35, context-map, ai.md, adr/README conflict note; plan; memory.md.
+- **Verified:** lint 0; typecheck 0; `pnpm test` 36 files / 502; `pnpm db:test` Files=22, Tests=736 PASS; `pnpm test:api-db` 3 files / 14; `pnpm --filter @kitabo/api build` OK; breaks FAIL→PASS: cap check removed (3 fail), grant + permissive policy (pgTAP 46–47 fail), SDK import in apps/api (lint error), ISO date in prompt (compile error + stale test).
+- **NOT verified:** any live model call (steps 11–12); V09 cache minimum; Q32 live acceptance of `output_config.format` + `fallbacks` on Sonnet 5.5; Frankfurt push; Vercel env for AI.
+- **Decisions:** `messages.create` + own parse instead of `messages.parse` (V69); explicit restrictive deny-all policy on `ai_usage` (RLS guard); SDK pinned to 1.20.0 (release-age gate) rather than excluding 1.21.0; LLM key names lint-fenced like the secret key (D3). CLAUDE.md model-line edit proposed, not applied.
+- **Next step:** `Run B08 step 11 (Groq live smoke, free tier) per plans/B08-ai-client.md, then close B08.`
+
+## 2026-12-15 · session 24 · B08 step 11 (Groq live smoke) and close-out
+- **Goal:** run B08 step 11 on the user's yes, then close B08.
+- **Changed:** `plans/B08-ai-client.md` (step 11 ticked, Progress, Result, What we learned, Next session, status `done`); `docs/facts.md` (V71); `memory.md`; this file. No code changed.
+- **Verified:** `pnpm test:ai-live` (AI_PROVIDER=groq from .env.local) → `Tests 1 passed (1)`; counts line: `[{"model":"openai/gpt-oss-20b","attempt":1,"outcome":"ok","in":1184,"out":193,"cacheRead":0,"costMicroUsd":"271"},{"model":"openai/gpt-oss-20b","attempt":1,"outcome":"ok","in":160,"out":220,"cacheRead":1024,"costMicroUsd":"193"}]`; cost-vs-`cost.ts` assertion passed.
+- **NOT verified:** step 12 (Anthropic, V09); Q32; Q33 refusal signal and free-tier limits; Groq billing dashboard (assumed USD 0 on the free tier); Frankfurt push of the B07/B08 migrations; Vercel env for AI; B08 not committed.
+- **Decisions:** B08 closes `done` with step 12 open, as the plan allows.
+- **Next step:** commit B08 and open a PR when the user asks; then `Start B12 (fallback line extractor). Load its context-map row; plan first.`
+- **Addendum (same session):** user turned on Groq Global ZDR, added `AI_PROVIDER` + `GROQ_API_KEY` to Vercel kitabo-api (checked via MCP, not decrypted; `GROQ_API_KEY` is type encrypted, flagged `readable-secret`), and said yes to `db push`. `--reporter=verbose --silent=false` baked into `test:ai-live`. `supabase db push --remote` → 4 migrations applied, `migration list --remote` local = remote; advisors security: INFO `rls_enabled_no_policy` ×3 on `private` tables only. Rerun with ZDR → 2 `ok`, cached 0 (V71). lint 0, typecheck 0, `pnpm test` 36 files / 502. Committed and PR opened.

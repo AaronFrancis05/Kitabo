@@ -122,13 +122,13 @@ type Candidate = {
 
 ## 5. Calling Claude (`packages/ai`)
 ### 5.1 One wrapper, one call policy
-`ai.run({ purpose, promptId, schema, input, businessId, sourceId, jobId })` is the only way any code reaches the model. It:
+`run(deps, { purpose, promptId, schema, user, businessId, sourceId, job, extractorVersion })` in `packages/ai` is the only way any code reaches a model (built in B08). The provider is chosen by env `AI_PROVIDER` (ADR-0016): `anthropic` runs the steps below with `claude-haiku-5-5` → `claude-sonnet-5-5`; `groq` runs the same steps with `openai/gpt-oss-20b` → `openai/gpt-oss-120b` (strict `json_schema`; any `finish_reason` other than `stop`/`length`, or a schema-rejection 400, counts as invalid, V70). It:
 1. checks the spend caps (§9) **before** the call;
-2. calls `claude-haiku-5-5` through `client.messages.parse()` with `output_config.format: zodOutputFormat(Schema)`;
+2. calls `claude-haiku-5-5` through `client.messages.create()` with `output_config.format: zodOutputFormat(Schema)`, then parses the text itself. Not `messages.parse()`: it throws on a JSON or Zod failure and loses `stop_reason` and `usage` (V69);
 3. checks `stop_reason` **before** reading the content:
    - `refusal` → status `refused`. Haiku 5.5 has no server-side fallback, so the item goes to the review queue. It is **not** resent to Sonnet: a declined bookkeeping document is most likely a classifier false positive, and the owner can simply type the figure;
-   - `max_tokens` → split the chunk in half and try once more;
-4. treats `parsed_output === null`, or a failed domain Zod check (bounds, enums, date shape), as an invalid output, and **retries once on `claude-sonnet-5-5`** with the same prompt version. If that also fails → `invalid_output` → review queue;
+   - `max_tokens` → outcome `truncated`, returned to the caller, which splits the chunk in half and tries once more (B12);
+4. treats text that fails `JSON.parse`, or a failed domain Zod check (bounds, enums, date shape), as an invalid output, and **retries once on `claude-sonnet-5-5`** with the same prompt version. If that also fails → `invalid_output` → review queue;
 5. sends Sonnet calls with the server-side refusal fallback: beta `server-side-fallback-2026-07-01` with `fallbacks: "default"`, which routes by refusal category. `ai_usage.model_used` records the model that actually answered (it's billed at that model's price);
 6. writes one `ai_usage` row per attempt, including failed ones (§9.3).
 
@@ -249,7 +249,11 @@ Worked checks:
 |---|---|---|---|---|
 | `claude-haiku-5-5` (prompt ≤ 100K tokens) | USD 0.10 | USD 0.50 | 0.1× | 1.25× |
 | `claude-sonnet-5-5` | USD 2.00 | USD 10.00 | 0.05× | 1.25× |
+| `openai/gpt-oss-20b` (Groq, ADR-0016) | USD 0.17 | USD 0.36 | 0.5× | 1× (no premium) |
+| `openai/gpt-oss-120b` (Groq) | USD 0.33 | USD 0.71 | 0.5× | 1× |
 | Message Batches | 50% of the above | | | |
+
+Sources: V05, V06, V09 (Claude), V67, V68 (Groq). An unknown model is priced at the table's highest rates and logged `ai_price_unknown`.
 
 ### 9.2 Monthly estimate per shop. **Planning figures, not measurements:** B17's `pnpm evals` replaces them
 Volume assumption (Q14): 1 statement (6 pages, about 300 lines), 60 receipt photos, 20 voice notes and 30 text messages.
@@ -274,15 +278,16 @@ Volume assumption (Q14): 1 statement (6 pages, about 300 lines), 60 receipt phot
 ### 9.3 Controls (SEC-05, ADR-0013), approved at Gate A
 - **Budget target:** ≤ USD 0.50 per shop per month for Claude.
 - **Per-business daily cap:** USD 0.50, with an alert at 80%. At 100%, new AI jobs for that business wait until 00:00 Kampala time, using pgmq's visibility timeout. They are never dropped. The owner gets one reply: "Got it. I'll finish reading these tomorrow morning."
+- **Where the caps live (B08):** env `AI_CAP_BUSINESS_DAILY_MICRO_USD` (default 500000) and `AI_CAP_GLOBAL_DAILY_MICRO_USD` (default 20000000), Zod-checked at boot, so a change needs no deploy. The cap is checked before every attempt; over the cap, `run()` throws `CapReached` and handlers turn it into B07's `Defer` with `deferOnCap`.
 - **Global daily cap:** set in config (pilot: USD 20), with an alert at 80%. At 100%, every AI job waits as above, and I get a WhatsApp alert.
 - **Monthly spend limit on the Anthropic key** in the Console, as a backstop outside our code.
 - **`ai_usage` row per attempt:**
-  - `business_id`, `source_id`, `job_id`, `purpose`;
+  - `business_id`, `source_id`, `job_queue` + `job_msg_id`, `purpose`, `attempt`;
   - `model_requested`, `model_used`, `prompt_version`, `extractor_version`;
   - `input_tokens`, `output_tokens`, `cache_read_input_tokens`, `cache_creation_input_tokens`;
-  - `batch`, `stop_reason`, `outcome` (`ok | invalid | refused | error`), `latency_ms`;
+  - `batch`, `stop_reason`, `outcome` (`ok | invalid | refused | truncated | error`), `latency_ms`;
   - `cost_micro_usd bigint`, computed in integers as Σ(tokens × price in micro-USD per MTok) / 10⁶, rounded half-up once per row.
-  - This extends the `AI_USAGE` entity in domain.md §15 (migration in B08).
+  - Table `public.ai_usage` (migration `20261214190001_b08_ai_usage`): deny-all RLS, append-only, written only through `private.ai_usage_record`; spend sums via `private.ai_spend_today` (returned as text).
 
 ## 10. Evals and the CI gate (B17)
 - **Layout:** `evals/<purpose>/{dev,test}/<case>/` holds `input.*`, `expected.json` and `notes.md`.
