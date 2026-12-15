@@ -8,3 +8,10 @@ packages:
 allowBuilds:
   # its postinstall only re-checks the platform binary, which ships as an optional dependency
   esbuild: false
+
+# pdfjs-dist (B11) lists @napi-rs/canvas as optional; it is only for rendering pages to images,
+# which text extraction never does. ~38 MB of native binaries skipped.
+# https://pnpm.io/settings/dependency-resolution#ignoredoptionaldependencies (checked 2026-12-15;
+# deprecated in favour of overrides but kept for backward compatibility)
+ignoredOptionalDependencies:
+  - "@napi-rs/canvas"

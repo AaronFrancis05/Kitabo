@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./pdf": "./src/pdf/pdf-text.ts"
   },
   "scripts": {
     "typecheck": "tsc -p ."
@@ -14,6 +15,7 @@
     "@kitabo/country-packs": "workspace:*",
     "@kitabo/domain": "workspace:*",
     "groq-sdk": "1.6.0",
+    "pdfjs-dist": "6.5.438",
     "zod": "4.6.7"
   }
 }

@@ -13,6 +13,8 @@ export * from "./extractors/statement-page-schema.ts";
 export * from "./extractors/statement-engine.ts";
 export * from "./extractors/statement-lines.ts";
 export * from "./extractors/statement-scan.ts";
+export * from "./extractors/airtel-pdf.ts";
+export type { PdfTextItem, PdfTextPage } from "./pdf/types.ts";
 export { parseStatementAmount, signDisagrees, type StatementAmountResult } from "./extractors/normalise.ts";
 export { AnthropicLLM } from "./anthropic-llm.ts";
 export { GroqLLM } from "./groq-llm.ts";

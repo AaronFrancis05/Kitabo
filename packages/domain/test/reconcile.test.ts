@@ -1,4 +1,4 @@
-// domain.md §8 checks 1–3 (invariant 7): every line reconciles, or the statement fails whole.
+// domain.md §8 checks 1–3, plus the statement's own printed totals (B11) (invariant 7): every line reconciles, or the statement fails whole.
 import { describe, expect, it } from "vitest";
 import { lineDeltaMinor, reconcileStatement, type ReconcileLine } from "../src/reconcile.ts";
 
@@ -72,6 +72,27 @@ describe("reconcileStatement", () => {
   it("a matching prior passes", () => {
     const r = reconcileStatement({ openingMinor: 100_000n, closingMinor: 125_000n, lines: CLEAN, prior: { balanceAfterMinor: 100_000n, contiguous: true } });
     expect(r).toMatchObject({ ok: true, continuityGap: false });
+  });
+
+  it("passes when the printed totals equal the sums (out includes fees)", () => {
+    const lines = [L("in", 50_000n, 150_000n), L("out", 30_000n, 119_500n, 500n), L("in", 5_500n, 125_000n)];
+    const r = reconcileStatement({ openingMinor: 100_000n, closingMinor: 125_000n, lines, printedTotals: { inMinor: 55_500n, outMinor: 30_500n } });
+    expect(r).toEqual({ ok: true, failures: [], firstBrokenLine: null, continuityGap: false });
+  });
+
+  it("fails each printed total that disagrees, even when every line runs", () => {
+    const r = reconcileStatement({ openingMinor: 100_000n, closingMinor: 125_000n, lines: CLEAN, printedTotals: { inMinor: 55_001n, outMinor: 29_000n } });
+    expect(r.ok).toBe(false);
+    expect(r.firstBrokenLine).toBeNull();
+    expect(r.failures).toEqual([
+      { check: "printed_total", side: "in", expectedMinor: 55_000n, printedMinor: 55_001n },
+      { check: "printed_total", side: "out", expectedMinor: 30_000n, printedMinor: 29_000n },
+    ]);
+  });
+
+  it("skips a printed total that is missing", () => {
+    const r = reconcileStatement({ openingMinor: 100_000n, closingMinor: 125_000n, lines: CLEAN, printedTotals: { inMinor: null, outMinor: 30_000n } });
+    expect(r.ok).toBe(true);
   });
 
   it("an empty statement reconciles only when opening equals closing", () => {

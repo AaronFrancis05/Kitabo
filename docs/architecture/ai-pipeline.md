@@ -84,6 +84,8 @@ type Candidate = {
 
 **As built (B12):** statement extractors also return a code-filled `reconciliation` (domain.md §8 checks, the one re-run page, `firstBroken`); the model's `amount_minor` is a digit string kept only as an agreement signal, beside code's `bigint`. `statement_scan_llm` needs PDF input (`LLM.capabilities.pdfInput`, Anthropic only): on Groq it makes no call and returns `unreadable`.
 
+**As built (B11, PDF part):** `airtel_pdf_text@1.0.0` reads the text layer through `readPdfText()` (`pdfjs-dist`, V73; subpath `@kitabo/ai/pdf`, so the api bundle carries no pdfjs) and returns the same `StatementExtraction` with `prompt_version: null` and `model_amount_minor: null`. Candidates add `occurred_local` (`YYYY-MM-DDTHH:MM`, converted in Kampala later). Amounts are read by token order (credit, debit, balance), not by x; direction comes from the column. `reconcileStatement()` gained check 4, the statement's own printed totals. `detectAirtelLayout()` lets the router send unknown layouts to `statement_lines_llm`.
+
 **Code fills in, never the model:**
 - `business_id` and `account_id`: from the job context (SEC-26);
 - `amount_minor`: re-parsed by code (§7);
