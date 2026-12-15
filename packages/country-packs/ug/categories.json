@@ -1,0 +1,31 @@
+{
+  "effective_from": "2026-12-15",
+  "checked": "2026-12-15",
+  "source": "Kitabo product decision, not an external fact: plans/B15-categoriser-confidence.md decision 1 (drafted and approved s32; `software` added s33), domain.md §4 kinds and §9 categories. Luganda names wait for a Luganda speaker (Q38)",
+  "defaults": { "in": { "kind": "sale", "category_code": "sales" }, "out": { "kind": "expense", "category_code": "uncategorised" } },
+  "fee_category_code": "mobile_money_charges",
+  "categories": [
+    { "code": "sales", "name_en": "Sales", "name_lg": null, "allowed_kinds": ["sale"] },
+    { "code": "other_income", "name_en": "Other income", "name_lg": null, "allowed_kinds": ["other_income"] },
+    { "code": "stock", "name_en": "Stock", "name_lg": null, "allowed_kinds": ["stock_purchase"] },
+    { "code": "rent", "name_en": "Rent", "name_lg": null, "allowed_kinds": ["expense"] },
+    { "code": "wages", "name_en": "Wages and salaries", "name_lg": null, "allowed_kinds": ["expense"] },
+    { "code": "transport", "name_en": "Transport and delivery", "name_lg": null, "allowed_kinds": ["expense"] },
+    { "code": "communication", "name_en": "Airtime and data", "name_lg": null, "allowed_kinds": ["expense"] },
+    { "code": "utilities", "name_en": "Electricity and water", "name_lg": null, "allowed_kinds": ["expense"] },
+    { "code": "shop_supplies", "name_en": "Shop supplies", "name_lg": null, "allowed_kinds": ["expense"] },
+    { "code": "repairs", "name_en": "Repairs and maintenance", "name_lg": null, "allowed_kinds": ["expense"] },
+    { "code": "licences_taxes", "name_en": "Licences, taxes and fees to government", "name_lg": null, "allowed_kinds": ["expense"] },
+    { "code": "marketing", "name_en": "Marketing", "name_lg": null, "allowed_kinds": ["expense"] },
+    { "code": "software", "name_en": "Software and subscriptions", "name_lg": null, "allowed_kinds": ["expense"] },
+    { "code": "loan_interest", "name_en": "Loan interest", "name_lg": null, "allowed_kinds": ["expense"] },
+    { "code": "uncategorised", "name_en": "Uncategorised", "name_lg": null, "allowed_kinds": ["expense"] },
+    { "code": "mobile_money_charges", "name_en": "Mobile money charges", "name_lg": null, "allowed_kinds": ["fee"] },
+    { "code": "bank_charges", "name_en": "Bank charges", "name_lg": null, "allowed_kinds": ["fee"] },
+    { "code": "own_transfer", "name_en": "Between my accounts", "name_lg": null, "allowed_kinds": ["transfer"] },
+    { "code": "owner_drawings", "name_en": "Owner's personal use", "name_lg": null, "allowed_kinds": ["drawing"] },
+    { "code": "owner_capital", "name_en": "Money I put in", "name_lg": null, "allowed_kinds": ["capital_in"] },
+    { "code": "loan_received", "name_en": "Loan received", "name_lg": null, "allowed_kinds": ["loan_in"] },
+    { "code": "loan_repayment", "name_en": "Loan repayment", "name_lg": null, "allowed_kinds": ["loan_repayment"] }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "effective_from": "2026-12-15",
+  "checked": "2026-12-15",
+  "source": "Uganda statement and SMS wordings seen in real samples (V75, V76; Airtel statement types from B11). Each `description` or `counterparty` regex is anchored at the start, case-insensitive, with no backreferences or quantified groups. Committed tests use invented text of the same shape",
+  "rules": [
+    {
+      "id": "airtel_statement_withdrawn",
+      "match": { "provider_txn_type": "Money Withdrawn", "direction": "out" },
+      "set": { "kind": "transfer", "category_code": "own_transfer", "counter_account": "cash" },
+      "source": "Airtel statement type 'Money Withdrawn' at an agent (B11 parser, airtel-01 sample): cash leaves the wallet for the till, a transfer pair (invariant 6)"
+    },
+    {
+      "id": "airtel_card_load",
+      "match": { "provider": "airtel_card", "kind_hint": "transfer", "direction": "in" },
+      "set": { "kind": "transfer", "category_code": "own_transfer", "counter_account": "mobile_money" },
+      "source": "AirtelCard load SMS (V75; sms-patterns.json airtel_card_load): money moves from the owner's Airtel Money wallet to the card"
+    },
+    {
+      "id": "data_bundle",
+      "match": { "direction": "out", "counterparty": "^(?:Data bundle\\b|DATA BUNDLES\\b)" },
+      "set": { "kind": "expense", "category_code": "communication", "counter_account": null },
+      "source": "Airtel statement counterparties 'Data bundle Mobile App' and 'DATA BUNDLES BUSINESS' (airtel-01 sample, B11)"
+    }
+  ]
+}

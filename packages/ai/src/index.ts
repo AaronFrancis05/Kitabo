@@ -20,6 +20,7 @@ export * from "./extractors/sms-regex.ts";
 export * from "./extractors/locate.ts";
 export * from "./extractors/text-llm.ts";
 export * from "./extractors/extract-text.ts";
+export * from "./categorise/pack.ts";
 export type { PdfTextItem, PdfTextPage } from "./pdf/types.ts";
 export { parseStatementAmount, signDisagrees, type StatementAmountResult } from "./extractors/normalise.ts";
 export { AnthropicLLM } from "./anthropic-llm.ts";
