@@ -243,6 +243,9 @@ importers:
       '@anthropic-ai/sdk':
         specifier: 1.20.0
         version: 1.20.0(zod@4.6.7)
+      '@kitabo/country-packs':
+        specifier: workspace:*
+        version: link:../country-packs
       '@kitabo/domain':
         specifier: workspace:*
         version: link:../domain

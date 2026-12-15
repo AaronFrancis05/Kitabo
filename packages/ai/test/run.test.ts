@@ -182,3 +182,35 @@ describe("run(): caps, costs, logs and wiring", () => {
     expect(t.usage.sinces).toHaveLength(0);
   });
 });
+
+describe.each(["anthropic", "groq"] as const)("run() startAt retry and documents on %s (B12)", (provider) => {
+  const { retry } = ROUTES[provider];
+
+  it("startAt retry makes one attempt, on the stronger model, with one usage row", async () => {
+    const t = setup(provider, [fakeOk(retry.model, GOOD_ECHO)]);
+    const r = await run(t.deps, { ...INPUT, startAt: "retry" });
+    expect(r).toEqual({ outcome: "ok", data: GOOD_ECHO, attempts: 1, modelUsed: retry.model, promptVersion: "_fixture@1" });
+    expect(t.llm.requests).toHaveLength(1);
+    expect(t.llm.requests[0]).toMatchObject({ model: retry.model, effort: retry.effort, serverFallback: retry.serverFallback });
+    expect(t.usage.rows).toHaveLength(1);
+    expect(t.usage.rows[0]).toMatchObject({ attempt: 1, modelRequested: retry.model, outcome: "ok" });
+  });
+
+  it("startAt retry never retries an invalid answer", async () => {
+    const t = setup(provider, [fakeStop(retry.model, "complete", "end_turn", "not json")]);
+    const r = await run(t.deps, { ...INPUT, startAt: "retry" });
+    expect(r).toEqual({ outcome: "invalid", attempts: 1, promptVersion: "_fixture@1" });
+    expect(t.llm.requests).toHaveLength(1);
+    expect(t.usage.rows).toHaveLength(1);
+  });
+
+  it("passes documents through to every attempt, and leaves them out when there are none", async () => {
+    const docs = [{ kind: "pdf" as const, base64: "JVBERi0x" }];
+    const t = setup(provider, [fakeStop("m", "complete", "end_turn", "{"), fakeOk(retry.model, GOOD_ECHO)]);
+    await run(t.deps, { ...INPUT, documents: docs });
+    expect(t.llm.requests.map((r) => r.documents)).toEqual([docs, docs]);
+    const u = setup(provider, [fakeOk(ROUTES[provider].first.model, GOOD_ECHO)]);
+    await run(u.deps, INPUT);
+    expect(u.llm.requests[0]).not.toHaveProperty("documents");
+  });
+});
