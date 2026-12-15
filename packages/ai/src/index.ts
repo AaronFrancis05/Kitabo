@@ -25,6 +25,7 @@ export * from "./categorise/types.ts";
 export * from "./categorise/adapters.ts";
 export * from "./categorise/rules.ts";
 export * from "./categorise/confidence.ts";
+export * from "./categorise/schema.ts";
 export type { PdfTextItem, PdfTextPage } from "./pdf/types.ts";
 export { parseStatementAmount, signDisagrees, type StatementAmountResult } from "./extractors/normalise.ts";
 export { AnthropicLLM } from "./anthropic-llm.ts";

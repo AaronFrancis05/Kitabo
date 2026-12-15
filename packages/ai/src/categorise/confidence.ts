@@ -7,8 +7,8 @@ import { z } from "zod";
 import v1Json from "../../confidence/v1.json" with { type: "json" };
 import type { ReviewPolicy } from "./pack.ts";
 
-export type CategorySource = "business_rule" | "country_rule" | "model" | "default";
-export const CATEGORY_SOURCES = ["business_rule", "country_rule", "model", "default"] as const satisfies readonly CategorySource[];
+export type CategorySource = "own_account" | "business_rule" | "country_rule" | "model" | "default";
+export const CATEGORY_SOURCES = ["own_account", "business_rule", "country_rule", "model", "default"] as const satisfies readonly CategorySource[];
 
 const bp = z.int().min(-10_000).max(10_000);
 const weightsSchema = z.strictObject({
@@ -25,7 +25,7 @@ const weightsSchema = z.strictObject({
     legibility_poor: bp,
   }),
   class: z.strictObject({
-    base_by_source: z.strictObject({ business_rule: bp, country_rule: bp, model: bp, default: bp }),
+    base_by_source: z.strictObject({ own_account: bp, business_rule: bp, country_rule: bp, model: bp, default: bp }),
     history_agrees: bp,
     reversed_direction: bp,
   }),

@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { fromStatementCandidate, fromTextCandidate } from "../src/categorise/adapters.ts";
 import { validateCategoryPack, validateCategoryRules } from "../src/categorise/pack.ts";
-import { matchCountryRule } from "../src/categorise/rules.ts";
+import { decideByRules, emptyRuleStats, matchCountryRule } from "../src/categorise/rules.ts";
 import type { CategoriseRow } from "../src/categorise/types.ts";
 import { airtelPdfText } from "../src/extractors/airtel-pdf.ts";
 import { smsRegex, validateSmsPatterns } from "../src/extractors/sms-regex.ts";
@@ -63,6 +63,7 @@ describe.skipIf(!present)("country rules vs the owner's labels (local only)", ()
     const rows = await buildRows();
     const problems: string[] = [];
     const counts = { rule_rows: 0, rule_ok: 0, other_rows: 0, no_candidate: 0 };
+    const stats = emptyRuleStats();
     for (const l of labels) {
       const ref = `${l["sample"]}:${l["ref"]}`;
       const row = rows.get(ref);
@@ -73,6 +74,11 @@ describe.skipIf(!present)("country rules vs the owner's labels (local only)", ()
         continue;
       }
       const hit = matchCountryRule(row, rules);
+      // the full stage chain (no owner rules or own numbers here) must agree with the matcher, fee row included
+      const d = decideByRules(row, { categories: pack.categories, pack, countryRules: rules, businessRules: [], ownAccountKeys: [] }, stats);
+      if ((d?.rule_id ?? null) !== (hit?.id ?? null)) problems.push(`${ref}: decideByRules disagrees with the matcher`);
+      const feeWant = l["fee_kind"] === "" ? null : `${l["fee_kind"]}/${l["fee_category_code"]}`;
+      if (hit && feeWant !== null && (row.fee_minor ?? 0n) > 0n && `${d?.fee?.kind}/${d?.fee?.category_code}` !== feeWant) problems.push(`${ref}: fee row`);
       if (l["stage"] !== "country_rule") {
         counts.other_rows++;
         if (hit) problems.push(`${ref}: labelled ${l["stage"]} but matched rule ${hit.id}`);
@@ -91,6 +97,7 @@ describe.skipIf(!present)("country rules vs the owner's labels (local only)", ()
       else counts.rule_ok++;
     }
     expect(problems).toEqual([]);
+    expect(stats.country_rule_choice_invalid).toBe(0);
     expect(counts).toEqual({ rule_rows: 48, rule_ok: 48, other_rows: 57, no_candidate: 18 + 5 });
   });
 });

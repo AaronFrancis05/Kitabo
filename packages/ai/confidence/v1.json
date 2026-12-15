@@ -1,6 +1,6 @@
 {
   "formula_version": "v1",
-  "source": "ai-pipeline.md §7.1–7.2 starting values, approved at Gate A (2026-12-14), ADR-0010. Currency-free basis points; amount thresholds live in the country pack's review-policy.json. B17 tunes them against evals",
+  "source": "ai-pipeline.md §7.1–7.2 starting values, approved at Gate A (2026-12-14), ADR-0010; own_account added in B15 (plan decision 13, same as business_rule). Currency-free basis points; amount thresholds live in the country pack's review-policy.json. B17 tunes them against evals",
   "review_below_bp": 8000,
   "extract": {
     "base_by_extractor": {
@@ -19,7 +19,7 @@
     "legibility_poor": -2000
   },
   "class": {
-    "base_by_source": { "business_rule": 9500, "country_rule": 9000, "model": 7000, "default": 3000 },
+    "base_by_source": { "own_account": 9500, "business_rule": 9500, "country_rule": 9000, "model": 7000, "default": 3000 },
     "history_agrees": 1500,
     "reversed_direction": -3000
   }

@@ -162,7 +162,7 @@ describe("class signals and config", () => {
   });
   it("the shipped weights are the aip §7.2 values", () => {
     expect(CONFIDENCE_V1.review_below_bp).toBe(8_000);
-    expect(CONFIDENCE_V1.class.base_by_source).toEqual({ business_rule: 9_500, country_rule: 9_000, model: 7_000, default: 3_000 });
+    expect(CONFIDENCE_V1.class.base_by_source).toEqual({ own_account: 9_500, business_rule: 9_500, country_rule: 9_000, model: 7_000, default: 3_000 });
     expect(CONFIDENCE_V1.extract.base_by_extractor).toMatchObject({ sms_regex: 8_500, text_llm: 6_500, statement_scan_llm: 5_000 });
   });
 });
