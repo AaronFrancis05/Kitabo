@@ -35,7 +35,7 @@
 | B08 | ADR-0009, ADR-0012, ADR-0013, ADR-0016; aip §1, §5, §9, §11; thr TB7; SEC-05, SEC-33; facts V67–V70; skill claude-api; rules ai.md | 10, 12, 15 |
 | B09 | aip §2, §3, §8; dom §7, §8; SEC-34 | 3, 7, 8 |
 | B10 | as B09, plus aip §4.2 | 3, 7, 8 |
-| B11 | as B09, plus aip §4.2 | 3, 7, 8 |
+| B11 | aip §3 (As built B11, B12), §4.2, §8; domain.md §8; SEC-34; V73, Q10, Q21; rules ai.md; `evals/samples/README.md` (Airtel rules, local only); code `packages/ai/src/extractors/airtel-pdf.ts`, `packages/ai/src/pdf/`, `packages/domain/src/reconcile.ts`; plan `plans/B11-airtel-pdf-parser.md` (CSV part still to do) | 3, 4, 5, 7, 8 |
 | B12 | ADR-0012; aip §2, §3, §4.2, §8; domain.md §8; SEC-33, SEC-34, SEC-35; V72, Q34; rules ai.md; code `packages/ai/src/extractors/`, `packages/domain/src/reconcile.ts` | 3, 5, 7, 10, 12 |
 | B13 | ADR-0008, ADR-0012; aip §3, §4.3 | 3, 10 |
 | B14 | ADR-0011, ADR-0012; aip §3, §4.1; dom §6; SEC-32, SEC-33 | 5, 10 |

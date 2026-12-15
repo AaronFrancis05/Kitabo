@@ -42,11 +42,13 @@ export type ReviewReason =
 
 export interface StatementCandidate {
   occurred_text: string;
+  /** `YYYY-MM-DDTHH:MM` wall-clock time, when a deterministic parser could read it; code converts it in Africa/Kampala (invariant 4). */
+  occurred_local?: string | null;
   amount_text: string;
   /** Parsed by code from amount_text; null when it didn't parse. */
   amount_minor: bigint | null;
-  /** The model's own reading, kept only as an agreement signal (B15). */
-  model_amount_minor: string;
+  /** The model's own reading, kept only as an agreement signal (B15). Null from a deterministic parser. */
+  model_amount_minor: string | null;
   direction: "in" | "out";
   fee_text: string | null;
   fee_minor: bigint | null;
@@ -59,7 +61,8 @@ export interface StatementCandidate {
   efris_fdn: null;
   locator: { page: number; line: number };
   extractor_version: string;
-  prompt_version: string;
+  /** Null for deterministic parsers (aip §3). */
+  prompt_version: string | null;
   needs_review: boolean;
   review_reasons: ReviewReason[];
 }
@@ -88,7 +91,8 @@ export interface StatementExtraction {
   extractor: { id: string; version: string };
   /** `id@version`, recorded on every transaction (invariant 5). */
   extractor_version: string;
-  prompt_version: string;
+  /** Null for deterministic parsers (aip §3). */
+  prompt_version: string | null;
   statement: StatementHeaderResult | null;
   candidates: StatementCandidate[];
   /** Filled by code, never by the model. Null when there was nothing to reconcile. */

@@ -22,6 +22,11 @@ export interface ReconcileInput {
    * across a date gap it is only flagged (domain.md §8 "gaps flagged, not errors").
    */
   prior?: { balanceAfterMinor: bigint; contiguous: boolean } | null;
+  /**
+   * Totals the statement prints for itself (e.g. Airtel's "Total Money Credited/Debited"), if any.
+   * Money out counts the fee: a debit as printed already includes it.
+   */
+  printedTotals?: { inMinor: bigint | null; outMinor: bigint | null } | null;
 }
 
 export type ReconcileFailure =
@@ -30,7 +35,8 @@ export type ReconcileFailure =
   | { check: "missing_opening" }
   | { check: "missing_closing" }
   | { check: "total"; expectedMinor: bigint; printedMinor: bigint }
-  | { check: "continuity"; priorMinor: bigint; openingMinor: bigint };
+  | { check: "continuity"; priorMinor: bigint; openingMinor: bigint }
+  | { check: "printed_total"; side: "in" | "out"; expectedMinor: bigint; printedMinor: bigint };
 
 export interface ReconcileResult {
   ok: boolean;
@@ -90,6 +96,25 @@ export function reconcileStatement(input: ReconcileInput): ReconcileResult {
   if (prior && opening !== null && prior.balanceAfterMinor !== opening) {
     if (prior.contiguous) failures.push({ check: "continuity", priorMinor: prior.balanceAfterMinor, openingMinor: opening });
     else continuityGap = true;
+  }
+
+  // 4. The statement's own printed totals, when every line parsed.
+  const printed = input.printedTotals ?? null;
+  const allParsed = input.lines.every((l) => l.amountMinor !== null && l.feeMinor !== null);
+  if (printed && allParsed) {
+    let sumIn = 0n;
+    let sumOut = 0n;
+    for (const l of input.lines) {
+      if (l.direction === "in") sumIn += l.amountMinor!;
+      else sumOut += l.amountMinor!;
+      sumOut += l.feeMinor!;
+    }
+    if (printed.inMinor !== null && printed.inMinor !== sumIn) {
+      failures.push({ check: "printed_total", side: "in", expectedMinor: sumIn, printedMinor: printed.inMinor });
+    }
+    if (printed.outMinor !== null && printed.outMinor !== sumOut) {
+      failures.push({ check: "printed_total", side: "out", expectedMinor: sumOut, printedMinor: printed.outMinor });
+    }
   }
 
   return { ok: failures.length === 0, failures, firstBrokenLine, continuityGap };
