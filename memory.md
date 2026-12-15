@@ -4,12 +4,11 @@
 
 ## Now
 - **Gate A: passed 2026-12-14.** ADRs 0001–0016 accepted (0016 = Groq provider switch, s22); no open conflicts (s23). Application code may start. Gates D1 and D2 not started.
-- **Now: B11 PDF part done** on branch `b11-airtel-pdf-parser` (from B12), not committed ([plan](plans/B11-airtel-pdf-parser.md)); B11 CSV part waits for a sample (Q10). B12 committed `1588ae1`, PR #12 open; its step 14 (Anthropic) waits for a key. B10 (MTN PDF) stays blocked: no MTN statements, only receipts. pdfjs-dist 6.5.438 (V73); Q21 open for Vercel/Docker runtime use (B20) and decryption. B01–B08 merged. Tax figures still unverified (Q1/Q2/Q3/Q15). Next: merge PR #12, commit + PR B11 on the user's say, then B13.
+- **Now: B13 built, not committed** ([plan](plans/B13-text-sms-extractors.md), branch `b13-text-sms-extractors`); SMS patterns empty until Q35, Luganda word amounts → review until Q36. Next: commit + PR B13 on the user’s say, then plan B15 (B14 blocked on Q11). B11 PDF part merged (PR #13, `9c7e992`); B11 CSV part waits for a sample (Q10). B12 merged (PR #12, `ab54ec6`); its step 14 (Anthropic) waits for a key. B10 (MTN PDF) blocked: no MTN statements, only receipts. pdfjs-dist 6.5.438 (V73); Q21 open for Vercel/Docker runtime use (B20) and decryption. B01–B12 merged except B09–B11 parts noted. Tax figures still unverified (Q1/Q2/Q3/Q15).
 - **Waiting on the user:** accounts before B01 ([BUILD_PLAN §9](docs/BUILD_PLAN.md)); 5 MTN + 5 Airtel statements (Q10) for B09–B11; 20 receipt photos (Q11) for B14.
 
 ## Last session
-**2026-12-15 · session 27 · B11 PDF part built.** B12 committed + PR #12. `airtel_pdf_text@1.0.0` + `readPdfText` (pdfjs-dist, subpath `@kitabo/ai/pdf`) + printed-totals check in `reconcileStatement`. airtel-01: 57/57 rows, totals match; 3 expected-CSV cells fixed (user's choice). 614 tests; breaks FAIL→PASS; docker 200. Not committed. **Next:** commit + PR on the user's say, then B13.
-
+**2026-12-15 · session 29 · B13 built.** `extractText` → `sms_regex@1.0.0` (pack empty, Q35) or `text_llm@1.0.0` (`text_message@1`); `parseTypedAmount` in domain; excerpts located by code. `pnpm test` 56 files / 768; live Groq 10/10 cases, USD 0. Not committed. **Next:** commit + PR on the user’s say, then B15 (plus the aip §7.3 injection and ceiling rules).
 ## Feature registry
 
 ### Stage A: design the logic (Gate A)
@@ -48,9 +47,9 @@
 | B08 | packages/ai client (structured output, cost log, caching) | done | [B08-ai-client.md](plans/B08-ai-client.md) | steps 1–10 (s23): lint + typecheck 0; `pnpm test` 36 files / 502; `pnpm db:test` 22 files / 736 PASS; `pnpm test:api-db` 14/14; bundle builds; 4 breaks FAIL→PASS; step 11 (s24): `pnpm test:ai-live` Groq 1 passed, 2 `ok`, cached_tokens 1024 (V71); step 12 (Anthropic) open; migration on Frankfurt, advisors INFO only; PR #10 CI green, run 49483767322, merged `0b6ecfa` (s24) |
 | B09 | MTN MoMo CSV parser + reconciliation | blocked | — | needs 5 anonymised MTN statements (Q10) |
 | B10 | MTN MoMo PDF parser | blocked | — | needs samples (Q10) |
-| B11 | Airtel Money CSV + PDF parsers | in-progress | [B11-airtel-pdf-parser.md](plans/B11-airtel-pdf-parser.md) | **PDF part done (s27):** lint + typecheck 0; `pnpm test` 47 files / 614; airtel-01 sample 57/57 rows + totals (local); breaks (a) 4 FAIL, (b) 6 FAIL → PASS; api bundle 0 pdfjs; docker `/health` 200; not committed. CSV part needs a sample (Q10) |
-| B12 | Fallback line extractor (Haiku) | done | [B12-fallback-line-extractor.md](plans/B12-fallback-line-extractor.md) | lint + typecheck 0; `pnpm test` 44 files / 582; `pnpm db:test` 22 files / 736 PASS; `pnpm test:api-db` 14/14; bundle builds; docker `/health` 200; breaks (a) 5 FAIL, (b) 3 FAIL → PASS; live Groq 1 passed, reconciled, USD 0 (s26); step 14 (Anthropic) open; committed `1588ae1`, PR #12 open (s27) |
-| B13 | Text/SMS extractors (English + Luganda amounts) | todo | — | — |
+| B11 | Airtel Money CSV + PDF parsers | in-progress | [B11-airtel-pdf-parser.md](plans/B11-airtel-pdf-parser.md) | **PDF part done (s27):** lint + typecheck 0; `pnpm test` 47 files / 614; airtel-01 sample 57/57 rows + totals (local); breaks (a) 4 FAIL, (b) 6 FAIL → PASS; api bundle 0 pdfjs; docker `/health` 200; PR #13 CI green (run 49496037184), merged `9c7e992`. CSV part needs a sample (Q10) |
+| B12 | Fallback line extractor (Haiku) | done | [B12-fallback-line-extractor.md](plans/B12-fallback-line-extractor.md) | lint + typecheck 0; `pnpm test` 44 files / 582; `pnpm db:test` 22 files / 736 PASS; `pnpm test:api-db` 14/14; bundle builds; docker `/health` 200; breaks (a) 5 FAIL, (b) 3 FAIL → PASS; live Groq 1 passed, reconciled, USD 0 (s26); step 14 (Anthropic) open; PR #12 CI green, merged `ab54ec6` (s27) |
+| B13 | Text/SMS extractors (English + Luganda amounts) | done | [B13-text-sms-extractors.md](plans/B13-text-sms-extractors.md) | lint + typecheck 0; `pnpm test` 56 files / 768; `pnpm db:test` 22 files / 736 PASS; `pnpm test:api-db` 14/14; bundle builds; docker `/health` 200; breaks (a) 2 FAIL, (b) 1 FAIL → PASS; live Groq 10/10 cases, 10 calls, USD 0 (s29); not committed |
 | B14 | Image extractor (receipts, EFRIS FDN, bbox) | blocked | — | needs 20 receipt photos (Q11) |
 | B15 | Categoriser + confidence formula | todo | — | — |
 | B16 | De-duplication and linking | todo | — | — |

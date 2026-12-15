@@ -1,0 +1,5 @@
+{
+  "checked": "2026-12-15",
+  "source": "Empty on purpose: no real MTN or Airtel SMS samples yet (docs/facts.md Q35). Unknown SMS go to text_llm. Add a pattern only from a real, anonymised sample, with its own source and date",
+  "patterns": []
+}

@@ -37,7 +37,7 @@
 | B10 | as B09, plus aip §4.2 | 3, 7, 8 |
 | B11 | aip §3 (As built B11, B12), §4.2, §8; domain.md §8; SEC-34; V73, Q10, Q21; rules ai.md; `evals/samples/README.md` (Airtel rules, local only); code `packages/ai/src/extractors/airtel-pdf.ts`, `packages/ai/src/pdf/`, `packages/domain/src/reconcile.ts`; plan `plans/B11-airtel-pdf-parser.md` (CSV part still to do) | 3, 4, 5, 7, 8 |
 | B12 | ADR-0012; aip §2, §3, §4.2, §8; domain.md §8; SEC-33, SEC-34, SEC-35; V72, Q34; rules ai.md; code `packages/ai/src/extractors/`, `packages/domain/src/reconcile.ts` | 3, 5, 7, 10, 12 |
-| B13 | ADR-0008, ADR-0012; aip §3, §4.3 | 3, 10 |
+| B13 | ADR-0008 §6, ADR-0010, ADR-0012; aip §3 (As built B13), §4.3, §7.3; SEC-33, SEC-35; Q34, Q35, Q36; rules ai.md; code `packages/ai/src/extractors/{extract-text,text-llm,sms-regex,locate,text-types,text-message-schema}.ts`, `packages/ai/prompts/text_message/v1.md`, `packages/domain/src/parse-amount.ts` (`parseTypedAmount`), `packages/country-packs/ug/sms-patterns.json`; plan `plans/B13-text-sms-extractors.md` | 3, 4, 5, 7, 10, 12, 14, 15 |
 | B14 | ADR-0011, ADR-0012; aip §3, §4.1; dom §6; SEC-32, SEC-33 | 5, 10 |
 | B15 | ADR-0010, ADR-0012; aip §6, §7; dom §4, §5, §9; flo §9; SEC-34 | 7, 9 |
 | B16 | dom §6, §7; aip §2 | 5, 8 |

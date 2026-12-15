@@ -48,3 +48,32 @@ export function parseAmountText(text: string, exponent: number): ParseAmountResu
   if (minor === 0n) return { ok: false, reason: "zero" };
   return { ok: true, minor };
 }
+
+export type ParseTypedAmountFailure = ParseAmountFailure | "no_numerals";
+export type ParseTypedAmountResult = { ok: true; minor: bigint } | { ok: false; reason: ParseTypedAmountFailure };
+
+// Currency markers owners type around a number (B13). Prefix: UGX, USh, Shs, Sh, each with an
+// optional "." ("sh.300,000"). Suffix: "/=" or "=/" ("45,000/="). Longer names come first.
+const CURRENCY_PREFIX = /^(?:UGX|USh|Shs|Sh)\.?\s*/i;
+const CURRENCY_SUFFIX = /\s*(?:\/=|=\/)$/;
+const WORD_SUFFIX = /^(.*?\d)\s*(thousand|million|k|m)$/i;
+const WORD_POWER: Record<string, string> = { thousand: "k", million: "m", k: "k", m: "m" };
+
+/**
+ * Parses an amount excerpt as an owner typed it ("UGX 25,000", "45,000/=", "2 million",
+ * "300 thousand") by stripping currency markers, mapping "thousand"/"million" to k/m and calling
+ * parseAmountText. Text with no digits (Luganda number words, Q36) fails with "no_numerals", so the
+ * item goes to review. Never a float (ADR-0008 §6).
+ */
+export function parseTypedAmount(text: string, exponent: number): ParseTypedAmountResult {
+  let s = text.trim();
+  if (s === "") return parseAmountText(s, exponent);
+  if (!/\d/.test(s)) return { ok: false, reason: "no_numerals" };
+  s = s.replace(CURRENCY_SUFFIX, "").replace(CURRENCY_PREFIX, "").trim();
+  const word = WORD_SUFFIX.exec(s);
+  if (word) {
+    const [, number = "", unit = ""] = word;
+    s = number.trim() + (WORD_POWER[unit.toLowerCase()] ?? "");
+  }
+  return parseAmountText(s, exponent);
+}
