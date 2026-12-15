@@ -4,11 +4,11 @@
 
 ## Now
 - **Gate A: passed 2026-12-14.** ADRs 0001–0016 accepted (0016 = Groq provider switch, s22); no open conflicts (s23). Application code may start. Gates D1 and D2 not started.
-- **Now: B08 (packages/ai client) done; PR open from `b08-ai-client`** ([plan](plans/B08-ai-client.md)). Groq live smoke passed (s24); step 12 (Anthropic) waits for a key and doesn't block. B07 + B08 migrations on Frankfurt (s24). Vercel api has `AI_PROVIDER` + `GROQ_API_KEY` (preview + production). Groq Global ZDR on (disables caching, V71). B01–B07 merged. Vercel api preview `kitabo-b1oco3hax` `/health` 200 fra1. Tax figures still unverified (Q1/Q2/Q3/Q15 open). Next: merge the B08 PR, then B12. D1 can run alongside in its own session.
+- **Now: B08 (packages/ai client) done and merged (PR #10, `0b6ecfa`)** ([plan](plans/B08-ai-client.md)). Groq live smoke passed (s24); step 12 (Anthropic) waits for a key and doesn't block. B07 + B08 migrations on Frankfurt (s24). Vercel api has `AI_PROVIDER` + `GROQ_API_KEY` (preview + production). Groq Global ZDR on (disables caching, V71). B01–B08 merged. Vercel api preview `kitabo-b1oco3hax` `/health` 200 fra1. Tax figures still unverified (Q1/Q2/Q3/Q15 open). Next: B12. D1 can run alongside in its own session.
 - **Waiting on the user:** accounts before B01 ([BUILD_PLAN §9](docs/BUILD_PLAN.md)); 5 MTN + 5 Airtel statements (Q10) for B09–B11; 20 receipt photos (Q11) for B14.
 
 ## Last session
-**2026-12-15 · session 24 · B08 closed.** Step 11 Groq live smoke: 2 `ok`, 1024 cached tokens (0 once ZDR was on, V71); `test:ai-live` prints counts. B07 + B08 migrations pushed to Frankfurt, advisors INFO only. lint/typecheck 0, test 502. Committed and PR opened. Spent USD 0 (free tier). **Next:** merge the PR when CI is green, then B12.
+**2026-12-15 · session 24 · B08 closed.** Step 11 Groq live smoke: 2 `ok`, 1024 cached tokens (0 once ZDR was on, V71); `test:ai-live` prints counts. B07 + B08 migrations pushed to Frankfurt, advisors INFO only. lint/typecheck 0, test 502. PR #10 merged (`0b6ecfa`) after a Dockerfile fix (packages/ai manifest). Spent USD 0 (free tier). **Next:** B12.
 
 ## Feature registry
 
@@ -45,7 +45,7 @@
 | B05 | packages/domain: money, dates, tax calculator | done | [B05-domain-money-dates-tax.md](plans/B05-domain-money-dates-tax.md) | `pnpm test` 15 files / 238 passed, lint + typecheck exit 0; 3 breaks FAIL→PASS (s16); tax figures unverified (Q1–Q3, Q15); not pushed |
 | B06 | API foundation (Hono, JWT, scoped DB, logging, limits) | done | [B06-api-foundation.md](plans/B06-api-foundation.md) | lint + typecheck 0; `pnpm test` 24 files / 312; `pnpm db:test` 19 files / 612 PASS; `pnpm test:api-db` 8/8; 4 breaks FAIL→PASS (RLS backstop holds); docker `/health` 200; Vercel preview kitabo-b1oco3hax `/health` 200 fra1, `/v1` 401 (s18); not pushed, migration not on Frankfurt |
 | B07 | Job system (pgmq, pg_cron drain, DLQ) | done | [B07-job-system.md](plans/B07-job-system.md) | lint + typecheck 0; `pnpm test` 29 files / 367; `pnpm db:test` 21 files / 676 PASS; `pnpm test:api-db` 11/11; 4 breaks FAIL→PASS; bundle builds; docker `/health` 200 (s20); PR #9 CI green, run 49310620559 (s21); migrations on Frankfurt (s24) |
-| B08 | packages/ai client (structured output, cost log, caching) | done | [B08-ai-client.md](plans/B08-ai-client.md) | steps 1–10 (s23): lint + typecheck 0; `pnpm test` 36 files / 502; `pnpm db:test` 22 files / 736 PASS; `pnpm test:api-db` 14/14; bundle builds; 4 breaks FAIL→PASS; step 11 (s24): `pnpm test:ai-live` Groq 1 passed, 2 `ok`, cached_tokens 1024 (V71); step 12 (Anthropic) open; migration on Frankfurt, advisors INFO only (s24) |
+| B08 | packages/ai client (structured output, cost log, caching) | done | [B08-ai-client.md](plans/B08-ai-client.md) | steps 1–10 (s23): lint + typecheck 0; `pnpm test` 36 files / 502; `pnpm db:test` 22 files / 736 PASS; `pnpm test:api-db` 14/14; bundle builds; 4 breaks FAIL→PASS; step 11 (s24): `pnpm test:ai-live` Groq 1 passed, 2 `ok`, cached_tokens 1024 (V71); step 12 (Anthropic) open; migration on Frankfurt, advisors INFO only; PR #10 CI green, run 49483767322, merged `0b6ecfa` (s24) |
 | B09 | MTN MoMo CSV parser + reconciliation | blocked | — | needs 5 anonymised MTN statements (Q10) |
 | B10 | MTN MoMo PDF parser | blocked | — | needs samples (Q10) |
 | B11 | Airtel Money CSV + PDF parsers | blocked | — | needs 5 anonymised Airtel statements (Q10) |
