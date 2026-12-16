@@ -69,6 +69,8 @@ beforeAll(() => {
     WHATSAPP_ACCESS_TOKEN: "t".repeat(40),
     WHATSAPP_PHONE_NUMBER_ID: fx.PHONE_NUMBER_ID,
     PHONE_HASH_PEPPER: PEPPER,
+    TERMS_URL: "https://kitabo.test/legal/terms",
+    PRIVACY_URL: "https://kitabo.test/legal/privacy",
   };
 }, 120_000);
 

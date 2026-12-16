@@ -55,9 +55,12 @@ export function createRegistry(defs: readonly JobDefinition[]): Registry {
 
 /** The admin alert for a dead letter. Without WhatsApp settings it has no handler and waits. */
 export const ADMIN_ALERT = "admin_alert";
-/** A WhatsApp message to read (B18 enqueues it; B19 adds the handler, D7). */
+/** A WhatsApp message to read (B18 enqueues it; B19 handles it in whatsapp/onboarding/handler.ts). */
 export const WA_INGEST = "wa.ingest";
-/** Job types that wait (park) for a handler instead of dead-lettering (B18 D7). */
+/**
+ * Job types that wait (park) for a handler instead of dead-lettering (B18 D7). Both get their
+ * handler only when the WhatsApp settings exist; without them they wait rather than dead-letter.
+ */
 export const PARKABLE: ReadonlySet<string> = new Set([ADMIN_ALERT, WA_INGEST]);
 
 const AdminAlertPayload = z.object({ failure_id: z.string().min(1).max(64) }).strict();
@@ -114,7 +117,11 @@ export const pingJob = defineJob({
   },
 });
 
-/** The job types deployed today. Later features add theirs here. */
-export function defaultRegistry(opts: { alert?: AdminAlertDeps } = {}): Registry {
-  return createRegistry([opts.alert ? makeAdminAlertJob(opts.alert) : adminAlertJob, pingJob, waIngestJob]);
+/**
+ * The job types deployed today. Later features add theirs here. `ingest` is wa.ingest with its
+ * handler (makeWaIngestJob, B19), passed in so this module doesn't import the WhatsApp code.
+ */
+export function defaultRegistry(opts: { alert?: AdminAlertDeps; ingest?: JobDefinition } = {}): Registry {
+  if (opts.ingest && (opts.ingest.type !== WA_INGEST || opts.ingest.queue !== "ingest")) throw new Error("ingest must be the wa.ingest job");
+  return createRegistry([opts.alert ? makeAdminAlertJob(opts.alert) : adminAlertJob, pingJob, opts.ingest ?? waIngestJob]);
 }

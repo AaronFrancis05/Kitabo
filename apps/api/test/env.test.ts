@@ -7,11 +7,30 @@ const SECRET_PREFIX = ["sb", "secret", ""].join("_");
 
 describe("loadEnv", () => {
   it("applies defaults", () => {
-    expect(loadEnv(TEST_ENV_SOURCE)).toEqual({ ...TEST_ENV_SOURCE, PORT: 3000, GIT_SHA: "dev" });
+    expect(loadEnv(TEST_ENV_SOURCE)).toEqual({ ...TEST_ENV_SOURCE, PORT: 3000, GIT_SHA: "dev", CONSENT_VERSION: "2026-12-draft" });
   });
 
   it("takes GIT_SHA from VERCEL_GIT_COMMIT_SHA", () => {
     expect(loadEnv({ ...TEST_ENV_SOURCE, KITABO_ENV: "preview", VERCEL_GIT_COMMIT_SHA: "f00d" }).GIT_SHA).toBe("f00d");
+  });
+
+  it("takes a plain CONSENT_VERSION and refuses anything else (B19 D5)", () => {
+    expect(loadEnv({ ...TEST_ENV_SOURCE, CONSENT_VERSION: "2027-03" }).CONSENT_VERSION).toBe("2027-03");
+    expect(loadEnv({ ...TEST_ENV_SOURCE, CONSENT_VERSION: "" }).CONSENT_VERSION).toBe("2026-12-draft");
+    expect(() => loadEnv({ ...TEST_ENV_SOURCE, CONSENT_VERSION: "v 1; <b>" })).toThrow(/CONSENT_VERSION/);
+  });
+
+  it("refuses to boot in production with WA_DEV_RECIPIENTS set (B19 D1)", () => {
+    const dev = { ...TEST_ENV_SOURCE, WA_DEV_RECIPIENTS: "UG.Dev1=256712345123" };
+    try {
+      loadEnv({ ...dev, KITABO_ENV: "production" });
+      expect.unreachable();
+    } catch (err) {
+      expect((err as EnvError).keys).toEqual(["WA_DEV_RECIPIENTS"]);
+      expect((err as Error).message).not.toContain("256712345123");
+    }
+    expect(loadEnv({ ...dev, KITABO_ENV: "preview" }).KITABO_ENV).toBe("preview");
+    expect(loadEnv({ ...TEST_ENV_SOURCE, KITABO_ENV: "production", WA_DEV_RECIPIENTS: "" }).KITABO_ENV).toBe("production");
   });
 
   it("throws on a missing KITABO_ENV and names the key", () => {
