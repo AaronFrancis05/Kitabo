@@ -38,3 +38,4 @@ Load the `claude-api` skill before changing this code. Spec: ai-pipeline.md. Dec
 - PDF text: import `readPdfText` only from `@kitabo/ai/pdf`, never from the package index, so the api bundle stays free of pdfjs (B11).
 - Text excerpts are located by code (`ExcerptLocator`, whole words and numbers only); pack-data validators live in the consuming package, because country-packs has no Zod (B13).
 - Receipt image size: fit Claude's high-resolution tier (ADR-0011), not 1,200 px. Ask for coordinates in absolute pixels of the image as sent (V15).
+- The categoriser checks every model choice against the business's category list in code; the `instructions_seen` flag sends the whole batch to review (B15).

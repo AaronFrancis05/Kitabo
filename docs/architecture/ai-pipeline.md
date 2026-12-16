@@ -187,6 +187,13 @@ Before any **text** goes to Claude, code replaces every number that matches the 
 
 A kind that isn't allowed for the chosen category, or for the direction, is a hard review (§7.3).
 
+**As built (B15, [plan](../../plans/B15-categoriser-confidence.md) decisions 8, 9, 13, 14):**
+- Code: `packages/ai/src/categorise/` (entry `categoriseRows`); prompt `packages/ai/prompts/categorise/v1.md`, output schema `categorise@1`. Pack data: `ug/categories.json` (list, per-direction defaults, fee category), `ug/category-rules.json` (country rules), `ug/review-policy.json`.
+- A stage runs before business rules: **own_account** (counterparty is one of the owner's own numbers → `transfer / own_transfer`, `category_source = own_account`).
+- **Fees** are never sent to the model. A row with a fee > 0 carries a second classification: the rule's own `fee` choice if it has one (MoMoAdvance → `expense / loan_interest`), otherwise `fee / mobile_money_charges`. B20 writes it as the separate fee row.
+- Business rules with `description_regex` are **not executed** until B21 picks a timeout-safe engine; they are skipped and counted.
+- A model choice outside the list, or a duplicate answer, → default + hard rule `model_choice_invalid`; a missing row, a refusal or invalid output → default + `model_failed`; `instructions_seen` marks every row of its batch.
+
 ## 7. Confidence
 ### 7.1 Formula (v1, config `packages/ai/confidence/v1.json`, recorded as `confidence_signals.formula_version`)
 All arithmetic is in **integer basis points** (0–10,000), so results are reproducible.
@@ -220,6 +227,7 @@ Taking the minimum means the owner is asked about the *weaker* part: "Is the amo
 
 | Signal | bp |
 |---|---|
+| Base: `own_account` (B15) | 9,500 |
 | Base: `business_rule` | 9,500 |
 | Base: `country_rule` | 9,000 |
 | Base: `model` | 7,000 |
@@ -246,6 +254,9 @@ Worked checks:
   - the amount is above 5 × the business's 90-day p95 for that kind, with a floor of UGX 500,000 ("big and odd", SEC-33).
 - More than one fuzzy de-duplication candidate (domain.md §7).
 - The status is `refused` or `invalid_output`. A placeholder row isn't created; the source shows in the review queue.
+- Categoriser (B15): `model_choice_invalid` (the model chose a code outside the list or a kind the category or direction doesn't allow) and `model_failed` (the batch failed, was refused or left the row out). The row keeps the default.
+
+As built (B15): `scoreConfidence` in `packages/ai/src/categorise/confidence.ts`; weights in `packages/ai/confidence/v1.json`; the currency thresholds above are dated pack data in `ug/review-policy.json` (invariant 14).
 
 ## 8. Statements: reconciliation with LLM-read lines
 - Lines read by the LLM run through exactly the same three checks as parsed lines (domain.md §8). The model copies balances as printed, and code parses them.
