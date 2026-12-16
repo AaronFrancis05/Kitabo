@@ -117,6 +117,7 @@ Cross-cutting ones only. Area gotchas live in `.claude/rules/`.
 - `JSON.parse` rounds integers above 2^53, and `JSON.stringify` throws on `BigInt`, so money crosses JSON as strings (V37).
 - Vercel Cron on Hobby runs once a day, and Hobby forbids commercial use, so never use it for the job queue (V01, V02).
 - Supabase Free pauses after 7 days of low activity (V17).
+- Groq free tier stops at about 100 requests a day, so a full live eval run (~140 calls) can't finish on it (Q33).
 - Vercel CLI deploys upload the working folder, so `.vercelignore` is the secret boundary; keep `.env*` in it (V51).
 
 ## How we build features

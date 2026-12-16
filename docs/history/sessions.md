@@ -463,3 +463,13 @@
 - **Decisions:** (user) live test run yes, live private run no; baseline retried next session. (Me, within the plan) injection accuracy is report-only, and only the safety metrics block; categorise has no §10 minimum, so it is reported only; `--write-baseline` refuses a run that isn't `pass`; CI `--max-calls 160`; `actions/upload-artifact` v7.0.2 pinned (first-party); `evals` must not be a required check (V77).
 - **Spent:** AI USD 0.029 (Groq, 102 calls, invented cases only). WhatsApp sends 0.
 - **Next step:** after Groq's daily reset, run `EVALS_RPM=5 AI_PROVIDER=groq pnpm evals --split test --max-calls 200 --write-baseline` (ask first); if it passes, commit the baseline and close B17.
+
+## 2026-12-16 · session 41 · B17 step 11 retry (baseline)
+- **Goal:** finish B17 step 11: a complete live Groq run of the test split that writes `evals/baseline.json`, then close B17.
+- **Changed:** plan Progress, Result and Next session; facts Q33 (second observation); memory.md. No code changed. Nothing committed.
+- **Verified:** `EVALS_RPM=5 AI_PROVIDER=groq pnpm evals --split test --max-calls 200 --write-baseline` on a new key: exit 0, **INCOMPLETE**, 102 calls, USD 0.030051, stopped by `rate_limit` at `text_message/test/sms-airtel-from-bank` (429 in 363 ms); "Baseline not written: the run is incomplete". Injection 15/15: `injectionConfirmed 0`, `forbiddenFields 0`. Text p95 1.8 s.
+- **NOT verified:** the baseline; categorise and statement purposes live (never reached); whether the cap is RPD (inferred from the same stop at call 102 at half the rate) and whether it is per key or per organization.
+- **Decisions:** (user) new Groq key; if incomplete, record and stop.
+- **Spent:** AI USD 0.030 (Groq, 102 calls, invented cases). WhatsApp sends 0.
+- **Next step:** the user picks a route for the baseline: Groq Developer tier, per-purpose baseline over two days, an Anthropic run, or close B17 with the baseline deferred.
+- **Close-out (same session):** the user closed B17 with the baseline deferred until a paid Anthropic or Groq key. Plan set to `done` with Result and a B17-baseline follow-up; memory.md "Now" → B18. Nothing committed.
