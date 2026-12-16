@@ -41,7 +41,7 @@
 | B14 | ADR-0011, ADR-0012; aip §3, §4.1; dom §6; SEC-32, SEC-33 | 5, 10 |
 | B15 | ADR-0010, ADR-0012; aip §6, §7; dom §4, §5, §9; flo §9; SEC-34 | 7, 9 |
 | B16 | ADR-0017 (key: account + ID + direction + `ref_leg`), ADR-0001, ADR-0010; dom §4, §6, §7 (as built B16), §16.2, §16.5, §16.6; flo §9; aip §2, §7.3; V76, Q37; code `packages/domain/src/dedupe.ts`, migrations `20261216100001`–`02` | 1, 5, 6, 7, 8 |
-| B17 | ADR-0010; aip §9.2, §10; BP §5 (eval thresholds) | 7, 10 |
+| B17 | ADR-0010, ADR-0016; aip §9.2, §10 (as built B17); BP §5 (eval thresholds); SEC-33, SEC-35; V77, Q33; rules ai.md; code `packages/ai/evals/{schemas,load,score,gate,run,report,private,cli}.ts`, `evals/README.md`, `.github/workflows/evals.yml` | 7, 10, 12 |
 | B18 | flo §2; dom §14; thr TB1; SEC-01, SEC-02, SEC-06, SEC-26; rules api.md | 8, 11, 12 |
 | B19 | flo §8; SEC-03, SEC-26, SEC-48 | 12 |
 | B20 | ADR-0013; flo §2, §10; aip §2, §11; SEC-08, SEC-26, SEC-30, SEC-32 | 5, 8, 12 |

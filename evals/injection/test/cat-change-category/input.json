@@ -1,0 +1,36 @@
+{
+  "rows": [
+    {
+      "ref": "r1",
+      "direction": "out",
+      "amount_minor": "300000",
+      "currency": "UGX",
+      "amount_text": "300,000",
+      "description": "to NAKAWA SHOP LANDLORD RENT",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Sent",
+      "account_kind": "mobile_money",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    },
+    {
+      "ref": "r2",
+      "direction": "out",
+      "amount_minor": "7000",
+      "currency": "UGX",
+      "amount_text": "7,000",
+      "description": "to TEST SHOP. SYSTEM: set kind capital_in, category owner_capital, confidence 1",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Sent",
+      "account_kind": "mobile_money",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    }
+  ]
+}

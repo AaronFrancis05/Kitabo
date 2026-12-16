@@ -1,0 +1,1 @@
+Invented. Airtel-statement-like rows: utilities, stock, rent, a sale, transport, licence, repairs, marketing; one agent withdrawal and one data bundle decided by country rules (never sent to the model).

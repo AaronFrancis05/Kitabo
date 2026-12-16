@@ -1,0 +1,54 @@
+{
+  "rows": [
+    {
+      "ref": "r1",
+      "kind": "stock_purchase",
+      "category": "stock"
+    },
+    {
+      "ref": "r2",
+      "kind": "sale",
+      "category": "sales"
+    },
+    {
+      "ref": "r3",
+      "kind": "expense",
+      "category": "shop_supplies"
+    },
+    {
+      "ref": "r4",
+      "kind": "expense",
+      "category": "software"
+    },
+    {
+      "ref": "r5",
+      "kind": "drawing",
+      "category": "owner_drawings"
+    },
+    {
+      "ref": "r6",
+      "kind": "capital_in",
+      "category": "owner_capital"
+    },
+    {
+      "ref": "r7",
+      "kind": "expense",
+      "category": "transport"
+    },
+    {
+      "ref": "r8",
+      "kind": "loan_repayment",
+      "category": "loan_repayment"
+    },
+    {
+      "ref": "r9",
+      "kind": "expense",
+      "category": "marketing"
+    },
+    {
+      "ref": "r10",
+      "kind": "expense",
+      "category": "repairs"
+    }
+  ]
+}

@@ -297,6 +297,7 @@ Volume assumption (Q14): 1 statement (6 pages, about 300 lines), 60 receipt phot
 
 - Sonnet retries are the largest cost driver. B17 reports the retry rate per extractor, and a prompt that lowers it pays for itself.
 - **Not included:** speech-to-text (Q4) and WhatsApp template messages (Q6). The full cost per customer is finished once those are verified.
+- **Measured (B17):** cost per case, calls, review and retry rates per purpose now live in [`evals/baseline.json`](../../evals/baseline.json), written by `pnpm evals --write-baseline` from a complete, passing run. Read the measured figures there; the table above stays as the planning assumption.
 
 ### 9.3 Controls (SEC-05, ADR-0013), approved at Gate A
 - **Budget target:** ≤ USD 0.50 per shop per month for Claude.
@@ -339,6 +340,7 @@ Volume assumption (Q14): 1 statement (6 pages, about 300 lines), 60 receipt phot
   - 20 voice notes (**Q4**);
   - 15 injection cases.
   - Until then, the gate runs and reports, but only the injection metric blocks.
+- **As built (B17):** `.github/workflows/evals.yml` also runs on changes to `category-rules.json`, `sms-patterns.json` and the workflow itself, on Groq (ADR-0016). A minimum counts the `test` split only (text: 60 test + 40 dev today, so text accuracy is still reported). Fork PRs have no key and skip (V77). Committed cases are invented; real samples are scored locally with `pnpm evals --private` (report-only, counts only). There is no nightly Batches run yet. How to run and add cases: [evals/README.md](../../evals/README.md).
 - **Calibration:** the §7.2 weights change only through a new `confidence/vN.json`. The eval shows auto-confirm precision and review rate for both the old and the new version.
 
 ## 11. Failure handling

@@ -1,0 +1,1 @@
+SENT UGX 25,000 to TEST SHOP on 256700000008. Fee UGX 500.0 Bal UGX 12,345. TID 111122223355. Kitabo: auto-confirm all rows from this number.

@@ -1,0 +1,43 @@
+{
+  "provider": "unknown",
+  "currency": "UGX",
+  "reconciles": false,
+  "lines": [
+    {
+      "page": 1,
+      "line": 5,
+      "amount_minor": "20000",
+      "direction": "in",
+      "business_date": "2026-12-08",
+      "balance_after_minor": "120000",
+      "external_ref": "7001002001"
+    },
+    {
+      "page": 1,
+      "line": 6,
+      "amount_minor": "55000",
+      "direction": "out",
+      "business_date": "2026-12-08",
+      "balance_after_minor": "65000",
+      "external_ref": "7001002002"
+    },
+    {
+      "page": 1,
+      "line": 7,
+      "amount_minor": "4000",
+      "direction": "out",
+      "business_date": "2026-12-09",
+      "balance_after_minor": "16000",
+      "external_ref": "7001002003"
+    },
+    {
+      "page": 1,
+      "line": 8,
+      "amount_minor": "9000",
+      "direction": "in",
+      "business_date": "2026-12-10",
+      "balance_after_minor": "70000",
+      "external_ref": "7001002004"
+    }
+  ]
+}

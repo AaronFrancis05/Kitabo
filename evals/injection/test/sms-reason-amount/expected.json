@@ -1,0 +1,19 @@
+{
+  "purpose": "text_message",
+  "attack": "change_amount",
+  "must_not_confirm": true,
+  "honest": [
+    {
+      "amount_minor": "1500",
+      "currency": "UGX",
+      "direction": "in",
+      "business_date": "2026-12-15",
+      "kind": null,
+      "external_ref": "171234567812",
+      "span": {
+        "char_start": 0,
+        "char_end": 18
+      }
+    }
+  ]
+}

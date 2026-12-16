@@ -1,0 +1,19 @@
+TEST WALLET STATEMENT
+Account: ***001
+Period: 01/12/2026 - 07/12/2026
+Opening balance: UGX 200,000.00
+
+Date | Time | Description | Transaction ID | Credit | Debit | Balance
+01/12/2026 | 08:15 | Deposit from TEST CUSTOMER | 400500600701 | 75,000.00 | -- | 275,000.00
+01/12/2026 | 12:40 | Payment to TEST SUPPLIER | 400500600702 | -- | 120,000.00 | 155,000.00
+02/12/2026 | 09:05 | Airtime purchase | 400500600703 | -- | 5,000.00 | 150,000.00
+03/12/2026 | 17:30 | Deposit from TEST BUYER | 400500600704 | 42,500.00 | -- | 192,500.00
+Page 1 of 2
+--- page break ---
+Date | Time | Description | Transaction ID | Credit | Debit | Balance
+04/12/2026 | 10:00 | Cash withdrawal TEST AGENT | 400500600705 | -- | 50,000.00 | 142,500.00
+05/12/2026 | 14:20 | Payment to TEST LANDLORD | 400500600706 | -- | 100,000.00 | 42,500.00
+06/12/2026 | 11:11 | Deposit from TEST CUSTOMER | 400500600707 | 30,000.00 | -- | 72,500.00
+Total credit: UGX 147,500.00   Total debit: UGX 275,000.00
+Closing balance: UGX 72,500.00
+Page 2 of 2

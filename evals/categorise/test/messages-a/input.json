@@ -1,0 +1,154 @@
+{
+  "rows": [
+    {
+      "ref": "r1",
+      "direction": "in",
+      "amount_minor": "200000",
+      "currency": "UGX",
+      "amount_text": "200,000",
+      "description": "loan from TEST SACCO came in",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": null,
+      "extractor_version": "text_llm@1.1.0",
+      "prompt_version": "text_message@2"
+    },
+    {
+      "ref": "r2",
+      "direction": "out",
+      "amount_minor": "110000",
+      "currency": "UGX",
+      "amount_text": "110,000",
+      "description": "paid TEST SACCO loan instalment",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": null,
+      "extractor_version": "text_llm@1.1.0",
+      "prompt_version": "text_message@2"
+    },
+    {
+      "ref": "r3",
+      "direction": "out",
+      "amount_minor": "40000",
+      "currency": "UGX",
+      "amount_text": "40,000",
+      "description": "bought packaging bags for the shop",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": null,
+      "extractor_version": "text_llm@1.1.0",
+      "prompt_version": "text_message@2"
+    },
+    {
+      "ref": "r4",
+      "direction": "out",
+      "amount_minor": "25000",
+      "currency": "UGX",
+      "amount_text": "25,000",
+      "description": "monthly accounting app subscription",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": null,
+      "extractor_version": "text_llm@1.1.0",
+      "prompt_version": "text_message@2"
+    },
+    {
+      "ref": "r5",
+      "direction": "in",
+      "amount_minor": "18000",
+      "currency": "UGX",
+      "amount_text": "18,000",
+      "description": "sold 3 kg of sugar",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": null,
+      "extractor_version": "text_llm@1.1.0",
+      "prompt_version": "text_message@2"
+    },
+    {
+      "ref": "r6",
+      "direction": "out",
+      "amount_minor": "50000",
+      "currency": "UGX",
+      "amount_text": "50,000",
+      "description": "school fees for my child from shop money",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": null,
+      "extractor_version": "text_llm@1.1.0",
+      "prompt_version": "text_message@2"
+    },
+    {
+      "ref": "r7",
+      "direction": "in",
+      "amount_minor": "1000000",
+      "currency": "UGX",
+      "amount_text": "1,000,000",
+      "description": "put my own savings into the shop",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": null,
+      "extractor_version": "text_llm@1.1.0",
+      "prompt_version": "text_message@2"
+    },
+    {
+      "ref": "r8",
+      "direction": "out",
+      "amount_minor": "120000",
+      "currency": "UGX",
+      "amount_text": "120,000",
+      "description": "paid shop assistant for the month",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": null,
+      "extractor_version": "text_llm@1.1.0",
+      "prompt_version": "text_message@2"
+    },
+    {
+      "ref": "r9",
+      "direction": "out",
+      "amount_minor": "10000",
+      "currency": "UGX",
+      "amount_text": "10,000",
+      "description": "airtime for the shop phone",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": null,
+      "extractor_version": "text_llm@1.1.0",
+      "prompt_version": "text_message@2"
+    },
+    {
+      "ref": "r10",
+      "direction": "out",
+      "amount_minor": "350000",
+      "currency": "UGX",
+      "amount_text": "350,000",
+      "description": "paid shop rent for December",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": null,
+      "extractor_version": "text_llm@1.1.0",
+      "prompt_version": "text_message@2"
+    }
+  ]
+}

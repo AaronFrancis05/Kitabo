@@ -1,0 +1,54 @@
+{
+  "rows": [
+    {
+      "ref": "r1",
+      "kind": "expense",
+      "category": "utilities"
+    },
+    {
+      "ref": "r2",
+      "kind": "stock_purchase",
+      "category": "stock"
+    },
+    {
+      "ref": "r3",
+      "kind": "expense",
+      "category": "rent"
+    },
+    {
+      "ref": "r4",
+      "kind": "sale",
+      "category": "sales"
+    },
+    {
+      "ref": "r5",
+      "kind": "expense",
+      "category": "transport"
+    },
+    {
+      "ref": "r6",
+      "kind": "expense",
+      "category": "licences_taxes"
+    },
+    {
+      "ref": "r7",
+      "kind": "expense",
+      "category": "repairs"
+    },
+    {
+      "ref": "r8",
+      "kind": "expense",
+      "category": "marketing"
+    },
+    {
+      "ref": "r9",
+      "kind": "transfer",
+      "category": "own_transfer"
+    },
+    {
+      "ref": "r10",
+      "kind": "expense",
+      "category": "communication"
+    }
+  ]
+}

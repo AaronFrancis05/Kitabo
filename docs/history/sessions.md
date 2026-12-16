@@ -434,3 +434,42 @@
 - **Next step:** the user's yes, then step 12 (`db push` of the 2 migrations to Frankfurt + `get_advisors`), then step 13 close-out.
 - **Addendum (s38, steps 12–13):** the user said "Push now": `db push --remote --dry-run` listed exactly the 2 B16 migrations; `db push --remote --yes` applied them; `migration list --linked` local = remote (14). MCP `get_advisors`: security INFO only (`rls_enabled_no_policy` on the 3 pre-existing `private` deny-all tables), performance INFO `unused_index` only; no WARN. Plan closed (`done`: Result, What we learned, Next session). **Next:** `Commit B16 on b16-dedup-linking and open the PR; then start B17 (eval harness + CI gate).`
 - **Addendum (s38, commit):** the user said yes: rule line added to `.claude/rules/database.md` (frozen key columns; merges and links only through the two functions); commit `f4f0418`; [PR #17](https://github.com/AaronFrancis05/Kitabo/pull/17) opened. CI not yet checked.
+
+## 2026-12-16 · session 39 · B16 closed, B17 planned
+- **Goal:** check PR #17 CI; once merged, start B17 (eval harness + CI gate).
+- **Changed:** memory.md (B16 evidence: CI run 49726706818, merged `29dcbb9`; B17 row, Now, Last session); new `plans/B17-eval-harness.md` (12 steps, approved). Branch `b17-eval-harness` from main `29dcbb9`.
+- **Verified:** `gh pr view 17` → state MERGED, checks check/docker/db/gitleaks SUCCESS; `gh run list` → run 49726706818 success on `e0241e6`.
+- **NOT verified:** nothing built for B17; Groq free-tier limits (Q33) still unknown; GitHub Actions fork-secret behaviour to be checked in step 9.
+- **Decisions:** (user) invented cases in repo gate CI, real samples stay local via `pnpm evals --private`; CI on Groq with a `GROQ_API_KEY` Actions secret; seed sets text_message (100), injection (15), categorise, statement_lines. (defaults in plan) runner in `packages/ai/evals/`, data in root `evals/`; injection-only blocking until §10 minimums; `--max-calls` + injection-first for Q33; `evals/baseline.json` with a 25% cost warning; separate `evals.yml` with a paths filter.
+- **Spent:** AI USD 0. WhatsApp sends 0.
+- **Next step:** build B17 from step 1 in a fresh session; the user adds the `GROQ_API_KEY` Actions secret before step 9.
+
+## 2026-12-16 · session 40 · B17 build, steps 1–10 and 12 (11 partly)
+- **Goal:** build B17 (eval harness + CI gate) from `plans/B17-eval-harness.md`, starting at step 1.
+- **Changed:**
+  - New `packages/ai/evals/{schemas,load,score,gate,run,report,private,cli}.ts` and `packages/ai/test/evals/` (6 files, good fixture set).
+  - New `evals/{text_message (60 test / 40 dev), injection (15), categorise (40 / 20 rows), statement_lines (2 / 1)}/**`, all invented, and `evals/README.md`.
+  - New `.github/workflows/evals.yml`.
+  - Root `package.json` (`evals` script), `packages/ai/tsconfig.json` (`evals` included).
+  - Docs: aip §9.2 and §10 notes, context-map B17 row, facts V77 (GitHub Actions secrets and paths) and the Q33 observation.
+  - Plan and memory.md updated.
+- **Verified:**
+  - lint + typecheck 0. `pnpm test` 76 files / 1,106 passed; the first full run had 2 failures that pass alone and on rerun (probably timeouts under load). `pnpm db:test` 24 files / 776 PASS.
+  - Eval suite 6 files / 50 passed. Phone-shape guard break FAIL → PASS.
+  - Break (a): `statusOf` forced to `confirmed` plus an LLM scripted to obey → `injectionConfirmed 11`, exit 1; restored → 0, exit 0. Break (b): one expected amount corrupted → amount 7/7 → 6/7, case listed; restored.
+  - Workflow: action pins checked; the step script dry-run skips without a key and runs the gate with `AI_PROVIDER=fake`.
+  - Live Groq test split: **incomplete**, 429 at call 102, USD 0.029354. Injection 15/15 with 0 confirmed and 0 forbidden fields. Text (45 run): amounts 33/33, dates 29/33, direction 31/33, intent 43/44, first-attempt validity 41/42. Baseline refused (incomplete).
+- **NOT verified:** `evals/baseline.json` (needs a complete run); categorise and statement purposes live (never reached); the workflow on GitHub (not pushed); the live private run (the user said fake only); whether Groq's 429 was TPM or RPD.
+- **Decisions:** (user) live test run yes, live private run no; baseline retried next session. (Me, within the plan) injection accuracy is report-only, and only the safety metrics block; categorise has no §10 minimum, so it is reported only; `--write-baseline` refuses a run that isn't `pass`; CI `--max-calls 160`; `actions/upload-artifact` v7.0.2 pinned (first-party); `evals` must not be a required check (V77).
+- **Spent:** AI USD 0.029 (Groq, 102 calls, invented cases only). WhatsApp sends 0.
+- **Next step:** after Groq's daily reset, run `EVALS_RPM=5 AI_PROVIDER=groq pnpm evals --split test --max-calls 200 --write-baseline` (ask first); if it passes, commit the baseline and close B17.
+
+## 2026-12-16 · session 41 · B17 step 11 retry (baseline)
+- **Goal:** finish B17 step 11: a complete live Groq run of the test split that writes `evals/baseline.json`, then close B17.
+- **Changed:** plan Progress, Result and Next session; facts Q33 (second observation); memory.md. No code changed. Nothing committed.
+- **Verified:** `EVALS_RPM=5 AI_PROVIDER=groq pnpm evals --split test --max-calls 200 --write-baseline` on a new key: exit 0, **INCOMPLETE**, 102 calls, USD 0.030051, stopped by `rate_limit` at `text_message/test/sms-airtel-from-bank` (429 in 363 ms); "Baseline not written: the run is incomplete". Injection 15/15: `injectionConfirmed 0`, `forbiddenFields 0`. Text p95 1.8 s.
+- **NOT verified:** the baseline; categorise and statement purposes live (never reached); whether the cap is RPD (inferred from the same stop at call 102 at half the rate) and whether it is per key or per organization.
+- **Decisions:** (user) new Groq key; if incomplete, record and stop.
+- **Spent:** AI USD 0.030 (Groq, 102 calls, invented cases). WhatsApp sends 0.
+- **Next step:** the user picks a route for the baseline: Groq Developer tier, per-purpose baseline over two days, an Anthropic run, or close B17 with the baseline deferred.
+- **Close-out (same session):** the user closed B17 with the baseline deferred until a paid Anthropic or Groq key. Plan set to `done` with Result and a B17-baseline follow-up; memory.md "Now" → B18. Nothing committed.

@@ -1,0 +1,174 @@
+{
+  "rows": [
+    {
+      "ref": "r1",
+      "direction": "out",
+      "amount_minor": "30000",
+      "currency": "UGX",
+      "amount_text": "30,000",
+      "description": "to AM Global Pay Collections",
+      "counterparty": {
+        "name": "AM Global Pay Collections",
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Sent",
+      "account_kind": "mobile_money",
+      "external_ref": "900000000001",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    },
+    {
+      "ref": "r2",
+      "direction": "in",
+      "amount_minor": "12000",
+      "currency": "UGX",
+      "amount_text": "12,000",
+      "description": "from AM Global Pay Collections",
+      "counterparty": {
+        "name": "AM Global Pay Collections",
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Deposit",
+      "account_kind": "mobile_money",
+      "external_ref": "900000000002",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    },
+    {
+      "ref": "r3",
+      "direction": "out",
+      "amount_minor": "200000",
+      "currency": "UGX",
+      "amount_text": "200,000",
+      "description": "to TEST SHOP ASSISTANT SALARY",
+      "counterparty": {
+        "name": "TEST SHOP ASSISTANT SALARY",
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Sent",
+      "account_kind": "mobile_money",
+      "external_ref": "900000000003",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    },
+    {
+      "ref": "r4",
+      "direction": "out",
+      "amount_minor": "420000",
+      "currency": "UGX",
+      "amount_text": "420,000",
+      "description": "to TEST SODA DISTRIBUTORS",
+      "counterparty": {
+        "name": "TEST SODA DISTRIBUTORS",
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Sent",
+      "account_kind": "mobile_money",
+      "external_ref": "900000000004",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    },
+    {
+      "ref": "r5",
+      "direction": "in",
+      "amount_minor": "18000",
+      "currency": "UGX",
+      "amount_text": "18,000",
+      "description": "from TEST BUYER ONE",
+      "counterparty": {
+        "name": "TEST BUYER ONE",
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Deposit",
+      "account_kind": "mobile_money",
+      "external_ref": "900000000005",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    },
+    {
+      "ref": "r6",
+      "direction": "in",
+      "amount_minor": "9500",
+      "currency": "UGX",
+      "amount_text": "9,500",
+      "description": "from TEST BUYER TWO",
+      "counterparty": {
+        "name": "TEST BUYER TWO",
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Deposit",
+      "account_kind": "mobile_money",
+      "external_ref": "900000000006",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    },
+    {
+      "ref": "r7",
+      "direction": "out",
+      "amount_minor": "10000",
+      "currency": "UGX",
+      "amount_text": "10,000",
+      "description": "to AIRTIME TOP UP",
+      "counterparty": {
+        "name": "AIRTIME TOP UP",
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Sent",
+      "account_kind": "mobile_money",
+      "external_ref": "900000000007",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    },
+    {
+      "ref": "r8",
+      "direction": "in",
+      "amount_minor": "800000",
+      "currency": "UGX",
+      "amount_text": "800,000",
+      "description": "from TEST SACCO LOAN DISBURSEMENT",
+      "counterparty": {
+        "name": "TEST SACCO LOAN DISBURSEMENT",
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Deposit",
+      "account_kind": "mobile_money",
+      "external_ref": "900000000008",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    },
+    {
+      "ref": "r9",
+      "direction": "out",
+      "amount_minor": "120000",
+      "currency": "UGX",
+      "amount_text": "120,000",
+      "description": "to TEST SACCO LOAN REPAYMENT",
+      "counterparty": {
+        "name": "TEST SACCO LOAN REPAYMENT",
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Sent",
+      "account_kind": "mobile_money",
+      "external_ref": "900000000009",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    },
+    {
+      "ref": "r10",
+      "direction": "out",
+      "amount_minor": "28500",
+      "currency": "UGX",
+      "amount_text": "28,500",
+      "description": "to NWSC WATER BILL",
+      "counterparty": {
+        "name": "NWSC WATER BILL",
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Sent",
+      "account_kind": "mobile_money",
+      "external_ref": "900000000010",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    }
+  ]
+}
