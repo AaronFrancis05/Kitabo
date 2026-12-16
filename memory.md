@@ -4,11 +4,11 @@
 
 ## Now
 - **Gate A: passed 2026-12-14.** ADRs 0001–0016 accepted (0016 = Groq provider switch, s22); no open conflicts (s23). Application code may start. Gates D1 and D2 not started.
-- **Now: B18 done incl. step 12 live Meta (s44); next B19 plan** ([B18 plan](plans/B18-whatsapp-webhook.md)). PR #18 merged `f658118` (s42); B17 baseline still deferred until a paid key.
+- **Now: B19 plan in review (s45)** ([B19 plan](plans/B19-onboarding-consent.md)); s44 docs in [PR #20](https://github.com/AaronFrancis05/Kitabo/pull/20) (`b18-live-check`). B17 baseline still deferred until a paid key.
 - **Waiting on the user:** accounts before B01 ([BUILD_PLAN §9](docs/BUILD_PLAN.md)); 5 MTN + 5 Airtel statements (Q10) for B09–B11; 20 receipt photos (Q11) for B14; a paid Anthropic or Groq key for the B17 eval baseline.
 
 ## Last session
-**2026-12-16 · session 44 · B18 step 12 (live Meta) done.** Webhook registered by API (V88); live "hi" → inbound 1, no raw phone stored; reply to the BSUID refused 131030 (V89, Q40 open); one retry with `to: <phone>` → sent, statuses → `read`, rerun `already_sent`. Not committed. **Next:** commit s44 docs, then plan B19 (settle Q40 before B19/B20 send to BSUIDs).
+**2026-12-16 · session 45 · s44 docs + B19 plan, PR #20.** B19 plan (12 steps, review): BSUID-only sends + dev-only 131030 phone fallback behind `APP_ENV` (Q40), `MessengerError.details`, reply buttons (V90), env terms URLs. Step 1 done: Auth refuses a user with no phone/email; synthetic `.invalid` email + chosen id works and repeats give 422 (V91), so D3 adjusted. **Next:** approve the B19 plan, build from step 2 in a fresh session.
 ## Feature registry
 
 ### Stage A: design the logic (Gate A)
@@ -55,7 +55,7 @@
 | B16 | De-duplication and linking | done | [B16-dedup-linking.md](plans/B16-dedup-linking.md) | [ADR-0017](docs/adr/0017-dedup-key-provider-ref-movement.md) accepted (s37); steps 1–11 (s38): `pnpm db:test` 24 files / 776 PASS (local); `pnpm test` 70 / 1,056; lint + typecheck 0; `pnpm test:api-db` 14/14; bundle 0; docker `/health` 200; local samples 4/4 + 3/3; breaks (a) 1, (b) 2 FAIL → PASS; Frankfurt push, local = remote (14), advisors INFO only (s38); commit `f4f0418`, PR #17 CI green (run 49726706818), merged `29dcbb9` (s39) |
 | B17 | Eval harness + CI gate | done | [B17-eval-harness.md](plans/B17-eval-harness.md) | plan approved (s39); steps 1–10, 12 (s40): eval tests 6 / 50, `pnpm test` 76 / 1,106, `pnpm db:test` 776 PASS, lint + typecheck 0, breaks (a) exit 1, (b) 6/7 → PASS; live Groq incomplete (429 at call 102), injection 0 confirmed, USD 0.029; retry s41 incomplete again (102 calls, ~100 RPD), USD 0.030; baseline **deferred** by the user until a paid key (s41) |
 | B18 | WhatsApp webhook + Messenger adapter | done | [B18-whatsapp-webhook.md](plans/B18-whatsapp-webhook.md) | plan approved (s42); Meta facts V78–V85; steps 1–10 (s43): ADR-0018; lint + typecheck 0; `pnpm test` 83 / 1,173; `pnpm db:test` 25 / 810 PASS (local); `pnpm test:api-db` 19/19; breaks (a) 10, (b) FAIL → PASS; bundle 0; docker `/health` 200; SEC-01, SEC-02 done; Frankfurt push (15), advisors INFO only; PR #19 CI green (run 49764962437), merged `bd25e74` (s43); step 12 live (s44): Meta POSTs 200, inbound 1 (`text`), reply sent (to phone, V89) → `read` via 3 applied statuses, rerun `already_sent` |
-| B19 | Onboarding state machine + consent | todo | — | — |
+| B19 | Onboarding state machine + consent | in-progress | [B19-onboarding-consent.md](plans/B19-onboarding-consent.md) | plan in review (s45); step 1: Q41 probe, no-identifier user → 400, synthetic `.invalid` email + chosen id → 200, repeat 422 (V91) |
 | B20 | Media pipeline → extraction → summary reply | todo | — | — |
 | B21 | Review loop + learned rules | todo | — | — |
 | B22 | Voice notes via Sunbird | todo | — | — |
