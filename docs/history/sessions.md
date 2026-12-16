@@ -413,3 +413,23 @@
 - **Decisions:** facts.md unchanged (Q38 exists; Q35 already counts money-in as covered by V76). The context-map row is unchanged.
 - **Spent:** AI billed USD 0 (Groq free tier; 2 calls). WhatsApp sends 0.
 - **Next step:** commit B15 steps 8–13, then B16 (ADR for the provider + ID + message type key first).
+
+## 2026-12-16 · session 37 · B16: ADR-0017 (de-dup key)
+- **Goal:** "Start B16: draft the ADR for the provider + ID + message type key (V76) first."
+- **Changed:** branch `b16-dedup-linking` from `main`; new `docs/adr/0017-dedup-key-provider-ref-movement.md` (accepted); `docs/adr/README.md` (index row + open conflict); `docs/architecture/domain.md` §7 key row, §8 fee split (the `-fee` suffix dropped), §15 ERD (`ref_leg`); `memory.md`.
+- **Verified:** links to the ADR resolve (grep); `wc -l` budgets (see report). No code changed, so no test runs.
+- **NOT verified:** that MTN/Airtel statements list T13/T16-style movements as separate lines with the same ID (Q10).
+- **Decisions (user, s37):** key `(business_id, account_id, external_ref, direction, ref_leg)`, `ref_leg` main | fee, the three fixed after insert; the account stands for the provider; on a key match with a different amount or currency, keep the new row as `needs_review` + `ref_conflict`. Options rejected: pattern ID, direction only, `kind`, a provider column, ID only, `-fee` suffix.
+- **Spent:** AI USD 0, WhatsApp 0.
+- **Addendum (s37):** the user said yes: CLAUDE.md invariant 8 rewritten to cite ADR-0017; `plans/B16-dedup-linking.md` written (13 steps, status `review`): pure planner in `packages/domain/src/dedupe.ts`, SQL functions `merge_transaction` and `link_transfer` (service_role only), implied legs, thresholds 0.6 / 15 min / adjacent date as defaults.
+- **Next:** the user approves the plan, then build in a fresh session.
+
+## 2026-12-16 · session 38 · B16 build, steps 1–11
+- **Goal:** "Build B16 from plans/B16-dedup-linking.md on branch b16-dedup-linking, step 1 onwards (stop at step 12 to ask before pushing migrations)."
+- **Changed:** new `supabase/migrations/20261216100001_b16_dedup_key.sql`, `20261216100002_b16_merge_link.sql`, `supabase/tests/database/060_dedup_key.test.sql` (13), `061_merge_link.test.sql` (27), `packages/domain/src/dedupe.ts`, `packages/domain/test/dedupe.test.ts`, `packages/ai/test/dedupe-samples.local.test.ts`; changed `supabase/tests/database/025_transactions_invariants.test.sql` (the two key cases insert instead of updating a stored key), `packages/domain/src/index.ts` (+ index test), `packages/ai/src/categorise/confidence.ts` (`ref_conflict` flag and hard rule) + 3 tests, domain.md §7 "As built (B16)", ai-pipeline.md §2 note and §7.3, context-map B16 row, ADR README (conflict cleared), facts V76 wording, plan, memory.md.
+- **Verified:** `pnpm db:test` Files=24, Tests=776, PASS (local, after `migration up --local`); `pnpm lint` 0; `pnpm typecheck` 0; `pnpm test` 70 files / 1,056 passed; `pnpm test:api-db` 3 files / 14; `pnpm --filter @kitabo/api build` 0; docker `kitabo-api:b16` build 0, `/health` 200; local samples: T12–T16 → 4 rows, A11+T01, R16+C03, R17+C06 → 3 links. Break (a) index without `direction` → 060 #5 FAIL, restored → PASS; (b) amount check removed from `exactMatch` → 2 FAIL, restored → 264 PASS.
+- **NOT verified:** Frankfurt push and advisors (step 12, waiting for the user's yes); CI; nothing committed. Docker Desktop and the local Supabase stack were started for this session.
+- **Decisions / deviations:** SECURITY INVOKER functions (no definer needed); a ref-conflict row is stored with `external_ref = null`, ID kept in `confidence_signals`; receipt matching runs both ways (`absorb`); A11 is marked `transfer` in the local sample test as a stand-in for B15's own-account rule (needs the owner's phone tokens).
+- **Spent:** AI USD 0. WhatsApp sends 0.
+- **Next step:** the user's yes, then step 12 (`db push` of the 2 migrations to Frankfurt + `get_advisors`), then step 13 close-out.
+- **Addendum (s38, steps 12–13):** the user said "Push now": `db push --remote --dry-run` listed exactly the 2 B16 migrations; `db push --remote --yes` applied them; `migration list --linked` local = remote (14). MCP `get_advisors`: security INFO only (`rls_enabled_no_policy` on the 3 pre-existing `private` deny-all tables), performance INFO `unused_index` only; no WARN. Plan closed (`done`: Result, What we learned, Next session). **Next:** `Commit B16 on b16-dedup-linking and open the PR; then start B17 (eval harness + CI gate).`

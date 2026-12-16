@@ -20,9 +20,11 @@ Each ADR records one decision, the options weighed and how we'll know it held. N
 | [0014](0014-agent-context-layout.md) | Agent context layout: a small always-loaded core, path-scoped rules, the rest read on demand | accepted 2026-12-14 | A7 (every session) | CLAUDE.md; docs/context-map.md; docs/facts.md |
 | [0015](0015-infra-tables-without-business-id.md) | Infrastructure tables (rate limits) may omit `business_id`: deny-all RLS, definer function, hashed keys | accepted 2026-12-14 | B06 | CLAUDE.md invariant 1; SEC-04 |
 | [0016](0016-llm-provider-switch-groq.md) | LLM provider switch (`AI_PROVIDER=anthropic\|groq`), one routing policy | accepted 2026-12-14 | B08, B12–B17 | ai-pipeline.md §5; facts V67, V68, Q33 |
+| [0017](0017-dedup-key-provider-ref-movement.md) | De-dup key = account + provider ID + direction + `ref_leg` (main/fee); merge only on equal amounts | accepted 2026-12-16 | B16 (B09–B11, B13, B20) | domain.md §7; facts V76; CLAUDE.md invariant 8 |
 
 ## Open conflicts
-- None. (ADR-0016 vs CLAUDE.md, `.claude/rules/ai.md` and ai-pipeline.md §5.1 was cleared in session 23: aip §5.1 and ai.md fixed in B08; the CLAUDE.md "AI" and "Models" lines rewritten with the user's yes on 2026-12-15.)
+- None open. (ADR-0017 vs the B04 index was cleared in s38: migration `20261216100001_b16_dedup_key.sql` rebuilds `transactions_external_ref` on `(business_id, account_id, external_ref, direction, ref_leg)`; domain.md §7, §8, §15 and CLAUDE.md invariant 8 were fixed in s37.)
+- Earlier: (ADR-0016 vs CLAUDE.md, `.claude/rules/ai.md` and ai-pipeline.md §5.1 was cleared in session 23: aip §5.1 and ai.md fixed in B08; the CLAUDE.md "AI" and "Models" lines rewritten with the user's yes on 2026-12-15.)
 
 Earlier: the user approved ADRs 0001–0014 at Gate A on 2026-12-14 (session 6), and the five Stage A conflicts were fixed on the ADR's side:
 - BUILD_PLAN §2's "EU region (London or Frankfurt)" now says Frankfurt (ADR-0007); §5's "at most 1,200 px" now says the high-resolution tier (ADR-0011);

@@ -36,6 +36,7 @@ Specs: domain.md §15 (ERD) and §16 (invariants become constraints), and threat
 - pg_cron calls the signed drain. Keep at most 8 concurrent jobs of up to 10 minutes each (V18).
 
 ## Gotchas
+- transactions: `external_ref`, `direction` and `ref_leg` are frozen after insert (ADR-0017), so key tests insert rows; merges and transfer links go only through `merge_transaction` / `link_transfer` (B16).
 - `least`/`greatest` are SQL constructs: write them unqualified even under `search_path = ''` (`pg_catalog.least` doesn't exist) (B06).
 - Supabase Free pauses after 7 days of low activity (V17). The CLI runs through `pnpm dlx supabase`.
 - The JWKS endpoint returns **no keys** unless the project uses asymmetric signing keys (V24).

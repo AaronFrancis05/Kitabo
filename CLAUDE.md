@@ -70,7 +70,7 @@ Correctness rests on these. Never break one without asking. Every plan names the
 | 5 | **Every number has proof.** Each non-merged transaction has ≥ 1 `transaction_sources` row plus `confidence`, `confidence_signals`, `extractor_version` and `prompt_version` | domain.md §16.5 (deferred trigger) |
 | 6 | **Transfers are pairs, not costs.** Withdrawals and wallet-to-wallet moves are `transfer` pairs; only the fee is a cost | domain.md §16.2 |
 | 7 | **Confidence comes from code-checked signals**, not the model's score. Below 0.8 (8000 bp) it goes to `needs_review`. A statement that doesn't reconcile goes to review whole | ADR-0010, SEC-34 |
-| 8 | **Idempotent everywhere:** `wa_message_id` is unique, provider + `external_ref` + message type is unique per business (one ID can be two movements, V76; B16 aligns the index and ADR), and every job handler is safe to run twice | SEC-02, ADR-0003 |
+| 8 | **Idempotent everywhere:** `wa_message_id` is unique; `(account, external_ref, direction, ref_leg)` is unique per business, and a match with a different amount goes to review (ADR-0017); every job handler is safe to run twice | SEC-02, ADR-0003, ADR-0017 |
 | 9 | **Status changes** only along the state machines in flows.md §8–13 | B04, B07, B27 tests |
 | 10 | **Documents are untrusted.** The model gets no tools, its output is Zod-checked and never followed as instructions, and it never picks tenant, account, status or confidence | SEC-33 (injection evals) |
 | 11 | **Every inbound call is verified before parsing:** WhatsApp `X-Hub-Signature-256` (constant-time), internal HMAC + timestamp + nonce, Supabase hook signature. A payment callback only triggers a status check | SEC-01, SEC-19, SEC-22, SEC-36 |

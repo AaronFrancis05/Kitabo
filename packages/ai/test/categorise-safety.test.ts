@@ -58,7 +58,7 @@ function score(r: CategoriseRow, c: Classification): ConfidenceResult {
   return scoreConfidence({
     extractor_version: r.extractor_version, amount_minor: r.amount_minor, currency: r.currency, direction: r.direction,
     counterparty_key: r.counterparty_key, signals: { ...NO_EXTRACT_SIGNALS, balance_reconciled: true, external_ref_present: true },
-    flags: { reconciliation_failed: false, amount_disagrees: false, instructions_seen: false, date_out_of_bounds: false, multiple_duplicates: false },
+    flags: { reconciliation_failed: false, amount_disagrees: false, instructions_seen: false, date_out_of_bounds: false, multiple_duplicates: false, ref_conflict: false },
     review_reasons: r.review_reasons, classification: c,
   }, history, policy);
 }

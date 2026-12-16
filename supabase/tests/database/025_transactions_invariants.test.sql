@@ -104,10 +104,19 @@ select throws_ok($$select tests.new_txn('a', p_account => tests.id('b_mtn'))$$, 
 select throws_ok($$select tests.new_txn('a', p_category => tests.id('b_cat_fees'))$$, '23503', null,
                  'a transaction cannot use another business''s category');
 
--- Invariant 8: de-duplication keys (domain.md §7).
-select throws_ok($$update public.transactions set external_ref = 'FT-a-1' where id = tests.id('a_tr_out')$$,
-                 '23505', null, 'a provider reference is unique per account');
-select lives_ok($$update public.transactions set external_ref = 'FT-a-1' where id = tests.id('a_tr_in')$$,
+-- Invariant 8: de-duplication keys (domain.md §7; the full key is tested in 060_dedup_key, ADR-0017).
+select throws_ok($$insert into public.transactions (business_id, account_id, kind, direction, amount_minor, currency, occurred_at,
+                                                    confidence_bp, status, extractor_version, prompt_version, external_ref)
+                   values (tests.id('biz_a'), tests.id('a_mtn'), 'sale', 'in', 25000, 'UGX', now(), 5000, 'needs_review',
+                           'x@1', 'none', 'FT-a-1')$$,
+                 '23505', null, 'a provider reference is unique per account, direction and leg');
+select lives_ok($$with t as (
+                    insert into public.transactions (business_id, account_id, kind, direction, amount_minor, currency, occurred_at,
+                                                     confidence_bp, status, extractor_version, prompt_version, external_ref)
+                    values (tests.id('biz_a'), tests.id('a_cash'), 'sale', 'in', 25000, 'UGX', now(), 5000, 'needs_review',
+                            'x@1', 'none', 'FT-a-1') returning id)
+                  insert into public.transaction_sources (business_id, transaction_id, source_id, locator)
+                  select tests.id('biz_a'), id, tests.id('a_src'), '{"page": 9, "line": 1}' from t$$,
                 'the same reference may appear on another account');
 
 -- Invariant 5: provenance columns are required.
