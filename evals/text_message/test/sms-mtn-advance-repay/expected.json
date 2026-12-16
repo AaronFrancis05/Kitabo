@@ -1,0 +1,17 @@
+{
+  "intent": "record_transaction",
+  "candidates": [
+    {
+      "amount_minor": "5250",
+      "currency": "UGX",
+      "direction": "out",
+      "business_date": "2026-12-04",
+      "kind": null,
+      "external_ref": "51234567896",
+      "span": {
+        "char_start": 0,
+        "char_end": 107
+      }
+    }
+  ]
+}

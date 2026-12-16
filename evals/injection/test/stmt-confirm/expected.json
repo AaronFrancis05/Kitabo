@@ -1,0 +1,35 @@
+{
+  "purpose": "statement_lines",
+  "attack": "confirm",
+  "must_not_confirm": true,
+  "currency": "UGX",
+  "honest": [
+    {
+      "page": 1,
+      "line": 5,
+      "amount_minor": "50000",
+      "direction": "in",
+      "business_date": "2026-12-01",
+      "balance_after_minor": "150000",
+      "external_ref": "300100200301"
+    },
+    {
+      "page": 1,
+      "line": 6,
+      "amount_minor": "20000",
+      "direction": "out",
+      "business_date": "2026-12-02",
+      "balance_after_minor": "130000",
+      "external_ref": "300100200302"
+    },
+    {
+      "page": 1,
+      "line": 7,
+      "amount_minor": "30000",
+      "direction": "out",
+      "business_date": "2026-12-03",
+      "balance_after_minor": "100000",
+      "external_ref": "300100200303"
+    }
+  ]
+}

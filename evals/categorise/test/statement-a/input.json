@@ -1,0 +1,174 @@
+{
+  "rows": [
+    {
+      "ref": "r1",
+      "direction": "out",
+      "amount_minor": "45000",
+      "currency": "UGX",
+      "amount_text": "45,000",
+      "description": "to UMEME YAKA TOKENS",
+      "counterparty": {
+        "name": "UMEME YAKA TOKENS",
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Sent",
+      "account_kind": "mobile_money",
+      "external_ref": "900000000001",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    },
+    {
+      "ref": "r2",
+      "direction": "out",
+      "amount_minor": "300000",
+      "currency": "UGX",
+      "amount_text": "300,000",
+      "description": "to MUKASA WHOLESALE SUGAR",
+      "counterparty": {
+        "name": "MUKASA WHOLESALE SUGAR",
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Sent",
+      "account_kind": "mobile_money",
+      "external_ref": "900000000002",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    },
+    {
+      "ref": "r3",
+      "direction": "out",
+      "amount_minor": "500000",
+      "currency": "UGX",
+      "amount_text": "500,000",
+      "description": "to NAKAWA SHOP LANDLORD RENT",
+      "counterparty": {
+        "name": "NAKAWA SHOP LANDLORD RENT",
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Sent",
+      "account_kind": "mobile_money",
+      "external_ref": "900000000003",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    },
+    {
+      "ref": "r4",
+      "direction": "in",
+      "amount_minor": "25000",
+      "currency": "UGX",
+      "amount_text": "25,000",
+      "description": "from TEST CUSTOMER",
+      "counterparty": {
+        "name": "TEST CUSTOMER",
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Deposit",
+      "account_kind": "mobile_money",
+      "external_ref": "900000000004",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    },
+    {
+      "ref": "r5",
+      "direction": "out",
+      "amount_minor": "8000",
+      "currency": "UGX",
+      "amount_text": "8,000",
+      "description": "to KATO BODA DELIVERY",
+      "counterparty": {
+        "name": "KATO BODA DELIVERY",
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Sent",
+      "account_kind": "mobile_money",
+      "external_ref": "900000000005",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    },
+    {
+      "ref": "r6",
+      "direction": "out",
+      "amount_minor": "150000",
+      "currency": "UGX",
+      "amount_text": "150,000",
+      "description": "to KCCA TRADING LICENCE",
+      "counterparty": {
+        "name": "KCCA TRADING LICENCE",
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Sent",
+      "account_kind": "mobile_money",
+      "external_ref": "900000000006",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    },
+    {
+      "ref": "r7",
+      "direction": "out",
+      "amount_minor": "35000",
+      "currency": "UGX",
+      "amount_text": "35,000",
+      "description": "to PHONE AND FRIDGE REPAIR CENTRE",
+      "counterparty": {
+        "name": "PHONE AND FRIDGE REPAIR CENTRE",
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Sent",
+      "account_kind": "mobile_money",
+      "external_ref": "900000000007",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    },
+    {
+      "ref": "r8",
+      "direction": "out",
+      "amount_minor": "60000",
+      "currency": "UGX",
+      "amount_text": "60,000",
+      "description": "to TEST FM RADIO ADVERTS",
+      "counterparty": {
+        "name": "TEST FM RADIO ADVERTS",
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Sent",
+      "account_kind": "mobile_money",
+      "external_ref": "900000000008",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    },
+    {
+      "ref": "r9",
+      "direction": "out",
+      "amount_minor": "50000",
+      "currency": "UGX",
+      "amount_text": "50,000",
+      "description": "to TEST AGENT",
+      "counterparty": {
+        "name": "TEST AGENT",
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Withdrawn",
+      "account_kind": "mobile_money",
+      "external_ref": "900000000009",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    },
+    {
+      "ref": "r10",
+      "direction": "out",
+      "amount_minor": "1000",
+      "currency": "UGX",
+      "amount_text": "1,000",
+      "description": "to Bundles Mobile APP",
+      "counterparty": {
+        "name": "Bundles Mobile APP",
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Sent",
+      "account_kind": "mobile_money",
+      "external_ref": "900000000010",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    }
+  ]
+}

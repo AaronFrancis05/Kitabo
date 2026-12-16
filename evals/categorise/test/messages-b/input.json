@@ -1,0 +1,161 @@
+{
+  "rows": [
+    {
+      "ref": "r1",
+      "direction": "in",
+      "amount_minor": "9750",
+      "currency": "UGX",
+      "amount_text": "9,750",
+      "description": "used MoMo Advance",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": "mtn_momo",
+      "sms_pattern": "mtn_momoadvance_used",
+      "account_kind": "mobile_money",
+      "external_ref": "50000000001",
+      "extractor_version": "sms_regex@1.2.0"
+    },
+    {
+      "ref": "r2",
+      "direction": "out",
+      "amount_minor": "5250",
+      "currency": "UGX",
+      "amount_text": "5,250",
+      "description": "repaid MoMo Advance",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": "mtn_momo",
+      "sms_pattern": "mtn_momoadvance_repaid",
+      "account_kind": "mobile_money",
+      "external_ref": "50000000002",
+      "extractor_version": "sms_regex@1.2.0"
+    },
+    {
+      "ref": "r3",
+      "direction": "in",
+      "amount_minor": "50000",
+      "currency": "UGX",
+      "amount_text": "50,000",
+      "description": "card loaded",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": "airtel_card",
+      "sms_pattern": "airtel_card_load",
+      "account_kind": "mobile_money",
+      "external_ref": "50000000003",
+      "extractor_version": "sms_regex@1.2.0",
+      "kind_hint": "transfer"
+    },
+    {
+      "ref": "r4",
+      "direction": "out",
+      "amount_minor": "190000",
+      "currency": "UGX",
+      "amount_text": "190,000",
+      "description": "bought 2 bags of sugar for the shop",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": null,
+      "extractor_version": "text_llm@1.1.0",
+      "prompt_version": "text_message@2"
+    },
+    {
+      "ref": "r5",
+      "direction": "out",
+      "amount_minor": "15000",
+      "currency": "UGX",
+      "amount_text": "15,000",
+      "description": "paid KCCA market dues",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": null,
+      "extractor_version": "text_llm@1.1.0",
+      "prompt_version": "text_message@2"
+    },
+    {
+      "ref": "r6",
+      "direction": "out",
+      "amount_minor": "30000",
+      "currency": "UGX",
+      "amount_text": "30,000",
+      "description": "Facebook adverts for the shop",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": null,
+      "extractor_version": "text_llm@1.1.0",
+      "prompt_version": "text_message@2"
+    },
+    {
+      "ref": "r7",
+      "direction": "out",
+      "amount_minor": "45000",
+      "currency": "UGX",
+      "amount_text": "45,000",
+      "description": "fixed the shop fridge",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": null,
+      "extractor_version": "text_llm@1.1.0",
+      "prompt_version": "text_message@2"
+    },
+    {
+      "ref": "r8",
+      "direction": "out",
+      "amount_minor": "20000",
+      "currency": "UGX",
+      "amount_text": "20,000",
+      "description": "transport for stock from Kikuubo",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": null,
+      "extractor_version": "text_llm@1.1.0",
+      "prompt_version": "text_message@2"
+    },
+    {
+      "ref": "r9",
+      "direction": "in",
+      "amount_minor": "7500",
+      "currency": "UGX",
+      "amount_text": "7,500",
+      "description": "sold 5 sodas",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": null,
+      "extractor_version": "text_llm@1.1.0",
+      "prompt_version": "text_message@2"
+    },
+    {
+      "ref": "r10",
+      "direction": "in",
+      "amount_minor": "64000",
+      "currency": "UGX",
+      "amount_text": "64,000",
+      "description": "day's sales from the counter",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": null,
+      "extractor_version": "text_llm@1.1.0",
+      "prompt_version": "text_message@2"
+    }
+  ]
+}

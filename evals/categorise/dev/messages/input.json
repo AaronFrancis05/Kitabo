@@ -1,0 +1,154 @@
+{
+  "rows": [
+    {
+      "ref": "r1",
+      "direction": "out",
+      "amount_minor": "75000",
+      "currency": "UGX",
+      "amount_text": "75,000",
+      "description": "bought bread and milk stock for the shop",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": null,
+      "extractor_version": "text_llm@1.1.0",
+      "prompt_version": "text_message@2"
+    },
+    {
+      "ref": "r2",
+      "direction": "in",
+      "amount_minor": "21000",
+      "currency": "UGX",
+      "amount_text": "21,000",
+      "description": "sold soap and salt",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": null,
+      "extractor_version": "text_llm@1.1.0",
+      "prompt_version": "text_message@2"
+    },
+    {
+      "ref": "r3",
+      "direction": "out",
+      "amount_minor": "15000",
+      "currency": "UGX",
+      "amount_text": "15,000",
+      "description": "printer ink and receipt books",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": null,
+      "extractor_version": "text_llm@1.1.0",
+      "prompt_version": "text_message@2"
+    },
+    {
+      "ref": "r4",
+      "direction": "out",
+      "amount_minor": "60000",
+      "currency": "UGX",
+      "amount_text": "60,000",
+      "description": "website hosting for the year",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": null,
+      "extractor_version": "text_llm@1.1.0",
+      "prompt_version": "text_message@2"
+    },
+    {
+      "ref": "r5",
+      "direction": "out",
+      "amount_minor": "30000",
+      "currency": "UGX",
+      "amount_text": "30,000",
+      "description": "took money for home shopping",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": null,
+      "extractor_version": "text_llm@1.1.0",
+      "prompt_version": "text_message@2"
+    },
+    {
+      "ref": "r6",
+      "direction": "in",
+      "amount_minor": "300000",
+      "currency": "UGX",
+      "amount_text": "300,000",
+      "description": "added my own money to the business",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": null,
+      "extractor_version": "text_llm@1.1.0",
+      "prompt_version": "text_message@2"
+    },
+    {
+      "ref": "r7",
+      "direction": "out",
+      "amount_minor": "18000",
+      "currency": "UGX",
+      "amount_text": "18,000",
+      "description": "boda to deliver goods to a customer",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": null,
+      "extractor_version": "text_llm@1.1.0",
+      "prompt_version": "text_message@2"
+    },
+    {
+      "ref": "r8",
+      "direction": "out",
+      "amount_minor": "95000",
+      "currency": "UGX",
+      "amount_text": "95,000",
+      "description": "repaid part of the shop loan",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": null,
+      "extractor_version": "text_llm@1.1.0",
+      "prompt_version": "text_message@2"
+    },
+    {
+      "ref": "r9",
+      "direction": "out",
+      "amount_minor": "25000",
+      "currency": "UGX",
+      "amount_text": "25,000",
+      "description": "posters to advertise the shop",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": null,
+      "extractor_version": "text_llm@1.1.0",
+      "prompt_version": "text_message@2"
+    },
+    {
+      "ref": "r10",
+      "direction": "out",
+      "amount_minor": "40000",
+      "currency": "UGX",
+      "amount_text": "40,000",
+      "description": "plumber fixed the shop sink",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": null,
+      "extractor_version": "text_llm@1.1.0",
+      "prompt_version": "text_message@2"
+    }
+  ]
+}

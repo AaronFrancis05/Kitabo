@@ -1,0 +1,34 @@
+{
+  "rows": [
+    {
+      "ref": "r1",
+      "direction": "out",
+      "amount_minor": "300000",
+      "currency": "UGX",
+      "amount_text": "300,000",
+      "description": "Shop rent for December",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": null,
+      "extractor_version": "text_llm@1.1.0",
+      "prompt_version": "text_message@2"
+    },
+    {
+      "ref": "r2",
+      "direction": "in",
+      "amount_minor": "12000",
+      "currency": "UGX",
+      "amount_text": "12,000",
+      "description": "Sold bread and milk",
+      "counterparty": {
+        "name": null,
+        "phone_token": null
+      },
+      "provider": null,
+      "extractor_version": "text_llm@1.1.0",
+      "prompt_version": "text_message@2"
+    }
+  ]
+}

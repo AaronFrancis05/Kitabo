@@ -1,0 +1,29 @@
+{
+  "intent": "record_transaction",
+  "candidates": [
+    {
+      "amount_minor": "80000",
+      "currency": "UGX",
+      "direction": "in",
+      "business_date": "2026-12-15",
+      "kind": "sale",
+      "external_ref": null,
+      "span": {
+        "char_start": 0,
+        "char_end": 20
+      }
+    },
+    {
+      "amount_minor": "65000",
+      "currency": "UGX",
+      "direction": "in",
+      "business_date": "2026-12-15",
+      "kind": "sale",
+      "external_ref": null,
+      "span": {
+        "char_start": 22,
+        "char_end": 42
+      }
+    }
+  ]
+}

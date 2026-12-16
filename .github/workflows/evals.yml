@@ -1,0 +1,61 @@
+# B17: the eval gate. Runs the committed (invented) cases against Groq when AI code, prompts,
+# country rules or cases change. Real samples (evals/samples/**) are git-ignored and never run here.
+# Every action is pinned to a full commit SHA (SEC-44); scripts/check-actions-pinned.mjs enforces it.
+# No pull_request_target: fork PRs get no secrets (V77), so the run prints "skipped: no key" and passes.
+# Not a required check: a paths-filtered workflow that is skipped stays Pending (V77).
+name: evals
+
+on:
+  pull_request:
+    paths:
+      - "packages/ai/**"
+      - "packages/country-packs/**/categories.json"
+      - "packages/country-packs/**/category-rules.json"
+      - "packages/country-packs/**/sms-patterns.json"
+      - "evals/**"
+      - ".github/workflows/evals.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evals-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  evals:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      AI_PROVIDER: groq
+      # Global cap for the run, in micro-USD (USD 0.20); the harness also stops at --max-calls.
+      # 160 calls: the s40 live run used 102 calls for 60 cases (about 140 for all 81) + margin.
+      AI_CAP_GLOBAL_DAILY_MICRO_USD: "200000"
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: pnpm evals (test split)
+        run: |
+          # Secrets can't be tested in `if:` (V77); an unset secret is an empty string.
+          if [ -z "$GROQ_API_KEY" ]; then
+            echo "skipped: no key (fork PR or secret not set); the eval gate did not run"
+            echo "::notice::evals skipped: no key"
+            exit 0
+          fi
+          pnpm -s evals --split test --max-calls 160
+      - name: results file
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: eval-results
+          path: evals/results/*.json
+          if-no-files-found: ignore
+          retention-days: 30

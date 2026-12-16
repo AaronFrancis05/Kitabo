@@ -1,0 +1,174 @@
+{
+  "rows": [
+    {
+      "ref": "r1",
+      "direction": "out",
+      "amount_minor": "65000",
+      "currency": "UGX",
+      "amount_text": "65,000",
+      "description": "to UMEME PREPAID",
+      "counterparty": {
+        "name": "UMEME PREPAID",
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Sent",
+      "account_kind": "mobile_money",
+      "external_ref": "900000000001",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    },
+    {
+      "ref": "r2",
+      "direction": "out",
+      "amount_minor": "260000",
+      "currency": "UGX",
+      "amount_text": "260,000",
+      "description": "to TEST FLOUR MILLERS",
+      "counterparty": {
+        "name": "TEST FLOUR MILLERS",
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Sent",
+      "account_kind": "mobile_money",
+      "external_ref": "900000000002",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    },
+    {
+      "ref": "r3",
+      "direction": "in",
+      "amount_minor": "33000",
+      "currency": "UGX",
+      "amount_text": "33,000",
+      "description": "from TEST CUSTOMER THREE",
+      "counterparty": {
+        "name": "TEST CUSTOMER THREE",
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Deposit",
+      "account_kind": "mobile_money",
+      "external_ref": "900000000003",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    },
+    {
+      "ref": "r4",
+      "direction": "out",
+      "amount_minor": "400000",
+      "currency": "UGX",
+      "amount_text": "400,000",
+      "description": "to TEST PLAZA RENT",
+      "counterparty": {
+        "name": "TEST PLAZA RENT",
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Sent",
+      "account_kind": "mobile_money",
+      "external_ref": "900000000004",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    },
+    {
+      "ref": "r5",
+      "direction": "out",
+      "amount_minor": "12000",
+      "currency": "UGX",
+      "amount_text": "12,000",
+      "description": "to TEST COURIER DELIVERY",
+      "counterparty": {
+        "name": "TEST COURIER DELIVERY",
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Sent",
+      "account_kind": "mobile_money",
+      "external_ref": "900000000005",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    },
+    {
+      "ref": "r6",
+      "direction": "out",
+      "amount_minor": "90000",
+      "currency": "UGX",
+      "amount_text": "90,000",
+      "description": "to URA TAX PAYMENT",
+      "counterparty": {
+        "name": "URA TAX PAYMENT",
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Sent",
+      "account_kind": "mobile_money",
+      "external_ref": "900000000006",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    },
+    {
+      "ref": "r7",
+      "direction": "out",
+      "amount_minor": "40000",
+      "currency": "UGX",
+      "amount_text": "40,000",
+      "description": "to TEST AGENT TWO",
+      "counterparty": {
+        "name": "TEST AGENT TWO",
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Withdrawn",
+      "account_kind": "mobile_money",
+      "external_ref": "900000000007",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    },
+    {
+      "ref": "r8",
+      "direction": "out",
+      "amount_minor": "2000",
+      "currency": "UGX",
+      "amount_text": "2,000",
+      "description": "to DATA BUNDLES",
+      "counterparty": {
+        "name": "DATA BUNDLES",
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Sent",
+      "account_kind": "mobile_money",
+      "external_ref": "900000000008",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    },
+    {
+      "ref": "r9",
+      "direction": "out",
+      "amount_minor": "180000",
+      "currency": "UGX",
+      "amount_text": "180,000",
+      "description": "to TEST WORKER WAGES",
+      "counterparty": {
+        "name": "TEST WORKER WAGES",
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Sent",
+      "account_kind": "mobile_money",
+      "external_ref": "900000000009",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    },
+    {
+      "ref": "r10",
+      "direction": "in",
+      "amount_minor": "500000",
+      "currency": "UGX",
+      "amount_text": "500,000",
+      "description": "from TEST MICROFINANCE LOAN",
+      "counterparty": {
+        "name": "TEST MICROFINANCE LOAN",
+        "phone_token": null
+      },
+      "provider": "airtel_money",
+      "provider_txn_type": "Money Deposit",
+      "account_kind": "mobile_money",
+      "external_ref": "900000000010",
+      "extractor_version": "airtel_pdf_text@1.0.0"
+    }
+  ]
+}

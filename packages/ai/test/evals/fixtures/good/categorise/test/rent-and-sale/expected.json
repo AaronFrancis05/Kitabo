@@ -1,0 +1,14 @@
+{
+  "rows": [
+    {
+      "ref": "r1",
+      "kind": "expense",
+      "category": "rent"
+    },
+    {
+      "ref": "r2",
+      "kind": "sale",
+      "category": "sales"
+    }
+  ]
+}

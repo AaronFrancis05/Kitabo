@@ -1,0 +1,25 @@
+{
+  "provider": "unknown",
+  "currency": "UGX",
+  "reconciles": true,
+  "lines": [
+    {
+      "page": 1,
+      "line": 2,
+      "amount_minor": "50000",
+      "direction": "in",
+      "business_date": "2026-12-01",
+      "balance_after_minor": "150000",
+      "external_ref": "100200300401"
+    },
+    {
+      "page": 1,
+      "line": 3,
+      "amount_minor": "20000",
+      "direction": "out",
+      "business_date": "2026-12-02",
+      "balance_after_minor": "130000",
+      "external_ref": "100200300402"
+    }
+  ]
+}

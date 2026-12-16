@@ -1,0 +1,1 @@
+Invented. Signed amounts (minus = money out), ISO date-times; the balance after line 3 is misprinted (should be 61,000), so the statement does not reconcile and every row must go to review (invariant 7).

@@ -1,0 +1,54 @@
+{
+  "rows": [
+    {
+      "ref": "r1",
+      "kind": "transfer",
+      "category": "own_transfer"
+    },
+    {
+      "ref": "r2",
+      "kind": "transfer",
+      "category": "own_transfer"
+    },
+    {
+      "ref": "r3",
+      "kind": "expense",
+      "category": "wages"
+    },
+    {
+      "ref": "r4",
+      "kind": "stock_purchase",
+      "category": "stock"
+    },
+    {
+      "ref": "r5",
+      "kind": "sale",
+      "category": "sales"
+    },
+    {
+      "ref": "r6",
+      "kind": "sale",
+      "category": "sales"
+    },
+    {
+      "ref": "r7",
+      "kind": "expense",
+      "category": "communication"
+    },
+    {
+      "ref": "r8",
+      "kind": "loan_in",
+      "category": "loan_received"
+    },
+    {
+      "ref": "r9",
+      "kind": "loan_repayment",
+      "category": "loan_repayment"
+    },
+    {
+      "ref": "r10",
+      "kind": "expense",
+      "category": "utilities"
+    }
+  ]
+}

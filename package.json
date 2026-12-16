@@ -16,6 +16,7 @@
     "db:test": "pnpm dlx supabase@3.6.0 test db",
     "test:api-db": "vitest run --config vitest.api-db.config.ts",
     "ai:prompts": "node packages/ai/scripts/compile-prompts.ts",
+    "evals": "node packages/ai/evals/cli.ts",
     "test:ai-live": "vitest run --config vitest.ai-live.config.ts --reporter=verbose --silent=false"
   },
   "devDependencies": {
