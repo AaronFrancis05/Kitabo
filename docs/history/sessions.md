@@ -491,3 +491,22 @@
 - **Decisions:** (user) push to Frankfurt; save all four proposed rule lines; commit, push and open a PR. (Mine) `admin_alert` never throws (a throw loops through the DLQ); a pending outbound row means "send again"; `/webhooks/*` skips the global 1 MB limit.
 - **Spent:** AI USD 0. WhatsApp sends 0.
 - **Next step:** Plan B19 (onboarding state machine + consent) from the B19 row of docs/context-map.md. B18 is done; its optional step 12 (live Meta test) waits for the user's Meta keys.
+- **Addendum (same session):** commit `8705c25`, PR #19: check, db, docker, gitleaks, CodeRabbit and Vercel previews pass (run 49764962437); merged at the user's request (`gh pr merge 19 --merge` → `bd25e74`).
+
+## 2026-12-16 · session 44 · B18 step 12 (live Meta)
+- **Goal:** run B18's optional live check: a real Meta webhook on the b18 preview, one real inbound, one approved reply.
+- **Changed:** docs/facts.md (V86–V89, Q40), plans/B18-whatsapp-webhook.md (Progress, step 12 ticked), memory.md. Outside the repo: Vercel bypass secret + 2 preview redeploys (user-approved); the user added `INTERNAL_DRAIN_SECRET` (Preview) and `B18_TEST_TO` (.env.local); Meta `POST /{app-id}/subscriptions` (user-approved). One-off scripts in the scratchpad only.
+- **Verified:** handshake 200, wrong token 403, unsigned POST 401, no bypass 302; Graph app subscriptions `[]` → after POST `active`, `messages`; dashboard sends → status POSTs 200, `statuses_unmatched`; the user's "hi" → POST 200 `inserted 1`, rows contacts 1 / inbound 1 (`text`, `received`, wamid …F17CMA); regex finds no raw `256…` phone in payload, `wa_user_id` or contact; send to BSUID → 400 `131030`, row stays `pending`; retry same key with `to: <phone>` → `sent` (…RBAA==), 3 status POSTs `statuses_applied` 1, row → `read`; rerun → `already_sent` with no Graph call (invariant 8 break-check).
+- **NOT verified:** sending to a BSUID from any number (Q40); 131030's meaning (`MessengerError` drops `error_data.details`); live p95; `system.previous_user_id` shape.
+- **Decisions:** (user) register the webhook by API instead of the dashboard; retry once to the phone with the same key as a one-off (the product still addresses BSUIDs, ADR-0018); did not add the Meta MCP (needs a sign-in; adding a service needs approval).
+- **Spent:** AI USD 0. WhatsApp: 2 send attempts from our code, 1 refused (131030), 1 delivered; 0 business-initiated templates.
+- **Next step:** commit the s44 docs on a branch; plan B19. Before B19/B20 rely on BSUID sends, settle Q40 (log Meta's `error_data.details` in `MessengerError`, then test once on a real number or ask Meta).
+
+## 2026-12-16 · session 45 · s44 docs PR + B19 plan
+- **Goal:** commit session-44 docs on a new branch and open a PR; plan B19 including Q40.
+- **Changed:** branch `b18-live-check`, commit `b830ee5` (facts V86–V89 + Q40, B18 plan, memory.md, sessions.md), PR #20. New `plans/B19-onboarding-consent.md`; facts V90 (Meta reply buttons) and Q41 (Auth user without phone); memory.md.
+- **Verified:** diff scanned for phones and keys before commit (no match); `gh pr create` → PR #20 URL. V90 read from 3 Meta pages via web-fetch.
+- **NOT verified:** PR #20 CI not watched; Q41 untested (B19 step 1); no code written.
+- **Decisions (user):** Q40 → BSUID-only sends plus a dev-only phone fallback on 131030, guarded by `APP_ENV` (default production); Auth user created without a phone (Q41); reply buttons for consent and wallets; terms/privacy URLs from env with version `2026-12-draft`. Defaults picked in the plan: `wa_templates` consent kind (SEC-48), username-only senders politely refused (D7), state in `private.wa_onboarding`.
+- **Next:** approve the B19 plan; build in a fresh session from step 1.
+- **Later in s45:** B19 step 1 (Q41 probe, local Supabase): `{}` → 400 `validation_failed`; synthetic `<id>@wa.kitabo.invalid` + chosen id → 200, repeat → 422 `email_exists`, delete → 200 → 404 (V91). Plan D3 now uses the synthetic email and stores the id first, removing the orphan-user window. Plan, facts V90/V91/Q41 and memory committed to PR #20, then merged.
