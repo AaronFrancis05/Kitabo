@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { extractText } from "../src/extractors/extract-text.ts";
-import type { TextMessageOutput, TextTransactionOutput } from "../src/extractors/text-message-schema.ts";
+import type { TextMessageV2Output as TextMessageOutput, TextTransactionV2Output as TextTransactionOutput } from "../src/extractors/text-message-schema.ts";
 import { fakeStop } from "../src/fake-llm.ts";
 import { CTX, first, ok, setup } from "./text-fixtures.ts";
 
@@ -16,7 +16,7 @@ interface Case {
     status: string;
     intent?: string;
     instructions_seen?: boolean;
-    candidates: { amount_minor: string | null; reasons: string[]; business_date?: string; phone_token?: string | null }[];
+    candidates: { amount_minor: string | null; currency?: string | null; reasons: string[]; business_date?: string; phone_token?: string | null }[];
   };
 }
 
@@ -27,11 +27,11 @@ const fill = (m: Exclude<Case["model"], "refused" | null>): TextMessageOutput =>
   language: m.language ?? "en",
   flags: m.flags ?? { instructions_seen: false },
   transactions: m.transactions.map((t) => ({
-    amount_text: "", amount_minor: "0", direction: "out", occurred_text: null, occurred_date: null, counterparty_name: null, phone_token: null, description: "", ...t,
+    amount_text: "", amount_number: "0", direction: "out", occurred_text: null, occurred_date: null, counterparty_name: null, phone_token: null, description: "", ...t,
   })),
 });
 
-describe("invented text cases (B13 step 8)", () => {
+describe("invented text cases (B13 step 8; SMS-patterns step 8)", () => {
   it("has about 30 cases with unique ids", () => {
     expect(cases.length).toBeGreaterThanOrEqual(30);
     expect(new Set(cases.map((c) => c.id)).size).toBe(cases.length);
@@ -54,9 +54,10 @@ describe("invented text cases (B13 step 8)", () => {
       expect(got.review_reasons, `${c.id}[${i}] reasons`).toEqual(want.reasons);
       expect(got.needs_review).toBe(want.reasons.length > 0);
       if (want.business_date) expect(got.business_date).toBe(want.business_date);
+      if (want.currency !== undefined) expect(got.currency).toBe(want.currency);
       if (want.phone_token !== undefined) expect(got.counterparty.phone_token).toBe(want.phone_token);
-      expect(got.extractor_version).toBe("text_llm@1.0.0");
-      expect(got.prompt_version).toBe("text_message@1");
+      expect(got.extractor_version).toBe("text_llm@1.1.0");
+      expect(got.prompt_version).toBe("text_message@2");
     });
   });
 });

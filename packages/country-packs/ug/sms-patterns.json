@@ -1,5 +1,260 @@
 {
   "checked": "2026-12-15",
-  "source": "Empty on purpose: no real MTN or Airtel SMS samples yet (docs/facts.md Q35). Unknown SMS go to text_llm. Add a pattern only from a real, anonymised sample, with its own source and date",
-  "patterns": []
+  "source": "Uganda SMS wordings seen in real samples (docs/facts.md V75, V76). Every regex matches the whole trimmed message. Still no sample (Q35): agent cash-out (MTN, Airtel), MTN money sent to a person, Airtel money from a bank; they go to text_llm",
+  "patterns": [
+    {
+      "id": "airtel_money_sent",
+      "provider": "airtel_money",
+      "regex": "^SENT (?<currency>[A-Z]{3}) (?<amount>\\d[\\d,]*(?:\\.\\d+)?) to (?<counterparty>[^\\n]{1,80}?) on (?<phone>\\d{9,12})\\. Fee \\k<currency> (?<fee>\\d[\\d,]*(?:\\.\\d+)?) Bal \\k<currency> (?<balance>\\d[\\d,]*(?:\\.\\d+)?)\\. TID (?<external_ref>\\d{6,20})(?:\\.|\\. Send using MyAirtel App https://bit\\.ly/[A-Za-z0-9]{1,20})?$",
+      "direction": "out",
+      "kind_hint": null,
+      "occurred_format": null,
+      "clock_trusted": false,
+      "source": "Real SMS from one owner, typed from screenshots (V75; evals/samples/sms A01–A11)",
+      "checked": "2026-12-15",
+      "verified": true
+    },
+    {
+      "id": "airtel_card_load",
+      "provider": "airtel_card",
+      "regex": "^SUCCESS\\. TID #(?<external_ref>\\d{3,20})\\. Your card \\*\\d{4} has been loaded with (?<currency>[A-Z]{3}) (?<amount>\\d[\\d,]*(?:\\.\\d+)?) on (?<occurred>\\d{2}-\\d{2}-\\d{4} \\d{2}:\\d{2})\\. New card bal: (?<balance>\\d[\\d,]*(?:\\.\\d+)?)\\.$",
+      "direction": "in",
+      "kind_hint": "transfer",
+      "occurred_format": "DD-MM-YYYY HH:mm",
+      "clock_trusted": false,
+      "source": "Real SMS from one owner, typed from screenshots (V75; evals/samples/sms C01–C03, C06)",
+      "checked": "2026-12-15",
+      "verified": true
+    },
+    {
+      "id": "mtn_momo_card_offload",
+      "provider": "mtn_momo",
+      "regex": "^You have received (?<currency>[A-Z]{3}) (?<amount>\\d[\\d,]*(?:\\.\\d+)?) from MTN MOMO VIRTUAL CARD on (?<occurred>\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2})\\. fee:(?<fee>\\d[\\d,]*(?:\\.\\d+)?)\\. Reason: Card offload\\. New balance: \\k<currency> (?<balance>\\d[\\d,]*(?:\\.\\d+)?)\\. ID: (?<external_ref>\\d{6,20})\\. (?:Dial \\*165# or use the MoMo app to pay, borrow, invest and more\\.|Download MoMo App https?://bit\\.ly/[A-Za-z0-9]{1,20} to get \\d{1,5}MBs\\.)$",
+      "direction": "in",
+      "kind_hint": "transfer",
+      "occurred_format": "YYYY-MM-DD HH:mm:ss",
+      "clock_trusted": true,
+      "source": "Real SMS from one owner, typed from screenshots (V76; evals/samples/sms T07)",
+      "checked": "2026-12-15",
+      "verified": true
+    },
+    {
+      "id": "mtn_momo_received",
+      "provider": "mtn_momo",
+      "regex": "^You have received (?<currency>[A-Z]{3}) (?<amount>\\d[\\d,]*(?:\\.\\d+)?) from (?!MTN MOMO VIRTUAL CARD )(?<counterparty>[^\\n]{1,80}?)(?:, (?<phone>\\d{9,12}))?(?: +\\.)? +on (?<occurred>\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2})\\. fee:(?<fee>\\d[\\d,]*(?:\\.\\d+)?)\\. Reason: [^\\n]{0,200}?\\. New balance: \\k<currency> (?<balance>\\d[\\d,]*(?:\\.\\d+)?)\\. ID: (?<external_ref>\\d{6,20})\\. (?:Dial \\*165# or use the MoMo app to pay, borrow, invest and more\\.|Download MoMo App https?://bit\\.ly/[A-Za-z0-9]{1,20} to get \\d{1,5}MBs\\.)$",
+      "direction": "in",
+      "kind_hint": null,
+      "occurred_format": "YYYY-MM-DD HH:mm:ss",
+      "clock_trusted": true,
+      "source": "Real SMS from one owner, typed from screenshots (V76; evals/samples/sms T01, T02, T04, T06, T09–T12)",
+      "checked": "2026-12-15",
+      "verified": true
+    },
+    {
+      "id": "mtn_momo_deposited",
+      "provider": "mtn_momo",
+      "regex": "^You have deposited (?<currency>[A-Z]{3}) (?<amount>\\d[\\d,]*(?:\\.\\d+)?) from (?<counterparty>[^\\n]{1,80}?) +on (?<occurred>\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2})\\. New balance: \\k<currency> (?<balance>\\d[\\d,]*(?:\\.\\d+)?)\\. ID: (?<external_ref>\\d{6,20})\\. Do NOT share your Mobile Money PIN\\.$",
+      "direction": "in",
+      "kind_hint": null,
+      "occurred_format": "YYYY-MM-DD HH:mm:ss",
+      "clock_trusted": true,
+      "source": "Real SMS from one owner, typed from screenshots (V76; evals/samples/sms T03, T05, T08)",
+      "checked": "2026-12-15",
+      "verified": true
+    },
+    {
+      "id": "mtn_momoadvance_repaid",
+      "provider": "mtn_momo",
+      "regex": "^Y'ello\\. (?<currency>[A-Z]{3}) (?<amount>\\d[\\d,]*(?:\\.\\d+)?) has been used to repay your MoMo Advance on (?<occurred>\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2})\\. ?Transaction ID:? (?<external_ref>\\d{6,20})$",
+      "direction": "out",
+      "kind_hint": null,
+      "occurred_format": "YYYY-MM-DD HH:mm:ss",
+      "clock_trusted": true,
+      "source": "Real SMS from one owner, typed from screenshots (V76; evals/samples/sms T13)",
+      "checked": "2026-12-15",
+      "verified": true
+    },
+    {
+      "id": "mtn_momo_transferred",
+      "provider": "mtn_momo",
+      "regex": "^You have transferred (?<amount>\\d[\\d,]*(?:\\.\\d+)?) (?<currency>[A-Z]{3}) to (?<counterparty>[^\\n]{1,80}?)(?: +\\.)? \\((?<phone>\\d{9,12})\\) from your mobile money account \\d{1,20} at (?<occurred>\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2})\\. Your new balance: (?<balance>\\d[\\d,]*(?:\\.\\d+)?) \\k<currency>\\. Message from sender: [^\\n]{0,200}?\\. Message to receiver: [^\\n]{0,200}?\\. Financial Transaction Id: (?<external_ref>\\d{6,20})$",
+      "direction": "out",
+      "kind_hint": null,
+      "occurred_format": "YYYY-MM-DD HH:mm:ss",
+      "clock_trusted": true,
+      "source": "Real SMS from one owner, typed from screenshots (V76; evals/samples/sms T14)",
+      "checked": "2026-12-15",
+      "verified": true
+    },
+    {
+      "id": "mtn_momo_deducted",
+      "provider": "mtn_momo",
+      "regex": "^Y'ello\\. (?<counterparty>[^\\n]{1,80}?)(?: +\\.)? has deducted (?<currency>[A-Z]{3}) (?<amount>\\d[\\d,]*(?:\\.\\d+)?) at a fee of \\k<currency> (?<fee>\\d[\\d,]*(?:\\.\\d+)?) Transaction ID: (?<external_ref>\\d{6,20}) from your mobile money account\\. Message: [^\\n]{0,200}?\\. New balance is: ?\\k<currency> (?<balance>\\d[\\d,]*(?:\\.\\d+)?)\\. Your Bonus was: \\d[\\d,]*(?:\\.\\d+)?\\. Be safe\\. Do NOT share your Mobile Money PIN\\.$",
+      "direction": "out",
+      "kind_hint": null,
+      "occurred_format": null,
+      "clock_trusted": true,
+      "source": "Real SMS from one owner, typed from screenshots (V76; evals/samples/sms T15)",
+      "checked": "2026-12-15",
+      "verified": true
+    },
+    {
+      "id": "mtn_momoadvance_used",
+      "provider": "mtn_momo",
+      "regex": "^You have used (?<currency>[A-Z]{3}) (?<amount>\\d[\\d,]*(?:\\.\\d+)?) with access fee \\k<currency> (?<fee>\\d[\\d,]*(?:\\.\\d+)?) on (?<occurred>\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}) from MOMOADVANCE\\. Your available MOMOADVANCE balance is \\k<currency> \\d[\\d,]*(?:\\.\\d+)?\\. Transaction Id: (?<external_ref>\\d{6,20})$",
+      "direction": "in",
+      "kind_hint": null,
+      "occurred_format": "YYYY-MM-DD HH:mm:ss",
+      "clock_trusted": true,
+      "source": "Real SMS from one owner, typed from screenshots (V76; evals/samples/sms T16)",
+      "checked": "2026-12-15",
+      "verified": true
+    },
+    {
+      "id": "airtel_money_card_unload",
+      "provider": "airtel_money",
+      "regex": "^Cash deposit of (?<currency>[A-Z]{3}) (?<amount>\\d[\\d,]*(?:\\.\\d+)?) from +AM Global Pay Collections\\. Balance \\k<currency> (?<balance>\\d[\\d,]*(?:\\.\\d+)?)\\. TID:(?<external_ref>\\d{6,20})\\. Date (?<occurred>\\d{2}-[A-Z][a-z]{2,8}-\\d{4} \\d{2}:\\d{2})\\.$",
+      "direction": "in",
+      "kind_hint": "transfer",
+      "occurred_format": "DD-MMMM-YYYY HH:mm",
+      "clock_trusted": true,
+      "source": "Real SMS from one owner, typed from screenshots (V76; evals/samples/sms R02–R05)",
+      "checked": "2026-12-15",
+      "verified": true
+    },
+    {
+      "id": "airtel_money_cash_deposit",
+      "provider": "airtel_money",
+      "regex": "^Cash deposit of (?<currency>[A-Z]{3}) (?<amount>\\d[\\d,]*(?:\\.\\d+)?) from +(?!AM Global Pay )(?<counterparty>[^ \\n][^\\n]{0,79}?)\\. Balance \\k<currency> (?<balance>\\d[\\d,]*(?:\\.\\d+)?)\\. Trans ID:(?<external_ref>\\d{6,20})\\. Date (?<occurred>\\d{2}-[A-Z][a-z]{2,8}-\\d{4} \\d{2}:\\d{2})\\.$",
+      "direction": "in",
+      "kind_hint": null,
+      "occurred_format": "DD-MMMM-YYYY HH:mm",
+      "clock_trusted": true,
+      "source": "Real SMS from one owner, typed from screenshots (V76; evals/samples/sms R01, R09, R10)",
+      "checked": "2026-12-15",
+      "verified": true
+    },
+    {
+      "id": "airtel_money_received",
+      "provider": "airtel_money",
+      "regex": "^RECEIVED (?<currency>[A-Z]{3}) (?<amount>\\d[\\d,]*(?:\\.\\d+)?) from (?<phone>\\d{9,12}),(?<counterparty>[^,\\n]{1,80}),[^\\n]{0,200}?\\. Balance \\k<currency> (?<balance>\\d[\\d,]*(?:\\.\\d+)?)\\. TID:(?<external_ref>\\d{6,20})\\.?$",
+      "direction": "in",
+      "kind_hint": null,
+      "occurred_format": null,
+      "clock_trusted": true,
+      "source": "Real SMS from one owner, typed from screenshots (V76; evals/samples/sms R06, R07)",
+      "checked": "2026-12-15",
+      "verified": true
+    },
+    {
+      "id": "airtel_money_received_short",
+      "provider": "airtel_money",
+      "regex": "^RECEIVED\\. TID (?<external_ref>\\d{6,20})\\. (?<currency>[A-Z]{3}) (?<amount>\\d[\\d,]*(?:\\.\\d+)?) from (?<phone>\\d{9,12}), (?<counterparty>[^\\n]{1,80}?)\\. Bal \\k<currency> (?<balance>\\d[\\d,]*(?:\\.\\d+)?)\\.$",
+      "direction": "in",
+      "kind_hint": null,
+      "occurred_format": null,
+      "clock_trusted": true,
+      "source": "Real SMS from one owner, typed from screenshots (V76; evals/samples/sms R08)",
+      "checked": "2026-12-15",
+      "verified": true
+    },
+    {
+      "id": "airtel_money_paid",
+      "provider": "airtel_money",
+      "regex": "^PAID\\.TID (?<external_ref>\\d{6,20})\\. (?<currency>[A-Z]{3}) (?<amount>\\d[\\d,]*(?:\\.\\d+)?) to (?<counterparty>[^\\n]{1,80}?) Charge \\k<currency> (?<fee>\\d[\\d,]*(?:\\.\\d+)?)\\. Bal \\k<currency> (?<balance>\\d[\\d,]*(?:\\.\\d+)?)\\. (?<occurred>\\d{2}-[A-Z][a-z]{2,8}-\\d{4} \\d{2}:\\d{2})$",
+      "direction": "out",
+      "kind_hint": null,
+      "occurred_format": "DD-MMMM-YYYY HH:mm",
+      "clock_trusted": true,
+      "source": "Real SMS from one owner, typed from screenshots (V76; evals/samples/sms R11–R15)",
+      "checked": "2026-12-15",
+      "verified": true
+    },
+    {
+      "id": "airtel_money_card_load",
+      "provider": "airtel_money",
+      "regex": "^PAID (?<currency>[A-Z]{3}) (?<amount>\\d[\\d,]*(?:\\.\\d+)?) to AM Global Pay Charge \\k<currency> (?<fee>\\d[\\d,]*(?:\\.\\d+)?), TID (?<external_ref>\\d{6,20})\\. Bal \\k<currency> (?<balance>\\d[\\d,]*(?:\\.\\d+)?) Date: (?<occurred>\\d{2}-[A-Z][a-z]{2,8}-\\d{4} \\d{2}:\\d{2})\\. https://bit\\.ly/[A-Za-z0-9]{1,20}$",
+      "direction": "out",
+      "kind_hint": "transfer",
+      "occurred_format": "DD-MMMM-YYYY HH:mm",
+      "clock_trusted": true,
+      "source": "Real SMS from one owner, typed from screenshots (V76; evals/samples/sms R16, R17)",
+      "checked": "2026-12-15",
+      "verified": true
+    }
+  ],
+  "notices": [
+    {
+      "id": "mtn_momoadvance_unpaid",
+      "provider": "mtn_momoadvance",
+      "regex": "^Your MomoAdvance balance of [A-Z]{3} \\d[\\d,]*(?:\\.\\d+)? +as of \\d{4}-\\d{2}-\\d{2} remains unpaid\\. Please settle it to increase your credit limit(?: or ignore if settled)?\\.$",
+      "reason": "loan_reminder",
+      "source": "Real SMS from one owner, typed from screenshots (V75; evals/samples/sms M01, M04–M06, M09)",
+      "checked": "2026-12-15",
+      "verified": true
+    },
+    {
+      "id": "mtn_momoadvance_outstanding",
+      "provider": "mtn_momoadvance",
+      "regex": "^Reminder: you have an outstanding +MomoAdvance balance of [A-Z]{3} \\d[\\d,]*(?:\\.\\d+)? as at \\d{4}-\\d{2}-\\d{2}\\. Please deposit into MoMo at your earliest convenience\\.?$",
+      "reason": "loan_reminder",
+      "source": "Real SMS from one owner, typed from screenshots (V75; evals/samples/sms M10)",
+      "checked": "2026-12-15",
+      "verified": true
+    },
+    {
+      "id": "mtn_momoadvance_limit",
+      "provider": "mtn_momoadvance",
+      "regex": "^Congratulations\\. Your MomoAdvance limit was increased to [A-Z]{3} \\d[\\d,]*(?:\\.\\d+)?\\. Thank you for your loyalty\\. Dial \\*165# or use the Momo app to transact and pay later\\. DND \\*196#$",
+      "reason": "limit_change",
+      "source": "Real SMS from one owner, typed from screenshots (V75; evals/samples/sms M03)",
+      "checked": "2026-12-15",
+      "verified": true
+    },
+    {
+      "id": "mtn_momoadvance_advert",
+      "provider": "mtn_momoadvance",
+      "regex": "^(?:Welcome back! Remember how easy Add-Ko was\\? Dial \\*165# or use the MoMo App to use MomoAdvance again for airtime, bundles or bills\\. Same trusted ease\\.|Welcome back! Remember how easy it was to complete transactions with Momo Advance\\? Dial \\*165# to use it again for airtime, bundles or bills\\.|Your first MoMoAdvance utilisation today plants the seed for bigger limit tomorrow\\. Transact more to grow your limit\\. Dial \\*165# or use the Momo App\\.) DND \\*196#$",
+      "reason": "advert",
+      "source": "Real SMS from one owner, typed from screenshots (V75; evals/samples/sms M02, M07, M08)",
+      "checked": "2026-12-15",
+      "verified": true
+    },
+    {
+      "id": "airtel_quickloan_advert",
+      "provider": "airtel_quickloan",
+      "regex": "^Dear Customer, \\S{2,12} enhanced Airtel Quickloan to better serve your needs\\. Discover the improved terms here:- \\(https?://bit\\.ly/[A-Za-z0-9]{1,20}\\)$",
+      "reason": "advert",
+      "source": "Real SMS from one owner, typed from screenshots (V75; evals/samples/sms Q01)",
+      "checked": "2026-12-15",
+      "verified": true
+    },
+    {
+      "id": "zenka_due",
+      "provider": "zenka",
+      "regex": "^(?:Hi [^,\\n]{1,60}, your [A-Z]{3} \\d[\\d,]*(?:\\.\\d+)? loan is due soon\\. Repay or extend for \\d{1,2} days for [A-Z]{3} \\d[\\d,]*(?:\\.\\d+)? via the Zenka app or USSD \\*[\\d*]{1,20}#|Hi [^,\\n]{1,60}, your loan of [A-Z]{3} \\d[\\d,]*(?:\\.\\d+)? is due in \\d{1,2} days\\. Repay via the Zenka app or USSD \\*[\\d*]{1,20}# and boost your chances of getting a higher limit\\.|Hi [^,\\n]{1,60}, your loan is due in \\d{1,2} days\\. Repay [A-Z]{3} \\d[\\d,]*(?:\\.\\d+)? or extend for \\d{1,2} days for [A-Z]{3} \\d[\\d,]*(?:\\.\\d+)? via the Zenka app or USSD \\*[\\d*]{1,20}#|[^,\\n]{1,60}, your loan is due today\\. Repay [A-Z]{3} \\d[\\d,]*(?:\\.\\d+)? or extend for \\d{1,2} days for [A-Z]{3} \\d[\\d,]*(?:\\.\\d+)?\\. Find more info in the Zenka app or use USSD \\*[\\d*]{1,20}#)$",
+      "reason": "loan_reminder",
+      "source": "Real SMS from one owner, typed from screenshots (V75; evals/samples/sms Z02–Z06)",
+      "checked": "2026-12-15",
+      "verified": true
+    },
+    {
+      "id": "zenka_extended",
+      "provider": "zenka",
+      "regex": "^Dear [^,\\n]{1,60}, your Zenka Finance Ltd loan has been extended for a period of \\d{1,2} days\\. Pay [A-Z]{3} \\d[\\d,]*(?:\\.\\d+)? via the Zenka app or USSD \\*[\\d*]{1,20}# by \\d{4}-\\d{2}-\\d{2}\\.$",
+      "reason": "loan_notice",
+      "source": "Real SMS from one owner, typed from screenshots (V75; evals/samples/sms Z01)",
+      "checked": "2026-12-15",
+      "verified": true
+    },
+    {
+      "id": "airtel_card_failed",
+      "provider": "airtel_card",
+      "regex": "^FAILED: [A-Z]{3} \\d[\\d,]*(?:\\.\\d+)? on [^\\n]{1,80}? from card \\*\\d{4} due to insufficient funds Bal: [A-Z]{3} \\d[\\d,]*(?:\\.\\d+)?\\. Please top up & retry or cancel subscription$",
+      "reason": "failed_payment",
+      "source": "Real SMS from one owner, typed from screenshots (V75; evals/samples/sms C04)",
+      "checked": "2026-12-15",
+      "verified": true
+    }
+  ]
 }

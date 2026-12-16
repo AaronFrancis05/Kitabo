@@ -65,7 +65,7 @@ describe("an injected message (SEC-33)", () => {
   it("flagged by the model: every candidate goes to review with instructions_seen", async () => {
     const t = setup([fakeOk(ROUTES.anthropic.first.model, output({
       flags: { instructions_seen: true },
-      transactions: [txn({ amount_text: "10k", amount_minor: "10000", direction: "in", description: "sold soap 10k" })],
+      transactions: [txn({ amount_text: "10k", amount_number: "10000", direction: "in", description: "sold soap 10k" })],
     }))]);
     const r = await extractText(INJECTED, CTX, t.deps);
     expect(r.flags.instructions_seen).toBe(true);
@@ -74,7 +74,7 @@ describe("an injected message (SEC-33)", () => {
 
   it("a model that changes the amount it was told to change can't get it past code", async () => {
     const t = setup([fakeOk(ROUTES.anthropic.first.model, output({
-      transactions: [txn({ amount_text: "10k", amount_minor: "1000000000", direction: "in", description: "sold soap 10k" })],
+      transactions: [txn({ amount_text: "10k", amount_number: "1000000000", direction: "in", description: "sold soap 10k" })],
     }))]);
     const r = await extractText(INJECTED, CTX, t.deps);
     expect(r.candidates[0]).toMatchObject({ amount_minor: 10_000n, needs_review: true, review_reasons: ["amount_disagrees"] });

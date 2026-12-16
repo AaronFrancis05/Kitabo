@@ -77,3 +77,45 @@ export function parseTypedAmount(text: string, exponent: number): ParseTypedAmou
   }
   return parseAmountText(s, exponent);
 }
+
+/** One row of a country pack's currency table (`currencies.json`): ISO code + minor-unit exponent. */
+export interface CurrencyUnit {
+  code: string;
+  exponent: number;
+}
+
+export type SplitCurrencyResult =
+  | { ok: true; currency: string; exponent: number; rest: string; marked: boolean }
+  | { ok: false; reason: "unknown_currency"; code: string | null };
+
+// Local marks for the Uganda shilling (B13). Longer names come first; "Sh." takes an optional dot.
+const UGX_PREFIX = /^(?:UGX|USh|Shs|Sh)\.?\s*(?=\d)/i;
+const ISO_PREFIX = /^([A-Za-z]{3})\.?\s*(?=\d)/;
+const ISO_SUFFIX = /(?<=\d)\s*([A-Za-z]{3})$/;
+const SYMBOL = /^\p{Sc}|\p{Sc}$/u;
+
+/**
+ * Finds the currency of an amount excerpt (B13 SMS plan): a leading ISO code from the pack's
+ * table ("USD 23.60"), a local shilling mark ("sh.300,000", "45,000/=") → UGX, or no mark → the
+ * business currency. A code or symbol the table doesn't hold ("KES 500", "$5") is unknown: never
+ * guessed, so the item goes to review. `rest` is the excerpt with the mark removed.
+ */
+export function splitCurrency(text: string, table: readonly CurrencyUnit[], fallback: string): SplitCurrencyResult {
+  const find = (code: string) => table.find((c) => c.code === code.toUpperCase());
+  const base = find(fallback);
+  if (!base) throw new RangeError(`Business currency ${fallback} is not in the currency table`);
+  const s = text.trim();
+  const unit = (code: string, rest: string): SplitCurrencyResult => {
+    const c = find(code);
+    return c ? { ok: true, currency: c.code, exponent: c.exponent, rest: rest.trim(), marked: true } : { ok: false, reason: "unknown_currency", code: code.toUpperCase() };
+  };
+
+  if (UGX_PREFIX.test(s)) return unit("UGX", s.replace(UGX_PREFIX, ""));
+  if (CURRENCY_SUFFIX.test(s)) return unit("UGX", s.replace(CURRENCY_SUFFIX, ""));
+  const prefix = ISO_PREFIX.exec(s);
+  if (prefix) return unit(prefix[1] ?? "", s.slice(prefix[0].length));
+  const suffix = ISO_SUFFIX.exec(s);
+  if (suffix && find(suffix[1] ?? "")) return unit(suffix[1] ?? "", s.slice(0, suffix.index));
+  if (SYMBOL.test(s)) return { ok: false, reason: "unknown_currency", code: null };
+  return { ok: true, currency: base.code, exponent: base.exponent, rest: s, marked: false };
+}

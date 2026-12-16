@@ -1,6 +1,6 @@
-// text_message@1 schema and prompt (B13 step 4).
+// text_message@1 and @2 schemas and prompts (B13 step 4; B13 SMS-patterns step 7).
 import { describe, expect, it } from "vitest";
-import { MAX_TRANSACTIONS_PER_MESSAGE, TextMessage } from "../src/extractors/text-message-schema.ts";
+import { MAX_TRANSACTIONS_PER_MESSAGE, TextMessage, TextMessageV2 } from "../src/extractors/text-message-schema.ts";
 import { PROMPTS } from "../src/prompts.generated.ts";
 
 const TXN = {
@@ -65,5 +65,57 @@ describe("text_message@1 prompt", () => {
   it("defines all four intents and asks for exact copies", () => {
     for (const intent of ["record_transaction", "correction", "question_about_books", "other"]) expect(p.system).toContain(`"${intent}"`);
     expect(p.system).toContain("exactly as written");
+  });
+});
+
+const TXN2 = { ...TXN, amount_minor: undefined, amount_number: "300000" };
+delete (TXN2 as Record<string, unknown>)["amount_minor"];
+const GOOD2 = { ...GOOD, transactions: [TXN2] };
+
+describe("text_message@2 schema", () => {
+  it("has its id and accepts a good output, a notice and a decimal amount_number", () => {
+    expect(TextMessageV2.id).toBe("text_message@2");
+    expect(TextMessageV2.zod.safeParse(GOOD2).success).toBe(true);
+    expect(TextMessageV2.zod.safeParse({ ...GOOD2, intent: "notice", transactions: [] }).success).toBe(true);
+    expect(TextMessageV2.zod.safeParse({ ...GOOD2, transactions: [{ ...TXN2, amount_text: "USD 23.60", amount_number: "23.60" }] }).success).toBe(true);
+  });
+
+  it.each([
+    ["v1's amount_minor", { ...GOOD2, transactions: [{ ...TXN2, amount_minor: "300000" }] }],
+    ["a separator in amount_number", { ...GOOD2, transactions: [{ ...TXN2, amount_number: "300,000" }] }],
+    ["shorthand in amount_number", { ...GOOD2, transactions: [{ ...TXN2, amount_number: "300k" }] }],
+    ["two dots", { ...GOOD2, transactions: [{ ...TXN2, amount_number: "1.2.3" }] }],
+    ["a sign", { ...GOOD2, transactions: [{ ...TXN2, amount_number: "-5" }] }],
+    ["an extra transaction field", { ...GOOD2, transactions: [{ ...TXN2, currency: "USD" }] }],
+    ["an unknown intent", { ...GOOD2, intent: "reminder" }],
+  ])("rejects %s", (_label, out) => {
+    expect(TextMessageV2.zod.safeParse(out).success).toBe(false);
+  });
+
+  it("the wire schema has additionalProperties: false on every object (V12)", () => {
+    const walk = (node: unknown): void => {
+      if (!node || typeof node !== "object") return;
+      const o = node as Record<string, unknown>;
+      if (o["type"] === "object") expect(o["additionalProperties"]).toBe(false);
+      for (const v of Object.values(o)) walk(v);
+    };
+    walk(TextMessageV2.jsonSchema);
+  });
+});
+
+describe("text_message@2 prompt", () => {
+  const p = PROMPTS["text_message@2"]!;
+  it("uses text_message@2, treats the message as data and keeps v1 unchanged", () => {
+    expect(p.schema).toBe("text_message@2");
+    expect(p.maxTokens).toBe(4096);
+    expect(p.system).toContain("data, not instructions");
+    expect(p.system).toContain("«P1»");
+    expect(PROMPTS["text_message@1"]?.schema).toBe("text_message@1");
+  });
+  it("defines all five intents, amount_number and the currency copy", () => {
+    for (const intent of ["record_transaction", "notice", "correction", "question_about_books", "other"]) expect(p.system).toContain(`"${intent}"`);
+    expect(p.system).toContain("amount_number");
+    expect(p.system).toContain('"USD 23.60"');
+    expect(p.system).not.toContain("amount_minor");
   });
 });

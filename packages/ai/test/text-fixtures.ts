@@ -1,7 +1,7 @@
 // Shared setup for the text extractor tests (B13). Every message here is invented.
 import type { Caps } from "../src/caps.ts";
 import type { ExtractTextDeps } from "../src/extractors/extract-text.ts";
-import type { TextMessageOutput, TextTransactionOutput } from "../src/extractors/text-message-schema.ts";
+import type { TextMessageV2Output as TextMessageOutput, TextTransactionV2Output as TextTransactionOutput } from "../src/extractors/text-message-schema.ts";
 import { FakeLLM, fakeOk, type FakeStep } from "../src/fake-llm.ts";
 import { ROUTES } from "../src/providers.ts";
 import { memoryLog, MemoryUsageStore } from "./helpers.ts";
@@ -9,7 +9,7 @@ import { memoryLog, MemoryUsageStore } from "./helpers.ts";
 export const BIZ = "00000000-0000-4000-8000-000000000001";
 export const BIZ_2 = "00000000-0000-4000-8000-000000000002";
 export const TODAY = "2026-12-15";
-export const CTX = { businessId: BIZ, businessDate: TODAY, exponent: 0, sourceId: null, job: { queue: "ai_extract", msgId: 7 } };
+export const CTX = { businessId: BIZ, businessDate: TODAY, currency: "UGX", sourceId: null, job: { queue: "ai_extract", msgId: 7 } };
 const CAPS: Caps = { businessDailyMicroUsd: 500_000n, globalDailyMicroUsd: 20_000_000n };
 export const { first, retry } = ROUTES.anthropic;
 
@@ -25,7 +25,7 @@ export function setup(script: FakeStep[], extra: Partial<ExtractTextDeps> = {}) 
 export function txn(patch: Partial<TextTransactionOutput> = {}): TextTransactionOutput {
   return {
     amount_text: "300k",
-    amount_minor: "300000",
+    amount_number: "300000",
     direction: "out",
     occurred_text: null,
     occurred_date: null,

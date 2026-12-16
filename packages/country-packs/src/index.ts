@@ -13,25 +13,46 @@ export type CurrencyEntry = { code: string; exponent: number; source: string; ch
 export type MsisdnRule = { country_code: string; pattern: string; source: string; checked: string; verified: boolean };
 
 /**
- * One forwarded-SMS pattern (aip §4.3, B13). `regex` is a JS regex source with named groups:
- * `amount` (required), and optionally `external_ref`, `counterparty`, `phone`, `fee`, `balance`, `occurred`.
- * Raw data: packages/ai validates it (Zod + compile) before use.
+ * One forwarded-SMS transaction pattern (aip §4.3, B13). `regex` is a JS regex source anchored `^…$`, with
+ * named groups `amount` and `currency` (required), and optionally `external_ref`, `counterparty`, `phone`,
+ * `fee`, `balance` and `occurred` (which needs `occurred_format`). Raw data: packages/ai validates it.
  */
 export type SmsPattern = {
   id: string;
   provider: string;
   regex: string;
   direction: "in" | "out";
+  /** "transfer" when the SMS is one leg of a move between the owner's own accounts (invariant 6); B15/B16 use it. */
+  kind_hint: "transfer" | null;
+  occurred_format: SmsOccurredFormat | null;
+  /**
+   * True when samples show the printed time equals the phone's arrival time (V76). False (AirtelCard, Q37,
+   * or not yet seen) makes a printed time within 1 hour of midnight flag the day for review.
+   */
+  clock_trusted: boolean;
   source: string;
   checked: string;
   verified: boolean;
 };
-export type SmsPatternSet = { checked: string; source: string; patterns: SmsPattern[] };
+/** A forwarded SMS where no money moved (a reminder, limit change, advert or failed payment). Anchored; no groups. */
+export type SmsNotice = {
+  id: string;
+  provider: string;
+  regex: string;
+  reason: SmsNoticeReason;
+  source: string;
+  checked: string;
+  verified: boolean;
+};
+/** Printed SMS date layouts: AirtelCard `14-12-2026 10:05`, MTN `2026-11-19 09:14:58`, Airtel `10-December-2026 21:25`. */
+export type SmsOccurredFormat = "DD-MM-YYYY HH:mm" | "YYYY-MM-DD HH:mm:ss" | "DD-MMMM-YYYY HH:mm";
+export type SmsNoticeReason = "loan_reminder" | "loan_notice" | "limit_change" | "advert" | "failed_payment";
+export type SmsPatternSet = { checked: string; source: string; patterns: SmsPattern[]; notices: SmsNotice[] };
 
 export { currencies };
 /** Uganda presumptive-tax rule sets (domain.md §12), raw JSON numbers. */
 export const ugTax: readonly RawTaxRuleSet[] = ugTaxJson as RawTaxRuleSet[];
 /** Uganda mobile numbers; the broad assumed shape until Q34 is answered. */
 export const ugMsisdn: MsisdnRule = ugMsisdnJson;
-/** Uganda forwarded-SMS patterns; empty until real samples arrive (Q35). Unvalidated: use validateSmsPatterns from @kitabo/ai. */
+/** Uganda forwarded-SMS patterns and notices (V75, V76; agent cash-out, MTN sent to a person and Airtel from a bank still open, Q35). Unvalidated: use validateSmsPatterns from @kitabo/ai. */
 export const ugSmsPatterns: unknown = ugSmsPatternsJson;

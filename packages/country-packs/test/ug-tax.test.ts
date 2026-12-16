@@ -14,9 +14,12 @@ const sets = validateTaxRules(ugTax);
 const rules = sets[sets.length - 1]!;
 
 describe("currencies.json", () => {
-  it("UGX has 0 minor units (V36), with a source and date", () => {
-    expect(currencies).toEqual([expect.objectContaining({ code: "UGX", exponent: 0, checked: "2026-12-12" })]);
-    expect(currencies[0]!.source).toMatch(/^https:\/\//);
+  it("UGX has 0 minor units (V36) and USD 2 (V74), each with a source and date", () => {
+    expect(currencies).toEqual([
+      expect.objectContaining({ code: "UGX", exponent: 0, checked: "2026-12-12" }),
+      expect.objectContaining({ code: "USD", exponent: 2, checked: "2026-12-15" }),
+    ]);
+    for (const c of currencies) expect(c.source).toMatch(/^https:\/\//);
   });
 });
 
