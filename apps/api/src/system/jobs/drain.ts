@@ -7,7 +7,7 @@
 import { scrub, type Logger } from "../../log.ts";
 import type { AiRunner } from "../ai.ts";
 import { onFailure } from "./backoff.ts";
-import { ADMIN_ALERT, Defer, type Registry } from "./registry.ts";
+import { Defer, PARKABLE, type Registry } from "./registry.ts";
 import { QUEUES, type JobMessage, type Queue, type QueueName } from "./queue.ts";
 
 /** Seconds a read job stays hidden while it runs (D14). */
@@ -17,7 +17,7 @@ export const DRAIN_BATCH = 5;
 export const DRAIN_MAX_MESSAGES = 200;
 /** Stop taking work when less than this remains before the platform's deadline (V32). */
 export const DRAIN_DEADLINE_MARGIN_MS = 5_000;
-/** An admin_alert with no handler yet (before B18) is parked this long, at read_ct 0. */
+/** A parkable job with no handler yet (PARKABLE: wa.ingest before B19, admin_alert without WhatsApp settings) waits this long, at read_ct 0. */
 export const PARK_S = 900;
 /** The longest deferral the SQL accepts (2 days). */
 const MAX_DEFER_S = 172_800;
@@ -92,8 +92,9 @@ export async function drain(opts: DrainOptions): Promise<DrainResult> {
     const def = registry.get(m.type);
     if (!def || def.queue !== m.queue) return fail(m, "unknown_job_type", null);
     if (!def.handle) {
-      // Only the alert may wait for its handler; it would otherwise dead-letter before B18.
-      if (m.type === ADMIN_ALERT) {
+      // Parkable types wait for their handler (B18 D7: wa.ingest until B19; admin_alert
+      // until WhatsApp settings exist) instead of dead-lettering.
+      if (PARKABLE.has(m.type)) {
         await queue.defer(m.queue, m.msgId, PARK_S);
         return "parked";
       }

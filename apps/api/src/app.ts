@@ -32,10 +32,15 @@ export interface AppDeps {
    * own signature check and body limit, and no JWT auth. Absent in tests that don't need it.
    */
   internal?: Hono<AppEnv>;
+  /**
+   * /webhooks (Meta's WhatsApp webhook, B18), built by system/index.ts. It verifies its own
+   * signature and sets its own 4 MB body limit (Meta sends up to 3 MB, V80).
+   */
+  webhooks?: Hono<AppEnv>;
 }
 
 /** Builds the API. Reads no env and no platform globals: the entries inject both. */
-export function createApp({ env, log, jwks, userDb, internal }: AppDeps): Hono<AppEnv> {
+export function createApp({ env, log, jwks, userDb, internal, webhooks }: AppDeps): Hono<AppEnv> {
   const app = new Hono<AppEnv>();
 
   app.use("*", requestId());
@@ -59,7 +64,9 @@ export function createApp({ env, log, jwks, userDb, internal }: AppDeps): Hono<A
       credentials: false,
     }),
   );
-  app.use("*", bodyLimit({ maxSize: MAX_BODY_BYTES, onError: (c) => errorResponse(c, "payload_too_large") }));
+  const defaultLimit = bodyLimit({ maxSize: MAX_BODY_BYTES, onError: (c) => errorResponse(c, "payload_too_large") });
+  // /webhooks/* sets its own, larger limit before reading a byte.
+  app.use("*", (c, next) => (c.req.path.startsWith("/webhooks/") ? next() : defaultLimit(c, next)));
   app.use("*", originGuard(env.WEB_ORIGIN));
 
   app.get("/health", (c) => {
@@ -78,6 +85,7 @@ export function createApp({ env, log, jwks, userDb, internal }: AppDeps): Hono<A
   app.route("/v1", transactionRoutes(env, userDb));
 
   if (internal) app.route("/internal", internal);
+  if (webhooks) app.route("/webhooks", webhooks);
 
   app.notFound((c) => errorResponse(c, "not_found"));
   // No stack traces, SQL or internals in responses (SEC-16).

@@ -21,6 +21,7 @@ Each ADR records one decision, the options weighed and how we'll know it held. N
 | [0015](0015-infra-tables-without-business-id.md) | Infrastructure tables (rate limits) may omit `business_id`: deny-all RLS, definer function, hashed keys | accepted 2026-12-14 | B06 | CLAUDE.md invariant 1; SEC-04 |
 | [0016](0016-llm-provider-switch-groq.md) | LLM provider switch (`AI_PROVIDER=anthropic\|groq`), one routing policy | accepted 2026-12-14 | B08, B12–B17 | ai-pipeline.md §5; facts V67, V68, Q33 |
 | [0017](0017-dedup-key-provider-ref-movement.md) | De-dup key = account + provider ID + direction + `ref_leg` (main/fee); merge only on equal amounts | accepted 2026-12-16 | B16 (B09–B11, B13, B20) | domain.md §7; facts V76; CLAUDE.md invariant 8 |
+| [0018](0018-whatsapp-identity-bsuid.md) | WhatsApp address = BSUID (phones HMAC + mask); messaging tables are a second `private` class (amends 0015) | accepted 2026-12-16 | B18 (B19, B20, B23, B24, B28, B29) | domain.md §14; facts V82; CLAUDE.md invariants 1, 12 |
 
 ## Open conflicts
 - None open. (ADR-0017 vs the B04 index was cleared in s38: migration `20261216100001_b16_dedup_key.sql` rebuilds `transactions_external_ref` on `(business_id, account_id, external_ref, direction, ref_leg)`; domain.md §7, §8, §15 and CLAUDE.md invariant 8 were fixed in s37.)

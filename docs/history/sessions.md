@@ -473,3 +473,21 @@
 - **Spent:** AI USD 0.030 (Groq, 102 calls, invented cases). WhatsApp sends 0.
 - **Next step:** the user picks a route for the baseline: Groq Developer tier, per-purpose baseline over two days, an Anthropic run, or close B17 with the baseline deferred.
 - **Close-out (same session):** the user closed B17 with the baseline deferred until a paid Anthropic or Groq key. Plan set to `done` with Result and a B17-baseline follow-up; memory.md "Now" → B18. Nothing committed.
+
+## 2026-12-16 · session 42 · PR #18 merged, B18 planned
+- **Goal:** merge PR #18 (B17), then plan B18 (WhatsApp webhook + Messenger adapter) and stop for approval.
+- **Changed:** merged PR #18 (`gh pr merge 18 --merge` → `f658118`, at the user's request); branch `b18-whatsapp-webhook` from main; docs/facts.md V78–V85 (Meta Cloud API) and Q6 narrowed; plans/B18-whatsapp-webhook.md (approved); memory.md. Nothing committed on the B18 branch.
+- **Verified:** `gh pr checks 18` before merge: check, db, docker, gitleaks, Vercel previews pass; evals fail on Groq `http_429` at the first call (daily limit, not required). `gh pr view 18` → MERGED.
+- **NOT verified:** Meta facts come from Firecrawl scrapes (direct fetch to developers.facebook.com timed out); the full list of message `type` values and any webhook response-time limit were not found (V80, V81).
+- **Decisions:** (user) store the raw BSUID as the send address and keep phones as HMAC + mask only (ADR-0018 to write; amends ADR-0015 and dom §14); verify locally now, live check optional (plan step 12); build in a fresh session.
+- **Spent:** AI USD 0. WhatsApp sends 0. Firecrawl: a few page scrapes.
+- **Next step:** Build B18 from plans/B18-whatsapp-webhook.md (approved). Start at step 1 (write ADR-0018), tick each step as its check passes, and stop before step 12.
+
+## 2026-12-16 · session 43 · B18 built (steps 1–11), migration on Frankfurt
+- **Goal:** build B18 from the approved plan, steps 1–11, and stop before step 12.
+- **Changed:** ADR-0018 (accepted, indexed; pointers in ADR-0015 and dom §14); migration `20261216120001_b18_whatsapp.sql` (`private.wa_contacts`, `inbound_messages`, `outbound_messages`, 4 definer functions + `public` wrappers) and pgTAP `070_whatsapp.test.sql`; `apps/api/src/system/whatsapp/` (signature, identity, payload, redact, store, routes, messenger, send); env `loadWhatsAppEnv` + `.env.example`; `app.ts` mounts `/webhooks` with its own body limit; entries pass `webhooks`; jobs: `wa.ingest` (parkable, no handler), `admin_alert` handler, drain parks `PARKABLE`; tests under `apps/api/test/system/whatsapp/` + `db/whatsapp.test.ts`; threat model SEC-01, 02 done, SEC-06, 26 in-progress; plan Result; CLAUDE.md invariant 1, rules api.md (+3 lines) and database.md, context map B18/B19 (approved by the user).
+- **Verified:** `pnpm lint` + `pnpm typecheck` exit 0; `pnpm test` 83 files / 1,173; `pnpm db:test` PASS 25 files / 810; `pnpm test:api-db` 4 files / 19; break (a) `verifySignature` → true → 10 FAIL → 26 pass; break (b) drop `inbound_messages_wa_message_id_key` → pgTAP FAIL → PASS 810; `pnpm --filter @kitabo/api build` exit 0; docker `kitabo-api:b18` `/health` 200, `GET /webhooks/whatsapp` with no keys → 500 `misconfigured`, log names keys only; Frankfurt `db push --remote` of 1 migration, `migration list --remote` local = remote (15); `get_advisors` security INFO only (`rls_enabled_no_policy`), performance INFO `unused_index` only.
+- **NOT verified:** step 12 (live Meta: webhook registration, real inbound, real send, live p95); the `system.previous_user_id` number-change shape (assumed from V82); the Graph send shape against Meta itself (checked against V83 docs only); CI.
+- **Decisions:** (user) push to Frankfurt; save all four proposed rule lines; commit, push and open a PR. (Mine) `admin_alert` never throws (a throw loops through the DLQ); a pending outbound row means "send again"; `/webhooks/*` skips the global 1 MB limit.
+- **Spent:** AI USD 0. WhatsApp sends 0.
+- **Next step:** Plan B19 (onboarding state machine + consent) from the B19 row of docs/context-map.md. B18 is done; its optional step 12 (live Meta test) waits for the user's Meta keys.

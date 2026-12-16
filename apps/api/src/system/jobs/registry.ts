@@ -53,13 +53,55 @@ export function createRegistry(defs: readonly JobDefinition[]): Registry {
   return map;
 }
 
-/** The admin alert for a dead letter. B18 adds its handler (Messenger); until then it waits. */
+/** The admin alert for a dead letter. Without WhatsApp settings it has no handler and waits. */
 export const ADMIN_ALERT = "admin_alert";
+/** A WhatsApp message to read (B18 enqueues it; B19 adds the handler, D7). */
+export const WA_INGEST = "wa.ingest";
+/** Job types that wait (park) for a handler instead of dead-lettering (B18 D7). */
+export const PARKABLE: ReadonlySet<string> = new Set([ADMIN_ALERT, WA_INGEST]);
 
-export const adminAlertJob = defineJob({
-  type: ADMIN_ALERT,
-  queue: "notify",
-  payload: z.object({ failure_id: z.string().min(1).max(64) }).strict(),
+const AdminAlertPayload = z.object({ failure_id: z.string().min(1).max(64) }).strict();
+
+export const adminAlertJob = defineJob({ type: ADMIN_ALERT, queue: "notify", payload: AdminAlertPayload });
+
+export interface AdminAlertDeps {
+  /** The admin's BSUID (ADMIN_WA_USER_ID), or undefined when none is set. */
+  adminWaUserId: string | undefined;
+  /** sendText bound to the store and Messenger: (to, body, idempotencyKey). */
+  send: (to: string, body: string, key: string) => Promise<{ result: "sent" | "already_sent" | "outside_window" }>;
+}
+
+/**
+ * The admin alert with its handler (D9). It always completes: an alert that failed would be
+ * dead-lettered, which enqueues another alert, so a Meta outage would loop. Undelivered alerts
+ * are error logs instead (Sentry in B30). Idempotent by `admin_alert:<failure_id>`.
+ */
+export function makeAdminAlertJob(deps: AdminAlertDeps): JobDefinition {
+  return defineJob({
+    type: ADMIN_ALERT,
+    queue: "notify",
+    payload: AdminAlertPayload,
+    handle: async ({ failure_id }, ctx) => {
+      if (!deps.adminWaUserId) {
+        ctx.log.error("admin_alert_undelivered", { failure_id, reason: "no_admin_address" });
+        return;
+      }
+      const body = `Kitabo admin: a background job failed and was set aside. Failure id ${failure_id}. Check the dead-letter list.`;
+      try {
+        const out = await deps.send(deps.adminWaUserId, body, `admin_alert:${failure_id}`);
+        if (out.result === "outside_window") ctx.log.error("admin_alert_undelivered", { failure_id, reason: "outside_window" });
+        else ctx.log.info("admin_alert_sent", { failure_id, result: out.result });
+      } catch (err) {
+        ctx.log.error("admin_alert_undelivered", { failure_id, reason: "send_failed", error_class: err instanceof Error ? err.name : "unknown" });
+      }
+    },
+  });
+}
+
+export const waIngestJob = defineJob({
+  type: WA_INGEST,
+  queue: "ingest",
+  payload: z.object({ inbound_id: z.uuid() }).strict(),
 });
 
 /** A no-op job that proves the pipeline end to end. Idempotent: it only logs. */
@@ -73,6 +115,6 @@ export const pingJob = defineJob({
 });
 
 /** The job types deployed today. Later features add theirs here. */
-export function defaultRegistry(): Registry {
-  return createRegistry([adminAlertJob, pingJob]);
+export function defaultRegistry(opts: { alert?: AdminAlertDeps } = {}): Registry {
+  return createRegistry([opts.alert ? makeAdminAlertJob(opts.alert) : adminAlertJob, pingJob, waIngestJob]);
 }
