@@ -491,3 +491,4 @@
 - **Decisions:** (user) push to Frankfurt; save all four proposed rule lines; commit, push and open a PR. (Mine) `admin_alert` never throws (a throw loops through the DLQ); a pending outbound row means "send again"; `/webhooks/*` skips the global 1 MB limit.
 - **Spent:** AI USD 0. WhatsApp sends 0.
 - **Next step:** Plan B19 (onboarding state machine + consent) from the B19 row of docs/context-map.md. B18 is done; its optional step 12 (live Meta test) waits for the user's Meta keys.
+- **Addendum (same session):** commit `8705c25`, PR #19: check, db, docker, gitleaks, CodeRabbit and Vercel previews pass (run 49764962437); merged at the user's request (`gh pr merge 19 --merge` → `bd25e74`).
