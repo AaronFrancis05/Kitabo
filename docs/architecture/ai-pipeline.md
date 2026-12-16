@@ -37,6 +37,8 @@ flowchart TD
   W --> NO[notify job: one reply ≤ 600 chars]
 ```
 
+As built (B16): step D is `planBatch` in `packages/domain/src/dedupe.ts` (pure). The writer (B20) loads the business's rows for the accounts, IDs and dates involved, plans, then runs the actions inside step W's transaction: inserts, proof attached to matched rows, `merge_transaction` and `link_transfer`. Dedupe hard rules (`ref_conflict`, `multiple_duplicates`) feed step C. Details: domain.md §7 "As built (B16)".
+
 ## 3. Extractor contracts
 Each extractor is a pure function of its input plus a context, and returns candidates. None of them writes to the database.
 
@@ -252,7 +254,8 @@ Worked checks:
   - `amount_minor` < 1, or above the country pack's sanity ceiling (a policy value, proposed UGX 1,000,000,000);
   - the date is more than 1 day in the future, or outside the statement period;
   - the amount is above 5 × the business's 90-day p95 for that kind, with a floor of UGX 500,000 ("big and odd", SEC-33).
-- More than one fuzzy de-duplication candidate (domain.md §7).
+- More than one fuzzy de-duplication candidate or transfer partner (domain.md §7): `multiple_duplicates`.
+- The provider ID is already stored on the same account, direction and leg with a different amount or currency: `ref_conflict` (ADR-0017, B16).
 - The status is `refused` or `invalid_output`. A placeholder row isn't created; the source shows in the review queue.
 - Categoriser (B15): `model_choice_invalid` (the model chose a code outside the list or a kind the category or direction doesn't allow) and `model_failed` (the batch failed, was refused or left the row out). The row keeps the default.
 

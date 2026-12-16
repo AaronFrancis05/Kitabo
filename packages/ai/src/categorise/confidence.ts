@@ -88,6 +88,7 @@ export type HardRule =
   | "date_out_of_bounds"
   | "big_and_odd"
   | "multiple_duplicates"
+  | "ref_conflict"
   | "model_choice_invalid"
   | "model_failed"
   | "currency_unknown"
@@ -109,6 +110,8 @@ export interface ConfidenceInput {
     date_out_of_bounds: boolean;
     /** From B16: more than one fuzzy duplicate candidate. */
     multiple_duplicates: boolean;
+    /** From B16 (ADR-0017): the provider ID is already stored with a different amount or currency. */
+    ref_conflict: boolean;
   };
   /** The extractor's own review reasons: never lost (an extractor's needs_review stays in review). */
   review_reasons: readonly string[];
@@ -193,6 +196,7 @@ export function scoreConfidence(
   if (input.flags.instructions_seen) hard.add("instructions_seen");
   if (input.flags.date_out_of_bounds) hard.add("date_out_of_bounds");
   if (input.flags.multiple_duplicates) hard.add("multiple_duplicates");
+  if (input.flags.ref_conflict) hard.add("ref_conflict");
   if ((UNSEEN_REVIEW_KINDS as readonly Kind[]).includes(kind) && !history.seen_kinds.includes(kind)) hard.add("unseen_kind");
 
   const amount = input.amount_minor;

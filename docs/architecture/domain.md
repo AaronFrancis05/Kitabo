@@ -100,7 +100,7 @@ Rules:
 |---|---|---|
 | Inbound WhatsApp message | `unique(wa_message_id)` | ignore (the webhook replayed it) |
 | Source file | `unique(business_id, sha256)` | reply "Already have this statement (received 3 Dec)". No new rows |
-| Transaction with a provider ref | `unique(business_id, account_id, external_ref)` where `external_ref` is not null | merge sources onto the existing row |
+| Transaction with a provider ref | `unique(business_id, account_id, external_ref, direction, ref_leg)` where `external_ref` is not null; `ref_leg` = `main` \| `fee` ([ADR-0017](../adr/0017-dedup-key-provider-ref-movement.md); one ID can be two movements, V76) | merge sources onto the existing row if `amount_minor` and `currency` are equal; otherwise keep the new row as `needs_review` with `ref_conflict` |
 | Statement line without a ref | `unique(business_id, account_id, line_fingerprint)`, fingerprint = sha256(`occurred_at`, `amount_minor`, `direction`, `balance_after_minor`) | merge sources |
 | Receipt ↔ statement line | fuzzy, see below | auto-merge if there's exactly 1 candidate, otherwise ask |
 
@@ -113,6 +113,14 @@ Rules:
 - With exactly one candidate, the **statement row wins** (it has a ref and a balance). The receipt row becomes `merged`, and its sources move to the statement row. The match adds the signal `receipt_matched`.
 - With several candidates, the owner gets a list message: "Which payment is this receipt for?"
 
+**As built (B16).** The pure planner `packages/domain/src/dedupe.ts` decides; two SQL functions write (`merge_transaction`, `link_transfer`, service_role only, both idempotent).
+- **Ref conflict:** the key holds the stored row, so the new row is stored with `external_ref = null`, as `needs_review` with hard rule `ref_conflict`; the provider ID and the other row's id go in `confidence_signals`. A match on a merged row attaches to the row it was merged into.
+- **Receipt match:** counterparty similarity = shared tokens ÷ tokens of the longer name (lowercased, punctuation removed, 1-letter tokens and `ltd limited co company enterprises enterprise` dropped). It runs both ways: a statement or SMS row that arrives after its receipt absorbs the stored receipt row.
+- **Two IDs, one transfer (V76):** an `out` and an `in` on two different own accounts, equal amount and currency, at least one of them `kind = transfer` or `kind_hint = transfer`, and ≤ 15 minutes apart when both clocks are trusted, else on the same or the adjacent business date (Q37). Exactly one partner → `link_transfer` (one group, category `own_transfer`); several → `multiple_duplicates`.
+- **Implied legs (§4):** a transfer with no partner whose `counter_account` matches exactly one other own account of that kind gets an implied leg there (`confidence_signals.implied_leg = true`, same source). Otherwise → `needs_review`. A real row that later matches the implied leg (same account, direction, amount, time rule) replaces it: `merge_transaction(implied → real)`, and the real row takes over the group.
+- **Batches:** a source's rows are planned in order, and rows accepted earlier in the batch count as stored, so one statement listing T12 and T13 gives 2 rows and an SMS forwarded twice gives 1.
+- `line_fingerprint` = sha256 of `fingerprintInput()`: `v1|<occurred_at as UTC ISO ms>|<amount_minor>|<direction>|<balance_after_minor or empty>`.
+
 ## 8. Statement reconciliation
 For a statement covering [from, to] with an opening balance O, a closing balance C and lines L₁…Lₙ:
 1. **Running check:** for each line i, `balance_before_i ± amount_i = balance_after_i`, where `balance_before_1 = O` and `balance_before_i = balance_after_(i-1)`.
@@ -122,7 +130,7 @@ For a statement covering [from, to] with an opening balance O, a closing balance
 Outcome:
 - If every check passes, all lines get the signal `balance_reconciled` (+ confidence).
 - If any check fails, the **whole statement** is flagged `reconciliation_failed`: every line goes to `needs_review`, and the owner is told plainly ("Your MTN statement doesn't add up between 3 and 5 March. Can you resend it?"). Never accept silently.
-- Fees that providers print on separate lines are their own `fee` rows. Fees embedded in a line (amount + fee in one row) are split into two rows with the same `external_ref` plus a `-fee` suffix.
+- Fees that providers print on separate lines are their own `fee` rows. Fees embedded in a line (amount + fee in one row) are split into two rows with the same `external_ref`, the fee row with `ref_leg = 'fee'` (ADR-0017).
 
 ## 9. Categories, rules and counterparties
 - `categories` are seeded from `country-packs/ug/categories.json` (stable `code`, display names in English and Luganda, the allowed `kind`s). A business can add custom categories; codes are never reused.
@@ -280,7 +288,8 @@ erDiagram
     char3 currency
     timestamptz occurred_at
     date business_date
-    text external_ref "UK per account"
+    text external_ref "UK with account, direction, ref_leg"
+    text ref_leg "main or fee"
     text line_fingerprint
     bigint balance_after_minor
     uuid transfer_group_id

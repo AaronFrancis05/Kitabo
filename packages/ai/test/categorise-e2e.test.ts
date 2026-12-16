@@ -81,7 +81,7 @@ function score(r: CategoriseRow, c: Classification, statement: StatementExtracti
     signals: { ...NO_EXTRACT_SIGNALS, balance_reconciled: reconciled, external_ref_present: r.external_ref !== null },
     flags: {
       reconciliation_failed: statement !== null && !reconciled, amount_disagrees: false, instructions_seen: false,
-      date_out_of_bounds: false, multiple_duplicates: false,
+      date_out_of_bounds: false, multiple_duplicates: false, ref_conflict: false,
     },
     review_reasons: r.review_reasons, classification: c,
   }, history, policy);

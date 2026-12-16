@@ -22,7 +22,7 @@ const known: CategoriseHistory = {
   seen_kinds: ["drawing", "capital_in", "loan_in", "loan_repayment"],
   p95_90d_minor_by_kind: {},
 };
-const NO_FLAGS = { reconciliation_failed: false, amount_disagrees: false, instructions_seen: false, date_out_of_bounds: false, multiple_duplicates: false };
+const NO_FLAGS = { reconciliation_failed: false, amount_disagrees: false, instructions_seen: false, date_out_of_bounds: false, multiple_duplicates: false, ref_conflict: false };
 
 function input(over: Partial<ConfidenceInput> = {}): ConfidenceInput {
   return {
@@ -99,6 +99,7 @@ describe("each hard rule alone forces review over a high score", () => {
     ["date_out_of_bounds", input({ flags: { ...NO_FLAGS, date_out_of_bounds: true } })],
     ["big_and_odd", input({ amount_minor: 500_001n }), { ...known, p95_90d_minor_by_kind: { expense: 100_000n } }],
     ["multiple_duplicates", input({ flags: { ...NO_FLAGS, multiple_duplicates: true } })],
+    ["ref_conflict", input({ flags: { ...NO_FLAGS, ref_conflict: true } })],
     ["model_choice_invalid", input({ classification: { kind: "expense", category_code: "rent", category_source: "business_rule", hard_rules: ["model_choice_invalid"] } })],
     ["model_failed", input({ classification: { kind: "expense", category_code: "rent", category_source: "business_rule", hard_rules: ["model_failed"] } })],
     ["extractor:balance_unparsed", input({ review_reasons: ["balance_unparsed"] })],
