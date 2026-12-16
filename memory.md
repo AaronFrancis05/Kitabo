@@ -4,11 +4,11 @@
 
 ## Now
 - **Gate A: passed 2026-12-14.** ADRs 0001–0016 accepted (0016 = Groq provider switch, s22); no open conflicts (s23). Application code may start. Gates D1 and D2 not started.
-- **Now: B15 done** ([plan](plans/B15-categoriser-confidence.md); branch `b15-categoriser-confidence`, stacked on `b13-sms-patterns`); steps 8–13 committed `b8a9548`, not pushed. Next: B16. On `b13-sms-patterns` ([PR #15](https://github.com/AaronFrancis05/Kitabo/pull/15) open): `7d8ce35` plus money-in patterns `457b4c9` (V76). B14 blocked on Q11. Q35 open only for agent cash-out, MTN sent to a person, Airtel from a bank. **B16: de-dup key = provider + ID + message type (V76), needs an ADR.**
+- **Now: B15 done** ([plan](plans/B15-categoriser-confidence.md); branch `b15-categoriser-confidence`, stacked on `b13-sms-patterns`); steps 8–13 committed `b8a9548`; [PR #16](https://github.com/AaronFrancis05/Kitabo/pull/16) open (base `b13-sms-patterns`; retarget to `main` after #15 merges). Next: B16. On `b13-sms-patterns` ([PR #15](https://github.com/AaronFrancis05/Kitabo/pull/15) open): `7d8ce35` plus money-in patterns `457b4c9` (V76). B14 blocked on Q11. Q35 open only for agent cash-out, MTN sent to a person, Airtel from a bank. **B16: de-dup key = provider + ID + message type (V76), needs an ADR.**
 - **Waiting on the user:** accounts before B01 ([BUILD_PLAN §9](docs/BUILD_PLAN.md)); 5 MTN + 5 Airtel statements (Q10) for B09–B11; 20 receipt photos (Q11) for B14.
 
 ## Last session
-**2026-12-16 · session 36 · B15 steps 11–13.** Breaks: (a) `Math.max` in `scoreConfidence` → 9 FAIL; (b) list check off in `applyModelOutput` → 5 FAIL; restored → PASS. Live Groq `test/live/categorise.live.ts`: 19 invented rows, 2 calls, 0 retries, 15/17 agree, injection → `model_choice_invalid` + `instructions_seen`, billed USD 0. aip §6–7 “as built”. `pnpm test` 68 / 1,019; lint + typecheck 0. Plan `done`; committed `b8a9548` (not pushed). **Next:** B16 (ADR for the de-dup key first).
+**2026-12-16 · session 36 · B15 steps 11–13.** Breaks: (a) `Math.max` in `scoreConfidence` → 9 FAIL; (b) list check off in `applyModelOutput` → 5 FAIL; restored → PASS. Live Groq `test/live/categorise.live.ts`: 19 invented rows, 2 calls, 0 retries, 15/17 agree, injection → `model_choice_invalid` + `instructions_seen`, billed USD 0. aip §6–7 “as built”. `pnpm test` 68 / 1,019; lint + typecheck 0. Plan `done`; committed `b8a9548`, PR #16 open. **Next:** B16 (ADR for the de-dup key first).
 ## Feature registry
 
 ### Stage A: design the logic (Gate A)
