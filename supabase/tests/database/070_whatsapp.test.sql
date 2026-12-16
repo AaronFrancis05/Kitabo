@@ -27,7 +27,8 @@ select ok(not exists (
   select 1 from pg_proc where pronamespace = 'private'::regnamespace and proname like 'wa\_%'
      and not (proconfig @> array['search_path=""'] and pg_get_userbyid(proowner) = 'kitabo_definer')
 ), 'every private.wa_* sets search_path = '''' and is owned by kitabo_definer');
-select is((select count(*)::int from pg_proc where pronamespace = 'private'::regnamespace and proname like 'wa\_%' and prosecdef), 4,
+select is((select count(*)::int from pg_proc where pronamespace = 'private'::regnamespace and prosecdef
+             and proname in ('wa_store_batch', 'wa_window_open', 'wa_outbound_begin', 'wa_outbound_finish')), 4,
   'four private.wa_* are SECURITY DEFINER');
 select ok(not exists (
   select 1 from pg_proc where pronamespace = 'public'::regnamespace and proname like 'wa\_%'

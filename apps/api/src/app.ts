@@ -12,6 +12,7 @@ import { accessLog } from "./middleware/access-log.ts";
 import { auth, type JwksGetter } from "./middleware/auth.ts";
 import { originGuard } from "./middleware/origin-guard.ts";
 import { requestId } from "./middleware/request-id.ts";
+import { legalRoutes } from "./routes/legal.ts";
 import { transactionRoutes } from "./routes/transactions.ts";
 import type { UserDbFactory } from "./db.ts";
 import type { Runtime } from "./runtime.ts";
@@ -79,6 +80,9 @@ export function createApp({ env, log, jwks, userDb, internal, webhooks }: AppDep
     c.header("Cache-Control", "no-store");
     return c.json(body);
   });
+
+  // B19 D5: public draft terms and privacy text, linked from the WhatsApp consent message.
+  app.route("/legal", legalRoutes(env.CONSENT_VERSION));
 
   // Everything under /v1 needs a verified user, before params are read or a query runs.
   app.use("/v1/*", auth(env.SUPABASE_URL, jwks));

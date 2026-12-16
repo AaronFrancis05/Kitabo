@@ -1,6 +1,7 @@
 // The only place the Supabase secret key and the drain secret are read (invariant 2, SEC-24, SEC-36, V60).
 import { z } from "zod";
 import { EnvError } from "../env.ts";
+import { isBsuid, toE164 } from "./whatsapp/identity.ts";
 
 const SystemEnv = z.object({
   SUPABASE_SECRET_KEY: z.string().regex(/^sb_secret_[A-Za-z0-9_-]+$/),
@@ -67,16 +68,52 @@ const WhatsAppEnv = z.object({
   WHATSAPP_GRAPH_VERSION: z.string().regex(/^v[0-9]{1,3}\.[0-9]$/).default("v27.0"),
   PHONE_HASH_PEPPER: z.string().min(32).max(256),
   ADMIN_WA_USER_ID: z.string().regex(/^[A-Z]{2}\.[A-Za-z0-9]{1,128}$/).optional(),
+  // B19 D5: where the consent message points. Part of this group, so a deployment without
+  // WhatsApp needs neither. CONSENT_VERSION is in ApiEnv: the /legal pages show it too.
+  TERMS_URL: z.url({ protocol: /^https$/ }),
+  PRIVACY_URL: z.url({ protocol: /^https$/ }),
+  // B19 D1: dev-only `BSUID=E.164` pairs, comma-separated (parsed below; never logged or stored).
+  WA_DEV_RECIPIENTS: z.string().max(2000).optional(),
 });
-export type WhatsAppEnv = z.infer<typeof WhatsAppEnv>;
+type WhatsAppEnvRaw = z.infer<typeof WhatsAppEnv>;
+export type WhatsAppEnv = Omit<WhatsAppEnvRaw, "WA_DEV_RECIPIENTS"> & {
+  /** BSUID → E.164 for the dev-only 131030 fallback (D1); empty unless set outside production. */
+  WA_DEV_RECIPIENTS: ReadonlyMap<string, string>;
+};
+
+/** At most this many dev recipients: our own cap, to keep the fallback a test-phone tool. */
+const DEV_RECIPIENTS_MAX = 5;
+/** Where the dev fallback may be set at all (D1). `KITABO_ENV` is validated by loadEnv. */
+const DEV_FALLBACK_ENVS = new Set(["development", "test", "preview"]);
+
+/** Parses `BSUID=E.164,…`, or null when any pair is bad, repeated or over the limit. */
+function parseDevRecipients(raw: string): Map<string, string> | null {
+  const out = new Map<string, string>();
+  for (const pair of raw.split(",").map((p) => p.trim()).filter((p) => p !== "")) {
+    const eq = pair.indexOf("=");
+    if (eq < 1) return null;
+    const bsuid = pair.slice(0, eq).trim();
+    const e164 = toE164(pair.slice(eq + 1).trim());
+    if (!isBsuid(bsuid) || e164 === null || out.has(bsuid)) return null;
+    out.set(bsuid, e164);
+  }
+  return out.size >= 1 && out.size <= DEV_RECIPIENTS_MAX ? out : null;
+}
 
 /** Validates the WhatsApp settings. Throws EnvError naming the bad keys, never their values (SEC-47). */
 export function loadWhatsAppEnv(source: Readonly<Record<string, string | undefined>>): WhatsAppEnv {
-  const empty = (v: string | undefined) => (v === "" ? undefined : v);
+  const empty = (v: string | undefined) => (v === undefined || v.trim() === "" ? undefined : v);
   const keys = Object.keys(WhatsAppEnv.shape) as (keyof typeof WhatsAppEnv.shape)[];
   const result = WhatsAppEnv.safeParse(Object.fromEntries(keys.map((k) => [k, empty(source[k])])));
-  if (!result.success) {
-    throw new EnvError([...new Set(result.error.issues.map((i) => String(i.path[0])))]);
+  const bad = new Set(result.success ? [] : result.error.issues.map((i) => String(i.path[0])));
+  let devRecipients: ReadonlyMap<string, string> = new Map();
+  const rawDev = empty(source.WA_DEV_RECIPIENTS);
+  if (rawDev !== undefined) {
+    // Defence in depth for D1: loadEnv refuses production too, but this is where the map is made.
+    const parsed = DEV_FALLBACK_ENVS.has(source.KITABO_ENV ?? "") ? parseDevRecipients(rawDev) : null;
+    if (parsed === null) bad.add("WA_DEV_RECIPIENTS");
+    else devRecipients = parsed;
   }
-  return result.data;
+  if (!result.success || bad.size > 0) throw new EnvError([...bad]);
+  return { ...result.data, WA_DEV_RECIPIENTS: devRecipients };
 }

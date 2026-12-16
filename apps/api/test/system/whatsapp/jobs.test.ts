@@ -1,8 +1,10 @@
-// D7, D9: wa.ingest parks until B19; admin_alert sends when it can and always completes.
+// D7, D9: wa.ingest parks without WhatsApp settings (B19 handles it otherwise); admin_alert sends
+// when it can and always completes.
 import { describe, expect, it } from "vitest";
 import { memoryLog } from "../../helpers.ts";
 import { drain, PARK_S } from "../../../src/system/jobs/drain.ts";
-import { defaultRegistry, makeAdminAlertJob, PARKABLE, WA_INGEST, type AdminAlertDeps } from "../../../src/system/jobs/registry.ts";
+import { defaultRegistry, makeAdminAlertJob, PARKABLE, pingJob, WA_INGEST, type AdminAlertDeps } from "../../../src/system/jobs/registry.ts";
+import { type IngestDeps, makeWaIngestJob } from "../../../src/system/whatsapp/onboarding/handler.ts";
 import { MessengerError } from "../../../src/system/whatsapp/messenger.ts";
 import { MemoryQueue } from "../../../src/system/jobs/queue.ts";
 
@@ -13,7 +15,14 @@ const ctx = () => {
 const FAILURE = "6b1f0f5e-1f7a-4d43-9c55-0a6f3c1b2d11";
 
 describe("registry (B18)", () => {
-  it("defines wa.ingest on the ingest queue with an id-only payload and no handler yet", () => {
+  it("gives wa.ingest its handler only when the B19 ingest job is passed, and refuses any other job there", () => {
+    const ingest = makeWaIngestJob({} as IngestDeps);
+    const def = defaultRegistry({ ingest }).get(WA_INGEST);
+    expect(def?.handle).toBeTypeOf("function");
+    expect(def?.payload.safeParse({ inbound_id: FAILURE, business_id: FAILURE }).success).toBe(false);
+    expect(() => defaultRegistry({ ingest: pingJob })).toThrow("wa.ingest");
+  });
+  it("defines wa.ingest on the ingest queue with an id-only payload and, without WhatsApp settings, no handler", () => {
     const def = defaultRegistry().get(WA_INGEST);
     expect(def).toMatchObject({ queue: "ingest" });
     expect(def?.handle).toBeUndefined();

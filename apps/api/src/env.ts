@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+/** B19 D5: the consent version until L4 writes the real terms. */
+export const DEFAULT_CONSENT_VERSION = "2026-12-draft";
+
 const ApiEnv = z.object({
   KITABO_ENV: z.enum(["development", "test", "preview", "production"]),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
@@ -13,6 +16,8 @@ const ApiEnv = z.object({
   WEB_ORIGIN: z.url({ protocol: /^https?$/ }).refine((u) => new URL(u).origin === u, "an origin: scheme://host[:port]"),
   // HMAC key for rate-limit keys, so rate_limits stores no raw ids (ADR-0015).
   RATE_LIMIT_KEY_SECRET: z.string().min(32),
+  // B19 D5: the terms/privacy version, shown on /legal/* and recorded on each consent row. L4 bumps it.
+  CONSENT_VERSION: z.string().regex(/^[0-9a-z][0-9a-z.-]{0,31}$/).default(() => DEFAULT_CONSENT_VERSION),
 });
 export type ApiEnv = z.infer<typeof ApiEnv>;
 
@@ -37,10 +42,16 @@ export function loadEnv(source: Readonly<Record<string, string | undefined>>): A
     SUPABASE_PUBLISHABLE_KEY: source.SUPABASE_PUBLISHABLE_KEY,
     WEB_ORIGIN: source.WEB_ORIGIN,
     RATE_LIMIT_KEY_SECRET: source.RATE_LIMIT_KEY_SECRET,
+    CONSENT_VERSION: source.CONSENT_VERSION === "" ? undefined : source.CONSENT_VERSION,
   });
   if (!result.success) {
     const keys = [...new Set(result.error.issues.map((i) => String(i.path[0] ?? "?")))];
     throw new EnvError(keys);
+  }
+  // B19 D1: the dev-only send-by-phone fallback can never be set in production. Presence only:
+  // the pairs hold phones, so they are parsed in system/env.ts, never here.
+  if (result.data.KITABO_ENV === "production" && (source.WA_DEV_RECIPIENTS ?? "").trim() !== "") {
+    throw new EnvError(["WA_DEV_RECIPIENTS"]);
   }
   return result.data;
 }

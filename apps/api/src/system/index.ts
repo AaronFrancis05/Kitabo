@@ -2,8 +2,7 @@
 // system secrets itself, so no other file outside this folder ever sees them (invariant 2, SEC-24).
 import { Hono } from "hono";
 import type { AppEnv } from "../context.ts";
-import type { ApiEnv } from "../env.ts";
-import { EnvError } from "../env.ts";
+import { type ApiEnv, DEFAULT_CONSENT_VERSION, EnvError } from "../env.ts";
 import { errorResponse } from "../errors.ts";
 import type { Logger } from "../log.ts";
 import type { Runtime } from "../runtime.ts";
@@ -13,26 +12,50 @@ import { loadAiEnv, loadSystemEnv, loadWhatsAppEnv, type WhatsAppEnv } from "./e
 import { internalRoutes } from "./internal-routes.ts";
 import { createDrainRunner, kickDrain } from "./jobs/kick.ts";
 import { PgmqQueue, QueueError } from "./jobs/queue.ts";
-import { defaultRegistry, type AdminAlertDeps } from "./jobs/registry.ts";
+import { defaultRegistry, type AdminAlertDeps, type JobDefinition } from "./jobs/registry.ts";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { createAuthAdmin } from "./auth/admin.ts";
 import { MetaCloudMessenger } from "./whatsapp/messenger.ts";
+import { makeWaIngestJob } from "./whatsapp/onboarding/handler.ts";
+import { createOnboardingStore } from "./whatsapp/onboarding/store.ts";
 import { whatsappRoutes } from "./whatsapp/routes.ts";
 import { sendText } from "./whatsapp/send.ts";
 import { createWaStore } from "./whatsapp/store.ts";
 
-/** The admin alert's sender: the real Messenger over the outbound log (D8, D9). */
-function alertDeps(db: SupabaseClient, wa: WhatsAppEnv): AdminAlertDeps {
-  const store = createWaStore(db);
+/** The real Messenger over the outbound log (D8), with the dev fallback when listed (B19 D1). */
+function sendDeps(db: SupabaseClient, wa: WhatsAppEnv, log: Logger) {
   const messenger = new MetaCloudMessenger({
     accessToken: wa.WHATSAPP_ACCESS_TOKEN,
     phoneNumberId: wa.WHATSAPP_PHONE_NUMBER_ID,
     graphVersion: wa.WHATSAPP_GRAPH_VERSION,
+    devRecipients: wa.WA_DEV_RECIPIENTS,
+    log,
   });
-  return { adminWaUserId: wa.ADMIN_WA_USER_ID, send: (to, body, key) => sendText({ store, messenger }, to, body, key) };
+  return { store: createWaStore(db), messenger };
 }
 
+/** The admin alert's sender (D9). */
+function alertDeps(db: SupabaseClient, wa: WhatsAppEnv, log: Logger): AdminAlertDeps {
+  const send = sendDeps(db, wa, log);
+  return { adminWaUserId: wa.ADMIN_WA_USER_ID, send: (to, body, key) => sendText(send, to, body, key) };
+}
+
+/** wa.ingest with its onboarding handler (B19). */
+function ingestJob(db: SupabaseClient, wa: WhatsAppEnv, log: Logger, consentVersion: string): JobDefinition {
+  return makeWaIngestJob({
+    store: createOnboardingStore(db),
+    auth: createAuthAdmin(db),
+    send: sendDeps(db, wa, log),
+    copy: { termsUrl: wa.TERMS_URL, privacyUrl: wa.PRIVACY_URL },
+    consentVersion,
+  });
+}
+
+/** The entries pass the full ApiEnv; tests may leave the version out and get its default. */
+const consentVersionOf = (env: SystemDeps["env"]) => env.CONSENT_VERSION ?? DEFAULT_CONSENT_VERSION;
+
 export interface SystemDeps {
-  env: Pick<ApiEnv, "SUPABASE_URL">;
+  env: Pick<ApiEnv, "SUPABASE_URL"> & Partial<Pick<ApiEnv, "CONSENT_VERSION">>;
   /** process.env, passed in by the entry. */
   source: Readonly<Record<string, string | undefined>>;
   runtime: Runtime;
@@ -58,14 +81,17 @@ export function buildInternalRoutes({ env, source, runtime, log }: SystemDeps): 
   const db = createSystemDb(env, system);
   const now = () => Date.now();
   const ai = createAiRunner({ env: aiEnv, db, log, now });
-  // WhatsApp settings are optional here: without them admin alerts park (D7, D9).
+  // WhatsApp settings are optional here: without them admin alerts and wa.ingest park (D7, D9).
   let alert: AdminAlertDeps | undefined;
+  let ingest: JobDefinition | undefined;
   try {
-    alert = alertDeps(db, loadWhatsAppEnv(source));
+    const wa = loadWhatsAppEnv(source);
+    alert = alertDeps(db, wa, log);
+    ingest = ingestJob(db, wa, log, consentVersionOf(env));
   } catch (err) {
-    log.warn("admin_alert_disabled", { keys: err instanceof EnvError ? [...err.keys] : [] });
+    log.warn("whatsapp_jobs_disabled", { keys: err instanceof EnvError ? [...err.keys] : [] });
   }
-  const runDrain = createDrainRunner({ queue: new PgmqQueue(db), registry: defaultRegistry({ alert }), log, runtime, now, ai });
+  const runDrain = createDrainRunner({ queue: new PgmqQueue(db), registry: defaultRegistry({ alert, ingest }), log, runtime, now, ai });
   const useNonce = async (nonce: string) => {
     const { data, error } = await db.rpc("drain_nonce_use", { p_nonce: nonce });
     if (error) throw new QueueError("drain_nonce_use", error.code ?? null);
@@ -94,15 +120,16 @@ export function buildWebhookRoutes({ env, source, runtime, log }: SystemDeps): H
   const db = createSystemDb(env, system);
   const store = createWaStore(db);
   const now = () => Date.now();
-  // Kicks notify only: ingest jobs park until B19 adds their handler (D7). No notify job needs
-  // the AI runner, so this drain is built without one.
-  const runDrain = createDrainRunner({ queue: new PgmqQueue(db), registry: defaultRegistry({ alert: alertDeps(db, wa) }), log, runtime, now });
+  // Kicks ingest (B19 onboarding, so a reply goes out in seconds) and notify. Neither needs the
+  // AI runner yet; B20 adds it when wa.ingest starts reading documents.
+  const registry = defaultRegistry({ alert: alertDeps(db, wa, log), ingest: ingestJob(db, wa, log, consentVersionOf(env)) });
+  const runDrain = createDrainRunner({ queue: new PgmqQueue(db), registry, log, runtime, now });
   return whatsappRoutes({
     appSecret: wa.WHATSAPP_APP_SECRET,
     verifyToken: wa.WHATSAPP_VERIFY_TOKEN,
     pepper: wa.PHONE_HASH_PEPPER,
     store: (batch) => store.storeBatch(batch),
-    kick: () => kickDrain(runtime, runDrain, ["notify"]),
+    kick: () => kickDrain(runtime, runDrain, ["ingest", "notify"]),
     log,
     now,
   });
