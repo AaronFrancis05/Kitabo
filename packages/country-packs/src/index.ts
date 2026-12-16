@@ -3,7 +3,10 @@
 // Callers validate before use: validateTaxRules(ugTax) from @kitabo/domain.
 import type { RawTaxRuleSet } from "@kitabo/domain";
 import currencies from "../currencies.json" with { type: "json" };
+import ugCategoriesJson from "../ug/categories.json" with { type: "json" };
+import ugCategoryRulesJson from "../ug/category-rules.json" with { type: "json" };
 import ugMsisdnJson from "../ug/msisdn.json" with { type: "json" };
+import ugReviewPolicyJson from "../ug/review-policy.json" with { type: "json" };
 import ugSmsPatternsJson from "../ug/sms-patterns.json" with { type: "json" };
 import ugTaxJson from "../ug/tax.json" with { type: "json" };
 
@@ -56,3 +59,9 @@ export const ugTax: readonly RawTaxRuleSet[] = ugTaxJson as RawTaxRuleSet[];
 export const ugMsisdn: MsisdnRule = ugMsisdnJson;
 /** Uganda forwarded-SMS patterns and notices (V75, V76; agent cash-out, MTN sent to a person and Airtel from a bank still open, Q35). Unvalidated: use validateSmsPatterns from @kitabo/ai. */
 export const ugSmsPatterns: unknown = ugSmsPatternsJson;
+/** Uganda starter categories, per-direction defaults and the fee category (B15 decision 1; Luganda names Q38). Unvalidated: use validateCategoryPack from @kitabo/ai. */
+export const ugCategories: unknown = ugCategoriesJson;
+/** Uganda country categorisation rules (aip §6 step 2, B15). Unvalidated: use validateCategoryRules from @kitabo/ai. */
+export const ugCategoryRules: unknown = ugCategoryRulesJson;
+/** Uganda review thresholds (aip §7.3), minor units as strings. Unvalidated: use validateReviewPolicy from @kitabo/ai. */
+export const ugReviewPolicy: unknown = ugReviewPolicyJson;

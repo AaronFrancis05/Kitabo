@@ -1,0 +1,26 @@
+{
+  "formula_version": "v1",
+  "source": "ai-pipeline.md §7.1–7.2 starting values, approved at Gate A (2026-12-14), ADR-0010; own_account added in B15 (plan decision 13, same as business_rule). Currency-free basis points; amount thresholds live in the country pack's review-policy.json. B17 tunes them against evals",
+  "review_below_bp": 8000,
+  "extract": {
+    "base_by_extractor": {
+      "airtel_pdf_text": 8500,
+      "sms_regex": 8500,
+      "text_llm": 6500,
+      "statement_lines_llm": 6000,
+      "receipt_image_llm": 6000,
+      "statement_scan_llm": 5000
+    },
+    "balance_reconciled": 3000,
+    "amount_text_agrees": 1000,
+    "receipt_total_matches_lines": 1000,
+    "external_ref_present": 500,
+    "efris_fdn_format_ok": 500,
+    "legibility_poor": -2000
+  },
+  "class": {
+    "base_by_source": { "own_account": 9500, "business_rule": 9500, "country_rule": 9000, "model": 7000, "default": 3000 },
+    "history_agrees": 1500,
+    "reversed_direction": -3000
+  }
+}

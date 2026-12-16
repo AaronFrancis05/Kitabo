@@ -1,0 +1,9 @@
+{
+  "effective_from": "2026-12-15",
+  "checked": "2026-12-15",
+  "source": "Kitabo review policy approved at Gate A (2026-12-14), not an external fact: domain.md §5 and ai-pipeline.md §7.3. Amounts are minor units of `currency`, as strings (invariant 3)",
+  "currency": "UGX",
+  "new_counterparty_review_above_minor": "500000",
+  "sanity_ceiling_minor": "1000000000",
+  "big_and_odd": { "multiple_of_p95_90d": 5, "floor_minor": "500000" }
+}
