@@ -9,7 +9,7 @@ Specs: domain.md §15 (ERD) and §16 (invariants become constraints), and threat
 
 ## Every table
 - It has `business_id`, RLS enabled, and policies through `is_member(business_id, roles[])` (SEC-13).
-- Exception: an infra table with no `business_id` (rate limits) goes in `private` with deny-all RLS, reached by a definer function in `private` plus a SECURITY INVOKER wrapper in `public` if the API calls it (ADR-0015).
+- Exception: an infra table with no `business_id` (rate limits, ADR-0015) or a WhatsApp system table (ADR-0018: may hold a raw BSUID; `business_id` is set only by B19's link) goes in `private` with deny-all RLS, reached by a definer function in `private` plus a SECURITY INVOKER wrapper in `public` if the API calls it (ADR-0015).
 - It has pgTAP tests for owner, staff, accountant and sacco_viewer × read, insert, update and delete × own and other tenant. A CI check fails if any `public` table lacks RLS, and Supabase advisors must be clean (SEC-25).
 - Reuse `tests.seed_two_tenants()` and `tests.matrix()` from `tests/helpers/tenants.psql` for that matrix; for books rows, `tests.seed_books()` and `tests.new_txn()` from `helpers/books.psql`.
 - Child rows reference parents by `(business_id, <parent>_id)`, and parents carry `unique (business_id, id)`, so even the service role can't point across tenants (B04).

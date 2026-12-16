@@ -56,3 +56,27 @@ export function loadSystemEnv(source: Readonly<Record<string, string | undefined
   }
   return result.data;
 }
+
+// B18: WhatsApp Cloud API settings and the phone-hash pepper (ADR-0018, V79, V83). Read here only
+// (invariant 2's rule). Missing keys make /webhooks/whatsapp fail closed (SEC-47).
+const WhatsAppEnv = z.object({
+  WHATSAPP_APP_SECRET: z.string().min(16).max(256).regex(/^\S+$/),
+  WHATSAPP_VERIFY_TOKEN: z.string().min(16).max(256).regex(/^\S+$/),
+  WHATSAPP_ACCESS_TOKEN: z.string().min(20).max(1000).regex(/^\S+$/),
+  WHATSAPP_PHONE_NUMBER_ID: z.string().regex(/^[0-9]{1,32}$/),
+  WHATSAPP_GRAPH_VERSION: z.string().regex(/^v[0-9]{1,3}\.[0-9]$/).default("v27.0"),
+  PHONE_HASH_PEPPER: z.string().min(32).max(256),
+  ADMIN_WA_USER_ID: z.string().regex(/^[A-Z]{2}\.[A-Za-z0-9]{1,128}$/).optional(),
+});
+export type WhatsAppEnv = z.infer<typeof WhatsAppEnv>;
+
+/** Validates the WhatsApp settings. Throws EnvError naming the bad keys, never their values (SEC-47). */
+export function loadWhatsAppEnv(source: Readonly<Record<string, string | undefined>>): WhatsAppEnv {
+  const empty = (v: string | undefined) => (v === "" ? undefined : v);
+  const keys = Object.keys(WhatsAppEnv.shape) as (keyof typeof WhatsAppEnv.shape)[];
+  const result = WhatsAppEnv.safeParse(Object.fromEntries(keys.map((k) => [k, empty(source[k])])));
+  if (!result.success) {
+    throw new EnvError([...new Set(result.error.issues.map((i) => String(i.path[0])))]);
+  }
+  return result.data;
+}

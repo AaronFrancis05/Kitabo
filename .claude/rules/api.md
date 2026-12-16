@@ -24,6 +24,8 @@ Specs: flows.md §1–7 and threat-model TB1–TB4 and TB9. Decisions: ADR-0002,
   - The internal drain: HMAC over `ts.nonce.body`, within ±60 s, with the nonce kept 5 minutes (SEC-36).
   - Supabase hooks: Standard Webhooks (SEC-19, V29).
 - The webhook only verifies, stores, enqueues and returns 200 (SEC-06). Slow work runs in the worker.
+- `/webhooks/*` skips the global 1 MB limit and sets its own (WhatsApp 4 MB); verify the signature on the raw bytes before any parse (B18).
+- Phones go only through `system/whatsapp/identity.ts` (hash + mask); the BSUID is the WhatsApp address, never the phone (ADR-0018).
 - Media is fetched by media ID through the Graph API and copied to private storage on arrival (SEC-08).
 - A payment callback only queues a verify job. It is paid only after our own authenticated GET status call matches it (SEC-22, V03).
 
@@ -45,3 +47,4 @@ Specs: flows.md §1–7 and threat-model TB1–TB4 and TB9. Decisions: ADR-0002,
 - `/internal/jobs/drain` answers 202 and drains through `runtime.waitUntil`, because pg_net waits only 10 s (B07).
 - Vercel runs `bundle/vercel.js` (esbuild, `pnpm --filter @kitabo/api build`), because it can't run workspace `.ts` at runtime (V64). A new runtime dependency goes in `apps/api/package.json` `dependencies`, or it gets inlined.
 - A new workspace package that `apps/api` imports needs its `package.json` copied in the deps stage of `infra/docker/api.Dockerfile`, or the CI `docker` job fails with `ERR_MODULE_NOT_FOUND` (B08).
+- A job type whose handler comes later goes in `PARKABLE` (`jobs/registry.ts`); the drain parks it for 15 min instead of dead-lettering. `admin_alert` never throws, because a throw would loop through the DLQ (B18).

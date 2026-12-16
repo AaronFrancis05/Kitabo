@@ -207,6 +207,8 @@ Rules live in `country-packs/ug/tax.json`, dated by when each rule applies:
 - While a subscription is `expired`, the bot still answers "delete my data" and "export"; it stops processing new documents.
 
 ## 14. Messaging
+> **Superseded in part by [ADR-0018](../adr/0018-whatsapp-identity-bsuid.md):** these tables live in `private`, keyed by the sender's BSUID (`wa_user_id`); phones are `phone_hash` (`"phone:" + E.164`) + mask, and `business_id` is set only by B19's link. Columns: migration `*_b18_whatsapp.sql`.
+
 - `inbound_messages(wa_message_id unique, business_id null, profile_id null, from_hash, type, received_at, payload_redacted jsonb, status)`. The raw body is never logged. Media is copied to `sources` before processing.
 - `outbound_messages(business_id, to_hash, category (service|utility|authentication|marketing), template_name, wa_message_id, status, cost_minor, cost_currency, sent_at)`. This drives the per-customer cost view (Q6).
 

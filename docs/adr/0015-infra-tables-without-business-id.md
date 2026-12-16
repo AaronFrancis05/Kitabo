@@ -22,6 +22,8 @@ An **infrastructure table** may omit `business_id` if, and only if, all of these
 |---|---|---|---|
 | `private.rate_limits` | `private.rate_limit_hit(key_hash, limit, window_s)`, via invoker wrapper `public.rate_limit_hit` | `authenticated` | B06 |
 
+A second class, **system identity and audit tables** (WhatsApp messaging), is not disposable and may hold a raw BSUID: see [ADR-0018](0018-whatsapp-identity-bsuid.md), which lists those tables.
+
 ## Options considered
 | Option | For | Against |
 |---|---|---|
