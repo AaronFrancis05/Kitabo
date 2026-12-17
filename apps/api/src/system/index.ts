@@ -8,7 +8,9 @@ import type { Logger } from "../log.ts";
 import type { Runtime } from "../runtime.ts";
 import { createSystemDb } from "./db.ts";
 import { createAiRunner } from "./ai.ts";
-import { loadAiEnv, loadSystemEnv, loadWhatsAppEnv, type WhatsAppEnv } from "./env.ts";
+import { buildBooksWiring } from "./books/wiring.ts";
+import type { UploadDeps } from "./books/ingest.ts";
+import { type AiEnv, loadAiEnv, loadMediaEnv, loadSystemEnv, loadWhatsAppEnv, type MediaEnv, type WhatsAppEnv } from "./env.ts";
 import { internalRoutes } from "./internal-routes.ts";
 import { createDrainRunner, kickDrain } from "./jobs/kick.ts";
 import { PgmqQueue, QueueError } from "./jobs/queue.ts";
@@ -40,15 +42,37 @@ function alertDeps(db: SupabaseClient, wa: WhatsAppEnv, log: Logger): AdminAlert
   return { adminWaUserId: wa.ADMIN_WA_USER_ID, send: (to, body, key) => sendText(send, to, body, key) };
 }
 
-/** wa.ingest with its onboarding handler (B19). */
-function ingestJob(db: SupabaseClient, wa: WhatsAppEnv, log: Logger, consentVersion: string): JobDefinition {
+/** wa.ingest with its onboarding handler (B19) and, when wired, the upload path (B20 D10). */
+function ingestJob(db: SupabaseClient, wa: WhatsAppEnv, log: Logger, consentVersion: string, uploads?: UploadDeps): JobDefinition {
   return makeWaIngestJob({
     store: createOnboardingStore(db),
     auth: createAuthAdmin(db),
     send: sendDeps(db, wa, log),
     copy: { termsUrl: wa.TERMS_URL, privacyUrl: wa.PRIVACY_URL },
     consentVersion,
+    uploads,
   });
+}
+
+/** The WhatsApp-driven job handlers. Without them the jobs park (D7, D9); see defaultRegistry. */
+interface WaJobs { alert: AdminAlertDeps; ingest: JobDefinition; extract?: JobDefinition; summary?: JobDefinition }
+
+/**
+ * Builds the WhatsApp jobs from settings that already loaded. Without the AI settings the books jobs
+ * park and wa.ingest keeps the B19 behaviour; without WA_MEDIA_HOSTS media can't be downloaded, so
+ * uploads park too (B19 `parked`, re-queued by B20) while extraction and the summary still run.
+ */
+function waJobs(db: SupabaseClient, wa: WhatsAppEnv, aiEnv: AiEnv | undefined, source: SystemDeps["source"], log: Logger, consentVersion: string): WaJobs {
+  const alert = alertDeps(db, wa, log);
+  if (aiEnv === undefined) return { alert, ingest: ingestJob(db, wa, log, consentVersion) };
+  let media: MediaEnv | undefined;
+  try {
+    media = loadMediaEnv(source);
+  } catch (err) {
+    log.warn("media_uploads_disabled", { keys: err instanceof EnvError ? [...err.keys] : [] });
+  }
+  const books = buildBooksWiring({ db, wa, ai: aiEnv, media, send: sendDeps(db, wa, log), log, now: () => Date.now() });
+  return { alert, ingest: ingestJob(db, wa, log, consentVersion, books.uploads), extract: books.extract, summary: books.summary };
 }
 
 /** The entries pass the full ApiEnv; tests may leave the version out and get its default. */
@@ -81,17 +105,16 @@ export function buildInternalRoutes({ env, source, runtime, log }: SystemDeps): 
   const db = createSystemDb(env, system);
   const now = () => Date.now();
   const ai = createAiRunner({ env: aiEnv, db, log, now });
-  // WhatsApp settings are optional here: without them admin alerts and wa.ingest park (D7, D9).
-  let alert: AdminAlertDeps | undefined;
-  let ingest: JobDefinition | undefined;
+  // WhatsApp settings are optional here: without them admin alerts, wa.ingest and the books jobs park (D7, D9).
+  let jobs: WaJobs | undefined;
+  let wa: WhatsAppEnv | undefined;
   try {
-    const wa = loadWhatsAppEnv(source);
-    alert = alertDeps(db, wa, log);
-    ingest = ingestJob(db, wa, log, consentVersionOf(env));
+    wa = loadWhatsAppEnv(source);
   } catch (err) {
     log.warn("whatsapp_jobs_disabled", { keys: err instanceof EnvError ? [...err.keys] : [] });
   }
-  const runDrain = createDrainRunner({ queue: new PgmqQueue(db), registry: defaultRegistry({ alert, ingest }), log, runtime, now, ai });
+  if (wa !== undefined) jobs = waJobs(db, wa, aiEnv, source, log, consentVersionOf(env));
+  const runDrain = createDrainRunner({ queue: new PgmqQueue(db), registry: defaultRegistry(jobs ?? {}), log, runtime, now, ai });
   const useNonce = async (nonce: string) => {
     const { data, error } = await db.rpc("drain_nonce_use", { p_nonce: nonce });
     if (error) throw new QueueError("drain_nonce_use", error.code ?? null);
@@ -120,10 +143,19 @@ export function buildWebhookRoutes({ env, source, runtime, log }: SystemDeps): H
   const db = createSystemDb(env, system);
   const store = createWaStore(db);
   const now = () => Date.now();
-  // Kicks ingest (B19 onboarding, so a reply goes out in seconds) and notify. Neither needs the
-  // AI runner yet; B20 adds it when wa.ingest starts reading documents.
-  const registry = defaultRegistry({ alert: alertDeps(db, wa, log), ingest: ingestJob(db, wa, log, consentVersionOf(env)) });
-  const runDrain = createDrainRunner({ queue: new PgmqQueue(db), registry, log, runtime, now });
+  // Kicks ingest (B19 onboarding and B20 uploads, so a reply goes out in seconds) and notify. The
+  // extract queue is left to the cron drain: reading a statement can outlast this request, and the
+  // summary waits 60 s anyway (D5). A password answer extracts inline in ingest, so the AI settings
+  // are wired here too; without them the webhook still stores and onboards (B19 behaviour).
+  let aiEnv: AiEnv | undefined;
+  try {
+    aiEnv = loadAiEnv(source);
+  } catch (err) {
+    log.warn("webhook_ai_disabled", { keys: err instanceof EnvError ? [...err.keys] : [] });
+  }
+  const jobs = waJobs(db, wa, aiEnv, source, log, consentVersionOf(env));
+  const ai = aiEnv ? createAiRunner({ env: aiEnv, db, log, now }) : undefined;
+  const runDrain = createDrainRunner({ queue: new PgmqQueue(db), registry: defaultRegistry(jobs), log, runtime, now, ai });
   return whatsappRoutes({
     appSecret: wa.WHATSAPP_APP_SECRET,
     verifyToken: wa.WHATSAPP_VERIFY_TOKEN,

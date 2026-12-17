@@ -33,6 +33,7 @@ export async function extractText(message: string, ctx: TextLlmContext, deps: Ex
       intent: "record_transaction",
       candidates: sms.candidates,
       phoneTokens: tokeniser.map,
+      sms_pattern: sms.patternId,
     };
   }
 

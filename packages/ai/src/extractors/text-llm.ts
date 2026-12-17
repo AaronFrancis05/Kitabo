@@ -63,6 +63,7 @@ export function emptyTextExtraction(
     candidates: [],
     flags: { instructions_seen: false },
     phoneTokens: new Map(),
+    sms_pattern: null,
   };
 }
 

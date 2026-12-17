@@ -109,6 +109,25 @@ function zoneOffsetMs(ms: number, timeZone: string): number {
   return wall - (ms - (((ms % 1000) + 1000) % 1000));
 }
 
+const LOCAL = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/;
+
+/**
+ * The instant of a wall-clock time `YYYY-MM-DDTHH:MM[:SS]` read in `timeZone` (a statement's printed
+ * time, invariant 4). Throws on a malformed or impossible time. In a gap or overlap of a zone with
+ * daylight saving the result is one of the valid readings; Africa/Kampala has neither.
+ */
+export function zonedLocalToInstant(local: string, timeZone: string): Date {
+  const m = LOCAL.exec(local);
+  if (!m) throw new RangeError(`Not a YYYY-MM-DDTHH:MM time: ${JSON.stringify(local)}`);
+  parseBusinessDate(`${m[1]}-${m[2]}-${m[3]}`);
+  const [h, mi, s] = [Number(m[4]), Number(m[5]), Number(m[6] ?? "0")];
+  if (h > 23 || mi > 59 || s > 59) throw new RangeError(`Not a real time: ${local}`);
+  const wall = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), h, mi, s);
+  let ms = wall - zoneOffsetMs(wall, timeZone);
+  ms = wall - zoneOffsetMs(ms, timeZone);
+  return new Date(ms);
+}
+
 /** Upper bound of the jitter added after midnight, so deferred jobs don't all wake at once (ADR-0013 §3). */
 export const MIDNIGHT_JITTER_MS = 30 * 60 * 1000;
 

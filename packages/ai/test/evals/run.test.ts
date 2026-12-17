@@ -14,7 +14,7 @@ const META = { provider: "fake", split: "all" };
 /** An LLM whose answer is computed per request; falls back to the empty answer. */
 class FnLLM implements LLM {
   readonly provider = "groq" as const;
-  readonly capabilities = { pdfInput: false };
+  readonly capabilities = { pdfInput: false, imageInput: false };
   readonly requests: LLMRequest[] = [];
   readonly #fn: (req: LLMRequest) => unknown;
   readonly #empty = new EmptyAnswerLLM();

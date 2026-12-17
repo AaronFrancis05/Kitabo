@@ -23,6 +23,11 @@ export interface LLMRequest {
    * Only an adapter whose `capabilities.pdfInput` is true accepts them; others throw.
    */
   documents?: readonly LLMDocument[];
+  /**
+   * Untrusted images sent before the user turn, after any documents (receipt photos, B14).
+   * Only an adapter whose `capabilities.imageInput` is true accepts them; others throw.
+   */
+  images?: readonly LLMImage[];
 }
 
 /** A PDF, base64 without newlines (V72), already cut to the pages to read. */
@@ -31,9 +36,25 @@ export interface LLMDocument {
   base64: string;
 }
 
+/**
+ * The image types we send: the ones our sniffer recognises (B20 step 3) that Claude also accepts
+ * (V94: jpeg, png, gif, webp). GIF is left out: WhatsApp photos are never GIFs.
+ */
+export const LLM_IMAGE_MEDIA_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+export type LLMImageMediaType = (typeof LLM_IMAGE_MEDIA_TYPES)[number];
+
+/** One image, base64 without newlines, already sized for the model by the caller (ADR-0011, V94 limits). */
+export interface LLMImage {
+  kind: "image";
+  mediaType: LLMImageMediaType;
+  base64: string;
+}
+
 export interface LLMCapabilities {
   /** Accepts `documents` (Claude: a `document` block, V72). Groq can't read PDFs (V67). */
   pdfInput: boolean;
+  /** Accepts `images` (Claude: an `image` block, V94). The Groq models we use are text-only (ADR-0016). */
+  imageInput: boolean;
 }
 
 /**

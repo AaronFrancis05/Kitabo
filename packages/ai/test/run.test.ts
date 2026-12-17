@@ -213,4 +213,14 @@ describe.each(["anthropic", "groq"] as const)("run() startAt retry and documents
     await run(u.deps, INPUT);
     expect(u.llm.requests[0]).not.toHaveProperty("documents");
   });
+
+  it("passes images through to every attempt, and leaves them out when there are none (B20 D4)", async () => {
+    const images = [{ kind: "image" as const, mediaType: "image/webp" as const, base64: "UklGRg==" }];
+    const t = setup(provider, [fakeStop("m", "complete", "end_turn", "{"), fakeOk(retry.model, GOOD_ECHO)]);
+    await run(t.deps, { ...INPUT, images });
+    expect(t.llm.requests.map((r) => r.images)).toEqual([images, images]);
+    const u = setup(provider, [fakeOk(ROUTES[provider].first.model, GOOD_ECHO)]);
+    await run(u.deps, { ...INPUT, images: [] });
+    expect(u.llm.requests[0]).not.toHaveProperty("images");
+  });
 });

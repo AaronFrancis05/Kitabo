@@ -12,14 +12,17 @@ import { REQUEST_TIMEOUT_MS, SDK_MAX_RETRIES, type BilledPart, type LLM, type LL
 export const FALLBACK_BETA = "server-side-fallback-2026-07-01";
 
 /**
- * The user turn: a plain string, or PDF `document` blocks followed by the text (V72). No
- * citations: they are incompatible with output_config.format.
+ * The user turn: a plain string, or PDF `document` blocks (V72), then `image` blocks (V94), then
+ * the text, so every attachment comes before the words about it. No citations: they are
+ * incompatible with output_config.format.
  */
 function userContent(req: LLMRequest): MessageCreateParamsNonStreaming["messages"][number]["content"] {
   const docs = req.documents ?? [];
-  if (docs.length === 0) return req.user;
+  const images = req.images ?? [];
+  if (docs.length === 0 && images.length === 0) return req.user;
   return [
     ...docs.map((d) => ({ type: "document" as const, source: { type: "base64" as const, media_type: "application/pdf" as const, data: d.base64 } })),
+    ...images.map((i) => ({ type: "image" as const, source: { type: "base64" as const, media_type: i.mediaType, data: i.base64 } })),
     { type: "text" as const, text: req.user },
   ];
 }
@@ -107,7 +110,7 @@ export function toTransportError(err: unknown): unknown {
 
 export class AnthropicLLM implements LLM {
   readonly provider = "anthropic" as const;
-  readonly capabilities = { pdfInput: true } as const;
+  readonly capabilities = { pdfInput: true, imageInput: true } as const;
   readonly #client: Anthropic;
 
   constructor({ apiKey, client }: { apiKey?: string; client?: Anthropic }) {

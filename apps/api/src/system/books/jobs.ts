@@ -1,0 +1,320 @@
+// B20 step 7 · `books.extract {source_id}` (queue `extract`, plan flow steps 2–3).
+// The business comes from the source row, never from the payload (SEC-26). Idempotent by the source's
+// status (invariant 8): stored → extracting is a compare-and-set; a rerun that finds `extracting` resumes
+// from the stored bytes, and `books_write_batch` answers `already` once the source is extracted.
+// D11: a spend cap becomes a Defer to the next 00:00 Kampala + jitter (ADR-0013, never dropped) and the
+// owner hears once per business per day. Nothing here logs bytes, page text or message bodies (SEC-14).
+import {
+  CapReached, EMPTY_HISTORY, imageWaitReason, validateCategoryPack, validateCategoryRules, validateReviewPolicy,
+  validateSmsPatterns, type AiDeps, type CategoryDef, type ImageExtractor, type PdfTextPage,
+} from "@kitabo/ai";
+import { currencies, ugCategories, ugCategoryRules, ugRetention, ugReviewPolicy, ugSmsPatterns } from "@kitabo/country-packs";
+import { businessDate, type Kind } from "@kitabo/domain";
+import { z } from "zod";
+import type { Logger } from "../../log.ts";
+import type { FileStore } from "../files/file-store.ts";
+import { MAX_READS } from "../jobs/backoff.ts";
+import type { Queue } from "../jobs/queue.ts";
+import { BOOKS_EXTRACT, BooksExtractPayload, Defer, defineJob, WA_SUMMARY, type JobDefinition } from "../jobs/registry.ts";
+import { extractSource, type SourceInput } from "./extract.ts";
+import { planBooks, retentionDeleteAfter, type BooksContext, type BooksPlan } from "./plan.ts";
+import { routeSource } from "./route.ts";
+import type { BooksStore, SourceLink, SourceRow } from "./store.ts";
+import { SUMMARY_QUIET_S } from "./summary.ts";
+
+/** The reply batches after this quiet period (D5); the summary job waits for the same. */
+export const SUMMARY_DELAY_S = SUMMARY_QUIET_S;
+
+/**
+ * What readPdfText answers; injected so the job never loads pdfjs itself (tests pass page fixtures).
+ * A wrong password answers `needs_password` like no password. The password is used in memory only (D2).
+ */
+export type ReadPdf = (bytes: Uint8Array, opts?: { password?: string }) => Promise<{ status: "ok" | "needs_password" | "unreadable"; pages: PdfTextPage[]; error?: string }>;
+
+/** Owner-facing messages this job triggers. Sent with fixed keys, so a rerun never sends twice. */
+export interface BooksNotifier {
+  /** D11: "Got it. I'll finish reading these tomorrow morning." Key `cap:<business_id>:<YYYY-MM-DD>`. */
+  capDelayed(x: { businessId: string; waUserId: string; day: string }): Promise<void>;
+  /** D2: the source is needs_password: ask the owner (password.ts askPassword). Safe to call twice. */
+  passwordNeeded(x: { businessId: string; sourceId: string; waUserId: string }): Promise<void>;
+}
+
+export interface BooksExtractDeps {
+  store: BooksStore;
+  files: FileStore;
+  queue: Pick<Queue, "send">;
+  /** packages/ai deps for this job, built with the job's logger (caps, usage, provider). */
+  ai: (log: Logger) => AiDeps;
+  imageExtractor: ImageExtractor;
+  readPdf: ReadPdf;
+  notify: BooksNotifier;
+  now: () => number;
+}
+
+// ---------------------------------------------------------------- the UG pack, validated once
+
+const ugPack = (() => {
+  const pack = validateCategoryPack(ugCategories);
+  const sms = validateSmsPatterns(ugSmsPatterns);
+  return {
+    pack, policy: validateReviewPolicy(ugReviewPolicy),
+    countryRules: validateCategoryRules(ugCategoryRules, pack, sms.patterns.map((p) => p.id)),
+  };
+})();
+
+/** D7: a text source's stored object. */
+const TextObject = z.object({ wa_message_id: z.string().min(1), received_at: z.string(), body: z.string().max(4096) }).strict();
+
+export class BooksJobError extends Error {
+  readonly code: string;
+  constructor(code: string) {
+    super(`books.extract: ${code}`);
+    this.name = "BooksJobError";
+    this.code = code;
+  }
+}
+
+function currencyExponent(code: string): number {
+  const c = (currencies as ReadonlyArray<{ code: string; exponent: number }>).find((x) => x.code === code);
+  if (!c) throw new BooksJobError("unknown_currency");
+  return c.exponent;
+}
+
+const TERMINAL = new Set(["extracted", "duplicate", "failed", "purged"]);
+
+export function makeBooksExtractJob(deps: BooksExtractDeps): JobDefinition {
+  return defineJob({
+    type: BOOKS_EXTRACT,
+    queue: "extract",
+    payload: BooksExtractPayload,
+    handle: async ({ source_id }, jctx) => {
+      const log = jctx.log.child({ source_id });
+      try {
+        return await extractJob(deps, source_id, jctx, log);
+      } catch (err) {
+        // Step 13a: on the last read the drain dead-letters this job. Fail the source first, so it
+        // can't hold the one batched reply (D5) and the owner hears it couldn't be read. Then rethrow:
+        // the job still goes to job_failures and the admin alert.
+        if (err instanceof Defer || jctx.readCt < MAX_READS) throw err;
+        await giveUp(deps, source_id, log).catch((e: unknown) => {
+          log.warn("books_give_up_failed", { error: e instanceof Error ? e.name : "unknown" });
+        });
+        throw err;
+      }
+    },
+  });
+}
+
+/** The extract job's body for one read; the handler above adds the last-read give-up. */
+async function extractJob(
+  deps: BooksExtractDeps, source_id: string, jctx: { queue: string; msgId: number }, log: Logger,
+): Promise<void | Defer> {
+  const src = await deps.store.source(source_id);
+  if (src === null) {
+    log.warn("books_source_missing");
+    return;
+  }
+  // needs_password goes on: a run that moved it and then died before asking asks again (the ask is
+  // idempotent, its reply key fixed). The bytes are still locked, so it never gets past the read.
+  if (TERMINAL.has(src.status)) {
+    log.info("books_source_done", { status: src.status });
+    return;
+  }
+  // Ingest creates `received`, uploads, then moves it to `stored`: a job that runs first retries.
+  if (src.status === "received") throw new BooksJobError("source_not_stored");
+
+  const biz = src.business_id; // SEC-26: from the row
+  const link = await deps.store.link(src.id);
+  const ai = deps.ai(log);
+  const route = routeSource({ kind: src.kind, mime: src.mime });
+
+  // ---- waiting kinds stay `stored` (D4, B22): no bytes read, no call.
+  if (route === "voice" || (route === "image" && imageWaitReason(ai.llm, deps.imageExtractor) !== null)) {
+    await deps.store.finish(biz, src.id, route === "voice" ? "voice_model" : "image_model", false);
+    // The batched reply says it was kept and waits for its reader (D4, D5).
+    if (link) await deps.queue.send("notify", WA_SUMMARY, { business_id: biz }, SUMMARY_DELAY_S);
+    log.info("books_waiting", { route });
+    return;
+  }
+
+  if (src.storage_path === null) throw new BooksJobError("no_storage_path");
+  const bytes = await deps.files.get(src.storage_path);
+
+  // ---- read the input. A locked PDF is found before any move (plan flow step 2).
+  let input: SourceInput;
+  let receivedAt = new Date(src.created_at).toISOString();
+  let unreadable: string | null = null;
+  if (route === "pdf") {
+    const read = await deps.readPdf(bytes);
+    if (read.status === "needs_password") {
+      const locked = src.status === "needs_password" || (src.status === "stored" && (await deps.store.move(biz, src.id, "stored", "needs_password", null)));
+      if (locked && link) {
+        await deps.notify.passwordNeeded({ businessId: biz, sourceId: src.id, waUserId: link.wa_user_id });
+      }
+      log.info("books_needs_password");
+      return;
+    }
+    if (src.status === "needs_password") {
+      // Opened without a password after all (another reader, or a test stub): only the password path moves it on.
+      log.info("books_needs_password");
+      return;
+    }
+    if (read.status === "unreadable") {
+      unreadable = "pdf_unreadable";
+      log.info("books_pdf_unreadable", { pdf_error: read.error ?? "unknown" }); // the error class name only
+    }
+    input = { route: "pdf", pages: read.pages, bytes };
+  } else if (route === "text") {
+    const obj = TextObject.safeParse(safeJson(bytes));
+    if (!obj.success) throw new BooksJobError("text_object_shape");
+    receivedAt = new Date(obj.data.received_at).toISOString();
+    input = { route: "text", message: obj.data.body };
+  } else {
+    // `unsupported`, or an image once an extractor is ready (B14 adds its sniffed size).
+    input = { route: "voice" };
+    unreadable = route === "unsupported" ? "unsupported_type" : "image_path_not_built";
+  }
+
+  return extractRead(deps, src, link, input, receivedAt, unreadable, log, { queue: jctx.queue, msgId: jctx.msgId });
+}
+
+/** The job's identity, recorded with every AI call and proof (packages/ai). */
+export type JobRef = { queue: string; msgId: number };
+
+/**
+ * D2: a locked PDF opened with the owner's password, run inside the ingest job on the pages in memory.
+ * The source must be `stored` (the caller moved it from needs_password). A file whose pages are all
+ * scanned can't go to the scan reader, which needs the unlocked bytes, so it fails as `locked_scan`.
+ * Returns a Defer when a cap stopped it; the caller decides what that means without a password.
+ */
+export async function extractUnlocked(
+  deps: BooksExtractDeps, sourceId: string, pages: readonly PdfTextPage[], log: Logger, job: JobRef,
+): Promise<void | Defer> {
+  const src = await deps.store.source(sourceId);
+  if (src === null || (src.status !== "stored" && src.status !== "extracting")) {
+    log.info("books_unlocked_skipped", { status: src?.status ?? "gone" });
+    return;
+  }
+  const link = await deps.store.link(src.id);
+  const scanned = pages.length === 0 || pages.every((p) => p.scanned);
+  const input: SourceInput = { route: "pdf", pages, bytes: new Uint8Array(0) };
+  return extractRead(deps, src, link, input, new Date(src.created_at).toISOString(), scanned ? "locked_scan" : null, log, job);
+}
+
+/**
+ * Plan flow steps 2–3 after the input is read: stored → extracting (CAS) → extract → plan → write →
+ * the batched reply and activation. Shared by books.extract and the password path, which reads a
+ * locked PDF in memory and must never queue it (D2).
+ */
+async function extractRead(
+  deps: BooksExtractDeps, src: SourceRow, link: SourceLink | null, input: SourceInput, receivedAt: string,
+  unreadable: string | null, log: Logger, job: JobRef,
+): Promise<void | Defer> {
+  const biz = src.business_id;
+  const ai = deps.ai(log);
+  // ---- stored → extracting (CAS). Losing the race to another run: resume only if it is still extracting.
+  if (src.status === "stored" && !(await deps.store.move(biz, src.id, "stored", "extracting", null))) {
+    const again = await deps.store.source(src.id);
+    if (again?.status !== "extracting") {
+      log.info("books_source_moved_elsewhere", { status: again?.status ?? "gone" });
+      return;
+    }
+  }
+
+  if (unreadable !== null) {
+    await failSource(deps, src, unreadable);
+    // D5: the batched reply tells the owner it couldn't be read (found live in s63: it was silent).
+    if (link) await deps.queue.send("notify", WA_SUMMARY, { business_id: biz }, SUMMARY_DELAY_S);
+    log.info("books_failed", { reason: unreadable });
+    return;
+  }
+
+  const business = await deps.store.business(biz);
+  if (business.country_pack !== "ug") throw new BooksJobError("unsupported_country_pack");
+  const [accounts, cats] = await Promise.all([deps.store.accounts(biz), deps.store.categories(biz)]);
+  const categories: CategoryDef[] = cats.length > 0
+    ? cats.map((c) => ({ code: c.code, allowed_kinds: c.allowed_kinds as Kind[], archived: c.archived_at !== null }))
+    : ugPack.pack.categories;
+  const bctx: BooksContext = {
+    businessId: biz, sourceId: src.id, job, currency: business.base_currency, timeZone: business.timezone, receivedAt,
+    accounts, categoryIds: new Map(cats.filter((c) => c.archived_at === null).map((c) => [c.code, c.id])),
+    customCategories: cats.filter((c) => c.is_custom && c.archived_at === null).map((c) => ({ code: c.code, name: c.name_en })),
+    // Learned rules, own-account keys and history arrive with B21/B24; empty is the conservative side.
+    rules: { categories, pack: ugPack.pack, countryRules: ugPack.countryRules, businessRules: [], ownAccountKeys: [] },
+    history: EMPTY_HISTORY, policy: ugPack.policy,
+  };
+
+  // ---- extract → plan. A cap anywhere in here defers the whole job (D11).
+  let plan: BooksPlan;
+  try {
+    const extracted = await extractSource(input, {
+      businessId: biz, sourceId: src.id, job, currency: business.base_currency,
+      currencyExponent: currencyExponent(business.base_currency), receivedAt, timeZone: business.timezone, prior: null,
+    }, { ai, imageExtractor: deps.imageExtractor });
+    plan = await planBooks(extracted, bctx, { ai, loadExisting: (q) => deps.store.loadExisting(biz, q) });
+  } catch (err) {
+    if (!(err instanceof CapReached)) throw err;
+    if (link) {
+      const day = businessDate(new Date(deps.now()), business.timezone);
+      await deps.notify.capDelayed({ businessId: biz, waUserId: link.wa_user_id, day });
+    }
+    log.info("books_cap_deferred", { scope: err.scope });
+    return new Defer({ untilMs: err.untilMs });
+  }
+
+  const extracted = plan.outcome !== "unreadable" && plan.outcome !== "waiting";
+  if (!extracted) {
+    // A source no reader can use goes to the team's review with its reason (aip §7.3).
+    await failSource(deps, src, plan.reason ?? plan.outcome);
+    log.info("books_failed", { reason: plan.reason ?? plan.outcome });
+  } else {
+    const retention = retentionDeleteAfter(new Date(deps.now()), business.timezone, ugRetention.raw_upload_days);
+    const out = await deps.store.writeBatch(biz, src.id, plan.ops, retention);
+    log.info("books_written", {
+      outcome: plan.outcome, already: out.already, inserted: out.inserted, attached: out.attached,
+      confirmed: plan.counts.confirmed, needs_review: plan.counts.needs_review, reconciled: plan.reconciled,
+    });
+  }
+
+  if (link) {
+    // D5: one reply per business, after the uploads go quiet. D10: the first read source activates.
+    await deps.queue.send("notify", WA_SUMMARY, { business_id: biz }, SUMMARY_DELAY_S);
+    if (extracted) await deps.store.activate(link.wa_user_id);
+  }
+}
+
+/** The reason a source records when its extract job ran out of reads (step 13a). */
+export const EXTRACT_ERROR = "extract_error";
+
+/**
+ * Step 13a: the extract job's last read failed. A source still being read moves to `failed` with
+ * `extract_error` (stored goes through extracting, the only way into failed, flows §10), its link is
+ * finished, and the batched reply is queued so this source no longer holds it (D5). A source already
+ * terminal, waiting for a password or never stored (`received`: ingest's job owns it) is left alone.
+ */
+export async function giveUp(deps: BooksExtractDeps, sourceId: string, log: Logger): Promise<void> {
+  const src = await deps.store.source(sourceId);
+  if (src === null || (src.status !== "stored" && src.status !== "extracting")) {
+    log.info("books_give_up_skipped", { status: src?.status ?? "gone" });
+    return;
+  }
+  if (src.status === "stored") await deps.store.move(src.business_id, src.id, "stored", "extracting", null);
+  await failSource(deps, src, EXTRACT_ERROR);
+  if (await deps.store.link(src.id)) {
+    await deps.queue.send("notify", WA_SUMMARY, { business_id: src.business_id }, SUMMARY_DELAY_S);
+  }
+  log.warn("books_failed", { reason: EXTRACT_ERROR });
+}
+
+async function failSource(deps: BooksExtractDeps, src: SourceRow, reason: string): Promise<void> {
+  await deps.store.move(src.business_id, src.id, "extracting", "failed", reason.slice(0, 200));
+  await deps.store.finish(src.business_id, src.id, null, false);
+}
+
+function safeJson(bytes: Uint8Array): unknown {
+  try {
+    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  } catch {
+    return null;
+  }
+}

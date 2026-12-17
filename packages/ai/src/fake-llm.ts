@@ -13,7 +13,7 @@ export class FakeLLM implements LLM {
   constructor(script: FakeStep[], provider: Provider = "anthropic") {
     this.#script = [...script];
     this.provider = provider;
-    this.capabilities = { pdfInput: provider === "anthropic" }; // as the real adapters
+    this.capabilities = { pdfInput: provider === "anthropic", imageInput: provider === "anthropic" }; // as the real adapters
   }
 
   async complete(req: LLMRequest): Promise<LLMResponse> {

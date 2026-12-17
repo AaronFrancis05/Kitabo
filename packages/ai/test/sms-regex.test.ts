@@ -2,7 +2,7 @@
 // the same shape as the real wordings (V75), with made-up names, numbers, amounts and TIDs.
 import { currencies, ugMsisdn, ugSmsPatterns } from "@kitabo/country-packs";
 import { describe, expect, it } from "vitest";
-import { parseSmsDate, smsNotice, smsRegex, SmsPatternError, validateSmsPatterns } from "../src/extractors/sms-regex.ts";
+import { isPackSms, parseSmsDate, smsNotice, smsRegex, SmsPatternError, validateSmsPatterns } from "../src/extractors/sms-regex.ts";
 import { PhoneTokeniser } from "../src/phone-tokens.ts";
 
 const TX = {
@@ -245,5 +245,19 @@ describe("smsNotice", () => {
   it("no pack notice is also a transaction pattern match, and vice versa", () => {
     expect(smsRegex(LOAD, ug.patterns, opts("2026-12-14"))).not.toBeNull();
     expect(smsRegex("Dear Jane, your Zenka Finance Ltd loan has been extended for a period of 7 days. Pay UGX 120000 via the Zenka app or USSD *123*4# by 2026-12-20.", ug.patterns, opts())).toBeNull();
+  });
+});
+
+describe("isPackSms (B20 D7: sms_forward vs text_message)", () => {
+  it("a whole pack SMS or notice is an SMS, surrounding spaces allowed", () => {
+    expect(isPackSms(SENT, ug)).toBe(true);
+    expect(isPackSms(`  ${LOAD}\n`, ug)).toBe(true);
+    expect(isPackSms("Your MomoAdvance balance of UGX 5000 as of 2026-12-01 remains unpaid. Please settle it to increase your credit limit.", ug)).toBe(true);
+  });
+
+  it("a typed line, or an SMS with the owner's own words added, is not", () => {
+    expect(isPackSms("paid rent 200k", ug)).toBe(false);
+    expect(isPackSms(`${SENT} for rent`, ug)).toBe(false);
+    expect(isPackSms("", ug)).toBe(false);
   });
 });

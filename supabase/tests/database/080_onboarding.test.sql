@@ -4,8 +4,9 @@
 begin;
 \ir ../helpers/auth.psql
 \ir ../helpers/tenants.psql
+\ir ../helpers/books.psql
 
-select plan(56);
+select plan(60);
 
 -- ---------------------------------------------------------------- fence
 select ok((select relrowsecurity from pg_class where oid = 'private.wa_onboarding'::regclass), 'RLS is on for wa_onboarding');
@@ -20,7 +21,7 @@ select ok('wa_templates' = any (enum_range(null::public.consent_kind)::text[]), 
 select is((select count(*)::int from cron.job where jobname = 'kitabo-wa-drop-unconsented'), 1, 'the SEC-03 sweep is scheduled');
 select ok((select has_function_privilege(username, 'private.wa_drop_unconsented()', 'execute')
              from cron.job where jobname = 'kitabo-wa-drop-unconsented'), 'the cron job''s role can run the sweep');
-select ok(has_function_privilege('service_role', 'public.wa_onboarding_agree(text, uuid, text)', 'execute'),
+select ok(has_function_privilege('service_role', 'public.wa_onboarding_agree(text, uuid, text, jsonb)', 'execute'),
   'service_role can execute the onboarding wrappers');
 
 -- ---------------------------------------------------------------- fixtures (as the system client)
@@ -69,7 +70,7 @@ select tests.authenticate_service();
 -- ---------------------------------------------------------------- start and stale transitions (invariant 9)
 select is(public.wa_onboarding_start('UG.ob1') ->> 'state', 'new_number', 'start puts a new contact in new_number');
 select is(public.wa_onboarding_start('UG.ob1') ->> 'state', 'new_number', 'start again changes nothing');
-select is(public.wa_onboarding_agree('UG.ob1', :'m1', '2026-12-draft') ->> 'result', 'stale', 'agree from new_number is stale');
+select is(public.wa_onboarding_agree('UG.ob1', :'m1', '2026-12-draft', tests.category_pack()) ->> 'result', 'stale', 'agree from new_number is stale');
 select is(public.wa_onboarding_name('UG.ob1', :'m1', 'Shop') ->> 'result', 'stale', 'name from new_number is stale');
 select is(public.wa_onboarding_bank('UG.ob1', :'m1', true) ->> 'result', 'stale', 'bank from new_number is stale');
 select is(public.wa_onboarding_get('UG.ob1') ->> 'state', 'new_number', 'stale calls wrote nothing');
@@ -95,13 +96,19 @@ reset role;
 insert into auth.users (instance_id, id, aud, role, email, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', :'uid', 'authenticated', 'authenticated', :'uid' || '@wa.kitabo.invalid', now(), now());
 select tests.authenticate_service();
-select is(public.wa_onboarding_agree('UG.ob1', :'m3', '2026-12-draft') ->> 'state', 'business_name', 'agree moves to business_name');
-select is(public.wa_onboarding_agree('UG.ob1', :'m3', '2026-12-draft') ->> 'result', 'replay', 'agree again for the same message is a replay');
-select is(public.wa_onboarding_agree('UG.ob1', :'m4', '2026-12-draft') ->> 'result', 'stale', 'agree for a later message is stale');
+select is(public.wa_onboarding_agree('UG.ob1', :'m3', '2026-12-draft', tests.category_pack()) ->> 'state', 'business_name', 'agree moves to business_name');
+select is(public.wa_onboarding_agree('UG.ob1', :'m3', '2026-12-draft', tests.category_pack()) ->> 'result', 'replay', 'agree again for the same message is a replay');
+select is(public.wa_onboarding_agree('UG.ob1', :'m4', '2026-12-draft', tests.category_pack()) ->> 'result', 'stale', 'agree for a later message is stale');
 select public.wa_onboarding_get('UG.ob1') ->> 'business_id' as biz \gset
 reset role;
 select is((select count(*)::int from public.memberships where profile_id = :'uid'), 1, 'agree twice → one owner membership');
 select is((select role::text from public.memberships where profile_id = :'uid'), 'owner', 'the membership is owner');
+-- B20 (s57): the pack's categories are seeded with the business, once (the replay above added none).
+select is((select count(*)::int from public.categories where business_id = :'biz' and not is_custom),
+          jsonb_array_length(tests.category_pack()), 'agree seeds the pack categories once (invariant 14)');
+select ok(not has_function_privilege('authenticated', 'public.business_seed_categories(uuid, jsonb)', 'execute')
+          and has_function_privilege('service_role', 'public.business_seed_categories(uuid, jsonb)', 'execute'),
+          'only service_role can seed categories for an existing business');
 select is((select array_agg(kind::text order by kind::text) from public.consents where business_id = :'biz' and version = '2026-12-draft'),
   array['ai_processing', 'privacy', 'terms', 'wa_templates'], 'agree twice → the 4 consents once');
 select is((select phone_masked from public.profiles where id = :'uid'), '2567XXXXX111', 'the profile holds only the mask (and hash)');
@@ -131,12 +138,16 @@ select tests.authenticate_service();
 select public.wa_onboarding_start('UG.ob2');
 select public.wa_onboarding_greet('UG.ob2', :'m21');
 select public.wa_onboarding_auth_user('UG.ob2');
-select throws_ok(format('select public.wa_onboarding_agree(%L, %L, %L)', 'UG.ob2', :'m22', '2026-12-draft'), '22023', null,
+select throws_ok(format('select public.wa_onboarding_agree(%L, %L, %L, %L)', 'UG.ob2', :'m22', '2026-12-draft', tests.category_pack()), '22023', null,
   'a contact without a phone cannot agree (D7)');
 select public.wa_onboarding_start('UG.ob5');
 select public.wa_onboarding_greet('UG.ob5', :'m51');
 select public.wa_onboarding_auth_user('UG.ob5');
-select is(public.wa_onboarding_agree('UG.ob5', :'m52', '2026-12-draft') ->> 'result', 'phone_taken',
+select throws_ok(format('select public.wa_onboarding_agree(%L, %L, %L, %L)', 'UG.ob5', :'m52', '2026-12-draft', '{}'), '22023', null,
+  'a category pack that is not an array is refused');
+select throws_ok(format('select public.wa_onboarding_agree(%L, %L, %L, %L)', 'UG.ob5', :'m52', '2026-12-draft', '[]'), '22023', null,
+  'an empty category pack is refused');
+select is(public.wa_onboarding_agree('UG.ob5', :'m52', '2026-12-draft', tests.category_pack()) ->> 'result', 'phone_taken',
   'a phone hash that already has a profile is refused');
 select is(public.wa_onboarding_get('UG.ob5') ->> 'state', 'consent_pending', 'and nothing moved');
 
