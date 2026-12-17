@@ -703,3 +703,12 @@
 - **NOT verified:** `pnpm test:api-db` and `pnpm db:test` not rerun (s65 changed no SQL or db code; last 10 / 58 and 29 / 934 in s64). The intermediate commits `5191222` and `dfda80a` were not checked out and tested on their own; only the final tree was. Docker not rebuilt. PR CI not yet seen.
 - **Spent:** AI USD 0; WhatsApp 0 sends.
 - **Next step:** PR #22 CI green → the user merges → next feature on the board.
+- **Later in s65 (merge):** PR #22 CI: check, db (3m11s), docker, gitleaks, CodeRabbit (summary only, no inline comments), both Vercel previews pass. `evals` (run 50048342747) failed: Groq 429 stopped the set with 70 cases unfinished, so the injection set "can't be judged" (Q33). Before the cut-off: injectionConfirmed 0, forbiddenFields 0. Not a required check (evals.yml, V77). The user approved merging anyway, with a merge commit: `gh pr merge 22 --merge --match-head-commit 7c11461` → MERGED `edf8872`. Local `main` fast-forwarded. This record is uncommitted on `main`.
+
+## 2026-12-17 · session 66 · B21 plan
+- **Goal:** load B21's context and write its plan.
+- **Changed:** `plans/B21-review-loop.md` (new, status review), memory.md (Now, Last session, B21 row).
+- **Verified:** nothing to run (plan only). Code facts checked by reading: B20 never writes `counterparties` (`counterparty_key` null in `plan.ts`/`store.ts`); `books/jobs.ts:243` passes `businessRules: []`; `transactions_guard` checks `confidence_bp ≥ 8000` on INSERT only, so an owner's confirm on UPDATE is allowed; `phoneHash` exists in `whatsapp/identity.ts`; the password intercept in `routeUpload` is the pattern for the review intercept.
+- **NOT verified:** whether Airtel PDF rows carry a phone or only a name (plan step 4 measures it).
+- **Decisions (user):** D1 confirm-the-guess buttons; D2 rule offer at the 2nd identical answer, never silent (ADR-0019 to write; edits dom §9, flo §3); D3 one question at a time, cap 10; D4 no row questions for `reconciliation_failed` rows. Defaults D5–D12 listed in the plan for approval.
+- **Next step:** the user approved the plan (defaults D5–D12 accepted); build in a fresh session from step 1.
