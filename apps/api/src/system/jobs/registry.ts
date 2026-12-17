@@ -59,12 +59,12 @@ export const ADMIN_ALERT = "admin_alert";
 export const WA_INGEST = "wa.ingest";
 /** Reads one stored source into the books (B20, books/jobs.ts). Payload: the source id only. */
 export const BOOKS_EXTRACT = "books.extract";
-/** One batched reply per business after its uploads are read (B20 D5; handler in step 10). */
+/** One batched reply per business after its uploads are read (B20 D5, books/summary.ts). */
 export const WA_SUMMARY = "wa.summary";
 /**
  * Job types that wait (park) for a handler instead of dead-lettering (B18 D7). They get their
- * handler only when the WhatsApp settings exist (wa.summary: once B20 step 10 ships); without
- * one they wait rather than dead-letter.
+ * handler only when the WhatsApp settings exist (books.extract and wa.summary also need the AI
+ * settings); without one they wait rather than dead-letter.
  */
 export const PARKABLE: ReadonlySet<string> = new Set([ADMIN_ALERT, WA_INGEST, BOOKS_EXTRACT, WA_SUMMARY]);
 
@@ -130,13 +130,17 @@ export const pingJob = defineJob({
 
 /**
  * The job types deployed today. Later features add theirs here. `ingest` is wa.ingest with its
- * handler (makeWaIngestJob, B19), passed in so this module doesn't import the WhatsApp code.
+ * handler (makeWaIngestJob, B19); `extract` and `summary` are B20's (books/wiring.ts). All are
+ * passed in so this module doesn't import the WhatsApp or books code.
  */
-export function defaultRegistry(opts: { alert?: AdminAlertDeps; ingest?: JobDefinition; extract?: JobDefinition } = {}): Registry {
+export function defaultRegistry(
+  opts: { alert?: AdminAlertDeps; ingest?: JobDefinition; extract?: JobDefinition; summary?: JobDefinition } = {},
+): Registry {
   if (opts.ingest && (opts.ingest.type !== WA_INGEST || opts.ingest.queue !== "ingest")) throw new Error("ingest must be the wa.ingest job");
   if (opts.extract && (opts.extract.type !== BOOKS_EXTRACT || opts.extract.queue !== "extract")) throw new Error("extract must be the books.extract job");
+  if (opts.summary && (opts.summary.type !== WA_SUMMARY || opts.summary.queue !== "notify")) throw new Error("summary must be the wa.summary job");
   return createRegistry([
     opts.alert ? makeAdminAlertJob(opts.alert) : adminAlertJob, pingJob, opts.ingest ?? waIngestJob,
-    opts.extract ?? booksExtractJob, waSummaryJob,
+    opts.extract ?? booksExtractJob, opts.summary ?? waSummaryJob,
   ]);
 }

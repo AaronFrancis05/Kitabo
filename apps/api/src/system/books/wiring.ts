@@ -1,0 +1,90 @@
+// B20 step 11 · the production wiring for the books jobs: books.extract, wa.summary and the upload path
+// of wa.ingest, over the real store, Storage, Graph media fetcher, pgmq and Messenger. Built by
+// system/index.ts only; tests build the same deps with fakes (test/system/db/books-*.test.ts).
+import { unavailableImageExtractor, type AiDeps } from "@kitabo/ai";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Logger } from "../../log.ts";
+import { createAiDeps } from "../ai.ts";
+import type { AiEnv, MediaEnv, WhatsAppEnv } from "../env.ts";
+import { SupabaseFileStore } from "../files/file-store.ts";
+import { PgmqQueue } from "../jobs/queue.ts";
+import type { JobDefinition } from "../jobs/registry.ts";
+import { MediaFetcher } from "../whatsapp/media.ts";
+import { sendText, type SendDeps } from "../whatsapp/send.ts";
+import type { UploadDeps } from "./ingest.ts";
+import { makeBooksExtractJob, type BooksExtractDeps, type BooksNotifier, type ReadPdf } from "./jobs.ts";
+import { askPassword, type PasswordDeps } from "./password.ts";
+import { createBooksStore } from "./store.ts";
+import { makeWaSummaryJob } from "./summary.ts";
+
+/** D11: sent once per business per Kampala day when the spend cap delays reading. */
+export const CAP_DELAYED_COPY = "Got it. I'll finish reading these tomorrow morning.";
+export const capDelayedKey = (businessId: string, day: string) => `cap:${businessId}:${day}`;
+
+/**
+ * The PDF reader, used in memory only (D2). pdfjs stays external in the Vercel bundle (D12, apps/api
+ * dependencies). On Node the import waits for the first PDF; in the esbuild bundle pdf-text.ts's static
+ * pdfjs import is hoisted, so it loads at cold start there (Q21: cost measured live in step 13).
+ */
+export const lazyReadPdf: ReadPdf = async (bytes, opts) => {
+  const { readPdfText } = await import("@kitabo/ai/pdf");
+  return readPdfText(bytes, opts);
+};
+
+/** The owner-facing messages books.extract triggers, over sendText with fixed keys (invariant 8). */
+export function makeBooksNotifier(send: SendDeps<"sendText">, password: () => PasswordDeps, log: Logger): BooksNotifier {
+  return {
+    async capDelayed({ businessId, waUserId, day }) {
+      const out = await sendText(send, waUserId, CAP_DELAYED_COPY, capDelayedKey(businessId, day));
+      if (out.result === "outside_window") log.warn("books_cap_notice_outside_window", { business_id: businessId });
+    },
+    async passwordNeeded({ businessId, sourceId }) {
+      await askPassword(password(), { businessId, sourceId }, log);
+    },
+  };
+}
+
+export interface BooksWiringInput {
+  db: SupabaseClient;
+  wa: WhatsAppEnv;
+  ai: AiEnv;
+  /** WA_MEDIA_HOSTS; without it media can't be downloaded, so the upload path stays off (B19 parking). */
+  media: MediaEnv | undefined;
+  send: SendDeps<"sendText">;
+  log: Logger;
+  now: () => number;
+}
+
+export interface BooksWiring {
+  extract: JobDefinition;
+  summary: JobDefinition;
+  /** wa.ingest's upload path (D10); undefined while WA_MEDIA_HOSTS is unset. */
+  uploads: UploadDeps | undefined;
+}
+
+export function buildBooksWiring(x: BooksWiringInput): BooksWiring {
+  const store = createBooksStore(x.db);
+  const files = new SupabaseFileStore(x.db);
+  const queue = new PgmqQueue(x.db);
+  const extractDeps: BooksExtractDeps = {
+    store, files, queue,
+    // Built per job so usage and cap logs carry the job's logger (source_id).
+    ai: (log): AiDeps => createAiDeps({ env: x.ai, db: x.db, log, now: x.now }),
+    imageExtractor: unavailableImageExtractor, // D4: B14 brings the real one
+    readPdf: lazyReadPdf,
+    notify: makeBooksNotifier(x.send, () => password, x.log),
+    now: x.now,
+  };
+  const password: PasswordDeps = { books: extractDeps, send: x.send };
+  const uploads: UploadDeps | undefined = x.media
+    ? {
+        store, files, queue, send: x.send, password,
+        media: new MediaFetcher({ accessToken: x.wa.WHATSAPP_ACCESS_TOKEN, graphVersion: x.wa.WHATSAPP_GRAPH_VERSION, allowedHosts: x.media.WA_MEDIA_HOSTS }),
+      }
+    : undefined;
+  return {
+    extract: makeBooksExtractJob(extractDeps),
+    summary: makeWaSummaryJob({ store, send: x.send }),
+    uploads,
+  };
+}
