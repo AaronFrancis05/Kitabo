@@ -88,6 +88,6 @@ describe("makeBooksNotifier (D11, D2)", () => {
 describe("lazyReadPdf (Q21)", () => {
   it("loads pdfjs on first use and reads in memory", async () => {
     const r = await lazyReadPdf(new TextEncoder().encode("not a pdf"));
-    expect(r).toEqual({ status: "unreadable", pages: [] });
+    expect(r).toMatchObject({ status: "unreadable", pages: [] }); // plus pdfjs's error class name (s63)
   });
 });

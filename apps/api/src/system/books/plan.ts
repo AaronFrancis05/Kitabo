@@ -233,7 +233,10 @@ function agreement(amount: bigint, model: string | null): { agrees: boolean; dis
   return { agrees: same, disagrees: !same };
 }
 
-function statementDrafts(x: Extract<Extracted, { type: "statement" }>, ctx: BooksContext, skipped: { n: number }): Draft[] {
+/** Candidates not booked: `n` all of them, `foreign` those in another currency (counted in `n` too). */
+interface Skipped { n: number; foreign: number }
+
+function statementDrafts(x: Extract<Extracted, { type: "statement" }>, ctx: BooksContext, skipped: Skipped): Draft[] {
   const ex = x.extraction;
   const { account, ambiguous, assumed } = pickAccount(ctx.accounts, x.provider);
   const reconciled = ex.reconciliation?.ok === true;
@@ -289,11 +292,14 @@ function statementDrafts(x: Extract<Extracted, { type: "statement" }>, ctx: Book
   return drafts;
 }
 
-function textDrafts(x: Extract<Extracted, { type: "text" }>, ctx: BooksContext, skipped: { n: number }): Draft[] {
+function textDrafts(x: Extract<Extracted, { type: "text" }>, ctx: BooksContext, skipped: Skipped): Draft[] {
   const ex = x.extraction;
   const drafts: Draft[] = [];
   ex.candidates.forEach((c: TextCandidate, i) => {
     if (c.amount_minor === null || c.amount_minor < 1n) { skipped.n++; return; }
+    // The books hold the business currency only (B04 trigger). A row the SMS shows in another known
+    // code ("USD 23.60") is not booked, not converted: no rate is guessed (found live in s63).
+    if (c.currency !== null && c.currency !== ctx.currency) { skipped.n++; skipped.foreign++; return; }
     const { account, ambiguous, assumed } = pickAccount(ctx.accounts, walletOf(c.provider));
     const reasons: string[] = [...c.review_reasons];
     if (ambiguous) reasons.push("account_ambiguous");
@@ -347,7 +353,7 @@ export async function planBooks(extracted: Extracted, ctx: BooksContext, deps: B
 
   if (extracted.type === "waiting") return empty("waiting", null, extracted.reason);
 
-  const skipped = { n: 0 };
+  const skipped: Skipped = { n: 0, foreign: 0 };
   let drafts: Draft[];
   let reconciled: boolean | null = null;
   if (extracted.type === "statement") {
@@ -364,7 +370,10 @@ export async function planBooks(extracted: Extracted, ctx: BooksContext, deps: B
     if (ex.intent !== "record_transaction") return empty("not_bookkeeping", null, ex.intent ?? ex.status);
     drafts = textDrafts(extracted, ctx, skipped);
   }
-  if (drafts.length === 0) return empty(skipped.n > 0 ? "unreadable" : "nothing_found", reconciled, skipped.n > 0 ? "no_amount" : null, skipped.n);
+  if (drafts.length === 0) {
+    const reason = skipped.n === 0 ? null : skipped.foreign === skipped.n ? "foreign_currency" : "no_amount";
+    return empty(skipped.n > 0 ? "unreadable" : "nothing_found", reconciled, reason, skipped.n);
+  }
 
   // ---- categorise (rules first; the model only for rows no rule decides, B15)
   const { results } = await categoriseRows(deps.ai, drafts.map((d) => d.cat), ctx.rules, {

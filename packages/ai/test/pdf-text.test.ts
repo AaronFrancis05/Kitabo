@@ -51,7 +51,8 @@ describe("readPdfText", () => {
 
   it("reports bytes that are not a PDF as unreadable", async () => {
     const res = await readPdfText(new TextEncoder().encode("not a pdf at all"));
-    expect(res).toEqual({ status: "unreadable", pages: [] });
+    expect(res).toMatchObject({ status: "unreadable", pages: [] });
+    expect(res.status === "unreadable" && res.error).toMatch(/^[A-Za-z][A-Za-z0-9_]*$/); // a class name, never the message
   });
 
   it("does not detach the caller's buffer", async () => {

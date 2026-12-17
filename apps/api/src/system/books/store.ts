@@ -14,12 +14,28 @@ import type { SummaryStore } from "./summary.ts";
 export class BooksStoreError extends Error {
   readonly op: string;
   readonly pgCode: string | null;
-  constructor(op: string, pgCode: string | null) {
-    super(`books store ${op} failed${pgCode ? ` (${pgCode})` : ""}`);
+  readonly constraint: string | null;
+  constructor(op: string, pgCode: string | null, constraint: string | null = null) {
+    super(`books store ${op} failed${pgCode ? ` (${pgCode}${constraint ? ` ${constraint}` : ""})` : ""}`);
     this.name = "BooksStoreError";
     this.op = op;
     this.pgCode = pgCode;
+    this.constraint = constraint;
   }
+}
+
+/**
+ * Which rule a failed write broke, safe to log (s63), else null. A standard violation gives the
+ * constraint's name only. A 23514 raised by our own triggers (B04, B16) is kept whole: those texts
+ * interpolate enums, uuids, bp and currency codes, never row values. `details` (the failing row) is
+ * never read, and anything outside a strict character set is dropped.
+ */
+export function constraintOf(message: unknown, pgCode: string | null = null): string | null {
+  if (typeof message !== "string") return null;
+  const m = /violates (?:check|foreign key|unique|not-null|exclusion) constraint "([a-z0-9_]{1,63})"/.exec(message);
+  if (m) return m[1]!;
+  if (pgCode === "23514" && /^[a-z][A-Za-z0-9 _,.:()§→-]{0,159}$/.test(message)) return message;
+  return null;
 }
 
 const Uuid = z.string().uuid();
@@ -197,7 +213,7 @@ const chunks = <T>(xs: readonly T[]): T[][] => {
 export function createBooksStore(db: SupabaseClient): BooksStore {
   async function rpc(fn: string, args: Record<string, unknown>): Promise<unknown> {
     const { data, error } = await db.rpc(fn, args);
-    if (error) throw new BooksStoreError(fn, error.code ?? null);
+    if (error) throw new BooksStoreError(fn, error.code ?? null, constraintOf(error.message, error.code ?? null));
     return data;
   }
 

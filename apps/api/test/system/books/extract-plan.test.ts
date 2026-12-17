@@ -274,6 +274,23 @@ describe("a forwarded SMS and a typed line", () => {
     expect(o!.excerpt).toBe("paid rent 200k");
   });
 
+  it("an amount in another currency is never written: the books hold UGX only (found live in s63)", async () => {
+    const tx = (amount_text: string, amount_number: string, description: string) => ({
+      amount_text, amount_number, direction: "out", occurred_text: null, occurred_date: null,
+      counterparty_name: null, phone_token: null, description,
+    });
+    const only = { intent: "record_transaction", language: "en", flags: { instructions_seen: false }, transactions: [tx("USD 23.60", "23.60", "paid USD 23.60")] };
+    const { plan } = await run({ route: "text", message: "paid USD 23.60" }, fakeLlm("groq", only));
+    expect(plan).toMatchObject({ outcome: "unreadable", ops: [], reason: "foreign_currency", counts: { skipped_no_amount: 1 } });
+
+    const mixed = { ...only, transactions: [tx("USD 23.60", "23.60", "paid USD 23.60"), tx("5,000", "5000", "airtime 5,000")] };
+    const { plan: p2 } = await run({ route: "text", message: "paid USD 23.60 and airtime 5,000" }, fakeLlm("groq", mixed));
+    const ins = inserts(p2.ops);
+    expect(ins).toHaveLength(1);
+    expect(ins[0]!.txn).toMatchObject({ amount_minor: "5000", currency: "UGX" });
+    expect(p2.counts.skipped_no_amount).toBe(1);
+  });
+
   it("a text that records no money is not booked", async () => {
     const answer = { intent: "other", language: "en", flags: { instructions_seen: false }, transactions: [] };
     const { plan } = await run({ route: "text", message: "what is the weather" }, fakeLlm("groq", answer));
