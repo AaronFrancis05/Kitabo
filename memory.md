@@ -8,7 +8,7 @@
 - **Waiting on the user:** accounts before B01 ([BUILD_PLAN §9](docs/BUILD_PLAN.md)); 5 MTN + 5 Airtel statements (Q10) for B09–B11; 20 receipt photos (Q11) for B14; a paid Anthropic or Groq key for the B17 eval baseline.
 
 ## Last session
-**2026-12-17 · session 57 · B20 step 7.** `apps/api/src/system/books/{store,jobs}.ts`: books store (`loadExisting`, `books_write_batch`) + `books.extract` job (CAS, resume, locked PDF → `needs_password`, waiting kinds, D11 cap Defer + once-a-day notice, `wa.summary` +60 s, D10 activate); `books.extract` / `wa.summary` PARKABLE. api-db 7 / 41 (airtel-01 local: 57 rows + 57 proofs, resend 0 new); break FAIL → PASS; lint + typecheck 0, `pnpm test` 94 / 1,401. Follow-up (user yes): migration `20261218100002_b20_seed_categories.sql`, agree seeds the UG pack; `pnpm db:test` 27 / 920 PASS, break FAIL → PASS. Not committed. **Next:** B20 step 8 (ingest routing + text as a source + duplicate reply).
+**2026-12-17 · session 57 · B20 step 7.** `apps/api/src/system/books/{store,jobs}.ts`: books store (`loadExisting`, `books_write_batch`) + `books.extract` job (CAS, resume, locked PDF → `needs_password`, waiting kinds, D11 cap Defer + once-a-day notice, `wa.summary` +60 s, D10 activate); `books.extract` / `wa.summary` PARKABLE. api-db 7 / 41 (airtel-01 local: 57 rows + 57 proofs, resend 0 new); break FAIL → PASS; lint + typecheck 0, `pnpm test` 94 / 1,401. Follow-up (user yes): migration `20261218100002_b20_seed_categories.sql`, agree seeds the UG pack; `pnpm db:test` 27 / 920 PASS, break FAIL → PASS. Committed `c7d6aa1` (steps 1–7 + seed), not pushed. **Next:** B20 step 8 (ingest routing + text as a source + duplicate reply).
 ## Feature registry
 
 ### Stage A: design the logic (Gate A)
