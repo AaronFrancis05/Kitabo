@@ -6,6 +6,7 @@
 import type { Logger } from "../../../log.ts";
 import type { AuthAdmin } from "../../auth/admin.ts";
 import { inboundAfter, routeUpload, type UploadDeps, type UploadOutcome } from "../../books/ingest.ts";
+import type { JobRef } from "../../books/jobs.ts";
 import { defineJob, type JobDefinition, WA_INGEST } from "../../jobs/registry.ts";
 import { sendButtons, sendText, type SendDeps, type SendResult } from "../send.ts";
 import { BUTTON, type Input, toInput } from "./input.ts";
@@ -76,14 +77,14 @@ function uploadBusiness(row: OnboardingRow | null, msg: InboundRow): string | nu
   return row.state === "first_upload" || row.state === "active" ? row.business_id : null;
 }
 
-async function upload(deps: IngestDeps & { uploads: UploadDeps }, msg: InboundRow, businessId: string, log: Logger): Promise<IngestOutcome> {
-  const out = await routeUpload(deps.uploads, msg, businessId, log);
+async function upload(deps: IngestDeps & { uploads: UploadDeps }, msg: InboundRow, businessId: string, log: Logger, job?: JobRef): Promise<IngestOutcome> {
+  const out = await routeUpload(deps.uploads, msg, businessId, log, job);
   const inbound = inboundAfter(out);
   await deps.store.inboundSetStatus(msg.id, inbound);
   return { outcome: "upload", upload: out.upload, inbound };
 }
 
-export async function handleIngest(deps: IngestDeps, inboundId: string, log: Logger): Promise<IngestOutcome> {
+export async function handleIngest(deps: IngestDeps, inboundId: string, log: Logger, job?: JobRef): Promise<IngestOutcome> {
   const msg = await deps.store.inboundGet(inboundId);
   if (msg === null) {
     log.warn("wa_ingest_missing", { inbound_id: inboundId });
@@ -95,13 +96,13 @@ export async function handleIngest(deps: IngestDeps, inboundId: string, log: Log
   if (msg.status !== "received") {
     if (msg.status !== "parked" || !hasUploads(deps)) return { outcome: "done_before", status: msg.status };
     const biz = uploadBusiness(await deps.store.get(wa), msg);
-    return biz === null ? { outcome: "done_before", status: msg.status } : upload(deps, msg, biz, log);
+    return biz === null ? { outcome: "done_before", status: msg.status } : upload(deps, msg, biz, log, job);
   }
 
   const existing = await deps.store.get(wa);
   if (hasUploads(deps)) {
     const biz = uploadBusiness(existing, msg);
-    if (biz !== null) return upload(deps, msg, biz, log);
+    if (biz !== null) return upload(deps, msg, biz, log, job);
   }
   const row = existing ?? (await deps.store.start(wa));
   const replaying = row.last_inbound_id === msg.id;
@@ -164,7 +165,7 @@ export function makeWaIngestJob(deps: IngestDeps): JobDefinition {
     queue: "ingest",
     payload: z.object({ inbound_id: z.uuid() }).strict(),
     handle: async ({ inbound_id }, ctx) => {
-      await handleIngest(deps, inbound_id, ctx.log);
+      await handleIngest(deps, inbound_id, ctx.log, { queue: ctx.queue, msgId: ctx.msgId });
     },
   });
 }

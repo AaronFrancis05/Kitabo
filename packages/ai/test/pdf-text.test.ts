@@ -1,6 +1,7 @@
 // readPdfText (B11, Q21): positions come back in top-left coordinates, and bad input is reported, not thrown.
 import { describe, expect, it } from "vitest";
 import { readPdfText, SCANNED_MIN_CHARS } from "../src/pdf/pdf-text.ts";
+import { lockedPdf } from "./locked-pdf.ts";
 
 /** A minimal one-page PDF (612 × 792 pt) with the given lines of Helvetica text at (x, yFromBottom). */
 function tinyPdf(lines: Array<[number, number, string]>): Uint8Array {
@@ -57,5 +58,14 @@ describe("readPdfText", () => {
     const bytes = tinyPdf([[100, 700, "Detailed Statement of the sample account"]]);
     await readPdfText(bytes);
     expect(bytes.byteLength).toBeGreaterThan(0);
+  });
+
+  it("a locked PDF: no password and a wrong one → needs_password; the right one → its text (B20 D2)", async () => {
+    const bytes = lockedPdf("open-sesame", [[100, 700, "Detailed Statement of the locked account"]]);
+    expect(await readPdfText(bytes)).toEqual({ status: "needs_password", pages: [] });
+    expect(await readPdfText(bytes, { password: "wrong" })).toEqual({ status: "needs_password", pages: [] });
+    const res = await readPdfText(bytes, { password: "open-sesame" });
+    expect(res.status).toBe("ok");
+    expect(res.pages[0]!.items.map((i) => i.str)).toEqual(["Detailed Statement of the locked account"]);
   });
 });

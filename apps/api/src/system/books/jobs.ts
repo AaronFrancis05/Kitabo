@@ -18,19 +18,22 @@ import { BOOKS_EXTRACT, BooksExtractPayload, Defer, defineJob, WA_SUMMARY, type 
 import { extractSource, type SourceInput } from "./extract.ts";
 import { planBooks, retentionDeleteAfter, type BooksContext, type BooksPlan } from "./plan.ts";
 import { routeSource } from "./route.ts";
-import type { BooksStore, SourceRow } from "./store.ts";
+import type { BooksStore, SourceLink, SourceRow } from "./store.ts";
 
 /** The reply batches after this quiet period (D5). */
 export const SUMMARY_DELAY_S = 60;
 
-/** What readPdfText answers; injected so the job never loads pdfjs itself (tests pass page fixtures). */
-export type ReadPdf = (bytes: Uint8Array) => Promise<{ status: "ok" | "needs_password" | "unreadable"; pages: PdfTextPage[] }>;
+/**
+ * What readPdfText answers; injected so the job never loads pdfjs itself (tests pass page fixtures).
+ * A wrong password answers `needs_password` like no password. The password is used in memory only (D2).
+ */
+export type ReadPdf = (bytes: Uint8Array, opts?: { password?: string }) => Promise<{ status: "ok" | "needs_password" | "unreadable"; pages: PdfTextPage[] }>;
 
 /** Owner-facing messages this job triggers. Sent with fixed keys, so a rerun never sends twice. */
 export interface BooksNotifier {
   /** D11: "Got it. I'll finish reading these tomorrow morning." Key `cap:<business_id>:<YYYY-MM-DD>`. */
   capDelayed(x: { businessId: string; waUserId: string; day: string }): Promise<void>;
-  /** D2: the source is now needs_password; B20 step 9 asks and handles the answer. */
+  /** D2: the source is needs_password: ask the owner (password.ts askPassword). Safe to call twice. */
   passwordNeeded(x: { businessId: string; sourceId: string; waUserId: string }): Promise<void>;
 }
 
@@ -75,7 +78,7 @@ function currencyExponent(code: string): number {
   return c.exponent;
 }
 
-const TERMINAL = new Set(["extracted", "duplicate", "failed", "purged", "needs_password"]);
+const TERMINAL = new Set(["extracted", "duplicate", "failed", "purged"]);
 
 export function makeBooksExtractJob(deps: BooksExtractDeps): JobDefinition {
   return defineJob({
@@ -89,6 +92,8 @@ export function makeBooksExtractJob(deps: BooksExtractDeps): JobDefinition {
         log.warn("books_source_missing");
         return;
       }
+      // needs_password goes on: a run that moved it and then died before asking asks again (the ask is
+      // idempotent, its reply key fixed). The bytes are still locked, so it never gets past the read.
       if (TERMINAL.has(src.status)) {
         log.info("books_source_done", { status: src.status });
         return;
@@ -118,9 +123,15 @@ export function makeBooksExtractJob(deps: BooksExtractDeps): JobDefinition {
       if (route === "pdf") {
         const read = await deps.readPdf(bytes);
         if (read.status === "needs_password") {
-          if (src.status === "stored" && (await deps.store.move(biz, src.id, "stored", "needs_password", null)) && link) {
+          const locked = src.status === "needs_password" || (src.status === "stored" && (await deps.store.move(biz, src.id, "stored", "needs_password", null)));
+          if (locked && link) {
             await deps.notify.passwordNeeded({ businessId: biz, sourceId: src.id, waUserId: link.wa_user_id });
           }
+          log.info("books_needs_password");
+          return;
+        }
+        if (src.status === "needs_password") {
+          // Opened without a password after all (another reader, or a test stub): only the password path moves it on.
           log.info("books_needs_password");
           return;
         }
@@ -137,76 +148,112 @@ export function makeBooksExtractJob(deps: BooksExtractDeps): JobDefinition {
         unreadable = route === "unsupported" ? "unsupported_type" : "image_path_not_built";
       }
 
-      // ---- stored → extracting (CAS). Losing the race to another run: resume only if it is still extracting.
-      if (src.status === "stored" && !(await deps.store.move(biz, src.id, "stored", "extracting", null))) {
-        const again = await deps.store.source(src.id);
-        if (again?.status !== "extracting") {
-          log.info("books_source_moved_elsewhere", { status: again?.status ?? "gone" });
-          return;
-        }
-      }
-
-      if (unreadable !== null) {
-        await failSource(deps, src, unreadable);
-        log.info("books_failed", { reason: unreadable });
-        return;
-      }
-
-      const business = await deps.store.business(biz);
-      if (business.country_pack !== "ug") throw new BooksJobError("unsupported_country_pack");
-      const [accounts, cats] = await Promise.all([deps.store.accounts(biz), deps.store.categories(biz)]);
-      const categories: CategoryDef[] = cats.length > 0
-        ? cats.map((c) => ({ code: c.code, allowed_kinds: c.allowed_kinds as Kind[], archived: c.archived_at !== null }))
-        : ugPack.pack.categories;
-      const job = { queue: jctx.queue, msgId: jctx.msgId };
-      const bctx: BooksContext = {
-        businessId: biz, sourceId: src.id, job, currency: business.base_currency, timeZone: business.timezone, receivedAt,
-        accounts, categoryIds: new Map(cats.filter((c) => c.archived_at === null).map((c) => [c.code, c.id])),
-        customCategories: cats.filter((c) => c.is_custom && c.archived_at === null).map((c) => ({ code: c.code, name: c.name_en })),
-        // Learned rules, own-account keys and history arrive with B21/B24; empty is the conservative side.
-        rules: { categories, pack: ugPack.pack, countryRules: ugPack.countryRules, businessRules: [], ownAccountKeys: [] },
-        history: EMPTY_HISTORY, policy: ugPack.policy,
-      };
-
-      // ---- extract → plan. A cap anywhere in here defers the whole job (D11).
-      let plan: BooksPlan;
-      try {
-        const extracted = await extractSource(input, {
-          businessId: biz, sourceId: src.id, job, currency: business.base_currency,
-          currencyExponent: currencyExponent(business.base_currency), receivedAt, timeZone: business.timezone, prior: null,
-        }, { ai, imageExtractor: deps.imageExtractor });
-        plan = await planBooks(extracted, bctx, { ai, loadExisting: (q) => deps.store.loadExisting(biz, q) });
-      } catch (err) {
-        if (!(err instanceof CapReached)) throw err;
-        if (link) {
-          const day = businessDate(new Date(deps.now()), business.timezone);
-          await deps.notify.capDelayed({ businessId: biz, waUserId: link.wa_user_id, day });
-        }
-        log.info("books_cap_deferred", { scope: err.scope });
-        return new Defer({ untilMs: err.untilMs });
-      }
-
-      const extracted = plan.outcome !== "unreadable" && plan.outcome !== "waiting";
-      if (!extracted) {
-        // A source no reader can use goes to the team's review with its reason (aip §7.3).
-        await failSource(deps, src, plan.reason ?? plan.outcome);
-        log.info("books_failed", { reason: plan.reason ?? plan.outcome });
-      } else {
-        const retention = retentionDeleteAfter(new Date(deps.now()), business.timezone, ugRetention.raw_upload_days);
-        const out = await deps.store.writeBatch(biz, src.id, plan.ops, retention);
-        log.info("books_written", {
-          outcome: plan.outcome, already: out.already, inserted: out.inserted, attached: out.attached,
-          confirmed: plan.counts.confirmed, needs_review: plan.counts.needs_review, reconciled: plan.reconciled,
-        });
-      }
-
-      if (link) {
-        // D5: one reply per business, after the uploads go quiet. D10: the first read source activates.
-        await deps.queue.send("notify", WA_SUMMARY, { business_id: biz }, SUMMARY_DELAY_S);
-        if (extracted) await deps.store.activate(link.wa_user_id);
-      }
+      return extractRead(deps, src, link, input, receivedAt, unreadable, log, { queue: jctx.queue, msgId: jctx.msgId });
     },
   });
+}
+
+/** The job's identity, recorded with every AI call and proof (packages/ai). */
+export type JobRef = { queue: string; msgId: number };
+
+/**
+ * D2: a locked PDF opened with the owner's password, run inside the ingest job on the pages in memory.
+ * The source must be `stored` (the caller moved it from needs_password). A file whose pages are all
+ * scanned can't go to the scan reader, which needs the unlocked bytes, so it fails as `locked_scan`.
+ * Returns a Defer when a cap stopped it; the caller decides what that means without a password.
+ */
+export async function extractUnlocked(
+  deps: BooksExtractDeps, sourceId: string, pages: readonly PdfTextPage[], log: Logger, job: JobRef,
+): Promise<void | Defer> {
+  const src = await deps.store.source(sourceId);
+  if (src === null || (src.status !== "stored" && src.status !== "extracting")) {
+    log.info("books_unlocked_skipped", { status: src?.status ?? "gone" });
+    return;
+  }
+  const link = await deps.store.link(src.id);
+  const scanned = pages.length === 0 || pages.every((p) => p.scanned);
+  const input: SourceInput = { route: "pdf", pages, bytes: new Uint8Array(0) };
+  return extractRead(deps, src, link, input, new Date(src.created_at).toISOString(), scanned ? "locked_scan" : null, log, job);
+}
+
+/**
+ * Plan flow steps 2–3 after the input is read: stored → extracting (CAS) → extract → plan → write →
+ * the batched reply and activation. Shared by books.extract and the password path, which reads a
+ * locked PDF in memory and must never queue it (D2).
+ */
+async function extractRead(
+  deps: BooksExtractDeps, src: SourceRow, link: SourceLink | null, input: SourceInput, receivedAt: string,
+  unreadable: string | null, log: Logger, job: JobRef,
+): Promise<void | Defer> {
+  const biz = src.business_id;
+  const ai = deps.ai(log);
+  // ---- stored → extracting (CAS). Losing the race to another run: resume only if it is still extracting.
+  if (src.status === "stored" && !(await deps.store.move(biz, src.id, "stored", "extracting", null))) {
+    const again = await deps.store.source(src.id);
+    if (again?.status !== "extracting") {
+      log.info("books_source_moved_elsewhere", { status: again?.status ?? "gone" });
+      return;
+    }
+  }
+
+  if (unreadable !== null) {
+    await failSource(deps, src, unreadable);
+    log.info("books_failed", { reason: unreadable });
+    return;
+  }
+
+  const business = await deps.store.business(biz);
+  if (business.country_pack !== "ug") throw new BooksJobError("unsupported_country_pack");
+  const [accounts, cats] = await Promise.all([deps.store.accounts(biz), deps.store.categories(biz)]);
+  const categories: CategoryDef[] = cats.length > 0
+    ? cats.map((c) => ({ code: c.code, allowed_kinds: c.allowed_kinds as Kind[], archived: c.archived_at !== null }))
+    : ugPack.pack.categories;
+  const bctx: BooksContext = {
+    businessId: biz, sourceId: src.id, job, currency: business.base_currency, timeZone: business.timezone, receivedAt,
+    accounts, categoryIds: new Map(cats.filter((c) => c.archived_at === null).map((c) => [c.code, c.id])),
+    customCategories: cats.filter((c) => c.is_custom && c.archived_at === null).map((c) => ({ code: c.code, name: c.name_en })),
+    // Learned rules, own-account keys and history arrive with B21/B24; empty is the conservative side.
+    rules: { categories, pack: ugPack.pack, countryRules: ugPack.countryRules, businessRules: [], ownAccountKeys: [] },
+    history: EMPTY_HISTORY, policy: ugPack.policy,
+  };
+
+  // ---- extract → plan. A cap anywhere in here defers the whole job (D11).
+  let plan: BooksPlan;
+  try {
+    const extracted = await extractSource(input, {
+      businessId: biz, sourceId: src.id, job, currency: business.base_currency,
+      currencyExponent: currencyExponent(business.base_currency), receivedAt, timeZone: business.timezone, prior: null,
+    }, { ai, imageExtractor: deps.imageExtractor });
+    plan = await planBooks(extracted, bctx, { ai, loadExisting: (q) => deps.store.loadExisting(biz, q) });
+  } catch (err) {
+    if (!(err instanceof CapReached)) throw err;
+    if (link) {
+      const day = businessDate(new Date(deps.now()), business.timezone);
+      await deps.notify.capDelayed({ businessId: biz, waUserId: link.wa_user_id, day });
+    }
+    log.info("books_cap_deferred", { scope: err.scope });
+    return new Defer({ untilMs: err.untilMs });
+  }
+
+  const extracted = plan.outcome !== "unreadable" && plan.outcome !== "waiting";
+  if (!extracted) {
+    // A source no reader can use goes to the team's review with its reason (aip §7.3).
+    await failSource(deps, src, plan.reason ?? plan.outcome);
+    log.info("books_failed", { reason: plan.reason ?? plan.outcome });
+  } else {
+    const retention = retentionDeleteAfter(new Date(deps.now()), business.timezone, ugRetention.raw_upload_days);
+    const out = await deps.store.writeBatch(biz, src.id, plan.ops, retention);
+    log.info("books_written", {
+      outcome: plan.outcome, already: out.already, inserted: out.inserted, attached: out.attached,
+      confirmed: plan.counts.confirmed, needs_review: plan.counts.needs_review, reconciled: plan.reconciled,
+    });
+  }
+
+  if (link) {
+    // D5: one reply per business, after the uploads go quiet. D10: the first read source activates.
+    await deps.queue.send("notify", WA_SUMMARY, { business_id: biz }, SUMMARY_DELAY_S);
+    if (extracted) await deps.store.activate(link.wa_user_id);
+  }
 }
 
 async function failSource(deps: BooksExtractDeps, src: SourceRow, reason: string): Promise<void> {

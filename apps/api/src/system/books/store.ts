@@ -152,7 +152,20 @@ export interface BooksStore {
   activate(waUserId: string): Promise<boolean>;
   loadExisting(businessId: string, q: ExistingQuery): Promise<DedupeRow[]>;
   writeBatch(businessId: string, sourceId: string, ops: readonly BookOp[], retention: string): Promise<WriteResult>;
+  // ---- the password question (D2). The rows hold ids and a counter only; no call here takes a password.
+  /** Asks for a needs_password source's password; returns the source it replaced, if any. */
+  passwordAsk(businessId: string, sourceId: string): Promise<{ waUserId: string; replaced: string | null }>;
+  passwordGet(waUserId: string): Promise<PendingPassword | null>;
+  /** Counts one try before the password is used: the new count (1–3), or null when no try is left. */
+  passwordTry(waUserId: string, sourceId: string): Promise<number | null>;
+  passwordClear(waUserId: string, sourceId: string): Promise<boolean>;
+  /** Drops a text inbound row's body (the password answer), keeping its type. */
+  dropInboundBody(inboundId: string): Promise<boolean>;
 }
+
+const Pending = z.object({ source_id: Uuid, business_id: Uuid, attempts: z.number().int().min(0).max(3) });
+export type PendingPassword = z.infer<typeof Pending>;
+const Asked = z.object({ wa_user_id: z.string().min(1), replaced: Uuid.nullable() });
 
 const CHUNK = 100;
 const chunks = <T>(xs: readonly T[]): T[][] => {
@@ -249,6 +262,28 @@ export function createBooksStore(db: SupabaseClient): BooksStore {
       const p = WriteResult.safeParse(data);
       if (!p.success) throw new BooksStoreError("books_write_batch", "shape");
       return { already: p.data.already, inserted: p.data.inserted, attached: p.data.attached };
+    },
+    async passwordAsk(businessId, sourceId) {
+      const p = Asked.safeParse(await rpc("wa_password_ask", { p_business: businessId, p_source: sourceId }));
+      if (!p.success) throw new BooksStoreError("wa_password_ask", "shape");
+      return { waUserId: p.data.wa_user_id, replaced: p.data.replaced };
+    },
+    async passwordGet(waUserId) {
+      const data = await rpc("wa_password_get", { p_wa_user_id: waUserId });
+      if (data === null) return null;
+      const p = Pending.safeParse(data);
+      if (!p.success) throw new BooksStoreError("wa_password_get", "shape");
+      return p.data;
+    },
+    async passwordTry(waUserId, sourceId) {
+      const data = await rpc("wa_password_try", { p_wa_user_id: waUserId, p_source: sourceId });
+      return typeof data === "number" ? data : null;
+    },
+    async passwordClear(waUserId, sourceId) {
+      return (await rpc("wa_password_clear", { p_wa_user_id: waUserId, p_source: sourceId })) === true;
+    },
+    async dropInboundBody(inboundId) {
+      return (await rpc("wa_inbound_drop_body", { p_id: inboundId })) === true;
     },
   };
 }

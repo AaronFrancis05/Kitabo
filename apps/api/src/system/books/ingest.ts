@@ -19,6 +19,8 @@ import { MediaError, type DownloadedMedia } from "../whatsapp/media.ts";
 import { sendText, type SendDeps } from "../whatsapp/send.ts";
 import { MEDIA_TYPES } from "../whatsapp/onboarding/input.ts";
 import type { InboundRow } from "../whatsapp/onboarding/store.ts";
+import type { JobRef } from "./jobs.ts";
+import { answerPassword, type PasswordDeps, type PasswordOutcome } from "./password.ts";
 import type { SourceKind } from "./route.ts";
 import type { BooksStore } from "./store.ts";
 
@@ -42,12 +44,15 @@ export interface UploadDeps {
   media: { fetch(mediaId: string): Promise<DownloadedMedia> };
   queue: Pick<Queue, "send">;
   send: SendDeps<"sendText">;
+  /** D2: answers to the password question. Without it, every text is booked as a line. */
+  password?: PasswordDeps;
 }
 
 export type UploadOutcome =
   | { upload: "queued"; source_id: string }
   | { upload: "duplicate"; source_id: string }
   | { upload: "refused"; reason: string }
+  | { upload: "password"; result: PasswordOutcome }
   | { upload: "ignored" };
 
 /** What the inbound row becomes after the upload path ran. */
@@ -144,9 +149,16 @@ async function putOnce(files: FileStore, path: string, f: Prepared): Promise<voi
  * Routes one inbound message of an onboarded contact into the books. `businessId` is the contact's
  * upload business from the onboarding row (SEC-26); the SQL checks it again.
  */
-export async function routeUpload(deps: UploadDeps, msg: InboundRow, businessId: string, log: Logger): Promise<UploadOutcome> {
+export async function routeUpload(
+  deps: UploadDeps, msg: InboundRow, businessId: string, log: Logger, job: JobRef = { queue: "ingest", msgId: 0 },
+): Promise<UploadOutcome> {
   const l = log.child({ inbound_id: msg.id });
-  // Button taps, reactions, locations…: nothing to book. Step 9 adds the password answer before this.
+  // D2: while a password question is pending, the contact's next text is the answer, never a book line.
+  if (msg.type === "text" && deps.password) {
+    const pending = await deps.password.books.store.passwordGet(msg.wa_user_id);
+    if (pending !== null) return { upload: "password", result: await answerPassword(deps.password, msg, pending, businessId, l, job) };
+  }
+  // Button taps, reactions, locations…: nothing to book.
   const prep: Prep =
     msg.type === "text" ? prepareText(msg) : MEDIA_TYPES.has(msg.type) ? await prepareMedia(deps, msg) : { ok: false, ignore: true };
   if (!prep.ok) {
