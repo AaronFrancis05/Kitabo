@@ -7,6 +7,7 @@ import type { Logger } from "../../log.ts";
 import { createAiDeps } from "../ai.ts";
 import type { AiEnv, MediaEnv, WhatsAppEnv } from "../env.ts";
 import { SupabaseFileStore } from "../files/file-store.ts";
+import { LIMITS } from "../files/sniff.ts";
 import { PgmqQueue } from "../jobs/queue.ts";
 import type { JobDefinition } from "../jobs/registry.ts";
 import { MediaFetcher } from "../whatsapp/media.ts";
@@ -25,10 +26,11 @@ export const capDelayedKey = (businessId: string, day: string) => `cap:${busines
  * The PDF reader, used in memory only (D2). pdfjs stays external in the Vercel bundle (D12, apps/api
  * dependencies). On Node the import waits for the first PDF; in the esbuild bundle pdf-text.ts's static
  * pdfjs import is hoisted, so it loads at cold start there (Q21: cost measured live in step 13).
+ * Both read paths (books.extract and the password reply) come through here, so the page cap (SEC-32) is set once.
  */
 export const lazyReadPdf: ReadPdf = async (bytes, opts) => {
   const { readPdfText } = await import("@kitabo/ai/pdf");
-  return readPdfText(bytes, opts);
+  return readPdfText(bytes, { ...opts, maxPages: LIMITS.pdfPages });
 };
 
 /** The owner-facing messages books.extract triggers, over sendText with fixed keys (invariant 8). */

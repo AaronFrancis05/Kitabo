@@ -25,7 +25,10 @@ export const SCANNED_MIN_CHARS = 40;
 /** pdfjs verbosity: errors only, so page content never reaches the logs. */
 const VERBOSITY_ERRORS = 0;
 
-export async function readPdfText(bytes: Uint8Array, opts: { password?: string } = {}): Promise<PdfTextResult> {
+/** The error name when the page cap refuses a PDF (SEC-32): checked against `numPages` before any page is read. */
+export const TOO_MANY_PAGES = "TooManyPages";
+
+export async function readPdfText(bytes: Uint8Array, opts: { password?: string; maxPages?: number } = {}): Promise<PdfTextResult> {
   // pdfjs may transfer (detach) the buffer it is given, so hand it a copy.
   const task = getDocument({
     data: new Uint8Array(bytes),
@@ -44,6 +47,7 @@ export async function readPdfText(bytes: Uint8Array, opts: { password?: string }
     return name === "PasswordException" ? { status: "needs_password", pages: [] } : { status: "unreadable", pages: [], error: name };
   }
   try {
+    if (opts.maxPages !== undefined && doc.numPages > opts.maxPages) return { status: "unreadable", pages: [], error: TOO_MANY_PAGES };
     const pages: PdfTextPage[] = [];
     for (let p = 1; p <= doc.numPages; p++) {
       const page = await doc.getPage(p);

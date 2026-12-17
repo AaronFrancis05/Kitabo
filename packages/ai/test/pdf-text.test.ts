@@ -1,7 +1,8 @@
 // readPdfText (B11, Q21): positions come back in top-left coordinates, and bad input is reported, not thrown.
 import { describe, expect, it } from "vitest";
-import { readPdfText, SCANNED_MIN_CHARS } from "../src/pdf/pdf-text.ts";
+import { readPdfText, SCANNED_MIN_CHARS, TOO_MANY_PAGES } from "../src/pdf/pdf-text.ts";
 import { lockedPdf } from "./locked-pdf.ts";
+import { pagesPdf } from "./pages-pdf.ts";
 
 /** A minimal one-page PDF (612 × 792 pt) with the given lines of Helvetica text at (x, yFromBottom). */
 function tinyPdf(lines: Array<[number, number, string]>): Uint8Array {
@@ -68,5 +69,13 @@ describe("readPdfText", () => {
     const res = await readPdfText(bytes, { password: "open-sesame" });
     expect(res.status).toBe("ok");
     expect(res.pages[0]!.items.map((i) => i.str)).toEqual(["Detailed Statement of the locked account"]);
+  });
+
+  it("the page cap (SEC-32): a PDF over maxPages is unreadable before any page is read; at the cap it reads", async () => {
+    expect(await readPdfText(pagesPdf(51), { maxPages: 50 })).toEqual({ status: "unreadable", pages: [], error: TOO_MANY_PAGES });
+    const atCap = await readPdfText(pagesPdf(50), { maxPages: 50 });
+    expect(atCap.status).toBe("ok");
+    expect(atCap.pages).toHaveLength(50);
+    expect((await readPdfText(pagesPdf(51))).pages).toHaveLength(51); // no cap given → every page (evals, local tools)
   });
 });

@@ -15,7 +15,7 @@ export interface Sniffed {
 
 export const LIMITS = {
   pdfBytes: 10 * 1024 * 1024,
-  /** Checked when the PDF is read (pdfjs `numPages`), not here. */
+  /** Checked when the PDF is read (pdfjs `numPages`, `lazyReadPdf` in books/wiring.ts), not here. */
   pdfPages: 50,
   imageBytes: 5 * 1024 * 1024,
   imagePixels: 40_000_000,
