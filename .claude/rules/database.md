@@ -21,7 +21,7 @@ Specs: domain.md §15 (ERD) and §16 (invariants become constraints), and threat
 
 ## Functions and grants
 - SECURITY DEFINER functions set `search_path = ''`, use fully qualified names, are owned by a non-login role, and get `EXECUTE` only where needed (SEC-29, V26).
-- They live in the unexposed `private` schema, owned by `kitabo_definer` (nologin, bypassrls). Set `EXECUTE` grants **before** `alter … owner`; `RETURNING` needs `SELECT` on the returned columns (V55, V57).
+- They live in the unexposed `private` schema, owned by `kitabo_definer` (nologin, bypassrls). Set `EXECUTE` grants **before** `alter … owner`; `RETURNING` needs `SELECT` on the returned columns, and `INSERT … ON CONFLICT (cols)` needs `SELECT` on those columns (V55, V57, B20 s57).
 - They read the user with `private.jwt_sub()`/`private.jwt_role()`, never `auth.*`: `kitabo_definer` has no USAGE on `auth`.
 - Revoke the default `EXECUTE` on functions from `anon`, `authenticated` and `public` (V27).
 - `audit_log`: `REVOKE UPDATE, DELETE` from every role. Inserts go only through a SECURITY DEFINER function (SEC-27).

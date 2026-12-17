@@ -57,11 +57,16 @@ export function createRegistry(defs: readonly JobDefinition[]): Registry {
 export const ADMIN_ALERT = "admin_alert";
 /** A WhatsApp message to read (B18 enqueues it; B19 handles it in whatsapp/onboarding/handler.ts). */
 export const WA_INGEST = "wa.ingest";
+/** Reads one stored source into the books (B20, books/jobs.ts). Payload: the source id only. */
+export const BOOKS_EXTRACT = "books.extract";
+/** One batched reply per business after its uploads are read (B20 D5; handler in step 10). */
+export const WA_SUMMARY = "wa.summary";
 /**
- * Job types that wait (park) for a handler instead of dead-lettering (B18 D7). Both get their
- * handler only when the WhatsApp settings exist; without them they wait rather than dead-letter.
+ * Job types that wait (park) for a handler instead of dead-lettering (B18 D7). They get their
+ * handler only when the WhatsApp settings exist (wa.summary: once B20 step 10 ships); without
+ * one they wait rather than dead-letter.
  */
-export const PARKABLE: ReadonlySet<string> = new Set([ADMIN_ALERT, WA_INGEST]);
+export const PARKABLE: ReadonlySet<string> = new Set([ADMIN_ALERT, WA_INGEST, BOOKS_EXTRACT, WA_SUMMARY]);
 
 const AdminAlertPayload = z.object({ failure_id: z.string().min(1).max(64) }).strict();
 
@@ -107,6 +112,12 @@ export const waIngestJob = defineJob({
   payload: z.object({ inbound_id: z.uuid() }).strict(),
 });
 
+export const BooksExtractPayload = z.object({ source_id: z.uuid() }).strict();
+export const booksExtractJob = defineJob({ type: BOOKS_EXTRACT, queue: "extract", payload: BooksExtractPayload });
+
+export const WaSummaryPayload = z.object({ business_id: z.uuid() }).strict();
+export const waSummaryJob = defineJob({ type: WA_SUMMARY, queue: "notify", payload: WaSummaryPayload });
+
 /** A no-op job that proves the pipeline end to end. Idempotent: it only logs. */
 export const pingJob = defineJob({
   type: "system.ping",
@@ -121,7 +132,11 @@ export const pingJob = defineJob({
  * The job types deployed today. Later features add theirs here. `ingest` is wa.ingest with its
  * handler (makeWaIngestJob, B19), passed in so this module doesn't import the WhatsApp code.
  */
-export function defaultRegistry(opts: { alert?: AdminAlertDeps; ingest?: JobDefinition } = {}): Registry {
+export function defaultRegistry(opts: { alert?: AdminAlertDeps; ingest?: JobDefinition; extract?: JobDefinition } = {}): Registry {
   if (opts.ingest && (opts.ingest.type !== WA_INGEST || opts.ingest.queue !== "ingest")) throw new Error("ingest must be the wa.ingest job");
-  return createRegistry([opts.alert ? makeAdminAlertJob(opts.alert) : adminAlertJob, pingJob, opts.ingest ?? waIngestJob]);
+  if (opts.extract && (opts.extract.type !== BOOKS_EXTRACT || opts.extract.queue !== "extract")) throw new Error("extract must be the books.extract job");
+  return createRegistry([
+    opts.alert ? makeAdminAlertJob(opts.alert) : adminAlertJob, pingJob, opts.ingest ?? waIngestJob,
+    opts.extract ?? booksExtractJob, waSummaryJob,
+  ]);
 }

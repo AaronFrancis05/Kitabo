@@ -1,0 +1,6 @@
+{
+  "effective_from": "2026-12-16",
+  "checked": "2026-12-16",
+  "source": "Kitabo product decision, not an external fact: the user chose 30 days for raw uploads in session 52 (B20 plan D3), answering Q16 for now; the legal minimum or maximum is still open for L4. The delete date is the Kampala business date of extraction plus raw_upload_days",
+  "raw_upload_days": 30
+}

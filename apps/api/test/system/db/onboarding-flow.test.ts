@@ -5,6 +5,8 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { randomBytes, randomUUID } from "node:crypto";
+import { validateCategoryPack } from "@kitabo/ai";
+import { ugCategories } from "@kitabo/country-packs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { loadEnv } from "../../../src/env.ts";
 import { localStack } from "../../db/helpers.ts";
@@ -136,6 +138,8 @@ describe("wa.ingest onboarding conversation (local stack + MemoryMessenger)", { 
     expect(await handleIngest(d, m2, log)).toMatchObject({ step: "agree", result: "ok", sent: 1 });
     const biz = business(b);
     expect(sql(`select count(*) from public.consents where business_id = '${biz}'`)).toBe("4");
+    // B20 (s57): the UG pack's categories arrive with the business (invariant 14: pack data, not SQL).
+    expect(sql(`select count(*) from public.categories where business_id = '${biz}' and not is_custom`)).toBe(String(validateCategoryPack(ugCategories).seed.length));
 
     const m3 = receive(b, { text: "  Nakato Duka " });
     expect(await handleIngest(d, m3, log)).toMatchObject({ step: "name", result: "ok", sent: 1 });

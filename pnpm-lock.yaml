@@ -196,6 +196,12 @@ importers:
       '@kitabo/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@kitabo/country-packs':
+        specifier: workspace:*
+        version: link:../../packages/country-packs
+      '@kitabo/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
       '@supabase/supabase-js':
         specifier: 2.120.0
         version: 2.120.0(@opentelemetry/api@1.10.0)

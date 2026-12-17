@@ -313,7 +313,7 @@ export async function runCases(cases: readonly EvalCase[], opts: RunnerOptions):
  */
 export class EmptyAnswerLLM implements LLM {
   readonly provider = "groq" as const;
-  readonly capabilities = { pdfInput: false };
+  readonly capabilities = { pdfInput: false, imageInput: false };
   async complete(req: LLMRequest): Promise<LLMResponse> {
     const answers: Record<string, unknown> = {
       "text_message@2": { intent: "other", language: "en", transactions: [], flags: { instructions_seen: false } },

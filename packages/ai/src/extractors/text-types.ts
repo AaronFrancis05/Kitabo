@@ -94,6 +94,8 @@ export interface TextExtraction {
   flags: { instructions_seen: boolean };
   /** Token → E.164, in memory only: never logged, stored or sent (invariant 12). */
   phoneTokens: PhoneTokenMap;
+  /** The country-pack SMS pattern that read the message (B20: the categoriser's `sms_pattern`); null otherwise. */
+  sms_pattern: string | null;
 }
 
 export interface TextContext {

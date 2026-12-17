@@ -95,8 +95,20 @@ describe("PDF documents (B12, V67)", () => {
     let called = 0;
     const client = { chat: { completions: { create: async () => { called++; return {}; } } } };
     const llm = new GroqLLM({ client: client as never });
-    expect(llm.capabilities).toEqual({ pdfInput: false });
+    expect(llm.capabilities).toEqual({ pdfInput: false, imageInput: false });
     await expect(llm.complete({ ...REQ, documents: [{ kind: "pdf", base64: "JVBERi0x" }] })).rejects.toThrow(/cannot read PDF/);
+    expect(called).toBe(0);
+  });
+});
+
+describe("images (B20 D4)", () => {
+  it("says it can't read images, and refuses them without calling the API, like documents", async () => {
+    const { GroqLLM } = await import("../src/groq-llm.ts");
+    let called = 0;
+    const client = { chat: { completions: { create: async () => { called++; return {}; } } } };
+    const llm = new GroqLLM({ client: client as never });
+    expect(llm.capabilities.imageInput).toBe(false);
+    await expect(llm.complete({ ...REQ, images: [{ kind: "image", mediaType: "image/jpeg", base64: "/9j/4AAQ" }] })).rejects.toThrow(/cannot read images/);
     expect(called).toBe(0);
   });
 });

@@ -74,7 +74,7 @@ export function groqErrorToResponse(err: unknown, requested: string): LLMRespons
 
 export class GroqLLM implements LLM {
   readonly provider = "groq" as const;
-  readonly capabilities = { pdfInput: false } as const;
+  readonly capabilities = { pdfInput: false, imageInput: false } as const;
   readonly #client: Groq;
 
   constructor({ apiKey, client }: { apiKey?: string; client?: Groq }) {
@@ -84,6 +84,8 @@ export class GroqLLM implements LLM {
   async complete(req: LLMRequest): Promise<LLMResponse> {
     // A programming error, not a transport one: callers check capabilities.pdfInput first (V67).
     if (req.documents?.length) throw new Error("GroqLLM: this provider cannot read PDF documents");
+    // The same for images: callers check capabilities.imageInput first (B20 D4).
+    if (req.images?.length) throw new Error("GroqLLM: this provider cannot read images");
     try {
       const c = await this.#client.chat.completions.create(buildGroqRequest(req));
       return mapGroqResponse(c as unknown as GroqCompletionLike, req.model);

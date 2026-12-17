@@ -5,7 +5,7 @@
 // programming errors (unknown prompt, schema mismatch). Logs never carry prompt or output text.
 import { checkCaps, type AiLogger, type Caps, type UsageRow, type UsageStore } from "./caps.ts";
 import { costMicroUsd } from "./cost.ts";
-import type { LLM, LLMDocument, LLMResponse } from "./llm.ts";
+import type { LLM, LLMDocument, LLMImage, LLMResponse } from "./llm.ts";
 import type { OutputSchema } from "./output-schema.ts";
 import { PROMPTS } from "./prompts.generated.ts";
 import type { CompiledPrompt } from "./prompts.ts";
@@ -43,6 +43,8 @@ export interface RunInput<T> {
   startAt?: "first" | "retry";
   /** Untrusted PDFs sent before the user turn; only for an LLM with capabilities.pdfInput. */
   documents?: readonly LLMDocument[];
+  /** Untrusted images sent after any documents; only for an LLM with capabilities.imageInput. */
+  images?: readonly LLMImage[];
 }
 
 export type Outcome = UsageRow["outcome"];
@@ -119,6 +121,7 @@ export async function run<T>(deps: AiDeps, input: RunInput<T>): Promise<RunResul
         model: step.model, system: prompt.system, user: input.user, schema: input.schema as OutputSchema<unknown>,
         maxTokens: prompt.maxTokens, effort: step.effort, serverFallback: step.serverFallback,
         ...(input.documents?.length ? { documents: input.documents } : {}),
+        ...(input.images?.length ? { images: input.images } : {}),
       });
     } catch (err) {
       await record({

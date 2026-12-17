@@ -35,6 +35,7 @@ Load the `claude-api` skill before changing this code. Spec: ai-pipeline.md. Dec
 - `AI_PROVIDER` (`anthropic|groq`) picks the adapter (ADR-0016); Groq has no refusal signal, so unknown `finish_reason` = invalid (V70).
 - Prompts compile into `src/prompts.generated.ts` (`pnpm ai:prompts`); a stale file or a date/`{{` in a system prompt fails the tests.
 - PDF input (`LLMRequest.documents`) works only where `llm.capabilities.pdfInput` is true (Anthropic, V72); Groq throws, so check the flag first and skip the call (B12 scans → `unreadable`).
+- Image input (`LLMRequest.images`, JPEG/PNG/WebP) works only where `capabilities.imageInput` is true (Anthropic, V94); route with `imageWaitReason` first, and Groq throws (B20).
 - PDF text: import `readPdfText` only from `@kitabo/ai/pdf`, never from the package index, so the api bundle stays free of pdfjs (B11).
 - Text excerpts are located by code (`ExcerptLocator`, whole words and numbers only); pack-data validators live in the consuming package, because country-packs has no Zod (B13).
 - Receipt image size: fit Claude's high-resolution tier (ADR-0011), not 1,200 px. Ask for coordinates in absolute pixels of the image as sent (V15).

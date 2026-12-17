@@ -1,10 +1,15 @@
 // B19 · The database side of onboarding (plan D8, D9). One method per definer function in
 // migration 20261217100002, each through its service_role wrapper (ADR-0018). Every result is
 // Zod-checked; business_id is only ever read back from the row, never sent (SEC-26).
+import { validateCategoryPack } from "@kitabo/ai";
+import { ugCategories } from "@kitabo/country-packs";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { WaStoreError } from "../store.ts";
 import { STATES, type Step } from "./machine.ts";
+
+/** The UG pack's categories in the shape `seed_categories` takes. WhatsApp onboarding is UG-only (country_pack 'ug'). */
+const UG_CATEGORY_SEED = validateCategoryPack(ugCategories).seed;
 
 const State = z.enum(STATES);
 const Uuid = z.string().uuid();
@@ -108,7 +113,8 @@ export function createOnboardingStore(db: SupabaseClient): OnboardingStore {
         case "decline":
           return step("wa_onboarding_decline", base);
         case "agree":
-          return step("wa_onboarding_agree", { ...base, p_consent_version: consentVersion });
+          // The business is created here, so its categories are seeded here too, from pack data (invariant 14).
+          return step("wa_onboarding_agree", { ...base, p_consent_version: consentVersion, p_category_pack: UG_CATEGORY_SEED });
         case "name":
           return step("wa_onboarding_name", { ...base, p_name: s.name });
         case "wallets":

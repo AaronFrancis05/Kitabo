@@ -7,6 +7,7 @@ import {
   MIDNIGHT_JITTER_MS,
   nextLocalMidnightWithJitter,
   parseBusinessDate as d,
+  zonedLocalToInstant,
 } from "../src/dates.ts";
 
 const KLA = "Africa/Kampala";
@@ -123,5 +124,21 @@ describe("nextLocalMidnightWithJitter (spend-cap deferral, ADR-0013 §3)", () =>
     expect(() => nextLocalMidnightWithJitter(at("2026-12-14T08:00:00Z"), KLA, -0.1)).toThrow(RangeError);
     expect(() => nextLocalMidnightWithJitter(at("2026-12-14T08:00:00Z"), KLA, Number.NaN)).toThrow(RangeError);
     expect(() => nextLocalMidnightWithJitter(new Date(Number.NaN), KLA, 0)).toThrow(RangeError);
+  });
+});
+
+describe("zonedLocalToInstant (a printed statement time, invariant 4)", () => {
+  it("reads Kampala wall time as UTC+3", () => {
+    expect(zonedLocalToInstant("2026-12-02T10:03", KLA).toISOString()).toBe("2026-12-02T07:03:00.000Z");
+    expect(zonedLocalToInstant("2027-01-01T00:30:15", KLA).toISOString()).toBe("2026-12-31T21:30:15.000Z");
+  });
+  it("handles a zone with daylight saving", () => {
+    expect(zonedLocalToInstant("2026-07-01T12:00", "Europe/London").toISOString()).toBe("2026-07-01T11:00:00.000Z");
+    expect(zonedLocalToInstant("2026-12-01T12:00", "Europe/London").toISOString()).toBe("2026-12-01T12:00:00.000Z");
+  });
+  it("rejects malformed or impossible times", () => {
+    for (const bad of ["2026-12-02 10:03", "2026-02-30T10:00", "2026-12-02T24:00", "2026-12-02T10:60", "x"]) {
+      expect(() => zonedLocalToInstant(bad, KLA)).toThrow(RangeError);
+    }
   });
 });

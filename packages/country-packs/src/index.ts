@@ -6,6 +6,7 @@ import currencies from "../currencies.json" with { type: "json" };
 import ugCategoriesJson from "../ug/categories.json" with { type: "json" };
 import ugCategoryRulesJson from "../ug/category-rules.json" with { type: "json" };
 import ugMsisdnJson from "../ug/msisdn.json" with { type: "json" };
+import ugRetentionJson from "../ug/retention.json" with { type: "json" };
 import ugReviewPolicyJson from "../ug/review-policy.json" with { type: "json" };
 import ugSmsPatternsJson from "../ug/sms-patterns.json" with { type: "json" };
 import ugTaxJson from "../ug/tax.json" with { type: "json" };
@@ -65,3 +66,8 @@ export const ugCategories: unknown = ugCategoriesJson;
 export const ugCategoryRules: unknown = ugCategoryRulesJson;
 /** Uganda review thresholds (aip §7.3), minor units as strings. Unvalidated: use validateReviewPolicy from @kitabo/ai. */
 export const ugReviewPolicy: unknown = ugReviewPolicyJson;
+
+/** How long raw uploads are kept after extraction (B20 D3, Q16). `raw_upload_days` is whole days. */
+export type RetentionPolicy = { effective_from: string; checked: string; source: string; raw_upload_days: number };
+/** Uganda raw-upload retention (B20 D3): sets sources.retention_delete_after; the purge job comes later. */
+export const ugRetention: RetentionPolicy = ugRetentionJson;

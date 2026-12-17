@@ -1,0 +1,227 @@
+// B20 step 7 · The database side of books.extract: reads the source, business, accounts and categories,
+// loads the stored rows the planner matches against (B16), and applies the op list through
+// `books_write_batch` (one transaction, D6). System client (secret key, invariant 2). Every result is
+// Zod-checked; business_id is read from the source row and passed back, never taken from a payload (SEC-26).
+// Money is read as text (`::text`) and written as strings: JSON can't carry a bigint exactly (invariant 3, V37).
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { DedupeRow, DedupeSourceKind } from "@kitabo/domain";
+import { z } from "zod";
+import type { AccountProvider } from "./extract.ts";
+import type { BookAccount, BookOp, ExistingQuery } from "./plan.ts";
+import { SOURCE_KINDS, type SourceKind } from "./route.ts";
+
+export class BooksStoreError extends Error {
+  readonly op: string;
+  readonly pgCode: string | null;
+  constructor(op: string, pgCode: string | null) {
+    super(`books store ${op} failed${pgCode ? ` (${pgCode})` : ""}`);
+    this.name = "BooksStoreError";
+    this.op = op;
+    this.pgCode = pgCode;
+  }
+}
+
+const Uuid = z.string().uuid();
+const SOURCE_STATUSES = ["received", "stored", "duplicate", "needs_password", "extracting", "extracted", "failed", "purged"] as const;
+export type SourceStatus = (typeof SOURCE_STATUSES)[number];
+
+const SourceRow = z.object({
+  id: Uuid,
+  business_id: Uuid,
+  kind: z.enum(SOURCE_KINDS),
+  mime: z.string(),
+  status: z.enum(SOURCE_STATUSES),
+  storage_path: z.string().nullable(),
+  created_at: z.string(),
+});
+export type SourceRow = z.infer<typeof SourceRow>;
+
+const BusinessRow = z.object({ base_currency: z.string().length(3), timezone: z.string().min(1), country_pack: z.string().regex(/^[a-z]{2}$/) });
+export type BusinessRow = z.infer<typeof BusinessRow>;
+
+const AccountRow = z.object({
+  id: Uuid,
+  kind: z.enum(["mobile_money", "cash", "bank"]),
+  provider: z.string().nullable(),
+  archived_at: z.string().nullable(),
+});
+
+const CategoryRow = z.object({
+  id: Uuid, code: z.string(), name_en: z.string(), allowed_kinds: z.array(z.string()), is_custom: z.boolean(), archived_at: z.string().nullable(),
+});
+export type CategoryRow = z.infer<typeof CategoryRow>;
+
+const Link = z.object({
+  source_id: Uuid, business_id: Uuid, inbound_id: Uuid, wa_user_id: z.string().min(1),
+  waiting_for: z.enum(["image_model", "voice_model"]).nullable(), finished_at: z.string().nullable(), summarized_at: z.string().nullable(),
+});
+export type SourceLink = z.infer<typeof Link>;
+
+const Dir = z.enum(["in", "out"]);
+const StoredTxn = z.object({
+  id: Uuid,
+  account_id: Uuid,
+  external_ref: z.string().nullable(),
+  direction: Dir,
+  ref_leg: z.enum(["main", "fee"]),
+  amount: z.string().regex(/^[1-9]\d*$/),
+  currency: z.string().length(3),
+  occurred_at: z.string(),
+  business_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  line_fingerprint: z.string().nullable(),
+  kind: z.string(),
+  status: z.string(),
+  merged_into_id: Uuid.nullable(),
+  transfer_group_id: Uuid.nullable(),
+  confidence_signals: z.record(z.string(), z.unknown()),
+  transaction_sources: z.array(z.object({ sources: z.object({ kind: z.enum(SOURCE_KINDS) }).nullable() })),
+});
+
+const WriteResult = z.object({ already: z.boolean(), inserted: z.number().int(), attached: z.number().int() }).passthrough();
+export type WriteResult = { already: boolean; inserted: number; attached: number };
+
+/** A source's kind as the matcher sees it (domain.md §7, B16). */
+export function dedupeSourceKind(kind: SourceKind): DedupeSourceKind {
+  switch (kind) {
+    case "momo_statement": case "airtel_statement": case "bank_statement": return "statement";
+    case "sms_forward": return "sms";
+    case "text_message": return "text";
+    case "receipt_image": return "receipt";
+    case "voice_note": return "voice";
+    case "manual_web": return "manual";
+  }
+}
+
+const SELECT_TXN =
+  "id, account_id, external_ref, direction, ref_leg, amount:amount_minor::text, currency, occurred_at, business_date, " +
+  "line_fingerprint, kind, status, merged_into_id, transfer_group_id, confidence_signals, transaction_sources(sources(kind))";
+
+/** A stored row → the planner's DedupeRow. Fields with no column come from `confidence_signals.dedupe` (plan.ts). */
+export function toDedupeRow(raw: unknown): DedupeRow {
+  const parsed = StoredTxn.safeParse(raw);
+  if (!parsed.success) throw new BooksStoreError("load_existing", "shape");
+  const t = parsed.data;
+  const sig = t.confidence_signals;
+  const dd = (typeof sig.dedupe === "object" && sig.dedupe !== null ? sig.dedupe : {}) as Record<string, unknown>;
+  const firstKind = t.transaction_sources.find((p) => p.sources !== null)?.sources?.kind ?? "manual_web";
+  const counter = dd.counter_account;
+  return {
+    id: t.id, account_id: t.account_id, external_ref: t.external_ref, direction: t.direction, ref_leg: t.ref_leg,
+    amount_minor: BigInt(t.amount), currency: t.currency, occurred_at: new Date(t.occurred_at).toISOString(),
+    // Rows written before B20 carry no flag: trusted unless said otherwise (B16 default).
+    time_trusted: dd.time_trusted !== false,
+    business_date: t.business_date, line_fingerprint: t.line_fingerprint,
+    kind: t.kind as DedupeRow["kind"], kind_hint: dd.kind_hint === "transfer" ? "transfer" : null,
+    status: t.status as DedupeRow["status"], merged_into_id: t.merged_into_id,
+    counterparty_key: null, counterparty_name: null,
+    source_kind: dedupeSourceKind(firstKind),
+    counter_account: counter === "cash" || counter === "mobile_money" || counter === "bank" ? counter : null,
+    implied_leg: sig.implied_leg === true,
+    transfer_group_id: t.transfer_group_id,
+  };
+}
+
+export interface BooksStore {
+  source(id: string): Promise<SourceRow | null>;
+  business(businessId: string): Promise<BusinessRow>;
+  accounts(businessId: string): Promise<BookAccount[]>;
+  categories(businessId: string): Promise<CategoryRow[]>;
+  /** Compare-and-set (flows §10); false when another run moved it first. */
+  move(businessId: string, sourceId: string, from: SourceStatus, to: SourceStatus, error: string | null): Promise<boolean>;
+  link(sourceId: string): Promise<SourceLink | null>;
+  finish(businessId: string, sourceId: string, waitingFor: "image_model" | "voice_model" | null, summarized: boolean): Promise<boolean>;
+  /** first_upload → active (D10). */
+  activate(waUserId: string): Promise<boolean>;
+  loadExisting(businessId: string, q: ExistingQuery): Promise<DedupeRow[]>;
+  writeBatch(businessId: string, sourceId: string, ops: readonly BookOp[], retention: string): Promise<WriteResult>;
+}
+
+const CHUNK = 100;
+const chunks = <T>(xs: readonly T[]): T[][] => {
+  const out: T[][] = [];
+  for (let i = 0; i < xs.length; i += CHUNK) out.push(xs.slice(i, i + CHUNK));
+  return out;
+};
+
+export function createBooksStore(db: SupabaseClient): BooksStore {
+  async function rpc(fn: string, args: Record<string, unknown>): Promise<unknown> {
+    const { data, error } = await db.rpc(fn, args);
+    if (error) throw new BooksStoreError(fn, error.code ?? null);
+    return data;
+  }
+
+  return {
+    async source(id) {
+      const { data, error } = await db.from("sources").select("id, business_id, kind, mime, status, storage_path, created_at").eq("id", id).maybeSingle();
+      if (error) throw new BooksStoreError("source", error.code ?? null);
+      if (data === null) return null;
+      const p = SourceRow.safeParse(data);
+      if (!p.success) throw new BooksStoreError("source", "shape");
+      return p.data;
+    },
+    async business(businessId) {
+      const { data, error } = await db.from("businesses").select("base_currency, timezone, country_pack").eq("id", businessId).single();
+      if (error) throw new BooksStoreError("business", error.code ?? null);
+      const p = BusinessRow.safeParse(data);
+      if (!p.success) throw new BooksStoreError("business", "shape");
+      return p.data;
+    },
+    async accounts(businessId) {
+      const { data, error } = await db.from("accounts").select("id, kind, provider, archived_at").eq("business_id", businessId);
+      if (error) throw new BooksStoreError("accounts", error.code ?? null);
+      const p = z.array(AccountRow).safeParse(data);
+      if (!p.success) throw new BooksStoreError("accounts", "shape");
+      return p.data.map((a) => ({
+        id: a.id, kind: a.kind, archived: a.archived_at !== null,
+        provider: a.provider === "mtn_momo" || a.provider === "airtel_money" ? (a.provider as AccountProvider) : null,
+      }));
+    },
+    async categories(businessId) {
+      const { data, error } = await db.from("categories").select("id, code, name_en, allowed_kinds, is_custom, archived_at").eq("business_id", businessId);
+      if (error) throw new BooksStoreError("categories", error.code ?? null);
+      const p = z.array(CategoryRow).safeParse(data);
+      if (!p.success) throw new BooksStoreError("categories", "shape");
+      return p.data;
+    },
+    async move(businessId, sourceId, from, to, err) {
+      return (await rpc("source_move", { p_business: businessId, p_source: sourceId, p_from: from, p_to: to, p_error: err })) === true;
+    },
+    async link(sourceId) {
+      const data = await rpc("wa_source_link", { p_source: sourceId });
+      if (data === null) return null;
+      const p = Link.safeParse(data);
+      if (!p.success) throw new BooksStoreError("wa_source_link", "shape");
+      return p.data;
+    },
+    async finish(businessId, sourceId, waitingFor, summarized) {
+      return (await rpc("wa_source_finish", { p_business: businessId, p_source: sourceId, p_waiting_for: waitingFor, p_summarized: summarized })) === true;
+    },
+    async activate(waUserId) {
+      return (await rpc("wa_onboarding_activate", { p_wa_user_id: waUserId })) === true;
+    },
+    async loadExisting(businessId, q) {
+      // Three reads, merged by id: the accounts' ±2-day window, and any row holding one of the keys (ADR-0017).
+      const base = () => db.from("transactions").select(SELECT_TXN).eq("business_id", businessId);
+      const reads = [];
+      if (q.accountIds.length > 0) reads.push(base().in("account_id", q.accountIds).gte("business_date", q.fromDate).lte("business_date", q.toDate));
+      for (const c of chunks(q.externalRefs)) reads.push(base().in("external_ref", c));
+      for (const c of chunks(q.lineFingerprints)) reads.push(base().in("line_fingerprint", c));
+      const byId = new Map<string, DedupeRow>();
+      for (const r of reads) {
+        const { data, error } = await r;
+        if (error) throw new BooksStoreError("load_existing", error.code ?? null);
+        for (const raw of data ?? []) {
+          const row = toDedupeRow(raw);
+          byId.set(row.id, row);
+        }
+      }
+      return [...byId.values()];
+    },
+    async writeBatch(businessId, sourceId, ops, retention) {
+      const data = await rpc("books_write_batch", { p_business: businessId, p_source: sourceId, p_ops: ops, p_retention: retention });
+      const p = WriteResult.safeParse(data);
+      if (!p.success) throw new BooksStoreError("books_write_batch", "shape");
+      return { already: p.data.already, inserted: p.data.inserted, attached: p.data.attached };
+    },
+  };
+}

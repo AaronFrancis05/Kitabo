@@ -100,6 +100,27 @@ function parseDevRecipients(raw: string): Map<string, string> | null {
   return out.size >= 1 && out.size <= DEV_RECIPIENTS_MAX ? out : null;
 }
 
+// B20 D9, SEC-08, Q42: the hosts a WhatsApp media URL may point at. Meta documents none (V93), so
+// there is no default: a deployment without it can't download media, and says so at load time.
+// Kept out of WhatsAppEnv so the webhook and replies keep working while it is unset.
+const HOST = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+const MEDIA_HOSTS_MAX = 10;
+export interface MediaEnv {
+  WA_MEDIA_HOSTS: readonly string[];
+}
+
+/** Validates WA_MEDIA_HOSTS (comma-separated exact host names). Throws EnvError naming the key. */
+export function loadMediaEnv(source: Readonly<Record<string, string | undefined>>): MediaEnv {
+  const hosts = (source.WA_MEDIA_HOSTS ?? "").split(",").map((h) => h.trim()).filter((h) => h !== "");
+  const ok =
+    hosts.length >= 1 &&
+    hosts.length <= MEDIA_HOSTS_MAX &&
+    hosts.every((h) => HOST.test(h)) &&
+    new Set(hosts).size === hosts.length;
+  if (!ok) throw new EnvError(["WA_MEDIA_HOSTS"]);
+  return { WA_MEDIA_HOSTS: hosts };
+}
+
 /** Validates the WhatsApp settings. Throws EnvError naming the bad keys, never their values (SEC-47). */
 export function loadWhatsAppEnv(source: Readonly<Record<string, string | undefined>>): WhatsAppEnv {
   const empty = (v: string | undefined) => (v === undefined || v.trim() === "" ? undefined : v);

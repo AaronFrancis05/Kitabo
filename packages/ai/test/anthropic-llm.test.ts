@@ -172,8 +172,41 @@ describe("PDF documents (B12, V72)", () => {
     expect(JSON.stringify(retry.messages)).toContain('"type":"document"');
   });
 
-  it("the adapter says it can read PDFs", async () => {
+  it("the adapter says it can read PDFs and images", async () => {
     const { AnthropicLLM } = await import("../src/anthropic-llm.ts");
-    expect(new AnthropicLLM({ apiKey: "test" }).capabilities).toEqual({ pdfInput: true });
+    expect(new AnthropicLLM({ apiKey: "test" }).capabilities).toEqual({ pdfInput: true, imageInput: true });
+  });
+});
+
+describe("images (B20 D4, V94)", () => {
+  const JPEG = { kind: "image" as const, mediaType: "image/jpeg" as const, base64: "/9j/4AAQ" };
+  const PNG = { kind: "image" as const, mediaType: "image/png" as const, base64: "iVBORw0K" };
+
+  it("sends each image as a base64 image block before the text, keeping its media type", () => {
+    const body = buildAnthropicRequest({ ...REQ, images: [JPEG, PNG] });
+    expect(body.messages).toEqual([{
+      role: "user",
+      content: [
+        { type: "image", source: { type: "base64", media_type: "image/jpeg", data: "/9j/4AAQ" } },
+        { type: "image", source: { type: "base64", media_type: "image/png", data: "iVBORw0K" } },
+        { type: "text", text: "USER" },
+      ],
+    }]);
+  });
+
+  it("puts documents first, then images, then the text", () => {
+    const body = buildAnthropicRequest({ ...REQ, documents: [{ kind: "pdf", base64: "JVBERi0x" }], images: [JPEG] });
+    const content = body.messages[0]!.content as Array<{ type: string }>;
+    expect(content.map((b) => b.type)).toEqual(["document", "image", "text"]);
+  });
+
+  it("keeps the plain string user turn when there are no images", () => {
+    expect(buildAnthropicRequest({ ...REQ, images: [] }).messages).toEqual([{ role: "user", content: "USER" }]);
+  });
+
+  it("the fallback request carries the images too, and no tools (SEC-33)", () => {
+    const retry = buildAnthropicFallbackRequest({ ...REQ, serverFallback: true, images: [JPEG] });
+    expect(JSON.stringify(retry.messages)).toContain('"type":"image"');
+    expect(retry).not.toHaveProperty("tools");
   });
 });
