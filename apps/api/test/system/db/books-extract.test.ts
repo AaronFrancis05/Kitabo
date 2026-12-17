@@ -167,6 +167,20 @@ describe("books.extract (local stack)", { timeout: 30_000 }, () => {
     expect(unproven(biz)).toBe(0);
   });
 
+  it("a payload business_id is ignored: rows go to the source's business only (SEC-26)", async () => {
+    const { biz } = business("own");
+    const { biz: victim } = business("victim");
+    const src = pdfSource(biz, new TextEncoder().encode(`%PDF-1.4 fixture ${RUN} sec26`));
+    // Past the schema (a forged or future payload): the handler must still take the business from the row.
+    const forged = { source_id: src, business_id: victim } as unknown as { source_id: string };
+    await job(pages(airtelPages(BASE_HEADER, BASE_ROWS))).handle!(forged, { log, queue: "extract", msgId: 1, readCt: 1, now: () => NOW });
+    expect(status(src)).toBe("extracted");
+    expect(txns(biz)).toBeGreaterThan(0);
+    expect(unproven(biz)).toBe(0);
+    expect(txns(victim)).toBe(0);
+    expect(proofs(victim)).toBe(0);
+  });
+
   it("for a WhatsApp source: queues one summary and moves the contact first_upload → active (D5, D10)", async () => {
     const { biz } = business("wa");
     const bsuid = `UG.bk${RUN}wa`;

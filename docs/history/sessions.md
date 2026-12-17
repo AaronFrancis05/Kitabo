@@ -655,3 +655,21 @@
 - **Decisions:** reply key `sum:<claim>:<n>` instead of `sum:<claim>` (one reply per contact when a business has several); facts read at reply time from proofs (no new column); payments counted once across the batch, merged rows excluded, "already in your books" = proved by an upload outside the batch; outside the 24-hour window → logged, claim marked done (the weekly summary, B24, covers it); English only until the language setting (F13).
 - **Spent:** AI USD 0. WhatsApp: 0 sends.
 - **Next step:** B20 step 11 (wiring, `pdfjs-dist` in `apps/api`, esbuild external, full checks + docker `/health`).
+
+## 2026-12-17 · session 61 · B20 step 11 (wiring)
+- **Goal:** wire `books.extract`, `wa.summary` and the upload path into the drain and the webhook with production adapters; `pdfjs-dist` in `apps/api` (D12), external in the bundle.
+- **Changed:** new `apps/api/src/system/books/wiring.ts` (`buildBooksWiring`, `makeBooksNotifier` with the D11 cap notice `cap:<business>:<day>` and `passwordNeeded` → `askPassword`, `lazyReadPdf`); new `apps/api/test/system/books/wiring.test.ts` (6); `system/ai.ts` (`createAiDeps`, shared with the runner); `system/jobs/registry.ts` (`defaultRegistry` takes `summary`, comments); `system/index.ts` (`waJobs` for both builders; webhook loads the AI env, still kicks only `ingest` + `notify`); `apps/api/package.json` + `pnpm-lock.yaml` (`pdfjs-dist` 6.5.438); plan step 11 ticked.
+- **Verified:** `pnpm lint` 0; `pnpm typecheck` 0; `pnpm test` 96 files / 1,419 passed; `pnpm db:test` Files=29, Tests=934, Result: PASS; `pnpm test:api-db` 10 / 55 passed; `pnpm --filter @kitabo/api build` exit 0, one external `pdfjs-dist/legacy/build/pdf.mjs` import, no pdfjs source inlined; `docker build -f infra/docker/api.Dockerfile` + `docker run` (dummy non-system env) `/health` 200; `pdfjs-dist` resolves inside the image from `/app/apps/api`.
+- **NOT verified:** the wired jobs against real Meta media, Storage and the Frankfurt database (step 13); pdfjs cold-start cost and worker loading on Vercel (Q21, step 13).
+- **Decisions:** extraction is left to the cron drain (not kicked from the webhook) so a long read never runs in the webhook's `waitUntil`; no `WA_MEDIA_HOSTS` → uploads park, extraction and summary still run; no AI env → books jobs park. Finding: esbuild hoists the static pdfjs import in `pdf-text.ts`, so the Vercel bundle loads pdfjs at cold start (Node waits for the first PDF).
+- **Spent:** AI USD 0. WhatsApp: 0 sends.
+- **Next step:** B20 step 12 (breaks a–d).
+
+## 2026-12-17 · session 62 · B20 step 12 (breaks)
+- **Goal:** prove the B20 guards by breaking each one: SEC-08, SEC-26, the password leak check and invariant 5.
+- **Changed:** `apps/api/test/system/db/books-extract.test.ts` gains "a payload business_id is ignored: rows go to the source's business only (SEC-26)". No product code changed: each break was made on a copied-aside file, or on the local DB function, then restored byte for byte (`git diff --quiet`, `pg_get_functiondef` identical). Plan step 12 ticked.
+- **Verified:** (a) `isAllowedMediaUrl` host check removed → `media.test.ts` 5 failed / 47 → restored 47 passed. (b) the payload `business_id` overrides the source row's → the new SEC-26 test fails (`expected 'stored' to be 'extracted'`) → restored 8 / 8. (c) the typed password logged under `attempt` → `books-password` leak test fails, 4 passwords found in log lines → restored 4 / 4. (d) proof insert dropped from the local `private.books_write_batch` → `pnpm db:test` Result: FAIL (090 #29 "invariant 5…", #31) → original re-applied → Files=29, Tests=934, Result: PASS. Final: `pnpm lint` 0; `pnpm typecheck` 0; `pnpm test` 96 files / 1,419 passed; `pnpm test:api-db` 10 files / 56 passed.
+- **NOT verified:** anything live (step 13); the redaction layer under break (c) (the break deliberately used a key that the logger does not scrub).
+- **Decisions:** break (b) has to override the source row, not just the handler's local, because `extractRead` re-reads `src.business_id`. The first, narrower attempt passed, and it is recorded in the plan. Break (c) logs under `attempt`, because `body`, `text` and `password` are already dropped by the logger (SEC-14).
+- **Spent:** AI USD 0. WhatsApp: 0 sends.
+- **Next step:** B20 step 13 (live, asks first).
