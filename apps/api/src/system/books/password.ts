@@ -56,7 +56,7 @@ async function failLocked(deps: PasswordDeps, businessId: string, sourceId: stri
   await store.move(businessId, sourceId, "needs_password", "stored", null);
   await store.move(businessId, sourceId, "stored", "extracting", null);
   await store.move(businessId, sourceId, "extracting", "failed", reason);
-  await store.finish(businessId, sourceId, null, false);
+  await store.finish(businessId, sourceId, null, true); // the owner hears it here, not in the summary
 }
 
 /** D2: ask for a needs_password source's password. Called by books.extract; idempotent. */
@@ -186,5 +186,5 @@ async function failStuck(deps: PasswordDeps, businessId: string, sourceId: strin
   const { store } = deps.books;
   await store.move(businessId, sourceId, "stored", "extracting", null);
   await store.move(businessId, sourceId, "extracting", "failed", reason);
-  await store.finish(businessId, sourceId, null, false);
+  await store.finish(businessId, sourceId, null, true); // the owner hears it here, not in the summary
 }

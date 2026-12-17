@@ -19,9 +19,10 @@ import { extractSource, type SourceInput } from "./extract.ts";
 import { planBooks, retentionDeleteAfter, type BooksContext, type BooksPlan } from "./plan.ts";
 import { routeSource } from "./route.ts";
 import type { BooksStore, SourceLink, SourceRow } from "./store.ts";
+import { SUMMARY_QUIET_S } from "./summary.ts";
 
-/** The reply batches after this quiet period (D5). */
-export const SUMMARY_DELAY_S = 60;
+/** The reply batches after this quiet period (D5); the summary job waits for the same. */
+export const SUMMARY_DELAY_S = SUMMARY_QUIET_S;
 
 /**
  * What readPdfText answers; injected so the job never loads pdfjs itself (tests pass page fixtures).
@@ -109,6 +110,8 @@ export function makeBooksExtractJob(deps: BooksExtractDeps): JobDefinition {
       // ---- waiting kinds stay `stored` (D4, B22): no bytes read, no call.
       if (route === "voice" || (route === "image" && imageWaitReason(ai.llm, deps.imageExtractor) !== null)) {
         await deps.store.finish(biz, src.id, route === "voice" ? "voice_model" : "image_model", false);
+        // The batched reply says it was kept and waits for its reader (D4, D5).
+        if (link) await deps.queue.send("notify", WA_SUMMARY, { business_id: biz }, SUMMARY_DELAY_S);
         log.info("books_waiting", { route });
         return;
       }

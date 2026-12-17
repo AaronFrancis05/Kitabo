@@ -9,6 +9,7 @@ import { z } from "zod";
 import type { AccountProvider } from "./extract.ts";
 import type { BookAccount, BookOp, ExistingQuery } from "./plan.ts";
 import { SOURCE_KINDS, type SourceKind } from "./route.ts";
+import type { SummaryStore } from "./summary.ts";
 
 export class BooksStoreError extends Error {
   readonly op: string;
@@ -137,7 +138,26 @@ export interface NewSource {
 const Created = z.object({ source_id: Uuid, duplicate: z.boolean(), duplicate_of: Uuid.nullable() });
 export type Created = z.infer<typeof Created>;
 
-export interface BooksStore {
+const Claim = z.discriminatedUnion("status", [
+  z.object({ status: z.literal("busy") }),
+  z.object({ status: z.literal("empty") }),
+  z.object({
+    status: z.literal("claimed"), claim: Uuid,
+    items: z.array(z.object({ source_id: Uuid, wa_user_id: z.string().min(1), waiting_for: z.enum(["image_model", "voice_model"]).nullable() })),
+  }),
+]);
+const StrList = z.array(z.string()).nullable();
+const FactRow = z.object({
+  id: Uuid, kind: z.enum(SOURCE_KINDS), status: z.enum(SOURCE_STATUSES),
+  transaction_sources: z.array(z.object({
+    transactions: z.object({
+      id: Uuid, status: z.string(), sig: StrList, hard: StrList,
+      transaction_sources: z.array(z.object({ source_id: Uuid })),
+    }).nullable(),
+  })),
+});
+
+export interface BooksStore extends SummaryStore {
   /** A `received` source + its link, or a `duplicate` row when the business holds these bytes. Idempotent per inbound row. */
   create(s: NewSource): Promise<Created>;
   source(id: string): Promise<SourceRow | null>;
@@ -284,6 +304,40 @@ export function createBooksStore(db: SupabaseClient): BooksStore {
     },
     async dropInboundBody(inboundId) {
       return (await rpc("wa_inbound_drop_body", { p_id: inboundId })) === true;
+    },
+    async summaryClaim(businessId, quietS) {
+      const p = Claim.safeParse(await rpc("wa_summary_claim", { p_business: businessId, p_quiet: `${Math.trunc(quietS)} seconds` }));
+      if (!p.success) throw new BooksStoreError("wa_summary_claim", "shape");
+      return p.data;
+    },
+    async summaryFacts(businessId, sourceIds) {
+      const out: Awaited<ReturnType<SummaryStore["summaryFacts"]>> = [];
+      const batch = new Set(sourceIds);
+      for (const c of chunks(sourceIds)) {
+        // Signals and hard rules only (string lists), never the excerpt or amounts: the reply gives counts.
+        const { data, error } = await db.from("sources")
+          .select("id, kind, status, transaction_sources(transactions(id, status, sig:confidence_signals->signals, hard:confidence_signals->hard_rules, transaction_sources(source_id)))")
+          .eq("business_id", businessId).in("id", c);
+        if (error) throw new BooksStoreError("summary_facts", error.code ?? null);
+        const p = z.array(FactRow).safeParse(data);
+        if (!p.success) throw new BooksStoreError("summary_facts", "shape");
+        for (const s of p.data) {
+          out.push({
+            sourceId: s.id, kind: s.kind, status: s.status,
+            txns: s.transaction_sources.flatMap((ts) => (ts.transactions === null ? [] : [ts.transactions])).map((t) => ({
+              id: t.id, status: t.status,
+              balanced: (t.sig ?? []).includes("balance_reconciled"),
+              unbalanced: (t.hard ?? []).includes("reconciliation_failed"),
+              others: t.transaction_sources.some((x) => !batch.has(x.source_id)),
+            })),
+          });
+        }
+      }
+      return out;
+    },
+    async summaryDone(claim) {
+      const n = await rpc("wa_summary_done", { p_claim: claim });
+      return typeof n === "number" ? n : 0;
     },
   };
 }
