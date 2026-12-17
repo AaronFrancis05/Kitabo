@@ -178,7 +178,7 @@ export function decide(row: RowView, input: Input, ctx: CopyContext, locale: Loc
     case "declined":
       return { step: { kind: "none" }, replies: [], inbound: "processed" };
 
-    // B20 processes these; B19 only holds them.
+    // The handler routes these to B20's upload path before the machine (D10); without it they are held.
     case "first_upload":
     case "active":
       return { step: { kind: "none" }, replies: [], inbound: "parked" };

@@ -58,6 +58,8 @@ export interface OnboardingStore {
   authUser(waUserId: string): Promise<string | null>;
   /** Applies one machine step with its definer function. `none` applies nothing. */
   apply(waUserId: string, inboundId: string, step: Step, consentVersion: string): Promise<StepResult | null>;
+  /** B20: the contact's parked message ids, oldest first; empty until the contact can upload. */
+  parked(waUserId: string): Promise<string[]>;
 }
 
 export function createOnboardingStore(db: SupabaseClient): OnboardingStore {
@@ -126,6 +128,11 @@ export function createOnboardingStore(db: SupabaseClient): OnboardingStore {
         case "none":
           return null;
       }
+    },
+    async parked(waUserId) {
+      const parsed = z.array(Uuid).safeParse(await call("wa_inbound_parked", { p_wa_user_id: waUserId }));
+      if (!parsed.success) throw new WaStoreError("wa_inbound_parked", "shape");
+      return parsed.data;
     },
   };
 }

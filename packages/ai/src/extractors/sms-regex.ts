@@ -286,6 +286,15 @@ export function smsRegex(text: string, patterns: readonly CompiledSmsPattern[], 
   return null;
 }
 
+/**
+ * True when the whole message is one of the pack's SMS wordings (a transaction pattern or a notice). B20 uses it
+ * to label a text source `sms_forward` rather than `text_message` (D7); it reads nothing out of the message.
+ */
+export function isPackSms(text: string, pack: CompiledSmsPack): boolean {
+  const { s } = body(text);
+  return pack.patterns.some((p) => p.re.test(s)) || pack.notices.some((n) => n.re.test(s));
+}
+
 /** A known no-money wording (reminder, limit change, advert, failed payment) matching the whole message; none → null. */
 export function smsNotice(text: string, notices: readonly CompiledSmsNotice[]): SmsNoticeMatch | null {
   const { s } = body(text);

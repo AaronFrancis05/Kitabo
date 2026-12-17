@@ -5,6 +5,7 @@
 // the same replies under the same keys, which the outbound log turns into `already_sent`.
 import type { Logger } from "../../../log.ts";
 import type { AuthAdmin } from "../../auth/admin.ts";
+import { inboundAfter, routeUpload, type UploadDeps, type UploadOutcome } from "../../books/ingest.ts";
 import { defineJob, type JobDefinition, WA_INGEST } from "../../jobs/registry.ts";
 import { sendButtons, sendText, type SendDeps, type SendResult } from "../send.ts";
 import { BUTTON, type Input, toInput } from "./input.ts";
@@ -19,11 +20,16 @@ export interface IngestDeps {
   send: SendDeps<"sendText" | "sendButtons">;
   copy: CopyContext;
   consentVersion: string;
+  /** B20: books uploads from contacts in first_upload/active. Without it, B19 parks them. */
+  uploads?: UploadDeps;
 }
+
+const hasUploads = (d: IngestDeps): d is IngestDeps & { uploads: UploadDeps } => d.uploads !== undefined;
 
 export type IngestOutcome =
   | { outcome: "missing" }
   | { outcome: "done_before"; status: InboundRow["status"] }
+  | { outcome: "upload"; upload: UploadOutcome["upload"]; inbound: "processed" | "failed" }
   | { outcome: "handled"; step: string; result: "ok" | "replay" | "stale" | "phone_taken" | "none"; sent: number; inbound: "processed" | "parked" };
 
 /** D10: one key per reply of one inbound message. The row id, because wamids may hold `=`. */
@@ -60,17 +66,44 @@ async function sendAll(deps: IngestDeps, to: string, inboundId: string, replies:
   return sent;
 }
 
+/**
+ * B20 D10: the business an upload goes to, or null while onboarding still owns the message. A message
+ * that applied an onboarding step (the bank answer that reached first_upload) is replayed by the
+ * machine on a retry, never booked.
+ */
+function uploadBusiness(row: OnboardingRow | null, msg: InboundRow): string | null {
+  if (row === null || row.business_id === null || row.last_inbound_id === msg.id) return null;
+  return row.state === "first_upload" || row.state === "active" ? row.business_id : null;
+}
+
+async function upload(deps: IngestDeps & { uploads: UploadDeps }, msg: InboundRow, businessId: string, log: Logger): Promise<IngestOutcome> {
+  const out = await routeUpload(deps.uploads, msg, businessId, log);
+  const inbound = inboundAfter(out);
+  await deps.store.inboundSetStatus(msg.id, inbound);
+  return { outcome: "upload", upload: out.upload, inbound };
+}
+
 export async function handleIngest(deps: IngestDeps, inboundId: string, log: Logger): Promise<IngestOutcome> {
   const msg = await deps.store.inboundGet(inboundId);
   if (msg === null) {
     log.warn("wa_ingest_missing", { inbound_id: inboundId });
     return { outcome: "missing" };
   }
-  // processed/failed are final; parked was set by an earlier run of this job (B20 takes it).
-  if (msg.status !== "received") return { outcome: "done_before", status: msg.status };
-
   const wa = msg.wa_user_id;
-  const row = (await deps.store.get(wa)) ?? (await deps.store.start(wa));
+  // processed/failed are final. parked: held by an earlier run until setup ended; B20 takes it once
+  // the contact can upload (D10), and leaves it parked until then.
+  if (msg.status !== "received") {
+    if (msg.status !== "parked" || !hasUploads(deps)) return { outcome: "done_before", status: msg.status };
+    const biz = uploadBusiness(await deps.store.get(wa), msg);
+    return biz === null ? { outcome: "done_before", status: msg.status } : upload(deps, msg, biz, log);
+  }
+
+  const existing = await deps.store.get(wa);
+  if (hasUploads(deps)) {
+    const biz = uploadBusiness(existing, msg);
+    if (biz !== null) return upload(deps, msg, biz, log);
+  }
+  const row = existing ?? (await deps.store.start(wa));
   const replaying = row.last_inbound_id === msg.id;
   const input = inputOf(msg, row);
   const decision = decide(replaying ? replayView(row) : view(row), input, deps.copy);
@@ -110,8 +143,17 @@ export async function handleIngest(deps: IngestDeps, inboundId: string, log: Log
   }
 
   const sent = await sendAll(deps, wa, msg.id, replies, log);
+  // B20 (s58): setup just ended, so the files B19 held ("I'll read your file once setup is finished")
+  // go back on the queue. A retry (replay) queues them again; a row read since is `done_before`.
+  let requeued = 0;
+  if (step.kind === "bank" && (result === "ok" || result === "replay") && hasUploads(deps)) {
+    for (const id of await deps.store.parked(wa)) {
+      await deps.uploads.queue.send("ingest", WA_INGEST, { inbound_id: id });
+      requeued += 1;
+    }
+  }
   await deps.store.inboundSetStatus(msg.id, inbound);
-  log.info("wa_onboarding_step", { inbound_id: msg.id, step: step.kind, result, replies: replies.length, sent, inbound });
+  log.info("wa_onboarding_step", { inbound_id: msg.id, step: step.kind, result, replies: replies.length, sent, inbound, requeued });
   return { outcome: "handled", step: step.kind, result, sent, inbound };
 }
 

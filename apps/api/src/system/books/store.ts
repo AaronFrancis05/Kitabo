@@ -121,7 +121,25 @@ export function toDedupeRow(raw: unknown): DedupeRow {
   };
 }
 
+/** A new WhatsApp upload, as `source_create` takes it (B20 step 8). */
+export interface NewSource {
+  businessId: string;
+  inboundId: string;
+  waUserId: string;
+  kind: SourceKind;
+  mime: string;
+  bytes: number;
+  sha256: string;
+  /** The planned object path; ignored when the inbound row already has its source. */
+  path: string;
+}
+
+const Created = z.object({ source_id: Uuid, duplicate: z.boolean(), duplicate_of: Uuid.nullable() });
+export type Created = z.infer<typeof Created>;
+
 export interface BooksStore {
+  /** A `received` source + its link, or a `duplicate` row when the business holds these bytes. Idempotent per inbound row. */
+  create(s: NewSource): Promise<Created>;
   source(id: string): Promise<SourceRow | null>;
   business(businessId: string): Promise<BusinessRow>;
   accounts(businessId: string): Promise<BookAccount[]>;
@@ -151,6 +169,15 @@ export function createBooksStore(db: SupabaseClient): BooksStore {
   }
 
   return {
+    async create(s) {
+      const data = await rpc("source_create", {
+        p_business: s.businessId, p_inbound_id: s.inboundId, p_wa_user_id: s.waUserId, p_kind: s.kind,
+        p_mime: s.mime, p_bytes: s.bytes, p_sha256: s.sha256, p_path: s.path,
+      });
+      const p = Created.safeParse(data);
+      if (!p.success) throw new BooksStoreError("source_create", "shape");
+      return p.data;
+    },
     async source(id) {
       const { data, error } = await db.from("sources").select("id, business_id, kind, mime, status, storage_path, created_at").eq("id", id).maybeSingle();
       if (error) throw new BooksStoreError("source", error.code ?? null);

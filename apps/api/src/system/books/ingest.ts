@@ -1,0 +1,184 @@
+// B20 step 8 · An upload from an onboarded contact (plan flow step 1, D7, D9, D10). For one stored inbound
+// message whose contact is in first_upload/active: read the file (Graph media → allowlisted download,
+// media.ts) or build the D7 text object → check it (sniff.ts, SEC-32) → `source_create` (a duplicate
+// is answered here: "I already have this file") → upload to `<business_id>/<uuid>.<ext>` → received →
+// stored → queue `books.extract {source_id}`. Safe to run twice (invariant 8): `source_create` returns
+// the same source for the same inbound row, the upload is skipped once the object holds these bytes,
+// the move is compare-and-set, the job is keyed by the source, and replies have fixed keys.
+// SEC-26: the business comes from the contact's onboarding row, and `source_create` checks it again
+// against the verified BSUID. Nothing here logs bytes, bodies, media ids or URLs (SEC-14).
+import { createHash } from "node:crypto";
+import { isPackSms, validateSmsPatterns } from "@kitabo/ai";
+import { ugSmsPatterns } from "@kitabo/country-packs";
+import type { Logger } from "../../log.ts";
+import { FileStoreError, sourcePath, type FileStore } from "../files/file-store.ts";
+import { checkUpload, LIMITS, type FileClass } from "../files/sniff.ts";
+import type { Queue } from "../jobs/queue.ts";
+import { BOOKS_EXTRACT } from "../jobs/registry.ts";
+import { MediaError, type DownloadedMedia } from "../whatsapp/media.ts";
+import { sendText, type SendDeps } from "../whatsapp/send.ts";
+import { MEDIA_TYPES } from "../whatsapp/onboarding/input.ts";
+import type { InboundRow } from "../whatsapp/onboarding/store.ts";
+import type { SourceKind } from "./route.ts";
+import type { BooksStore } from "./store.ts";
+
+/** Owner-facing replies of the upload path, each under 600 characters (product rule). */
+export const UPLOAD_COPY = {
+  duplicate: "I already have this file, so I haven't added anything again.",
+  unsupported: "I can't read this kind of file. Please send a statement PDF, a photo of a receipt, or forward the MoMo SMS.",
+  tooLarge: "This file is too big for me. Please send a PDF under 10 MB or a photo under 5 MB.",
+  tooLong: "That message is too long for me. Please send one payment per message.",
+  notDownloaded: "I couldn't download this file. Please send it again.",
+} as const;
+type CopyKey = keyof typeof UPLOAD_COPY;
+
+/** The reply key of an upload message: one reply per inbound row, by row id (as B19's `ob:` keys). */
+export const uploadReplyKey = (inboundId: string) => `up:${inboundId}:0`;
+
+export interface UploadDeps {
+  store: Pick<BooksStore, "create" | "source" | "move">;
+  files: FileStore;
+  /** MediaFetcher in production; tests pass a fake that returns bytes. */
+  media: { fetch(mediaId: string): Promise<DownloadedMedia> };
+  queue: Pick<Queue, "send">;
+  send: SendDeps<"sendText">;
+}
+
+export type UploadOutcome =
+  | { upload: "queued"; source_id: string }
+  | { upload: "duplicate"; source_id: string }
+  | { upload: "refused"; reason: string }
+  | { upload: "ignored" };
+
+/** What the inbound row becomes after the upload path ran. */
+export const inboundAfter = (o: UploadOutcome): "processed" | "failed" => (o.upload === "refused" ? "failed" : "processed");
+
+const smsPack = validateSmsPatterns(ugSmsPatterns);
+
+const KIND_OF: Record<FileClass, SourceKind> = {
+  // Which provider printed a PDF is found when it is read (route.ts), not here; the matcher treats every
+  // statement kind alike (store.ts dedupeSourceKind). `momo_statement` = a mobile-money statement.
+  pdf: "momo_statement",
+  image: "receipt_image",
+  audio: "voice_note",
+};
+
+const obj = (v: unknown): Record<string, unknown> | null =>
+  v !== null && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
+
+const sha256 = (b: Uint8Array) => createHash("sha256").update(b).digest("hex");
+
+interface Prepared {
+  kind: SourceKind;
+  mime: string;
+  ext: string;
+  bytes: Uint8Array;
+  sha256: string;
+}
+
+type Prep = { ok: true; file: Prepared } | { ok: false; refuse: CopyKey; reason: string } | { ok: false; ignore: true };
+
+/** D7: a text message → its stored object `{wa_message_id, received_at, body}`, unique per message. */
+function prepareText(msg: InboundRow): Prep {
+  const body = obj(obj(msg.payload)?.text)?.body;
+  if (typeof body !== "string" || body.trim().length === 0) return { ok: false, ignore: true };
+  if (new TextEncoder().encode(body).length > LIMITS.textBytes) return { ok: false, refuse: "tooLong", reason: "text_too_long" };
+  const receivedAt = msg.sent_at ?? null;
+  if (receivedAt === null) return { ok: false, refuse: "unsupported", reason: "text_no_time" };
+  const json = JSON.stringify({ wa_message_id: msg.wa_message_id, received_at: new Date(receivedAt).toISOString(), body });
+  const bytes = new TextEncoder().encode(json);
+  return {
+    ok: true,
+    file: { kind: isPackSms(body, smsPack) ? "sms_forward" : "text_message", mime: "application/json", ext: "json", bytes, sha256: sha256(bytes) },
+  };
+}
+
+/** D9: a media message → downloaded, checked bytes. Transient failures throw, so the job retries. */
+async function prepareMedia(deps: UploadDeps, msg: InboundRow): Promise<Prep> {
+  const id = obj(obj(msg.payload)?.[msg.type])?.id;
+  if (typeof id !== "string") return { ok: false, refuse: "notDownloaded", reason: "no_media_id" };
+  let media: DownloadedMedia;
+  try {
+    media = await deps.media.fetch(id);
+  } catch (err) {
+    if (!(err instanceof MediaError)) throw err;
+    switch (err.reason) {
+      case "graph_error": case "download_error": case "unauthorized": case "expired":
+        throw err; // retry with backoff; a media id lives 7 days (V93)
+      case "unsupported_type":
+        return { ok: false, refuse: "unsupported", reason: `media_${err.reason}` };
+      case "too_large":
+        return { ok: false, refuse: "tooLarge", reason: `media_${err.reason}` };
+      default:
+        // SEC-08 refusals and bad shapes: never retried, never read.
+        return { ok: false, refuse: "notDownloaded", reason: `media_${err.reason}` };
+    }
+  }
+  const check = checkUpload(media.bytes, media.declaredMime);
+  if (!check.ok) return { ok: false, refuse: check.reason === "too_large" || check.reason === "too_many_pixels" ? "tooLarge" : "unsupported", reason: `sniff_${check.reason}` };
+  return { ok: true, file: { kind: KIND_OF[check.file.class], mime: check.file.mime, ext: check.file.ext, bytes: media.bytes, sha256: media.sha256 } };
+}
+
+async function reply(deps: UploadDeps, msg: InboundRow, key: CopyKey, log: Logger): Promise<void> {
+  const out = await sendText(deps.send, msg.wa_user_id, UPLOAD_COPY[key], uploadReplyKey(msg.id));
+  if (out.result === "outside_window") log.warn("books_upload_outside_window", { inbound_id: msg.id });
+}
+
+/** Puts the bytes at the planned path, unless an earlier run already did (same bytes → done). */
+async function putOnce(files: FileStore, path: string, f: Prepared): Promise<void> {
+  try {
+    await files.put(path, f.bytes, f.mime);
+  } catch (err) {
+    if (!(err instanceof FileStoreError)) throw err;
+    let held: Uint8Array;
+    try {
+      held = await files.get(path);
+    } catch {
+      throw err; // the upload really failed: retry
+    }
+    if (sha256(held) !== f.sha256) throw err;
+  }
+}
+
+/**
+ * Routes one inbound message of an onboarded contact into the books. `businessId` is the contact's
+ * upload business from the onboarding row (SEC-26); the SQL checks it again.
+ */
+export async function routeUpload(deps: UploadDeps, msg: InboundRow, businessId: string, log: Logger): Promise<UploadOutcome> {
+  const l = log.child({ inbound_id: msg.id });
+  // Button taps, reactions, locations…: nothing to book. Step 9 adds the password answer before this.
+  const prep: Prep =
+    msg.type === "text" ? prepareText(msg) : MEDIA_TYPES.has(msg.type) ? await prepareMedia(deps, msg) : { ok: false, ignore: true };
+  if (!prep.ok) {
+    if ("ignore" in prep) {
+      l.info("books_upload_ignored", { type: msg.type });
+      return { upload: "ignored" };
+    }
+    await reply(deps, msg, prep.refuse, l);
+    l.info("books_upload_refused", { type: msg.type, reason: prep.reason });
+    return { upload: "refused", reason: prep.reason };
+  }
+  const f = prep.file;
+
+  const created = await deps.store.create({
+    businessId, inboundId: msg.id, waUserId: msg.wa_user_id, kind: f.kind, mime: f.mime,
+    bytes: f.bytes.length, sha256: f.sha256, path: sourcePath(businessId, f.ext),
+  });
+  if (created.duplicate) {
+    await reply(deps, msg, "duplicate", l);
+    l.info("books_upload_duplicate", { source_id: created.source_id, kind: f.kind });
+    return { upload: "duplicate", source_id: created.source_id };
+  }
+
+  // The path is read back from the row: a rerun planned a new one that source_create ignored.
+  const src = await deps.store.source(created.source_id);
+  if (src === null || src.business_id !== businessId) throw new Error("books ingest: source not readable");
+  if (src.status === "received") {
+    if (src.storage_path === null) throw new Error("books ingest: no storage path");
+    await putOnce(deps.files, src.storage_path, f);
+    await deps.store.move(businessId, src.id, "received", "stored", null);
+  }
+  await deps.queue.send("extract", BOOKS_EXTRACT, { source_id: src.id });
+  l.info("books_upload_queued", { source_id: src.id, kind: f.kind, bytes: f.bytes.length });
+  return { upload: "queued", source_id: src.id };
+}

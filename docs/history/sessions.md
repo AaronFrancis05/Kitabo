@@ -627,3 +627,13 @@
 - **Learned:** `INSERT … ON CONFLICT (cols) DO NOTHING` needs SELECT on the conflict columns for the inserting role (`permission denied for table categories` without it).
 - **Spent:** AI USD 0. WhatsApp: 0 sends.
 - **Next step:** B20 step 8.
+
+## 2026-12-17 · session 58 · B20 step 8
+- **Goal:** route uploads from the B19 handler into the books (D10), text as a source (D7), the "I already have this file" reply.
+- **Changed:** new `apps/api/src/system/books/ingest.ts` (`routeUpload`, `UPLOAD_COPY`, `uploadReplyKey`); `books/store.ts` `create` (`source_create`); `whatsapp/onboarding/handler.ts` (optional `uploads` dep; `first_upload`/`active` contacts, incl. `parked` rows, go to the upload path; the step-applying message replays through the machine); `machine.ts` comment; `packages/ai` `isPackSms` + 2 tests; new `apps/api/test/system/db/books-ingest.test.ts` (8); plan step 8 ticked.
+- **Verified:** books-ingest 8/8 (local stack); break (parked rows never taken) → 1 FAIL → restored 8 PASS; `pnpm lint` 0, `pnpm typecheck` 0, `pnpm test` 94 / 1,403, `pnpm test:api-db` 8 / 49 (before the follow-up).
+- **NOT verified:** the real `MediaFetcher` + `SupabaseFileStore` inside this path (tests use a fake media port and MemoryFileStore; each adapter has its own tests; live in step 13); the job is not wired into `defaultRegistry` yet (step 11); committed locally, not pushed.
+- **Decisions:** a PDF is stored as `momo_statement` until read; transient media errors retry through the drain, refusals reply once and mark the inbound `failed`; text over 4 KB refused.
+- **Follow-up (user: re-queue at setup end):** migration `20261218100003_b20_parked_requeue.sql` (`wa_inbound_parked`, definer + service_role wrapper, no table change) + pgTAP `091` (7); `OnboardingStore.parked`; the bank step (`ok`/`replay`) queues `wa.ingest` for each parked row. `pnpm db:test` 28 / 927 PASS (local); books-ingest 9/9; break (no re-queue) FAIL → PASS; `pnpm test:api-db` 8 / 50. Not on Frankfurt (step 13).
+- **Spent:** AI USD 0. WhatsApp: 0 sends.
+- **Next step:** B20 step 9 (password flow).
