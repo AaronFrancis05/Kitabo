@@ -19,8 +19,9 @@ import { createBooksStore, type BooksStore } from "../../../src/system/books/sto
 import { createSystemDb } from "../../../src/system/db.ts";
 import { loadSystemEnv } from "../../../src/system/env.ts";
 import { MemoryFileStore } from "../../../src/system/files/file-store.ts";
-import { MemoryQueue } from "../../../src/system/jobs/queue.ts";
-import { Defer, WA_SUMMARY, type JobDefinition } from "../../../src/system/jobs/registry.ts";
+import { drain } from "../../../src/system/jobs/drain.ts";
+import { MemoryQueue, PgmqQueue } from "../../../src/system/jobs/queue.ts";
+import { BOOKS_EXTRACT, createRegistry, Defer, WA_SUMMARY, type JobDefinition } from "../../../src/system/jobs/registry.ts";
 import { localStack } from "../../db/helpers.ts";
 import { fakeOk } from "../../../../../packages/ai/src/fake-llm.ts";
 import { airtelPages, BASE_HEADER, BASE_ROWS } from "../../../../../packages/ai/test/airtel-fixtures.ts";
@@ -60,6 +61,7 @@ function fakeLlm(): LLM & { calls: number } {
   return llm;
 }
 
+let db: ReturnType<typeof createSystemDb>;
 let store: BooksStore;
 const files = new MemoryFileStore();
 const queue = new MemoryQueue(() => NOW);
@@ -120,7 +122,8 @@ beforeAll(() => {
     KITABO_ENV: "test", SUPABASE_URL: stack.url, SUPABASE_PUBLISHABLE_KEY: stack.publishableKey,
     WEB_ORIGIN: "http://localhost:3001", RATE_LIMIT_KEY_SECRET: `it-${randomUUID()}`,
   });
-  store = createBooksStore(createSystemDb(env, loadSystemEnv({ [KEY_NAME]: secretKey(), INTERNAL_DRAIN_SECRET: "d".repeat(32) })));
+  db = createSystemDb(env, loadSystemEnv({ [KEY_NAME]: secretKey(), INTERNAL_DRAIN_SECRET: "d".repeat(32) }));
+  store = createBooksStore(db);
 }, 120_000);
 
 afterAll(() => {
@@ -198,6 +201,22 @@ describe("books.extract (local stack)", { timeout: 30_000 }, () => {
     expect(one(`select finished_at is not null from private.wa_source_links where source_id = '${src}'`)).toBe("t");
   });
 
+  it("an unreadable WhatsApp PDF: failed, still one summary queued, the contact stays first_upload (D5; found live in s63)", async () => {
+    const { biz } = business("ur");
+    const bsuid = `UG.bk${RUN}ur`;
+    sql(`insert into private.wa_contacts (wa_user_id) values ('${bsuid}');
+         insert into private.wa_onboarding (wa_user_id, state, business_id, profile_id) values ('${bsuid}', 'first_upload', '${biz}', gen_random_uuid());`);
+    const inbound = one(`insert into private.inbound_messages (wa_message_id, wa_user_id, phone_number_id, type, sent_at, payload_redacted, status)
+                         values ('wamid.bk.${RUN}.ur', '${bsuid}', '100', 'document', now(), '{}', 'processed') returning id`);
+    const src = pdfSource(biz, new TextEncoder().encode(`%PDF-1.4 fixture ${RUN} ur`));
+    sql(`insert into private.wa_source_links (source_id, business_id, inbound_id, wa_user_id) values ('${src}', '${biz}', '${inbound}', '${bsuid}')`);
+    const before = queue.messages.length;
+    await runJob(job(async () => ({ status: "unreadable", pages: [], error: "UnknownErrorException" })), src);
+    expect(status(src)).toBe("failed");
+    expect(queue.messages.slice(before).map((m) => [m.queue, m.type, m.payload])).toEqual([["notify", WA_SUMMARY, { business_id: biz }]]);
+    expect(one(`select state from private.wa_onboarding where wa_user_id = '${bsuid}'`)).toBe("first_upload");
+  });
+
   it("a locked PDF goes stored → needs_password with nothing written (D2)", async () => {
     const { biz } = business("pw");
     const src = pdfSource(biz, new TextEncoder().encode(`%PDF-1.4 fixture ${RUN} e`));
@@ -221,6 +240,59 @@ describe("books.extract (local stack)", { timeout: 30_000 }, () => {
     await runJob(job(pages(airtelPages(BASE_HEADER, BASE_ROWS))), src);
     expect(status(src)).toBe("extracted");
   });
+
+  it("a write that throws on all 3 reads: source failed (extract_error), 1 summary queued, job dead-lettered (step 13a)", async () => {
+    const { biz } = business("dl");
+    const bsuid = `UG.bk${RUN}dl`;
+    sql(`insert into private.wa_contacts (wa_user_id) values ('${bsuid}');
+         insert into private.wa_onboarding (wa_user_id, state, business_id, profile_id) values ('${bsuid}', 'first_upload', '${biz}', gen_random_uuid());`);
+    const inbound = one(`insert into private.inbound_messages (wa_message_id, wa_user_id, phone_number_id, type, sent_at, payload_redacted, status)
+                         values ('wamid.bk.${RUN}.dl', '${bsuid}', '100', 'document', now(), '{}', 'processed') returning id`);
+    const src = pdfSource(biz, new TextEncoder().encode(`%PDF-1.4 fixture ${RUN} dl`));
+    sql(`insert into private.wa_source_links (source_id, business_id, inbound_id, wa_user_id) values ('${src}', '${biz}', '${inbound}', '${bsuid}')`);
+
+    const pgmq = new PgmqQueue(db);
+    const broken: BooksStore = { ...store, writeBatch: async () => { throw new Error("write failed"); } };
+    const failing = makeBooksExtractJob({
+      store: broken, files, queue: pgmq, notify, readPdf: pages(airtelPages(BASE_HEADER, BASE_ROWS)),
+      imageExtractor: unavailableImageExtractor, now: () => NOW,
+      ai: () => ({
+        llm: fakeLlm(), usage: new MemoryUsageStore(), caps: { businessDailyMicroUsd: 500_000n, globalDailyMicroUsd: 20_000_000n },
+        log: memoryLog(), now: () => NOW, rand: () => 0.5,
+      }),
+    });
+    const msgId = one(`select private.job_enqueue('extract', '${BOOKS_EXTRACT}', jsonb_build_object('source_id', '${src}'))`);
+    const summaries = () => count(`select count(*) from pgmq.q_notify where message ->> 'type' = '${WA_SUMMARY}'
+                                     and message -> 'payload' ->> 'business_id' = '${biz}'`);
+    const failure = () => sql(`select id || '|' || read_ct || '|' || error_code from private.job_failures where queue = 'extract' and msg_id = ${msgId}`);
+    try {
+      for (let read = 1; read <= 3; read++) {
+        // Only this message is visible: leftovers from other local runs wait (local stack only).
+        sql(`update pgmq.q_extract set vt = now() + interval '1 hour' where msg_id <> ${msgId} and vt < now() + interval '1 hour';
+             update pgmq.q_extract set vt = now() where msg_id = ${msgId};`);
+        await drain({ queue: pgmq, registry: createRegistry([failing]), log, now: Date.now, deadline: () => null, queues: ["extract"] });
+        if (read < 3) {
+          expect(status(src)).toBe("extracting"); // reads 1–2 retry: nothing given up yet
+          expect(summaries()).toBe(0);
+          expect(failure()).toBe("");
+        }
+      }
+      expect(status(src)).toBe("failed");
+      expect(one(`select error from public.sources where id = '${src}'`)).toBe("extract_error");
+      expect(summaries()).toBe(1);
+      expect(failure().split("|").slice(1)).toEqual(["3", "handler_failed"]);
+      expect(txns(biz)).toBe(0);
+      // The stuck source no longer holds the reply: it is claimed, as failed, right away.
+      const claim = await store.summaryClaim(biz, 0);
+      expect(claim.status).toBe("claimed");
+      expect(claim.status === "claimed" && claim.items.map((i) => i.source_id)).toEqual([src]);
+    } finally {
+      const failureId = failure().split("|")[0];
+      sql(`delete from pgmq.q_notify where message -> 'payload' ->> 'business_id' = '${biz}'
+             or (message ->> 'type' = 'admin_alert' and message -> 'payload' ->> 'failure_id' = '${failureId ?? ""}');
+           delete from private.job_failures where queue = 'extract' and msg_id = ${msgId};`);
+    }
+  }, 60_000);
 
   it("logs ids and counts, never page text", () => {
     expect(lines.join("\n")).not.toMatch(/TEST SUPPLIER|TEST CUSTOMER/);

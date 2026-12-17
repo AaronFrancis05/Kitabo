@@ -13,6 +13,7 @@ import { businessDate, type Kind } from "@kitabo/domain";
 import { z } from "zod";
 import type { Logger } from "../../log.ts";
 import type { FileStore } from "../files/file-store.ts";
+import { MAX_READS } from "../jobs/backoff.ts";
 import type { Queue } from "../jobs/queue.ts";
 import { BOOKS_EXTRACT, BooksExtractPayload, Defer, defineJob, WA_SUMMARY, type JobDefinition } from "../jobs/registry.ts";
 import { extractSource, type SourceInput } from "./extract.ts";
@@ -28,7 +29,7 @@ export const SUMMARY_DELAY_S = SUMMARY_QUIET_S;
  * What readPdfText answers; injected so the job never loads pdfjs itself (tests pass page fixtures).
  * A wrong password answers `needs_password` like no password. The password is used in memory only (D2).
  */
-export type ReadPdf = (bytes: Uint8Array, opts?: { password?: string }) => Promise<{ status: "ok" | "needs_password" | "unreadable"; pages: PdfTextPage[] }>;
+export type ReadPdf = (bytes: Uint8Array, opts?: { password?: string }) => Promise<{ status: "ok" | "needs_password" | "unreadable"; pages: PdfTextPage[]; error?: string }>;
 
 /** Owner-facing messages this job triggers. Sent with fixed keys, so a rerun never sends twice. */
 export interface BooksNotifier {
@@ -88,72 +89,93 @@ export function makeBooksExtractJob(deps: BooksExtractDeps): JobDefinition {
     payload: BooksExtractPayload,
     handle: async ({ source_id }, jctx) => {
       const log = jctx.log.child({ source_id });
-      const src = await deps.store.source(source_id);
-      if (src === null) {
-        log.warn("books_source_missing");
-        return;
+      try {
+        return await extractJob(deps, source_id, jctx, log);
+      } catch (err) {
+        // Step 13a: on the last read the drain dead-letters this job. Fail the source first, so it
+        // can't hold the one batched reply (D5) and the owner hears it couldn't be read. Then rethrow:
+        // the job still goes to job_failures and the admin alert.
+        if (err instanceof Defer || jctx.readCt < MAX_READS) throw err;
+        await giveUp(deps, source_id, log).catch((e: unknown) => {
+          log.warn("books_give_up_failed", { error: e instanceof Error ? e.name : "unknown" });
+        });
+        throw err;
       }
-      // needs_password goes on: a run that moved it and then died before asking asks again (the ask is
-      // idempotent, its reply key fixed). The bytes are still locked, so it never gets past the read.
-      if (TERMINAL.has(src.status)) {
-        log.info("books_source_done", { status: src.status });
-        return;
-      }
-      // Ingest creates `received`, uploads, then moves it to `stored`: a job that runs first retries.
-      if (src.status === "received") throw new BooksJobError("source_not_stored");
-
-      const biz = src.business_id; // SEC-26: from the row
-      const link = await deps.store.link(src.id);
-      const ai = deps.ai(log);
-      const route = routeSource({ kind: src.kind, mime: src.mime });
-
-      // ---- waiting kinds stay `stored` (D4, B22): no bytes read, no call.
-      if (route === "voice" || (route === "image" && imageWaitReason(ai.llm, deps.imageExtractor) !== null)) {
-        await deps.store.finish(biz, src.id, route === "voice" ? "voice_model" : "image_model", false);
-        // The batched reply says it was kept and waits for its reader (D4, D5).
-        if (link) await deps.queue.send("notify", WA_SUMMARY, { business_id: biz }, SUMMARY_DELAY_S);
-        log.info("books_waiting", { route });
-        return;
-      }
-
-      if (src.storage_path === null) throw new BooksJobError("no_storage_path");
-      const bytes = await deps.files.get(src.storage_path);
-
-      // ---- read the input. A locked PDF is found before any move (plan flow step 2).
-      let input: SourceInput;
-      let receivedAt = new Date(src.created_at).toISOString();
-      let unreadable: string | null = null;
-      if (route === "pdf") {
-        const read = await deps.readPdf(bytes);
-        if (read.status === "needs_password") {
-          const locked = src.status === "needs_password" || (src.status === "stored" && (await deps.store.move(biz, src.id, "stored", "needs_password", null)));
-          if (locked && link) {
-            await deps.notify.passwordNeeded({ businessId: biz, sourceId: src.id, waUserId: link.wa_user_id });
-          }
-          log.info("books_needs_password");
-          return;
-        }
-        if (src.status === "needs_password") {
-          // Opened without a password after all (another reader, or a test stub): only the password path moves it on.
-          log.info("books_needs_password");
-          return;
-        }
-        if (read.status === "unreadable") unreadable = "pdf_unreadable";
-        input = { route: "pdf", pages: read.pages, bytes };
-      } else if (route === "text") {
-        const obj = TextObject.safeParse(safeJson(bytes));
-        if (!obj.success) throw new BooksJobError("text_object_shape");
-        receivedAt = new Date(obj.data.received_at).toISOString();
-        input = { route: "text", message: obj.data.body };
-      } else {
-        // `unsupported`, or an image once an extractor is ready (B14 adds its sniffed size).
-        input = { route: "voice" };
-        unreadable = route === "unsupported" ? "unsupported_type" : "image_path_not_built";
-      }
-
-      return extractRead(deps, src, link, input, receivedAt, unreadable, log, { queue: jctx.queue, msgId: jctx.msgId });
     },
   });
+}
+
+/** The extract job's body for one read; the handler above adds the last-read give-up. */
+async function extractJob(
+  deps: BooksExtractDeps, source_id: string, jctx: { queue: string; msgId: number }, log: Logger,
+): Promise<void | Defer> {
+  const src = await deps.store.source(source_id);
+  if (src === null) {
+    log.warn("books_source_missing");
+    return;
+  }
+  // needs_password goes on: a run that moved it and then died before asking asks again (the ask is
+  // idempotent, its reply key fixed). The bytes are still locked, so it never gets past the read.
+  if (TERMINAL.has(src.status)) {
+    log.info("books_source_done", { status: src.status });
+    return;
+  }
+  // Ingest creates `received`, uploads, then moves it to `stored`: a job that runs first retries.
+  if (src.status === "received") throw new BooksJobError("source_not_stored");
+
+  const biz = src.business_id; // SEC-26: from the row
+  const link = await deps.store.link(src.id);
+  const ai = deps.ai(log);
+  const route = routeSource({ kind: src.kind, mime: src.mime });
+
+  // ---- waiting kinds stay `stored` (D4, B22): no bytes read, no call.
+  if (route === "voice" || (route === "image" && imageWaitReason(ai.llm, deps.imageExtractor) !== null)) {
+    await deps.store.finish(biz, src.id, route === "voice" ? "voice_model" : "image_model", false);
+    // The batched reply says it was kept and waits for its reader (D4, D5).
+    if (link) await deps.queue.send("notify", WA_SUMMARY, { business_id: biz }, SUMMARY_DELAY_S);
+    log.info("books_waiting", { route });
+    return;
+  }
+
+  if (src.storage_path === null) throw new BooksJobError("no_storage_path");
+  const bytes = await deps.files.get(src.storage_path);
+
+  // ---- read the input. A locked PDF is found before any move (plan flow step 2).
+  let input: SourceInput;
+  let receivedAt = new Date(src.created_at).toISOString();
+  let unreadable: string | null = null;
+  if (route === "pdf") {
+    const read = await deps.readPdf(bytes);
+    if (read.status === "needs_password") {
+      const locked = src.status === "needs_password" || (src.status === "stored" && (await deps.store.move(biz, src.id, "stored", "needs_password", null)));
+      if (locked && link) {
+        await deps.notify.passwordNeeded({ businessId: biz, sourceId: src.id, waUserId: link.wa_user_id });
+      }
+      log.info("books_needs_password");
+      return;
+    }
+    if (src.status === "needs_password") {
+      // Opened without a password after all (another reader, or a test stub): only the password path moves it on.
+      log.info("books_needs_password");
+      return;
+    }
+    if (read.status === "unreadable") {
+      unreadable = "pdf_unreadable";
+      log.info("books_pdf_unreadable", { pdf_error: read.error ?? "unknown" }); // the error class name only
+    }
+    input = { route: "pdf", pages: read.pages, bytes };
+  } else if (route === "text") {
+    const obj = TextObject.safeParse(safeJson(bytes));
+    if (!obj.success) throw new BooksJobError("text_object_shape");
+    receivedAt = new Date(obj.data.received_at).toISOString();
+    input = { route: "text", message: obj.data.body };
+  } else {
+    // `unsupported`, or an image once an extractor is ready (B14 adds its sniffed size).
+    input = { route: "voice" };
+    unreadable = route === "unsupported" ? "unsupported_type" : "image_path_not_built";
+  }
+
+  return extractRead(deps, src, link, input, receivedAt, unreadable, log, { queue: jctx.queue, msgId: jctx.msgId });
 }
 
 /** The job's identity, recorded with every AI call and proof (packages/ai). */
@@ -201,6 +223,8 @@ async function extractRead(
 
   if (unreadable !== null) {
     await failSource(deps, src, unreadable);
+    // D5: the batched reply tells the owner it couldn't be read (found live in s63: it was silent).
+    if (link) await deps.queue.send("notify", WA_SUMMARY, { business_id: biz }, SUMMARY_DELAY_S);
     log.info("books_failed", { reason: unreadable });
     return;
   }
@@ -257,6 +281,29 @@ async function extractRead(
     await deps.queue.send("notify", WA_SUMMARY, { business_id: biz }, SUMMARY_DELAY_S);
     if (extracted) await deps.store.activate(link.wa_user_id);
   }
+}
+
+/** The reason a source records when its extract job ran out of reads (step 13a). */
+export const EXTRACT_ERROR = "extract_error";
+
+/**
+ * Step 13a: the extract job's last read failed. A source still being read moves to `failed` with
+ * `extract_error` (stored goes through extracting, the only way into failed, flows §10), its link is
+ * finished, and the batched reply is queued so this source no longer holds it (D5). A source already
+ * terminal, waiting for a password or never stored (`received`: ingest's job owns it) is left alone.
+ */
+export async function giveUp(deps: BooksExtractDeps, sourceId: string, log: Logger): Promise<void> {
+  const src = await deps.store.source(sourceId);
+  if (src === null || (src.status !== "stored" && src.status !== "extracting")) {
+    log.info("books_give_up_skipped", { status: src?.status ?? "gone" });
+    return;
+  }
+  if (src.status === "stored") await deps.store.move(src.business_id, src.id, "stored", "extracting", null);
+  await failSource(deps, src, EXTRACT_ERROR);
+  if (await deps.store.link(src.id)) {
+    await deps.queue.send("notify", WA_SUMMARY, { business_id: src.business_id }, SUMMARY_DELAY_S);
+  }
+  log.warn("books_failed", { reason: EXTRACT_ERROR });
 }
 
 async function failSource(deps: BooksExtractDeps, src: SourceRow, reason: string): Promise<void> {
