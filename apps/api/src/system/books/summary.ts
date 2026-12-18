@@ -1,7 +1,7 @@
 // B20 step 10 · `wa.summary {business_id}` (queue `notify`, plan D5 and flow step 4). One reply per
-// business after its uploads go quiet: books.extract queues this job with a 60 s delay after each source
+// business after its uploads go quiet: books.extract queues this job with a SUMMARY_QUIET_S (20 s) delay after each source
 // finishes. The handler asks `wa_summary_claim`: busy (a source is still being read, or one finished
-// under 60 s ago) → wait another quiet period; empty → done; claimed → read the claimed sources' facts,
+// under SUMMARY_QUIET_S ago) → wait another quiet period; empty → done; claimed → read the claimed sources' facts,
 // compose one text per contact (pure `summaryText`, ≤ 600 characters) and send it with the fixed key
 // `sum:<claim>:<n>`, then `wa_summary_done`. A rerun gets the same claim back, so the same keys, so no
 // second send (invariant 8). The business comes from the payload but every read is filtered by it and the
@@ -14,8 +14,8 @@ import { MAX_REPLY_CHARS, sendText, type SendDeps } from "../whatsapp/send.ts";
 import type { SourceKind } from "./route.ts";
 import type { SourceStatus } from "./store.ts";
 
-/** The quiet period before the reply (D5), in seconds. books.extract delays its enqueue by the same. */
-export const SUMMARY_QUIET_S = 60;
+/** The quiet period before the reply (B20 D5, 20 s since ADR-0020), in seconds. books.extract delays its enqueue by the same. */
+export const SUMMARY_QUIET_S = 20;
 
 /** One linked transaction as the summary sees it. `others`: it is also proved by a source outside this batch. */
 export interface SummaryTxn {

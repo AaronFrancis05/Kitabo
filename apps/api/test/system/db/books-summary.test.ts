@@ -133,7 +133,7 @@ afterAll(() => {
 });
 
 describe("wa.summary (local stack)", { timeout: 60_000 }, () => {
-  it("3 uploads within 60 s → busy until quiet, then exactly 1 reply; reruns send nothing", async () => {
+  it("3 uploads within the quiet period → busy until quiet, then exactly 1 reply; reruns send nothing", async () => {
     const c = contact("three");
     const other = contact("other"); // another business's finished upload must not appear (SEC-26)
     const pdf = upload(c, "airtel_statement", "application/pdf", "pdf", enc(`%PDF-1.4 summary ${RUN} a`));
@@ -147,16 +147,16 @@ describe("wa.summary (local stack)", { timeout: 60_000 }, () => {
     const st = (id: string) => one(`select status from public.sources where id = '${id}'`);
     expect([st(pdf), st(sms), st(photo)]).toEqual(["extracted", "extracted", "stored"]); // the photo waits (D4)
     const jobs = summaries().filter((m) => (m.payload as { business_id: string }).business_id === c.biz);
-    expect(jobs).toHaveLength(3); // one per finished source, each delayed 60 s (D5)
+    expect(jobs).toHaveLength(3); // one per finished source, each delayed SUMMARY_QUIET_S (D5, ADR-0020)
 
     const mem = new MemoryMessenger(`wamid.bs.${RUN}.out`);
     const summary = makeWaSummaryJob({ store, send: { store: waStore, messenger: mem } });
 
-    // Within the quiet period: every job waits another minute, nothing is sent.
+    // Within the quiet period: every job waits again, nothing is sent.
     for (const j of jobs) expect(await run(summary, j.payload)).toBeInstanceOf(Defer);
     expect(mem.sent).toHaveLength(0);
 
-    // A minute later (the links' finish times moved back): the first job sends, the others find it done.
+    // After the quiet period (the links' finish times moved back): the first job sends, the others find it done.
     sql(`update private.wa_source_links set finished_at = finished_at - interval '2 minutes' where business_id = '${c.biz}'`);
     for (const j of jobs) expect(await run(summary, j.payload)).toBeUndefined();
     expect(mem.sent).toHaveLength(1);

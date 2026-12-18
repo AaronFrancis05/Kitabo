@@ -4,11 +4,11 @@
 
 ## Now
 - **Gate A: passed 2026-12-14.** ADRs 0001–0016 accepted (0016 = Groq provider switch, s22); no open conflicts (s23). Application code may start. Gates D1 and D2 not started.
-- **Now: B11 Q45 fix built locally** (s71), branch `b11-glued-empty-cell`, not committed: `airtel_pdf_text@1.0.1`. The stored source parses clean locally. **Live (s71): resent PDF reconciled under 1.0.1 (71 rows), 10 answers, B21 rule offer accepted → 1 rule.** Open: Vault drain URL still → preview alias (restore to placeholder), merge PR #24. B21 merged `5e4d448` (s69). Then Q44 (reply latency ~2.5–3 min). B17 baseline still deferred until a paid key.
+- **Now: Q44 reply latency, in progress** ([Q44-reply-latency.md](plans/Q44-reply-latency.md), branch `q44-reply-latency`, [ADR-0020](docs/adr/0020-fast-guarded-drain-tick.md)): guarded 5 s pg_cron tick, webhook kick adds `extract`, debounce 60 → 20 s, target < 45 s. Code written; steps 5 and 7 wait for a clean CI run; step 8 (Frankfurt, live) not started. PR #24 (Q45) merged `5c75c33`. Vault `kitabo_drain_url` = placeholder (s72). B17 baseline still deferred until a paid key.
 - **Waiting on the user:** accounts before B01 ([BUILD_PLAN §9](docs/BUILD_PLAN.md)); 5 MTN + 5 Airtel statements (Q10) for B09–B11; 20 receipt photos (Q11) for B14; a paid Anthropic or Groq key for the B17 eval baseline.
 
 ## Last session
-**2026-12-18 · session 71 · Q45 fix (B11 follow-up).** `splitAmountTokens` now peels a trailing `--` (only) off an amount; `airtel_pdf_text` 1.0.0 → 1.0.1; 3 unit cases + 4 still-rejected cases. lint + typecheck 0; `pnpm test` 102 / 1,469 (2 earlier runs each had 1 different load timeout, both pass alone); break FAIL 2 → PASS. Stored source (sha256 = Frankfurt row) → 57/57 rows, reconciled, 0 review. Not deployed, not re-run live, no AI calls, no sends. **Next:** the user picks the live path (see sessions.md s71).
+**2026-12-18 · session 73 · Q44 build, steps 1–4 and 6.** ADR-0020, V99, migration `20261220100001`, pgTAP 103, `webhookKick`, debounce 20 s; breaks (a) and (b) FAIL → PASS. Local full checks not clean: this machine is short of memory (timeouts), so CI runs them. No AI calls, no sends, Frankfurt untouched. **Next:** CI green, then step 8 (ask first), then step 9.
 ## Feature registry
 
 ### Stage A: design the logic (Gate A)

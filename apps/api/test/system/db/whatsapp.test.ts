@@ -103,7 +103,7 @@ function wiring() {
   return { post, parsed: mem.parsed, kicks: () => kicks };
 }
 
-describe("POST /webhooks/whatsapp on the local stack", () => {
+describe("POST /webhooks/whatsapp on the local stack", { timeout: 30_000 }, () => {
   it("stores a delivery once, with one ingest job, however often Meta sends it (invariant 8)", async () => {
     const w = wiring();
     const wamid = `wamid.it.${RUN}.1`;
