@@ -7,7 +7,9 @@
 // second send (invariant 8). The business comes from the payload but every read is filtered by it and the
 // claim returns only that business's links (SEC-26). Logs carry ids and counts only (SEC-14).
 import type { Logger } from "../../log.ts";
-import { Defer, defineJob, WA_SUMMARY, WaSummaryPayload, type JobDefinition } from "../jobs/registry.ts";
+import type { Queue } from "../jobs/queue.ts";
+import { Defer, defineJob, WA_REVIEW, WA_SUMMARY, WaSummaryPayload, type JobDefinition } from "../jobs/registry.ts";
+import type { ReviewStore } from "./review-loop.ts";
 import { MAX_REPLY_CHARS, sendText, type SendDeps } from "../whatsapp/send.ts";
 import type { SourceKind } from "./route.ts";
 import type { SourceStatus } from "./store.ts";
@@ -101,7 +103,8 @@ export function summaryText(c: SummaryCounts): string | null {
         : `${plural(c.balanced, "statement balances", "statements balance")}: the opening and closing balances match the payments.`);
     }
     if (c.unbalanced > 0) {
-      lines.push(`${plural(c.unbalanced, "statement doesn't", "statements don't")} add up, so I've put ${c.unbalanced === 1 ? "its" : "their"} payments aside for you to check.`);
+      // B21 D4: these rows are never asked on WhatsApp; the fix is the original file.
+      lines.push(`${plural(c.unbalanced, "statement doesn't", "statements don't")} add up, so I've put ${c.unbalanced === 1 ? "its" : "their"} payments aside. Please resend the original ${c.unbalanced === 1 ? "PDF" : "PDFs"}.`);
     }
     if (c.needsReview > 0) {
       lines.push(`${plural(c.needsReview, "payment needs", "payments need")} your answer before ${c.needsReview === 1 ? "it goes" : "they go"} in your books.`);
@@ -141,6 +144,8 @@ export interface WaSummaryDeps {
   send: SendDeps<"sendText">;
   /** Defaults to SUMMARY_QUIET_S. */
   quietS?: number;
+  /** B21: after each contact's summary, queue their review questions and send the first (flow step 1). */
+  review?: { store: Pick<ReviewStore, "plan">; queue: Pick<Queue, "send"> };
 }
 
 export const summaryKey = (claim: string, n: number) => `sum:${claim}:${n}`;
@@ -174,6 +179,13 @@ export async function runSummary(deps: WaSummaryDeps, businessId: string, log: L
     if (text === null) continue;
     const out = await sendText(deps.send, user, text, summaryKey(claim.claim, n));
     if (out.result === "outside_window") log.warn("books_summary_outside_window", { claim: claim.claim });
+    else if (deps.review) {
+      // D3, D12: up to 10 questions, oldest rows first; the first one follows this reply. A rerun
+      // re-plans (safe) and the job resends the same asked question under the same key.
+      const queued = await deps.review.store.plan(businessId, user);
+      if (queued > 0) await deps.review.queue.send("notify", WA_REVIEW, { business_id: businessId, wa_user_id: user });
+      log.info("review_planned", { claim: claim.claim, queued });
+    }
     log.info("books_summary_sent", {
       claim: claim.claim, result: out.result, read: counts.read, payments: counts.payments, needs_review: counts.needsReview,
       failed: counts.failed, waiting: counts.receipts + counts.voice,

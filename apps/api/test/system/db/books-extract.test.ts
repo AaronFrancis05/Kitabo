@@ -17,6 +17,7 @@ import { createLogger } from "../../../src/log.ts";
 import { makeBooksExtractJob, type BooksNotifier, type ReadPdf } from "../../../src/system/books/jobs.ts";
 import { createBooksStore, type BooksStore } from "../../../src/system/books/store.ts";
 import { createSystemDb } from "../../../src/system/db.ts";
+import { counterpartyNameKey } from "../../../src/system/whatsapp/identity.ts";
 import { loadSystemEnv } from "../../../src/system/env.ts";
 import { MemoryFileStore } from "../../../src/system/files/file-store.ts";
 import { drain } from "../../../src/system/jobs/drain.ts";
@@ -32,6 +33,7 @@ const DB_CONTAINER = process.env.KITABO_DB_CONTAINER ?? "supabase_db_kitabo";
 const KEY_NAME = ["SUPABASE", "SECRET", "KEY"].join("_"); // pieces: the SEC-24 guard scans tests
 const RUN = randomBytes(4).toString("hex");
 const NOW = Date.parse("2026-12-15T09:00:00.000Z");
+const PEPPER = "b21-test-pepper-0123456789abcdef0123";
 
 function sql(query: string): string {
   return execFileSync("docker", ["exec", "-i", DB_CONTAINER, "psql", "-q", "-U", "postgres", "-At", "-v", "ON_ERROR_STOP=1"], {
@@ -73,7 +75,7 @@ const notify: BooksNotifier = {
 
 function job(readPdf: ReadPdf, aiPatch: Partial<AiDeps> = {}): JobDefinition {
   return makeBooksExtractJob({
-    store, files, queue, notify, readPdf, imageExtractor: unavailableImageExtractor, now: () => NOW,
+    store, files, queue, notify, readPdf, imageExtractor: unavailableImageExtractor, now: () => NOW, pepper: PEPPER,
     ai: () => ({
       llm: fakeLlm(), usage: new MemoryUsageStore(), caps: { businessDailyMicroUsd: 500_000n, globalDailyMicroUsd: 20_000_000n },
       log: memoryLog(), now: () => NOW, rand: () => 0.5, ...aiPatch,
@@ -159,6 +161,37 @@ describe("books.extract (local stack)", { timeout: 30_000 }, () => {
     expect(status(again)).toBe("extracted");
     expect(txns(biz)).toBe(n);
     expect(count(`select count(*) from public.transaction_sources where source_id = '${again}'`)).toBe(3);
+  });
+
+  it("B21: stores each counterparty once, and a learned rule decides kind + category (category_source business_rule)", async () => {
+    const { biz } = business("rule");
+    const stock = one(`select id from public.categories where business_id = '${biz}' and code = 'stock'`);
+    const key = counterpartyNameKey(PEPPER, "TEST SUPPLIER")!;
+    const rule = one(`insert into public.categorization_rules (business_id, match, set_kind, set_category_id)
+                      values ('${biz}', '{"counterparty_hash": "${key}"}', 'stock_purchase', '${stock}') returning id`);
+    // A rule the categoriser can't use (unknown match key) is skipped and logged, never widened.
+    sql(`insert into public.categorization_rules (business_id, match, set_kind, set_category_id)
+         values ('${biz}', '{"counterparty_hash": "x", "colour": "red"}', 'sale', '${stock}')`);
+    const before = lines.length;
+    const src = pdfSource(biz, new TextEncoder().encode(`%PDF-1.4 fixture ${RUN} rule`));
+    await runJob(job(pages(airtelPages(BASE_HEADER, BASE_ROWS))), src);
+
+    expect(status(src)).toBe("extracted");
+    const row = one(`select t.kind || '|' || c.code || '|' || (t.confidence_signals ->> 'category_source') || '|' || (t.confidence_signals ->> 'rule_id')
+                       from public.transactions t join public.categories c on c.id = t.category_id
+                      where t.business_id = '${biz}' and t.external_ref = '100000000001'`);
+    expect(row).toBe(`stock_purchase|stock|business_rule|${rule}`);
+    // D6: one counterparty per name, keyed by name (no phone on Airtel PDF lines), linked from its row.
+    expect(one(`select count(*) from public.counterparties where business_id = '${biz}' and name_key = '${key}' and phone_hash is null`)).toBe("1");
+    expect(one(`select count(*) from public.transactions t join public.counterparties c on c.id = t.counterparty_id
+                 where t.business_id = '${biz}' and t.external_ref = '100000000001' and c.name_key = '${key}'`)).toBe("1");
+    expect(lines.slice(before).some((l) => l.includes("books_rules_skipped") && l.includes('"skipped":1'))).toBe(true);
+    // Another business's rule for the same key never applies here (invariant 1).
+    const { biz: other } = business("rule-other");
+    const src2 = pdfSource(other, new TextEncoder().encode(`%PDF-1.4 fixture ${RUN} rule-other`));
+    await runJob(job(pages(airtelPages(BASE_HEADER, BASE_ROWS))), src2);
+    expect(one(`select confidence_signals ->> 'category_source' from public.transactions
+                 where business_id = '${other}' and external_ref = '100000000001'`)).not.toBe("business_rule");
   });
 
   it("resumes a source left in extracting by a crashed run", async () => {
@@ -255,7 +288,7 @@ describe("books.extract (local stack)", { timeout: 30_000 }, () => {
     const broken: BooksStore = { ...store, writeBatch: async () => { throw new Error("write failed"); } };
     const failing = makeBooksExtractJob({
       store: broken, files, queue: pgmq, notify, readPdf: pages(airtelPages(BASE_HEADER, BASE_ROWS)),
-      imageExtractor: unavailableImageExtractor, now: () => NOW,
+      imageExtractor: unavailableImageExtractor, now: () => NOW, pepper: PEPPER,
       ai: () => ({
         llm: fakeLlm(), usage: new MemoryUsageStore(), caps: { businessDailyMicroUsd: 500_000n, globalDailyMicroUsd: 20_000_000n },
         log: memoryLog(), now: () => NOW, rand: () => 0.5,

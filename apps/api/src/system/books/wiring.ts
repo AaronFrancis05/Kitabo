@@ -1,7 +1,8 @@
 // B20 step 11 · the production wiring for the books jobs: books.extract, wa.summary and the upload path
 // of wa.ingest, over the real store, Storage, Graph media fetcher, pgmq and Messenger. Built by
 // system/index.ts only; tests build the same deps with fakes (test/system/db/books-*.test.ts).
-import { unavailableImageExtractor, type AiDeps } from "@kitabo/ai";
+import { unavailableImageExtractor, validateCategoryPack, type AiDeps } from "@kitabo/ai";
+import { ugCategories } from "@kitabo/country-packs";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Logger } from "../../log.ts";
 import { createAiDeps } from "../ai.ts";
@@ -16,6 +17,7 @@ import type { UploadDeps } from "./ingest.ts";
 import { makeBooksExtractJob, type BooksExtractDeps, type BooksNotifier, type ReadPdf } from "./jobs.ts";
 import { askPassword, type PasswordDeps } from "./password.ts";
 import { createBooksStore } from "./store.ts";
+import { createReviewStore, makeWaReviewJob, type ReviewDeps } from "./review-loop.ts";
 import { makeWaSummaryJob } from "./summary.ts";
 
 /** D11: sent once per business per Kampala day when the spend cap delays reading. */
@@ -52,7 +54,8 @@ export interface BooksWiringInput {
   ai: AiEnv;
   /** WA_MEDIA_HOSTS; without it media can't be downloaded, so the upload path stays off (B19 parking). */
   media: MediaEnv | undefined;
-  send: SendDeps<"sendText">;
+  /** Texts and reply buttons (B21 review questions). */
+  send: SendDeps<"sendText" | "sendButtons">;
   log: Logger;
   now: () => number;
 }
@@ -60,6 +63,8 @@ export interface BooksWiringInput {
 export interface BooksWiring {
   extract: JobDefinition;
   summary: JobDefinition;
+  /** wa.review (B21): the next review question for one contact. */
+  review: JobDefinition;
   /** wa.ingest's upload path (D10); undefined while WA_MEDIA_HOSTS is unset. */
   uploads: UploadDeps | undefined;
 }
@@ -76,17 +81,20 @@ export function buildBooksWiring(x: BooksWiringInput): BooksWiring {
     readPdf: lazyReadPdf,
     notify: makeBooksNotifier(x.send, () => password, x.log),
     now: x.now,
+    pepper: x.wa.PHONE_HASH_PEPPER,
   };
   const password: PasswordDeps = { books: extractDeps, send: x.send };
+  const review: ReviewDeps = { store: createReviewStore(x.db), send: x.send, queue, pack: validateCategoryPack(ugCategories) };
   const uploads: UploadDeps | undefined = x.media
     ? {
-        store, files, queue, send: x.send, password,
+        store, files, queue, send: x.send, password, review,
         media: new MediaFetcher({ accessToken: x.wa.WHATSAPP_ACCESS_TOKEN, graphVersion: x.wa.WHATSAPP_GRAPH_VERSION, allowedHosts: x.media.WA_MEDIA_HOSTS }),
       }
     : undefined;
   return {
     extract: makeBooksExtractJob(extractDeps),
-    summary: makeWaSummaryJob({ store, send: x.send }),
+    summary: makeWaSummaryJob({ store, send: x.send, review }),
+    review: makeWaReviewJob(review),
     uploads,
   };
 }

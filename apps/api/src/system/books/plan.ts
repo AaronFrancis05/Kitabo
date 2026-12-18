@@ -6,12 +6,14 @@ import { createHash } from "node:crypto";
 import {
   categoriseRows, fromStatementCandidate, fromTextCandidate, scoreConfidence,
   type AiDeps, type CategoriseHistory, type CategoriseRow, type Classification, type ConfidenceResult,
-  type ExtractSignals, type HardRule, type ReviewPolicy, type RuleContext, type StatementCandidate, type TextCandidate,
+  type ExtractSignals, type HardRule, type PhoneTokenMap, type ReviewPolicy, type RuleContext, type StatementCandidate,
+  type TextCandidate,
 } from "@kitabo/ai";
 import {
   addDays, businessDate, fingerprintInput, parseBusinessDate, planBatch, zonedLocalToInstant,
   type DedupeRow, type DedupeSourceKind, type Direction, type Kind, type OwnAccount, type PlanAction, type RefLeg,
 } from "@kitabo/domain";
+import { counterpartyNameKey, phoneHash, phoneMask } from "../whatsapp/identity.ts";
 import type { AccountProvider, Extracted } from "./extract.ts";
 
 // ---------------------------------------------------------------- inputs
@@ -38,6 +40,8 @@ export interface BooksContext {
   rules: RuleContext;
   history: CategoriseHistory;
   policy: ReviewPolicy;
+  /** PHONE_HASH_PEPPER: counterparty keys are HMACs, the same scheme as WhatsApp identity (B21 D6). */
+  pepper: string;
 }
 
 /** What the store must return: every stored row that could match one of these keys or dates (B16). */
@@ -58,6 +62,17 @@ export interface BooksDeps {
 
 export type Locator = { page: number; line: number } | { char_start: number; char_end: number };
 
+/**
+ * Who the money went to or came from, as `books_write_batch` upserts it (B21 D6). `key` is the dom §9
+ * phone_hash when the phone is known, else an HMAC of the folded name. Never a raw phone (invariant 12).
+ */
+export interface BookCounterparty {
+  key: string;
+  by: "phone" | "name";
+  display_name: string | null;
+  phone_masked: string | null;
+}
+
 export interface BookTxn {
   account_id: string;
   kind: Kind;
@@ -74,6 +89,7 @@ export interface BookTxn {
   /** A `g:` batch ref shared by both legs of an implied transfer. */
   transfer_group: string | null;
   category_id: string | null;
+  counterparty: BookCounterparty | null;
   confidence_bp: number;
   confidence_signals: Record<string, unknown>;
   status: "confirmed" | "needs_review";
@@ -111,6 +127,29 @@ const PHONE = /(?<!\d)(?:\+?256|0)?7\d{8}(?!\d)/g;
 const clip = (s: string, n: number) => (s.length <= n ? s : `${s.slice(0, n - 1)}…`);
 export function safeText(s: string, max = 200): string {
   return clip(s.replace(PHONE, "[phone]").replace(/\s+/g, " ").trim(), max);
+}
+
+const HAS_PHONE = /(?<!\d)(?:\+?256|0)?7\d{8}(?!\d)/;
+const TOKENS = /«P\d+»/g;
+export const COUNTERPARTY_NAME_MAX = 80;
+
+/**
+ * The counterparty of one line (B21 D6). A phone token the reader's map resolves wins: key = phone_hash.
+ * Otherwise a name keys it by HMAC of the folded name. A name that holds a phone number is never a key
+ * (it would fold to "phone" for everyone once cleaned) and never shown. Neither → null (no rule offer).
+ */
+export function counterpartyOf(
+  pepper: string, name: string | null, phoneToken: string | null, phones: PhoneTokenMap,
+): BookCounterparty | null {
+  const clean = name === null ? "" : name.replace(TOKENS, " ").replace(/\s+/g, " ").trim();
+  const shown = clean !== "" && !HAS_PHONE.test(clean) ? safeText(clean, COUNTERPARTY_NAME_MAX) : null;
+  const e164 = phoneToken === null ? undefined : phones.get(phoneToken);
+  if (e164 !== undefined) {
+    return { key: phoneHash(pepper, e164), by: "phone", display_name: shown, phone_masked: phoneMask(e164) };
+  }
+  if (shown === null) return null;
+  const key = counterpartyNameKey(pepper, shown);
+  return key === null ? null : { key, by: "name", display_name: shown, phone_masked: null };
 }
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
@@ -215,6 +254,7 @@ interface Draft {
   excerpt: string | null;
   description: string | null;
   counterpartyName: string | null;
+  counterparty: BookCounterparty | null;
   sourceKind: DedupeSourceKind;
   signals: ExtractSignals;
   flags: { reconciliation_failed: boolean; amount_disagrees: boolean; instructions_seen: boolean; date_out_of_bounds: boolean };
@@ -261,8 +301,10 @@ function statementDrafts(x: Extract<Extracted, { type: "statement" }>, ctx: Book
       at = zonedLocalToInstant(local, ctx.timeZone);
     }
     const ref = `r:${i + 1}`;
+    const cp = counterpartyOf(ctx.pepper, c.counterparty.name, c.counterparty.phone_token, x.phones);
     const cat = fromStatementCandidate({ ...c, review_reasons: reasons as StatementCandidate["review_reasons"] }, {
       ref, provider: x.provider, currency: ctx.currency, account_id: account.id, account_kind: account.kind,
+      counterparty_key: cp?.key ?? null,
     });
     const agree = agreement(c.amount_minor, c.model_amount_minor);
     const occurredAt = at.toISOString();
@@ -276,6 +318,7 @@ function statementDrafts(x: Extract<Extracted, { type: "statement" }>, ctx: Book
       excerpt: safeText([c.occurred_text, c.description, c.amount_text].filter(Boolean).join(" ")),
       description: c.description ? safeText(c.description) : null,
       counterpartyName: c.counterparty.name,
+      counterparty: cp,
       sourceKind: "statement",
       signals: {
         ...NO_SIGNALS, balance_reconciled: reconciled, amount_text_agrees: agree.agrees,
@@ -308,8 +351,10 @@ function textDrafts(x: Extract<Extracted, { type: "text" }>, ctx: BooksContext, 
       ? new Date(ctx.receivedAt)
       : zonedLocalToInstant(`${parseBusinessDate(c.business_date)}T12:00`, ctx.timeZone);
     const ref = `r:${i + 1}`;
+    const cp = counterpartyOf(ctx.pepper, c.counterparty.name, c.counterparty.phone_token, ex.phoneTokens);
     const cat = fromTextCandidate({ ...c, review_reasons: reasons as TextCandidate["review_reasons"] }, {
       ref, sms_pattern: ex.sms_pattern, account_id: account.id, account_kind: account.kind,
+      counterparty_key: cp?.key ?? null,
     });
     const agree = agreement(c.amount_minor, c.model_amount_minor);
     const locator: Locator = c.locator ?? { char_start: 0, char_end: Math.max(1, x.message.length) };
@@ -320,6 +365,7 @@ function textDrafts(x: Extract<Extracted, { type: "text" }>, ctx: BooksContext, 
       excerpt: safeText(x.message.slice(locator.char_start, locator.char_end)),
       description: c.description ? safeText(c.description) : null,
       counterpartyName: c.counterparty.name,
+      counterparty: cp,
       sourceKind: ex.sms_pattern !== null ? "sms" : "text",
       signals: { ...NO_SIGNALS, amount_text_agrees: agree.agrees, external_ref_present: c.external_ref !== null },
       flags: {
@@ -501,6 +547,8 @@ function insertOps(
     line_fingerprint: a.conflict_with !== null ? null : l.fingerprint,
     balance_after_minor: l.leg === "main" && d.balanceAfter !== null ? d.balanceAfter.toString() : null,
     transfer_group: group, category_id: catId(code),
+    // The fee is paid to the provider, not to the line's counterparty.
+    counterparty: l.leg === "main" ? d.counterparty : null,
     confidence_bp: score.confidence_bp, confidence_signals: signals, status: score.status,
     extractor_version: d.cat.extractor_version,
     // The extractor's prompt, else the categoriser's when the model chose the category, else 'none' (B04).
@@ -521,7 +569,7 @@ function insertOps(
       op: "insert", ref: `${l.ref}#implied`, locator: d.locator, excerpt: d.excerpt,
       txn: {
         ...txn, account_id: t.account_id, direction: l.direction === "out" ? "in" : "out",
-        external_ref: null, line_fingerprint: null, balance_after_minor: null,
+        external_ref: null, line_fingerprint: null, balance_after_minor: null, counterparty: null,
         confidence_signals: { ...signals, implied_leg: true },
       },
     });

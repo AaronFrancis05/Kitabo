@@ -5,7 +5,7 @@
 import {
   airtelPdfText, extractText, imageWaitReason, pdfPageText, statementLinesLlm, statementScanLlm,
   STATEMENT_SCAN_EXTRACTOR, type AiDeps, type ImageExtractor, type ImageWaitReason, type LLMImageMediaType,
-  type PdfTextPage, type StatementContext, type StatementExtraction, type TextExtraction,
+  type PdfTextPage, type PhoneTokenMap, type StatementContext, type StatementExtraction, type TextExtraction,
 } from "@kitabo/ai";
 import { businessDate } from "@kitabo/domain";
 import { routePdf, type PdfRoute } from "./route.ts";
@@ -44,7 +44,11 @@ export type SourceInput =
 export type WaitingFor = "image_model" | "voice_model";
 
 export type Extracted =
-  | { type: "statement"; pdfRoute: PdfRoute; extraction: StatementExtraction; provider: AccountProvider | null; scanReason: string | null }
+  | {
+      type: "statement"; pdfRoute: PdfRoute; extraction: StatementExtraction; provider: AccountProvider | null; scanReason: string | null;
+      /** «Pn» → E.164 from the LLM reader's tokeniser: worker memory only, resolved to hash + mask by the planner (aip §5.4). */
+      phones: PhoneTokenMap;
+    }
   | { type: "text"; extraction: TextExtraction; message: string }
   | { type: "waiting"; waitingFor: WaitingFor; reason: ImageWaitReason | "no_voice_model" };
 
@@ -74,11 +78,13 @@ async function extractPdf(input: Extract<SourceInput, { route: "pdf" }>, ctx: Ex
   const pdfRoute = routePdf(input.pages);
   let extraction: StatementExtraction;
   let scanReason: string | null = null;
+  let phones: PhoneTokenMap = new Map();
   if (pdfRoute === "airtel_pdf_text") {
     extraction = airtelPdfText(input.pages, sctx);
   } else if (pdfRoute === "statement_lines_llm") {
-    const { phoneTokens: _tokens, ...rest } = await statementLinesLlm(input.pages.map(pdfPageText), sctx, deps.ai);
-    extraction = rest; // the token map stays here and is dropped (aip §5.4)
+    const { phoneTokens, ...rest } = await statementLinesLlm(input.pages.map(pdfPageText), sctx, deps.ai);
+    extraction = rest;
+    phones = phoneTokens; // memory only: the planner turns tokens into hash + mask (aip §5.4)
   } else if (!deps.ai.llm.capabilities.pdfInput || input.pages.length === 1) {
     // A one-page scan is sent whole. Without PDF input (Groq, V67) statementScanLlm makes no call and says why.
     const { reason, ...rest } = await statementScanLlm([{ page: 1, pdfBase64: Buffer.from(input.bytes).toString("base64") }], sctx, deps.ai);
@@ -89,7 +95,7 @@ async function extractPdf(input: Extract<SourceInput, { route: "pdf" }>, ctx: Ex
     extraction = unreadableScan(input.pages);
     scanReason = "multi_page_scan_unsplit";
   }
-  return { type: "statement", pdfRoute, extraction, provider: statementProvider(pdfRoute, extraction), scanReason };
+  return { type: "statement", pdfRoute, extraction, provider: statementProvider(pdfRoute, extraction), scanReason, phones };
 }
 
 export async function extractSource(input: SourceInput, ctx: ExtractContext, deps: ExtractDeps): Promise<Extracted> {

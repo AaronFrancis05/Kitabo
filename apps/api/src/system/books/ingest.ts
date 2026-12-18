@@ -21,6 +21,7 @@ import { MEDIA_TYPES } from "../whatsapp/onboarding/input.ts";
 import type { InboundRow } from "../whatsapp/onboarding/store.ts";
 import type { JobRef } from "./jobs.ts";
 import { answerPassword, type PasswordDeps, type PasswordOutcome } from "./password.ts";
+import { answerReview, type ReviewDeps, type ReviewOutcome } from "./review-loop.ts";
 import type { SourceKind } from "./route.ts";
 import type { BooksStore } from "./store.ts";
 
@@ -46,6 +47,8 @@ export interface UploadDeps {
   send: SendDeps<"sendText">;
   /** D2: answers to the password question. Without it, every text is booked as a line. */
   password?: PasswordDeps;
+  /** B21: answers to review questions (taps, or text that answers the open one). Without it, none are read. */
+  review?: ReviewDeps;
 }
 
 export type UploadOutcome =
@@ -53,6 +56,7 @@ export type UploadOutcome =
   | { upload: "duplicate"; source_id: string }
   | { upload: "refused"; reason: string }
   | { upload: "password"; result: PasswordOutcome }
+  | { upload: "review"; result: ReviewOutcome }
   | { upload: "ignored" };
 
 /** What the inbound row becomes after the upload path ran. */
@@ -158,7 +162,12 @@ export async function routeUpload(
     const pending = await deps.password.books.store.passwordGet(msg.wa_user_id);
     if (pending !== null) return { upload: "password", result: await answerPassword(deps.password, msg, pending, businessId, l, job) };
   }
-  // Button taps, reactions, locations…: nothing to book.
+  // B21 D10: a review tap, or text that answers the open question, is an answer, never a book line.
+  if (deps.review && (msg.type === "interactive" || msg.type === "text")) {
+    const answered = await answerReview(deps.review, msg, businessId, l);
+    if (answered !== null) return { upload: "review", result: answered };
+  }
+  // Other button taps, reactions, locations…: nothing to book.
   const prep: Prep =
     msg.type === "text" ? prepareText(msg) : MEDIA_TYPES.has(msg.type) ? await prepareMedia(deps, msg) : { ok: false, ignore: true };
   if (!prep.ok) {

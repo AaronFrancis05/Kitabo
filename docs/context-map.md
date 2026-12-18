@@ -45,7 +45,7 @@
 | B18 | flo §2; dom §14; ADR-0018; thr TB1; SEC-01, SEC-02, SEC-06, SEC-26; rules api.md | 8, 11, 12 |
 | B19 | flo §8; ADR-0018; `system/whatsapp/`; SEC-03, SEC-26, SEC-48 | 12 |
 | B20 | ADR-0013; flo §2, §10; aip §2, §11; SEC-08, SEC-26, SEC-30, SEC-32 | 5, 8, 12 |
-| B21 | flo §3, §9; dom §5, §9; SEC-07, SEC-26 | 1, 9 |
+| B21 | ADR-0019; flo §3, §9; dom §5, §9; SEC-07, SEC-26 | 1, 9 |
 | B22 | aip §4.3; thr TB8 | 12 |
 | B23 | ADR-0005; flo §4; thr TB3; SEC-09, SEC-10, SEC-19, SEC-21, SEC-41 | 11, 12 |
 | B24 | dom §14; BP Context, problem 5 (24-hour window); flo §8; SEC-48 | — |

@@ -162,7 +162,7 @@ beforeAll(() => {
   queue = new PgmqQueue(db);
   const send = { store: createWaStore(db), messenger: mem };
   const extractDeps: BooksExtractDeps = {
-    store: books, files, queue, readPdf, imageExtractor: unavailableImageExtractor, now: () => NOW,
+    store: books, files, queue, readPdf, imageExtractor: unavailableImageExtractor, now: () => NOW, pepper: "b21-test-pepper-0123456789abcdef0123",
     ai: (l) => ({
       llm: fakeLlm(), usage: new MemoryUsageStore(), caps: { businessDailyMicroUsd: 500_000n, globalDailyMicroUsd: 20_000_000n },
       log: l, now: () => NOW, rand: () => 0.5,

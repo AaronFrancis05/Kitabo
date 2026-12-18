@@ -16,6 +16,7 @@ import {
   type BookAccount, type BookOp, type BooksContext, type ExistingQuery,
 } from "../../../src/system/books/plan.ts";
 import { routePdf, routeSource } from "../../../src/system/books/route.ts";
+import { phoneHash } from "../../../src/system/whatsapp/identity.ts";
 import { fakeOk } from "../../../../../packages/ai/src/fake-llm.ts";
 import { airtelPages, BASE_HEADER, BASE_ROWS } from "../../../../../packages/ai/test/airtel-fixtures.ts";
 import { memoryLog, MemoryUsageStore } from "../../../../../packages/ai/test/helpers.ts";
@@ -28,6 +29,7 @@ const AIRTEL = uuid(11);
 const MTN = uuid(12);
 const KLA = "Africa/Kampala";
 const RECEIVED = "2026-12-15T09:00:00.000Z";
+const PEPPER = "b21-test-pepper-0123456789abcdef0123";
 
 const pack = validateCategoryPack(ugCategories);
 const smsPack = validateSmsPatterns(ugSmsPatterns);
@@ -46,7 +48,7 @@ function ctx(patch: Partial<BooksContext> = {}): BooksContext {
     businessId: BIZ, sourceId: SRC, job: { queue: "extract", msgId: 1 }, currency: "UGX", timeZone: KLA, receivedAt: RECEIVED,
     accounts: ACCOUNTS, categoryIds, customCategories: [],
     rules: { categories: pack.categories, pack, countryRules, businessRules: [], ownAccountKeys: [] },
-    history: { counterparties: {}, seen_kinds: [], p95_90d_minor_by_kind: {} }, policy, ...patch,
+    history: { counterparties: {}, seen_kinds: [], p95_90d_minor_by_kind: {} }, policy, pepper: PEPPER, ...patch,
   };
 }
 const xctx = { businessId: BIZ, sourceId: SRC, job: { queue: "extract", msgId: 1 }, currency: "UGX", currencyExponent: 0, receivedAt: RECEIVED, timeZone: KLA };
@@ -182,6 +184,9 @@ describe("an Airtel statement PDF (deterministic parser)", () => {
     expect(withdrawal.txn).toMatchObject({ kind: "transfer", transfer_group: `g:${withdrawal.ref}`, category_id: categoryIds.get("own_transfer") });
     expect(implied.txn).toMatchObject({ kind: "transfer", transfer_group: `g:${withdrawal.ref}`, account_id: CASH, direction: "in", external_ref: null, amount_minor: "1000" });
     expect(implied.txn.confidence_signals.implied_leg).toBe(true);
+    // B21 D6: Airtel PDF lines carry a name, never a phone: keyed by name; the implied cash leg has none.
+    for (const o of main) expect(o.txn.counterparty).toMatchObject({ by: "name", key: expect.stringMatching(/^[0-9a-f]{64}$/), phone_masked: null });
+    expect(implied.txn.counterparty).toBeNull();
     expect(plan.counts).toMatchObject({ inserted: 4, attached: 0 });
     // Invariant 3: the op list serialises (no BigInt) and holds no float.
     expect(() => JSON.stringify(plan.ops)).not.toThrow();
@@ -256,6 +261,16 @@ describe("a forwarded SMS and a typed line", () => {
     const fee = ins.find((o) => o.txn.ref_leg === "fee")!;
     expect(fee.txn).toMatchObject({ kind: "fee", direction: "out", amount_minor: "150", external_ref: "171234567802", account_id: AIRTEL });
     expect(fee.txn.category_id).toBe(categoryIds.get(pack.feeCategoryCode));
+  });
+
+  it("B21 D6: an SMS phone becomes the counterparty's phone_hash + mask; the fee leg has no counterparty", async () => {
+    const SENT = "SENT UGX 25,000 to JANE DOE on 256772123456. Fee UGX 500.0 Bal UGX 12,345. TID 111122223333";
+    const { plan } = await run({ route: "text", message: SENT }, fakeLlm("groq"));
+    const ins = inserts(plan.ops);
+    const main = ins.find((o) => o.txn.ref_leg === "main" && !o.ref.endsWith("#implied"))!;
+    expect(main.txn.counterparty).toEqual({ key: phoneHash(PEPPER, "+256772123456"), by: "phone", display_name: "JANE DOE", phone_masked: "2567XXXXX456" });
+    expect(ins.find((o) => o.txn.ref_leg === "fee")!.txn.counterparty).toBeNull();
+    expect(JSON.stringify(plan.ops)).not.toContain("772123456"); // invariant 12
   });
 
   it("a typed line goes to text_llm once and lands on cash, marked as an assumption", async () => {

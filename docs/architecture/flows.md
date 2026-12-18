@@ -92,14 +92,21 @@ sequenceDiagram
   participant M as Meta
   participant API as api
   participant DB as Postgres
-  API->>M: interactive message: "UGX 80,000 from 2567XXXXX123 on 3 Mar. What was it?" [Sale] [Loan] [My own money]
+  API->>DB: review_next: oldest queued question → asked
+  API->>M: "UGX 80,000 from 2567XXXXX123 on 3 Mar. I think it's a Sale. Right?" [Yes] [No, change] [Not mine]
+  U->>M: taps [No, change]
+  M->>API: webhook (button id = rv:question id:c, signed)
+  API->>DB: question belongs to the sender's business + contact, step guess, txn still needs_review → step change
+  API->>M: "What was it?" [Sale] [Loan] [My own money]
   U->>M: taps [My own money]
-  M->>API: webhook (button reply id = txn id + choice, signed)
-  API->>DB: verify the txn belongs to the sender's business and is still needs_review
-  API->>DB: update kind=capital_in, status=confirmed, audit_log
-  API->>DB: correction count for this counterparty ≥ 2? → offer rule
+  API->>DB: same checks; kind=capital_in, status=confirmed, corrections + audit_log
+  API->>DB: 2nd same answer for this counterparty, no rule, no decline? → offer rule
   API->>M: "Got it. Always treat money from this number as your own?" [Yes] [No]
+  U->>M: taps [Yes]
+  API->>DB: categorization_rules (created_from_correction_id) + audit_log
+  API->>M: next question (one at a time, ≤ 10 per summary)
 ```
+[Yes] confirms the guess in one tap; [Not mine] rejects the row. A rule is created only on [Yes] ([ADR-0019](../adr/0019-review-loop-confirm-guess-rules-on-yes.md)). Rows of an unreconciled statement are never asked one by one.
 
 ## 4. Web sign-in (phone OTP through WhatsApp)
 ```mermaid

@@ -186,4 +186,4 @@ A batched reply that waits for 'all sources finished' needs every failure path t
 
 ## Next session
 
-"B20 PR #22 is open from b20-media-pipeline. Check its CI (`gh pr checks 22`); if green, the user merges it. Then take the next feature on the status board."
+B20 merged (PR #22, `edf8872`). Next: the next feature on the status board.
