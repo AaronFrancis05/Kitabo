@@ -137,7 +137,7 @@ Outcome:
 - `categorization_rules(business_id, priority, match jsonb, set_kind, set_category_id, created_from_correction_id, hits, last_hit_at)`. `match` can use `counterparty_hash`, `description_regex` (bounded, compiled with a timeout-safe engine), `amount_range`, `account_id` and `provider_txn_type`.
 - **Order:** business rules (by priority) → country-pack rules → model → default.
   - Whichever stage decides records its name in `confidence_signals.category_source`.
-- **Learning:** when the owner corrects a category, the system offers "Always put payments to Mukasa Traders under Stock?". It creates a rule if the owner says yes, or automatically after 2 identical corrections for the same counterparty.
+- **Learning** ([ADR-0019](../adr/0019-review-loop-confirm-guess-rules-on-yes.md)): after the owner's 2nd answer (confirmed or changed) ending in the same kind + category for the same counterparty, the system offers "Always put payments to Mukasa Traders under Stock?". It creates a rule only if the owner says yes; a no is recorded and never asked again. Each answer is a `corrections` row.
 - `counterparties(business_id, display_name, phone_hash, phone_masked, kind_hint)`.
   - `phone_hash = HMAC-SHA256(pepper, E.164 phone)`. The pepper is in Vault or env, never in the database.
   - The raw phone number is never stored.

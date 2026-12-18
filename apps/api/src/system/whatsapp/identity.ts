@@ -30,6 +30,20 @@ export function phoneMask(e164: string): string {
   return `${d.slice(0, 4)}${"X".repeat(Math.max(1, d.length - 7))}${d.slice(-3)}`;
 }
 
+/**
+ * A counterparty name as its key sees it (B21 D6): NFKC, lower case, punctuation and runs of space
+ * folded to one space, trimmed. "Mukasa  Traders." and "MUKASA TRADERS" fold the same.
+ */
+export function foldName(name: string): string {
+  return name.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
+/** Hex HMAC over "cpname:" + the folded name, or null when nothing is left to key (B21 D6). */
+export function counterpartyNameKey(pepper: string, name: string): string | null {
+  const f = foldName(name);
+  return f === "" ? null : createHmac("sha256", pepper).update(`cpname:${f}`, "utf8").digest("hex");
+}
+
 export interface PhoneIdentity {
   phone_hash: string;
   phone_masked: string;

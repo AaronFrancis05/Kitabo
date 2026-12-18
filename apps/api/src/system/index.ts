@@ -55,7 +55,7 @@ function ingestJob(db: SupabaseClient, wa: WhatsAppEnv, log: Logger, consentVers
 }
 
 /** The WhatsApp-driven job handlers. Without them the jobs park (D7, D9); see defaultRegistry. */
-interface WaJobs { alert: AdminAlertDeps; ingest: JobDefinition; extract?: JobDefinition; summary?: JobDefinition }
+interface WaJobs { alert: AdminAlertDeps; ingest: JobDefinition; extract?: JobDefinition; summary?: JobDefinition; review?: JobDefinition }
 
 /**
  * Builds the WhatsApp jobs from settings that already loaded. Without the AI settings the books jobs
@@ -72,7 +72,7 @@ function waJobs(db: SupabaseClient, wa: WhatsAppEnv, aiEnv: AiEnv | undefined, s
     log.warn("media_uploads_disabled", { keys: err instanceof EnvError ? [...err.keys] : [] });
   }
   const books = buildBooksWiring({ db, wa, ai: aiEnv, media, send: sendDeps(db, wa, log), log, now: () => Date.now() });
-  return { alert, ingest: ingestJob(db, wa, log, consentVersion, books.uploads), extract: books.extract, summary: books.summary };
+  return { alert, ingest: ingestJob(db, wa, log, consentVersion, books.uploads), extract: books.extract, summary: books.summary, review: books.review };
 }
 
 /** The entries pass the full ApiEnv; tests may leave the version out and get its default. */

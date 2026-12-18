@@ -19,6 +19,7 @@ import { BOOKS_EXTRACT, BooksExtractPayload, Defer, defineJob, WA_SUMMARY, type 
 import { extractSource, type SourceInput } from "./extract.ts";
 import { planBooks, retentionDeleteAfter, type BooksContext, type BooksPlan } from "./plan.ts";
 import { routeSource } from "./route.ts";
+import { toBusinessRules } from "./rules.ts";
 import type { BooksStore, SourceLink, SourceRow } from "./store.ts";
 import { SUMMARY_QUIET_S } from "./summary.ts";
 
@@ -49,6 +50,8 @@ export interface BooksExtractDeps {
   readPdf: ReadPdf;
   notify: BooksNotifier;
   now: () => number;
+  /** PHONE_HASH_PEPPER, for counterparty keys (B21 D6). */
+  pepper: string;
 }
 
 // ---------------------------------------------------------------- the UG pack, validated once
@@ -231,7 +234,10 @@ async function extractRead(
 
   const business = await deps.store.business(biz);
   if (business.country_pack !== "ug") throw new BooksJobError("unsupported_country_pack");
-  const [accounts, cats] = await Promise.all([deps.store.accounts(biz), deps.store.categories(biz)]);
+  const [accounts, cats, ruleRows] = await Promise.all([deps.store.accounts(biz), deps.store.categories(biz), deps.store.rules(biz)]);
+  // B21: the owner's learned rules run first (aip §6 stage 1); a row the categoriser can't use is skipped.
+  const learned = toBusinessRules(ruleRows, cats);
+  if (learned.skipped > 0) log.warn("books_rules_skipped", { skipped: learned.skipped, total: ruleRows.length });
   const categories: CategoryDef[] = cats.length > 0
     ? cats.map((c) => ({ code: c.code, allowed_kinds: c.allowed_kinds as Kind[], archived: c.archived_at !== null }))
     : ugPack.pack.categories;
@@ -239,9 +245,9 @@ async function extractRead(
     businessId: biz, sourceId: src.id, job, currency: business.base_currency, timeZone: business.timezone, receivedAt,
     accounts, categoryIds: new Map(cats.filter((c) => c.archived_at === null).map((c) => [c.code, c.id])),
     customCategories: cats.filter((c) => c.is_custom && c.archived_at === null).map((c) => ({ code: c.code, name: c.name_en })),
-    // Learned rules, own-account keys and history arrive with B21/B24; empty is the conservative side.
-    rules: { categories, pack: ugPack.pack, countryRules: ugPack.countryRules, businessRules: [], ownAccountKeys: [] },
-    history: EMPTY_HISTORY, policy: ugPack.policy,
+    // Own-account keys and history arrive later (B24 follow-ups); empty is the conservative side.
+    rules: { categories, pack: ugPack.pack, countryRules: ugPack.countryRules, businessRules: learned.rules, ownAccountKeys: [] },
+    history: EMPTY_HISTORY, policy: ugPack.policy, pepper: deps.pepper,
   };
 
   // ---- extract → plan. A cap anywhere in here defers the whole job (D11).

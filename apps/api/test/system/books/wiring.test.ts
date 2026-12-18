@@ -9,7 +9,7 @@ import { PASSWORD_COPY, type PasswordDeps } from "../../../src/system/books/pass
 import { buildBooksWiring, CAP_DELAYED_COPY, capDelayedKey, lazyReadPdf, makeBooksNotifier } from "../../../src/system/books/wiring.ts";
 import type { AiEnv, WhatsAppEnv } from "../../../src/system/env.ts";
 import { LIMITS } from "../../../src/system/files/sniff.ts";
-import { BOOKS_EXTRACT, defaultRegistry, WA_SUMMARY } from "../../../src/system/jobs/registry.ts";
+import { BOOKS_EXTRACT, defaultRegistry, PARKABLE, WA_REVIEW, WA_SUMMARY } from "../../../src/system/jobs/registry.ts";
 import { MemoryMessenger } from "../../../src/system/whatsapp/messenger.ts";
 import type { SendDeps } from "../../../src/system/whatsapp/send.ts";
 
@@ -17,7 +17,7 @@ const BIZ = "0b6d2f5e-3c1a-4e8b-9f2d-6a7c8e9f0a1b";
 const SRC = "5f2a1c3d-7e6b-4a9c-8d0e-1f2a3b4c5d6e";
 const USER = "UG.wiring.1";
 
-function sendDeps(): SendDeps<"sendText"> & { mem: MemoryMessenger; keys: string[] } {
+function sendDeps(): SendDeps<"sendText" | "sendButtons"> & { mem: MemoryMessenger; keys: string[] } {
   const rows = new Map<string, string | null>();
   const keys: string[] = [];
   const mem = new MemoryMessenger("wamid.wiring");
@@ -50,6 +50,12 @@ describe("buildBooksWiring (B20 step 11)", () => {
     expect(r.get(WA_SUMMARY)).toMatchObject({ queue: "notify" });
     expect(r.get(WA_SUMMARY)?.handle).toBeTypeOf("function");
     expect(() => defaultRegistry({ summary: w.extract })).toThrow("wa.summary");
+    const rr = defaultRegistry({ review: w.review });
+    expect(rr.get(WA_REVIEW)).toMatchObject({ queue: "notify" });
+    expect(rr.get(WA_REVIEW)?.handle).toBeTypeOf("function");
+    expect(defaultRegistry().get(WA_REVIEW)?.handle).toBeUndefined();
+    expect(PARKABLE.has(WA_REVIEW)).toBe(true);
+    expect(() => defaultRegistry({ review: w.summary })).toThrow("wa.review");
   });
 
   it("without WA_MEDIA_HOSTS leaves the upload path off; with it, wires uploads and the password answers", () => {
@@ -58,6 +64,7 @@ describe("buildBooksWiring (B20 step 11)", () => {
     const on = buildBooksWiring({ db, wa, ai, media: { WA_MEDIA_HOSTS: ["media.example.net"] }, send: sendDeps(), log: memoryLog().log, now: () => 0 });
     expect(on.uploads?.media).toBeDefined();
     expect(on.uploads?.password?.books.readPdf).toBe(lazyReadPdf);
+    expect(on.uploads?.review?.pack.defaults.in.category_code).toBe("sales");
   });
 });
 

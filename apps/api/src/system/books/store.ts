@@ -9,6 +9,7 @@ import { z } from "zod";
 import type { AccountProvider } from "./extract.ts";
 import type { BookAccount, BookOp, ExistingQuery } from "./plan.ts";
 import { SOURCE_KINDS, type SourceKind } from "./route.ts";
+import type { RuleRow } from "./rules.ts";
 import type { SummaryStore } from "./summary.ts";
 
 export class BooksStoreError extends Error {
@@ -67,6 +68,12 @@ const CategoryRow = z.object({
   id: Uuid, code: z.string(), name_en: z.string(), allowed_kinds: z.array(z.string()), is_custom: z.boolean(), archived_at: z.string().nullable(),
 });
 export type CategoryRow = z.infer<typeof CategoryRow>;
+
+// The match is validated key by key in rules.ts (toBusinessRules); here only its shape as an object.
+const RuleRowSchema = z.object({
+  id: Uuid, priority: z.number().int(), match: z.record(z.string(), z.unknown()),
+  set_kind: z.string().nullable(), set_category_id: Uuid.nullable(),
+});
 
 const Link = z.object({
   source_id: Uuid, business_id: Uuid, inbound_id: Uuid, wa_user_id: z.string().min(1),
@@ -180,6 +187,8 @@ export interface BooksStore extends SummaryStore {
   business(businessId: string): Promise<BusinessRow>;
   accounts(businessId: string): Promise<BookAccount[]>;
   categories(businessId: string): Promise<CategoryRow[]>;
+  /** The business's learned rules (B21), mapped to the categoriser's shape by rules.ts. */
+  rules(businessId: string): Promise<RuleRow[]>;
   /** Compare-and-set (flows §10); false when another run moved it first. */
   move(businessId: string, sourceId: string, from: SourceStatus, to: SourceStatus, error: string | null): Promise<boolean>;
   link(sourceId: string): Promise<SourceLink | null>;
@@ -257,6 +266,14 @@ export function createBooksStore(db: SupabaseClient): BooksStore {
       if (error) throw new BooksStoreError("categories", error.code ?? null);
       const p = z.array(CategoryRow).safeParse(data);
       if (!p.success) throw new BooksStoreError("categories", "shape");
+      return p.data;
+    },
+    async rules(businessId) {
+      const { data, error } = await db.from("categorization_rules")
+        .select("id, priority, match, set_kind, set_category_id").eq("business_id", businessId);
+      if (error) throw new BooksStoreError("categorization_rules", error.code ?? null);
+      const p = z.array(RuleRowSchema).safeParse(data);
+      if (!p.success) throw new BooksStoreError("categorization_rules", "shape");
       return p.data;
     },
     async move(businessId, sourceId, from, to, err) {

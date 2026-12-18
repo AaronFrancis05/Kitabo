@@ -7,7 +7,7 @@ import {
   runSummary, summaryCounts, summaryKey, summaryText, SUMMARY_QUIET_S,
   type ClaimResult, type SummaryCounts, type SummarySource, type SummaryStore, type SummaryTxn,
 } from "../../../src/system/books/summary.ts";
-import { Defer } from "../../../src/system/jobs/registry.ts";
+import { Defer, WA_REVIEW } from "../../../src/system/jobs/registry.ts";
 import { MemoryMessenger } from "../../../src/system/whatsapp/messenger.ts";
 import { MAX_REPLY_CHARS, type SendDeps } from "../../../src/system/whatsapp/send.ts";
 
@@ -54,9 +54,10 @@ describe("summaryText", () => {
     );
     expect(summaryText({ ...ZERO, read: 1, payments: 1, unbalanced: 1, needsReview: 1 })).toBe(
       "I read 1 upload and found 1 payment.\n" +
-      "1 statement doesn't add up, so I've put its payments aside for you to check.\n" +
+      "1 statement doesn't add up, so I've put its payments aside. Please resend the original PDF.\n" +
       "1 payment needs your answer before it goes in your books.",
     );
+    expect(summaryText({ ...ZERO, read: 2, payments: 2, unbalanced: 2 })).toContain("their payments aside. Please resend the original PDFs.");
     expect(summaryText({ ...ZERO, read: 1, payments: 1 })).toBe("I read 1 upload and found 1 payment.\nNothing needs your answer.");
     expect(summaryText({ ...ZERO, read: 2, payments: 3, known: 3 })).toContain("(all were already in your books)");
     expect(summaryText({ ...ZERO, read: 1 })).toBe("I read 1 upload but found no payments in it.");
@@ -169,6 +170,22 @@ describe("runSummary", () => {
     expect(mem.sent[0]!.body).toBe("I read 2 uploads and found 2 payments.\n1 payment needs your answer before it goes in your books.");
     expect(ob.keys).toEqual([summaryKey(CLAIM, 0), summaryKey(CLAIM, 0)]);
     expect(store.done).toEqual([CLAIM, CLAIM]);
+  });
+
+  it("B21: after a contact's summary, plans their review questions and queues wa.review; nothing when none queued", async () => {
+    const claimed: ClaimResult = { status: "claimed", claim: CLAIM, items: [{ source_id: S2, wa_user_id: "UG.owner", waiting_for: null }] };
+    const facts = [{ sourceId: S2, kind: "sms_forward" as const, status: "extracted" as const, txns: [txn("b", { status: "needs_review" })] }];
+    const planned: string[] = [];
+    const jobs: unknown[] = [];
+    const review = {
+      store: { async plan(b: string, u: string) { planned.push(`${b}|${u}`); return planned.length === 1 ? 3 : 0; } }, // the 2nd run: e.g. all answered meanwhile
+      queue: { async send(q: string, t: string, p: Record<string, unknown>) { jobs.push([q, t, p]); return 1; } },
+    };
+    const deps = { store: fakeStore([claimed, claimed], facts), send: { store: outbound(), messenger: new MemoryMessenger() }, review };
+    await runSummary(deps, "b", log, () => NOW);
+    await runSummary(deps, "b", log, () => NOW); // a rerun plans again (safe in SQL); 0 queued → no job
+    expect(planned).toEqual(["b|UG.owner", "b|UG.owner"]);
+    expect(jobs).toEqual([["notify", WA_REVIEW, { business_id: "b", wa_user_id: "UG.owner" }]]);
   });
 
   it("empty → nothing sent, nothing marked", async () => {
