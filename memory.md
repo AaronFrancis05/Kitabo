@@ -4,11 +4,11 @@
 
 ## Now
 - **Gate A: passed 2026-12-14.** ADRs 0001–0016 accepted (0016 = Groq provider switch, s22); no open conflicts (s23). Application code may start. Gates D1 and D2 not started.
-- **Now: Q44 reply latency, in progress** ([Q44-reply-latency.md](plans/Q44-reply-latency.md), branch `q44-reply-latency`, [ADR-0020](docs/adr/0020-fast-guarded-drain-tick.md)): guarded 5 s pg_cron tick, webhook kick adds `extract`, debounce 60 → 20 s, target < 45 s. Code written; steps 5 and 7 wait for a clean CI run; step 8 (Frankfurt, live) not started. PR #24 (Q45) merged `5c75c33`. Vault `kitabo_drain_url` = placeholder (s72). B17 baseline still deferred until a paid key.
+- **Now: Q44 reply latency, done (s74)** ([Q44-reply-latency.md](plans/Q44-reply-latency.md), [ADR-0020](docs/adr/0020-fast-guarded-drain-tick.md)): 33.5 s live (one PDF; its 5 payments were missed, Q46), idle 0 requests. Migration on Frankfurt (26). [PR #25](https://github.com/AaronFrancis05/Kitabo/pull/25) CI green, merged on the user's word (s74). **Next: B23** (user, s74), fresh session. **Open: Q46**, non-statement PDFs with payments are dropped; needs its own plan. Meta's alias → PR #25 preview. Vault `kitabo_drain_url` = placeholder (s74). B17 baseline still deferred until a paid key.
 - **Waiting on the user:** accounts before B01 ([BUILD_PLAN §9](docs/BUILD_PLAN.md)); 5 MTN + 5 Airtel statements (Q10) for B09–B11; 20 receipt photos (Q11) for B14; a paid Anthropic or Groq key for the B17 eval baseline.
 
 ## Last session
-**2026-12-18 · session 73 · Q44 build, steps 1–4 and 6.** ADR-0020, V99, migration `20261220100001`, pgTAP 103, `webhookKick`, debounce 20 s; breaks (a) and (b) FAIL → PASS. Local full checks not clean: this machine is short of memory (timeouts), so CI runs them. No AI calls, no sends, Frankfurt untouched. **Next:** CI green, then step 8 (ask first), then step 9.
+**2026-12-18 · session 74 · Q44 steps 8–9, live.** Frankfurt push (exactly 1 migration), advisors unchanged; idle 10.5 min → 124 ticks, 0 requests; phone upload → summary 33.5 s, 0 new job failures; 3 Groq calls USD 0.0025, 21 sends. The PDF (an app purchase history) was wrongly classed `not_bookkeeping` (0 of 5 rows, Q46), so a full statement's time is an estimate (~40 s). Vault restored. **Next:** plan B23.
 ## Feature registry
 
 ### Stage A: design the logic (Gate A)
