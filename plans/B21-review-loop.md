@@ -1,6 +1,6 @@
 # B21 · Review loop + learned rules
 
-Status: approved
+Status: done
 
 **Request:** "B20 is merged (edf8872). Start B21 (review loop + learned rules): load its context-map row and plan it."
 **Builds on:** B15 (categoriser, rule stages, `BusinessRule`), B16 (dedupe), B18 (webhook, Messenger, `sendButtons`), B19 (onboarding row = contact → business + profile), B20 (books pipeline, `wa.summary`, password intercept) · **Gate:** none · **Branch:** `b21-review-loop`
@@ -84,20 +84,20 @@ Defaults I picked (change any at approval):
 
 ## Steps
 
-- [ ] 1. ADR-0019 (D1, D2), domain §9 learning line, flows §3 diagram redrawn, ADR index (check: link check + `wc -l`)
-- [ ] 2. Migration 1: `counterparties.name_key` + check, `corrections` + RLS, `categorization_rules.created_from_correction_id`, `private.review_questions`; first `select count(*) from counterparties` local + Frankfurt = 0; pgTAP (check: `pnpm db:test` PASS, new file)
-- [ ] 3. Migration 2: `books_write_batch` upserts counterparties; pgTAP (check: `pnpm db:test` PASS)
-- [ ] 4. Measure the airtel-01 counterparty field on the local sample (rows with a phone / a name / neither, counts only). Then the counterparty key in `plan.ts` (D6) + unit tests: phone → phone_hash, name → name_key, neither → null, same name in different case/spaces → same key (check: `pnpm test`)
-- [ ] 5. `books.extract` loads business rules (`store.ts` + `jobs.ts:243`) + api-db test: a rule decides kind + category, `category_source` = business rule (check: `pnpm test:api-db`)
-- [ ] 6. Migration 3: `review_plan`, `review_next`, `review_answer`, `review_rule`; pgTAP for every SEC-07 case above (check: `pnpm db:test` PASS)
-- [ ] 7. Pure `books/review.ts`: question/reply/rule text (≤ 600, masked), button ids build/parse, typed answers per step, `UGX 80,000` formatting via `@kitabo/domain` money (check: unit tests incl. a 200-char name and a foreign id → `other`)
-- [ ] 8. Wiring: review intercept in handler `upload()`, `wa.review` job (registry, PARKABLE, queue `notify`), `wa.summary` → plan + enqueue (check: unit tests + `pnpm test`)
-- [ ] 9. Summary copy for unreconciled statements (D4): asks the owner to resend the original PDF (check: summary unit test)
-- [ ] 10. api-db end-to-end: upload with ≥ 3 needs_review → summary → Q1 [Yes] → confirmed + corrections + audit → Q2 [No, change] [Sale] → Q3 same counterparty + same answer → rule offer [Yes] → rule row → re-upload categorised by the rule; every handler run twice gives no second write/send (check: `pnpm test:api-db`)
-- [ ] 11. Full checks: lint + typecheck 0, `pnpm test`, `pnpm db:test`, `pnpm test:api-db`, api build, docker `/health` 200
-- [ ] 12. Breaks: (a) drop the business check in `review_answer` → SEC-07 pgTAP + api-db FAIL; (b) drop the `needs_review` check → FAIL; (c) drop the corrections select policy → pgTAP FAIL; (d) make `pick` accept any button id → unit FAIL; each restored → PASS
-- [ ] 13. Live (ask first): Frankfurt push + advisors; phone test inside the 24-hour window: upload → questions → answers → rule; cost logged
-- [ ] 14. Close-out: Result, SEC-07 status → done, SEC-26 note, registry, sessions.md
+- [x] 1. ADR-0019 (D1, D2), domain §9 learning line, flows §3 diagram redrawn, ADR index (check: link check + `wc -l`) — s67: 0 broken links in 4 files; CLAUDE.md 149, memory.md 99, ADR 41 lines
+- [x] 2. Migration 1: `counterparties.name_key` + check, `corrections` + RLS, `categorization_rules.created_from_correction_id`, `private.review_questions`; first `select count(*) from counterparties` local + Frankfurt = 0; pgTAP (check: `pnpm db:test` PASS, new file) — s67: counterparties 0/0 local + Frankfurt (rules 0/0); `migration up --local`; `pnpm db:test` 30 files / 992 PASS (100_b21 58)
+- [x] 3. Migration 2: `books_write_batch` upserts counterparties; pgTAP (check: `pnpm db:test` PASS) — s67: `pnpm db:test` 31 files / 1,006 PASS (101_b21 14)
+- [x] 4. Measure the airtel-01 counterparty field on the local sample (rows with a phone / a name / neither, counts only). Then the counterparty key in `plan.ts` (D6) + unit tests: phone → phone_hash, name → name_key, neither → null, same name in different case/spaces → same key (check: `pnpm test`) — s67: airtel-01 57 rows: phone 0, name 57, neither 0 (10 names, 5 seen twice+); `pnpm test` 100 / 1,439
+- [x] 5. `books.extract` loads business rules (`store.ts` + `jobs.ts:243`) + api-db test: a rule decides kind + category, `category_source` = business rule (check: `pnpm test:api-db`) — s67: `pnpm test:api-db` 10 / 59 (books-extract 11)
+- [x] 6. Migration 3: `review_plan`, `review_next`, `review_answer`, `review_rule`; pgTAP for every SEC-07 case above (check: `pnpm db:test` PASS) — s67: `pnpm db:test` 32 / 1,075 PASS (102_b21 69); also relaxes `review_questions_asked` so an unsent queued question can expire, and adds `change_inbound_id`; `review_answer` takes the pack-default category code (invariant 14)
+- [x] 7. Pure `books/review.ts`: question/reply/rule text (≤ 600, masked), button ids build/parse, typed answers per step, `UGX 80,000` formatting via `@kitabo/domain` money (check: unit tests incl. a 200-char name and a foreign id → `other`) — s67: review.test 14 passed; typecheck + lint 0
+- [x] 8. Wiring: review intercept in handler `upload()`, `wa.review` job (registry, PARKABLE, queue `notify`), `wa.summary` → plan + enqueue (check: unit tests + `pnpm test`) — s67: review-loop 9 + summary hook 1 + wiring tests pass; `pnpm test` 102 files / 1,462 of 1,463 (one 5 s timeout in an unchanged test, a different one each run under load; each passes alone); typecheck + lint 0; adds read-only `review_open` (D10) to migration 3, `pnpm db:test` 32 / 1,078 PASS
+- [x] 9. Summary copy for unreconciled statements (D4): asks the owner to resend the original PDF (check: summary unit test) — s67: summary unit 11 passed ("…put its payments aside. Please resend the original PDF."; worst-case summary 596 ≤ 600)
+- [x] 10. api-db end-to-end: upload with ≥ 3 needs_review → summary → Q1 [Yes] → confirmed + corrections + audit → Q2 [No, change] [Sale] → Q3 same counterparty + same answer → rule offer [Yes] → rule row → re-upload categorised by the rule; every handler run twice gives no second write/send (check: `pnpm test:api-db`) — s67: books-review api-db 1 passed (every handler twice, foreign tap no change); `pnpm test:api-db` 11 files / 59 of 60 (onboarding phone_taken 5.1 s timeout, passes alone 9/9)
+- [x] 11. Full checks: lint + typecheck 0, `pnpm test`, `pnpm db:test`, `pnpm test:api-db`, api build, docker `/health` 200 — s67: lint 0, typecheck 0; `pnpm test` 102 / 1,463; `pnpm db:test` 32 / 1,078 PASS (102_b21 test 58 scoped to business A: api-db runs leave committed rules); `pnpm test:api-db` 11 / 60; api bundle builds; docker `/health` 200 (dummy env)
+- [x] 12. Breaks: (a) drop the business check in `review_answer` → SEC-07 pgTAP + api-db FAIL; (b) drop the `needs_review` check → FAIL; (c) drop the corrections select policy → pgTAP FAIL; (d) make `pick` accept any button id → unit FAIL; each restored → PASS — s67 (local DB swaps via `create or replace`, migration files untouched): (a) business check alone was masked by the contact check, so a new pgTAP test moves the contact to B and taps A's question → FAIL; (a2) whole ownership check dropped → pgTAP 50 + api-db books-review FAIL; (b) `review_askable` without needs_review → pgTAP FAIL (confirmed-elsewhere stale, skip, rule offer); (c) policy dropped → pgTAP 3 FAIL (SEC-25 + 2 matrix); (d) `parseButtonId` (the plan's `pick`) accepts any id → unit 3 FAIL (`ob:agree` read as an answer); each restored → `pnpm db:test` 32 / 1,080 PASS, api-db 1, unit 23
+- [x] 13. Live (ask first): Frankfurt push + advisors; phone test inside the 24-hour window: upload → questions → answers → rule; cost logged — s67 (user yes): Frankfurt had 0 counterparties + 0 rules; `db push --linked` dry-run = exactly the 3 B21 migrations, applied, `migration list --linked` local = remote (25); advisors security INFO `rls_enabled_no_policy` ×10 (deny-all `private`, incl. `review_questions`) + the existing Auth WARN, performance INFO `unused_index` only; preview `dpl_CNFTJYLztCwHoJHZjxZo9kBkyTFw` (`kitabo-3bzr3znr1`) with `WA_DEV_RECIPIENTS` (sensitive, Preview, re-added from `.env.local` + the active contact, never printed), Meta's alias moved to it: `/health` no bypass 302, bypass 200 `preview` `fra1`; handshake 200; wrong token 403; unsigned POST 401; Vault `kitabo_drain_url` → alias, drain 202. **Phone test BLOCKED:** the user sent a PDF, no webhook POST arrived (Vercel logs), no inbound row; Graph (VPN) answers every call with code 200 subcode 5258005 "API access blocked." for both tokens (V98, Q43). Drain URL restored to the placeholder; 0 AI calls, 0 sends **s68 (Q43 cleared):** `GET /me` + `GET /<phone-number-id>` → 200 with both tokens (VPN); alias `/health` 200 `preview` `fra1` (build `fb5611c` + B21 tree), no bypass 302, unsigned POST 401; Vault `kitabo_drain_url` placeholder → alias + bypass (psql `\getenv`), drain 202. Phone test 00:40–00:55 UTC: new Airtel PDF → inbound `processed`, source `extracted` 70 rows (42 sale/expense with a counterparty, 9 counterparties upserted by name key), summary `read`; 2 rounds (PDF, then a typed line) → 20 questions asked one at a time, 20 [Yes] taps, 20 `corrections` (`whatsapp`), 20 `transaction.reviewed` audit rows, 20 answer replies, 42 sends all `read`, 0 job failures, each tap answered in 1–10 s. **Rule offer NOT verified live:** the new PDF did not reconcile (all 70 rows `reconciliation_failed`, Q45), so D4 rightly kept them out of questions, and every question was an older airtel-01 row written before B21 (no counterparty, so no offer possible). The offer stays proved by the step-10 api-db test only (the user chose to close with the gap). Upload → first reply measured ~2.5–3 min (Q44). AI: 3 Groq `gpt-oss-20b` calls, USD 0.0014. Vault drain URL restored to the placeholder.
+- [x] 14. Close-out: Result, SEC-07 status → done, SEC-26 note, registry, sessions.md — s68: threat-model SEC-07 done, SEC-26 B21 note; facts Q43 answered, Q44, Q45; memory.md; sessions.md
 
 ## Files
 
@@ -132,11 +132,20 @@ Defaults I picked (change any at approval):
 ## Progress
 
 - 2026-12-17 · session 66 · plan written; approved by the user (build in a fresh session, defaults D5–D12 accepted).
+- 2026-12-18 · session 67 · steps 1–12 built and verified; step 13 push + deploy done, phone test blocked by Meta (V98).
+- 2026-12-18 · session 68 · Q43 cleared; phone test (20 questions answered live); rule offer not reachable live (Q45); the user chose to close with the gap; close-out.
 
 ## Result
 
+B21 is built and live on Frankfurt (3 migrations): the review intercept, `wa.review` and the summary hook. Every acceptance criterion is proved by tests (pgTAP `100`–`102_b21`, unit, api-db books-review with every handler run twice), and 4 breaks FAIL → PASS. Live on a real phone (s68): summary → one question at a time → 20 taps → 20 confirmed rows, 20 corrections, 20 audit rows, 0 job failures, USD 0.0014. **Not verified live:** the rule offer, and a rule categorising a later upload; the only new statement sent did not reconcile (Q45), so its rows were never asked. SEC-07 done; SEC-26 has its B21 note. Not committed yet.
+
 ## What we learned
+
+- Oldest-first questions (D12) let rows written before a feature crowd out new ones: all 20 live questions were pre-B21 rows with no counterparty, which can never lead to a rule. Backfilling counterparties for old rows would make rules show up sooner.
+- A statement that doesn't reconcile removes all its rows from WhatsApp review (D4). Right for invariant 7, but the owner only sees "please resend the original PDF"; the parser gap behind it is Q45.
+- Upload → first reply takes ~2.5–3 min: each follow-on job waits for the 1-minute pg_cron drain, plus the 60 s summary debounce (Q44). Taps answer in seconds because the webhook kicks the drain.
+- A live rule test needs a statement that reconciles: check the parse locally first (counts and totals only).
 
 ## Next session
 
-"Build B21 from plans/B21-review-loop.md, starting at step 1. Branch `b21-review-loop` from main."
+"B21 is done (s68). Commit the B21 work on branch `b21-review-loop` and open the PR." Then a B11 follow-up for Q45 (why the second Airtel PDF doesn't reconcile), and a plan for Q44 (reply latency).
