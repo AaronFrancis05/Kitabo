@@ -756,3 +756,30 @@
 - **Deploy:** preview `dpl_5KuiEqGTmz5GJaUPNU8SUKYYBDSP` (`kitabo-7ooiaki11`) from the repo root (`.vercelignore` keeps `.env*`), READY; Meta's alias `kitabo-api-git-b18-whatsapp-webhook-aaron-francis` moved to it. Alias: `/health` no bypass 302, bypass 200 `preview` `fra1` version `0c78c1d`; unsigned POST 401. Preview still has `WA_DEV_RECIPIENTS` (name checked only). Vault `kitabo_drain_url` placeholder → alias + bypass (psql `\getenv`, user-approved after a permission block; secret not printed, length 148); `private.drain_kick()` → request 112 → 202.
 - **Live result (user resent the PDF, 01:26 UTC):** new source `e8164143`, same sha256 prefix `26cfc112`, `extracted`; 71 rows (57 + 14 implied cash legs), all `airtel_pdf_text@1.0.1`, all 71 carry `balance_reconciled`, 0 `reconciliation_failed`; 47 auto-confirmed, 24 needs_review. 10 questions (D3 cap): 8 `y`, 2 changes to `drawing`, all on this source → 10 corrections (8 confirmed, 2 changed), 10 rows now `confirmed`, audit `transaction.reviewed` 10 + `transaction.updated` 10. **Rule offer shown and accepted (`ry`) → 1 `categorization_rules` row** (`set_kind` drawing, category set, `created_from_correction_id` set), audit `categorization_rule.created` 1. 14 rows still needs_review (6 `unseen_kind`, 8 low confidence), waiting for the next upload (D3). 0 job failures since the upload. B21 rule offer now verified live.
 - **Next step:** restore Vault `kitabo_drain_url` to the placeholder; merge PR #24; then Q44 (reply latency). Not yet verified live: a later upload categorised by the new rule.
+
+## 2026-12-18 · session 72 · s71 cleanup + Q44 plan (reply latency)
+- **Goal:** restore Vault `kitabo_drain_url` to the placeholder; confirm PR #24 merged; plan Q44.
+- **Changed:** Vault `kitabo_drain_url` (Frankfurt, via Supabase MCP `vault.update_secret`; the placeholder holds no secret). Commit `979851b` (s71 memory.md + sessions.md) pushed to `b11-glued-empty-cell` / PR #24. New `plans/Q44-reply-latency.md` (review); memory.md.
+- **Verified:** Vault before: length 148, bypass present, updated 01:25:47 UTC (matches s71); after: length 40, equals `https://<api-domain>/internal/jobs/drain`, updated 01:37:15 UTC. PR #24: state OPEN, checks check/evals/docker/db/gitleaks SUCCESS. Supabase Cron quickstart: `[1-59] seconds` schedules on Postgres ≥ 15.1.1.61; Frankfurt pg_cron 1.6.4, pgmq 1.5.1, pg_net 0.20.4 (MCP).
+- **NOT verified:** PR #24 not merged (the user merges). Local stack's acceptance of a seconds schedule (plan step 2). No code changed.
+- **Decisions (user, s72):** Q44 target < 45 s; guarded fast cron + kick; debounce 20 s; commit the s71 docs to PR #24 and the user merges. Defaults in the plan: webhook kick adds `extract` (D3), daily cron-history purge (D5), ADR-0020 (D6).
+- **Next step:** the user merges PR #24, Q44 plan approved (s72); build in a fresh session from `main` on branch `q44-reply-latency`.
+
+## 2026-12-18 · session 73 · Q44 built, CI green (steps 1–7)
+- **Goal:** build Q44 from its plan.
+- **Changed:** ADR-0020 + index, V99, flows.md and ADR-0003 cron wording; migration `20261220100001_q44_fast_drain.sql` (`jobs_ready`, `drain_kick_if_ready`, 5 s `kitabo-drain`, `kitabo-cron-purge`), pgTAP 103, 041; `webhookKick` in `kick.ts` + `kick.test.ts`; `SUMMARY_QUIET_S` 20; 30 s limits in the onboarding, whatsapp and transactions api-db tests. Commit `cab9cc6`, PR #25 (open). PR #24 merged `5c75c33`.
+- **Verified:** PR #25 CI green (run 50265815546): unit 99 files passed + 4 skipped, `db:test` 33 / 1,094 PASS, api-db 11 of 11 files, docker `/health` ok, gitleaks pass. Breaks: (a) guard removed → 103 assertions 9, 10, 12 FAIL → restored; (b) `extract` dropped → kick.test.ts FAIL → PASS.
+- **NOT verified:** anything live: upload → reply < 45 s, 0 requests while idle. Frankfurt untouched. Local full suites were not clean on the last run (under 1 GB of 8 GB free: timeouts, a 504, `db:test` could not connect).
+- **Decisions (user, s73):** delete five leftover local test jobs (done: `extract` 165–168, `notify` 175); commit, push, PR; step 8 approved, to run in a fresh session.
+- **Found:** local pg_cron ticks sometimes fail with `job startup timeout` (16, the first on 2026-12-17, before Q44) when the machine is starved; check `cron.job_run_details` on Frankfurt in step 8. One more stray local test job, `notify` 220, not deleted (no approval asked yet).
+- **Spent:** USD 0, 0 WhatsApp sends.
+- **Next step:** step 8 live, then step 9 close-out, commit the docs, the user merges PR #25.
+
+## 2026-12-18 · session 74 · Q44 live test and close-out (steps 8–9)
+- **Goal:** prove upload → summary < 45 s and 0 idle requests on Frankfurt; close Q44.
+- **Changed:** Frankfurt: migration `20261220100001` (dry run listed exactly 1); Meta's alias `dpl_5KuiEqGTmz5GJaUPNU8SUKYYBDSP` → `dpl_5JzGwnG5RTFfGMmL6TFS3RW5tTdf` (PR #25); Vault `kitabo_drain_url` → alias + bypass → placeholder (10:15:20 UTC). Docs: plan (Result, done), facts.md Q44, memory.md. No code.
+- **Verified:** alias `/health` 302 / 200 `cab9cc6`, unsigned POST 401, signed drain 202; advisors security INFO ×10 + Auth WARN, performance INFO only; idle 09:51:59 → 10:02:31 UTC: 124 ticks succeeded, max gap 5.4 s, 0 `net._http_response`; phone PDF `e9f64fbe`: received 10:12:45.04 → `sum:` 10:13:18.53 = 33.5 s; `job_failures` 3 before and after; 0 `job startup timeout` on Frankfurt.
+- **NOT verified:** a statement with payments on the new path (this PDF was `not_bookkeeping`, 0 rows, 0 proofs; ~40 s is an estimate); a live burst of two uploads. The PDF was the user's typed sample of a MyAirtel purchase history: 5 payments, wrongly rejected (Q46).
+- **Spent:** 3 Groq calls, USD 0.0025; 21 WhatsApp sends (1 summary, 10 questions, 10 answer replies; 1–3 were approved, the rest came from s71's leftover review rows).
+- **Decisions (user, s74):** commit the docs and merge PR #25; B23 next, in a fresh session. The user expects Kitabo to read any PDF with money records, whatever its structure (Q46).
+- **Next step:** plan B23; Q46 needs its own plan.

@@ -63,7 +63,7 @@ sequenceDiagram
   W->>DB: pgmq.send('ingest', {inbound_message_id})
   W-->>M: 200 OK (< 1 s)
   W->>WK: waitUntil(drain) fast path
-  Note over DB,WK: Safety net: pg_cron every minute → signed POST /internal/jobs/drain
+  Note over DB,WK: Safety net: pg_cron every 5 s, only if a job is due (ADR-0020) → signed POST /internal/jobs/drain
   WK->>DB: pgmq.read('ingest', vt=120s)
   WK->>M: GET media URL (expires in minutes, Q6)
   WK->>S: copy bytes → private bucket, sha256
@@ -198,7 +198,7 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
   autonumber
-  participant CRON as pg_cron (every minute)
+  participant CRON as pg_cron (every 5 s, if a job is due)
   participant NET as pg_net
   participant D as api /internal/jobs/drain
   participant Q as pgmq queues

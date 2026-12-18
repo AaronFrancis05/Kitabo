@@ -12,7 +12,7 @@ import { buildBooksWiring } from "./books/wiring.ts";
 import type { UploadDeps } from "./books/ingest.ts";
 import { type AiEnv, loadAiEnv, loadMediaEnv, loadSystemEnv, loadWhatsAppEnv, type MediaEnv, type WhatsAppEnv } from "./env.ts";
 import { internalRoutes } from "./internal-routes.ts";
-import { createDrainRunner, kickDrain } from "./jobs/kick.ts";
+import { createDrainRunner, webhookKick } from "./jobs/kick.ts";
 import { PgmqQueue, QueueError } from "./jobs/queue.ts";
 import { defaultRegistry, type AdminAlertDeps, type JobDefinition } from "./jobs/registry.ts";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -143,10 +143,9 @@ export function buildWebhookRoutes({ env, source, runtime, log }: SystemDeps): H
   const db = createSystemDb(env, system);
   const store = createWaStore(db);
   const now = () => Date.now();
-  // Kicks ingest (B19 onboarding and B20 uploads, so a reply goes out in seconds) and notify. The
-  // extract queue is left to the cron drain: reading a statement can outlast this request, and the
-  // summary waits 60 s anyway (D5). A password answer extracts inline in ingest, so the AI settings
-  // are wired here too; without them the webhook still stores and onboards (B19 behaviour).
+  // Kicks ingest (B19 onboarding and B20 uploads), notify and extract (ADR-0020), so the summary
+  // goes out in under a minute. A password answer extracts inline in ingest, so the AI settings are
+  // wired here too; without them the webhook still stores and onboards (B19 behaviour).
   let aiEnv: AiEnv | undefined;
   try {
     aiEnv = loadAiEnv(source);
@@ -161,7 +160,7 @@ export function buildWebhookRoutes({ env, source, runtime, log }: SystemDeps): H
     verifyToken: wa.WHATSAPP_VERIFY_TOKEN,
     pepper: wa.PHONE_HASH_PEPPER,
     store: (batch) => store.storeBatch(batch),
-    kick: () => kickDrain(runtime, runDrain, ["ingest", "notify"]),
+    kick: () => webhookKick(runtime, runDrain),
     log,
     now,
   });

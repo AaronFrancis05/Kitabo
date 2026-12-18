@@ -96,7 +96,7 @@ describe("Auth admin client (D3, V91)", () => {
   });
 });
 
-describe("onboarding store on the local stack", () => {
+describe("onboarding store on the local stack", { timeout: 30_000 }, () => {
   it("reads nothing for an unknown contact, and applies nothing for step 'none'", async () => {
     expect(await store.get(`UG.ob${RUN}none`)).toBeNull();
     expect(await store.inboundGet(randomUUID())).toBeNull();

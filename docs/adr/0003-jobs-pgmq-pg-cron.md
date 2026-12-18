@@ -1,6 +1,6 @@
 # ADR-0003: Background jobs on pgmq queues, drained by `waitUntil` plus pg_cron
 
-- **Status:** accepted (Gate A, 2026-12-14)
+- **Status:** accepted (Gate A, 2026-12-14); item 4 amended by [ADR-0020](0020-fast-guarded-drain-tick.md)
 - **Date:** 2026-12-12
 - **Feature(s):** B07 (built); B18, B20, B24, B27 and B29 use it
 - **Deciders:** user (at Gate A) + Claude session 4

@@ -29,7 +29,7 @@ beforeAll(async () => {
   t = await setup();
 }, 60_000);
 
-describe("GET /v1/businesses/:businessId/transactions/:id (local Supabase)", () => {
+describe("GET /v1/businesses/:businessId/transactions/:id (local Supabase)", { timeout: 30_000 }, () => {
   it("gives owner A their transaction with the exact amount as a string", async () => {
     const res = await get(txnPath(t.ids.biz_a, t.ids.txn_a), t.aOwner.token);
     expect(res.status).toBe(200);

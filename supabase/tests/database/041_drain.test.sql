@@ -68,8 +68,8 @@ select is((select headers ->> 'X-Kitabo-Signature' from net.http_request_queue w
              from net.http_request_queue where id = :req),
   'the queued request carries a valid signature over its own timestamp and nonce');
 
--- The schedule.
-select is((select schedule from cron.job where jobname = 'kitabo-drain'), '* * * * *', 'cron job kitabo-drain runs every minute');
+-- The schedule (every 5 s through the guard since Q44, ADR-0020; asserted in 103).
+select is((select count(*)::int from cron.job where jobname = 'kitabo-drain'), 1, 'cron job kitabo-drain is scheduled once');
 
 select * from finish();
 rollback;
