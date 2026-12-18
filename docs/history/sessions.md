@@ -728,3 +728,28 @@
 - **NOT verified:** the rule offer and a rule categorising a later upload, live. The new PDF's 70 rows all carry `reconciliation_failed` (Q45), so D4 kept them out of questions; every question was a pre-B21 airtel-01 row without a counterparty. Covered only by the step-10 api-db test. The content of the summary on the phone (whether it showed the "resend the original PDF" copy) was not read back. Nothing committed; no CI run for B21.
 - **Decisions:** the user chose to close step 13 with the rule-offer gap noted rather than keep B21 open; the user wants reply latency improved later (Q44: ~2.5–3 min upload → first reply, from the 1-minute pg_cron drain per follow-on job + the 60 s summary debounce; taps answer in 1–10 s).
 - **Next step:** "B21 is done (s68). Commit the B21 work on branch `b21-review-loop` and open the PR." Then a B11 follow-up for Q45, and a plan for Q44. `WA_DEV_RECIPIENTS` is still on Vercel Preview (the user removes it).
+
+## 2026-12-18 · session 69 · B21 commit + PR
+- **Goal:** commit B21 and open the PR.
+- **Changed:** commits `f28a2fe` (code, migrations, tests, ADR-0019, docs) and `ec29896` (close-out); pushed `b21-review-loop`; [PR #23](https://github.com/AaronFrancis05/Kitabo/pull/23) opened; memory.md registry row + "Now".
+- **Verified:** before commit, lint + typecheck exit 0, `pnpm test` 102 / 1,463 passed; no AI attribution in either commit.
+- **NOT verified:** CI on PR #23 (not watched in this session); `pnpm db:test` and `pnpm test:api-db` not re-run (s67 results stand).
+- **Decisions:** none.
+- **Next step:** merge PR #23 when CI is green; then a B11 follow-up for Q45 (read the stored Airtel PDF locally, counts and totals only, once the user OKs it).
+- **Merge (s69, later):** PR #23 CI green (run 50197776895: check, db [pgTAP PASS, api-db 59 passed + 1 skipped], docker, gitleaks), no review comments; merged as `5e4d448`.
+
+## 2026-12-18 · session 70 · Q45: why the second Airtel PDF doesn't reconcile (B11 follow-up)
+- **Goal:** find out why source `b3b8809b` (s68 upload) went to review whole; read the stored copy locally, print only counts and totals.
+- **Changed:** docs/facts.md (Q45 answered); memory.md. Scratch only (not in the repo): the PDF and 4 read-only scripts under the session scratchpad `q45/`. No code changed.
+- **Verified:** Frankfurt `sources` row → bucket `sources`, 98,064 bytes; download sha256 = stored sha256. `readPdfText` ok, 4 pages, 0 scanned, layout detected. `airtel_pdf_text@1.0.0`: 57 rows (18 in, 39 out), failures = 1 × `unparsed_line` at page 3 line 14 (a Money Deposit); every other row passes the running check. Masked cell shape: Credited text object `"999,999--"` → `splitAmountTokens` returns null. In-memory split to `"999,999 --"` (1 cell): 57/57 rows, sum in 199,150, sum out 436,900, opening 401,250 + in − out = closing 163,500, reconciled with 0 failures (printed totals included), 0 rows need review.
+- **NOT verified:** why prod reported 70 rows against 57 parsed here (airtel-01 shows the same gap, 57 local vs 71 live; likely rows added downstream of the parser, not checked). The fix itself (not written). The local `evals/samples/airtel/Ugx_Statement_…pdf` is a different file (353,737 bytes) and was not opened.
+- **Decisions:** none.
+- **Next step:** "B11 follow-up: fix Q45, where `splitAmountTokens` rejects an Airtel amount glued to `--` (`"<amount>--"`). Add a unit test, bump `airtel_pdf_text` to 1.0.1, check against the stored source, then re-run it and retry B21's rule offer live."
+
+## 2026-12-18 · session 71 · Q45 fix: glued empty cell in the Airtel PDF parser (B11 follow-up)
+- **Goal:** fix Q45 (`"<amount>--"` rejected), unit test, bump `airtel_pdf_text` to 1.0.1, check against the stored source, re-run it live and retry B21's rule offer.
+- **Changed:** branch `b11-glued-empty-cell`. `packages/ai/src/extractors/airtel-pdf.ts` (a `--` left over after an amount in the same word becomes an empty-cell token; version 1.0.1); `packages/ai/test/airtel-pdf.test.ts` (2 accepted + 4 still-rejected cases, version); `categorise-e2e.test.ts`, `apps/api/test/system/books/extract-plan.test.ts` (version only; fixture labels elsewhere left at 1.0.0 on purpose); docs/facts.md Q45; memory.md.
+- **Verified:** `pnpm lint` 0, `pnpm typecheck` 0; `pnpm test` 102 files / 1,469 passed (the 2 runs before it each had 1 different load timeout: SEC-24 check, eval score; both pass alone). Break: fix disabled → airtel-pdf 2 FAIL → restored → 30 passed. Stored copy from s70's scratchpad, sha256 prefix `26cfc112` = Frankfurt `sources` row `b3b8809b` (`extracted`); s70's diag script on 1.0.1: 4 pages, 57 rows (18 in, 39 out), 0 review reasons, reconciled, 0 failures, opening 401,250 / closing 163,500, in 199,150 / out 436,900.
+- **NOT verified:** live re-run and the rule offer (both need user approval: deploy, prod data path, WhatsApp sends). No re-run path exists: `extracted` is terminal (invariant 9) and a resend is a sha256 duplicate. No sample test for this PDF (it isn't in `evals/samples`). Docker/bundle not rebuilt (parser-only change). Still open from s70: 70 live rows vs 57 parsed.
+- **Decisions:** none yet; live path asked of the user.
+- **Next step:** per the user's pick of the live path.

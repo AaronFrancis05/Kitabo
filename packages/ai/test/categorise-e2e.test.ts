@@ -185,7 +185,7 @@ describe("a reconciled statement + SMS → classifications + confidence", () => 
 
   it("every result carries extractor and prompt versions through (invariant 5)", async () => {
     const { rows } = await runAll(HEADER);
-    expect(rows["s3"]!.row.extractor_version).toBe("airtel_pdf_text@1.0.0");
+    expect(rows["s3"]!.row.extractor_version).toBe("airtel_pdf_text@1.0.1");
     expect(rows["m_bundle"]!.row.extractor_version).toBe("sms_regex@1.2.0");
     expect(rows["s3"]!.c.prompt_version).toBeNull();
     for (const { s } of Object.values(rows)) expect(s.formula_version).toBe(CONFIDENCE_V1.formula_version);

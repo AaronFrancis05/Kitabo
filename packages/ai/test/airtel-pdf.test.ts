@@ -14,9 +14,15 @@ describe("splitAmountTokens", () => {
     ["20,000 56", ["20,000", "56"]],
     ["204,575147,032", ["204,575", "147,032"]],
     ["110,00023,032", ["110,000", "23,032"]],
+    ["20,000--", ["20,000", "--"]], // Q45: empty Debited cell glued to the Credited amount
+    ["20,000-- 56", ["20,000", "--", "56"]],
   ])("%s", (text, want) => expect(splitAmountTokens(text)).toEqual(want));
 
   it("rejects text that isn't an amount", () => expect(splitAmountTokens("2,000 UGX")).toBeNull());
+
+  it.each(["--20,000", "20,000--56", "20,000---", "20,000-"])("still rejects a glued dash anywhere but the end: %s", (text) =>
+    expect(splitAmountTokens(text)).toBeNull(),
+  );
 });
 
 describe("detectAirtelLayout", () => {
@@ -41,7 +47,7 @@ describe("airtelPdfText", () => {
     const res = parse();
     expect(res).toMatchObject({
       status: "ok",
-      extractor_version: "airtel_pdf_text@1.0.0",
+      extractor_version: "airtel_pdf_text@1.0.1",
       prompt_version: null,
       statement: { provider: "airtel_money", period_from_text: "01 Dec 2026", period_to_text: "14 Dec 2026", opening_balance_text: "10,000", closing_balance_text: "7,500", wallet_last3: "123" },
       reconciliation: { ok: true, failures: [], firstBroken: null },
