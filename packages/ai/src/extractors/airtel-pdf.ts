@@ -18,7 +18,7 @@ import type {
   StatementHeaderResult,
 } from "./statement-engine.ts";
 
-export const AIRTEL_PDF_EXTRACTOR = { id: "airtel_pdf_text", version: "1.0.0" } as const;
+export const AIRTEL_PDF_EXTRACTOR = { id: "airtel_pdf_text", version: "1.0.1" } as const;
 const EXTRACTOR_VERSION = `${AIRTEL_PDF_EXTRACTOR.id}@${AIRTEL_PDF_EXTRACTOR.version}`;
 
 /** Items whose baselines differ by at most this many points share a visual line. */
@@ -95,7 +95,7 @@ export function detectAirtelLayout(pages: readonly PdfTextPage[]): boolean {
   return has((s) => s.startsWith(TITLE)) && has((s) => s === TABLE_TITLE) && findColumns(first) !== null;
 }
 
-/** Split one amount-column text object into tokens: "20,000 --" → 2, "204,575147,032" → 2. */
+/** Split one amount-column text object into tokens: "20,000 --" → 2, "204,575147,032" → 2, "20,000--" → 2 (Q45). */
 export function splitAmountTokens(text: string): string[] | null {
   const out: string[] = [];
   for (const word of text.trim().split(/\s+/)) {
@@ -105,6 +105,11 @@ export function splitAmountTokens(text: string): string[] | null {
     }
     let rest = word;
     while (rest) {
+      // An empty cell glued to the end of an amount, with no space (Q45). Only at the very end.
+      if (rest === EMPTY_CELL && rest !== word) {
+        out.push(EMPTY_CELL);
+        break;
+      }
       const m = GROUPED.exec(rest);
       if (!m) return null;
       out.push(m[0]);

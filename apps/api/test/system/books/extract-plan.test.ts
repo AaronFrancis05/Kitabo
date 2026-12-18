@@ -172,7 +172,7 @@ describe("an Airtel statement PDF (deterministic parser)", () => {
     expect(main.map((o) => o.txn.amount_minor)).toEqual(["2000", "500", "1000"]);
     for (const o of main) {
       expect(o.txn.account_id).toBe(AIRTEL);
-      expect(o.txn.extractor_version).toBe("airtel_pdf_text@1.0.0");
+      expect(o.txn.extractor_version).toBe("airtel_pdf_text@1.0.1");
       expect(o.locator).toMatchObject({ page: 1 });
       expect(typeof o.txn.balance_after_minor).toBe("string");
       expect(o.txn.external_ref).toMatch(/^\d+$/);
