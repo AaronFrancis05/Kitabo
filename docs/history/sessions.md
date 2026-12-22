@@ -883,3 +883,25 @@
 - **Decisions (user):** note 3 was 48,000 (Sunbird wrote 480,000), the rest as heard; keep the 20 s timeout and record (Q48); *nguze* → later `voice_message@2` behind the eval gate (Q49); 200 ms locator recorded only.
 - **Spent:** 0 model calls (65 of 80 used); 0 WhatsApp sends.
 - **Next step:** commit + PR for B22 when the user asks; restore Vault `kitabo_drain_url` if wanted; then plan B23.
+
+## Session 84 · 2026-12-22 · B22 to PR, Vault off, B23 plan
+- **Goal:** check B22 is committed and merged and Vault `kitabo_drain_url` restored; plan B23 on `b23-auth-otp` from main.
+- **Found:** B22 not committed (66 files), no PR; Vault still pointed at the `kitabo-api-git-b18-whatsapp-webhook` alias.
+- **Changed:** commit `2e86b92` on `b22-voice-notes`, pushed, PR #31. Vault `kitabo_drain_url` → `''` via `vault.update_secret` (06:19:07 UTC); the s72/s74 placeholder string was never recorded, and `''` makes `private` drain return before any HTTP call. New `plans/B23-auth-otp.md` (review). memory.md.
+- **Verified:** before commit `pnpm lint` 0, `pnpm typecheck` 0, `pnpm test` 108 / 1,683. PR #31 CI: check, db, docker, gitleaks, Vercel pass; `evals` FAIL (Groq, 10 cases run, 1 error; injectionConfirmed 0, forbiddenFields 0). Vault length 0.
+- **NOT verified:** that pg_net makes no drain calls after the change (not queried).
+- **Decisions (user):** commit + PR B22 and branch B23 after the merge; restore the drain URL; B23 D1 raw phone in `auth.users.phone`, D2 `standardwebhooks`, D3 `app_metadata.role`.
+- **Spent:** USD 0.0064 (CI evals, Groq); 0 WhatsApp sends.
+- **Next step:** user merges PR #31; `git checkout main && git pull && git checkout -b b23-auth-otp`; carry the plan; approve or change it.
+- **Approval:** user approved the B23 plan, build in a fresh session.
+- **Merges (user asked):** PR #31 → `0d0f915`; Dependabot #27 hono 5.0.3, #28 next 16.5.3, #29 @types/react 19.3.4, #26 @anthropic-ai/sdk 1.23.0, #30 @hono/node-server 2.1.13 (after `@dependabot rebase`). Main CI on `4ec7586`: check, db, docker, gitleaks success. Branch `b23-auth-otp` from `4ec7586`.
+
+## Session 85 · 2026-12-22 · B23 step 1, Q23 probe → decision
+- **Goal:** build B23 from step 1; stop for a decision if Auth answers differently for unknown numbers.
+- **Changed:** docs/facts.md V108 (Q23 probe), V109 (hook payload, local config needs), V110 (hook and Auth limits); Q23 answered, Q20 partly. Plan progress + status `draft`; memory.md. `supabase/config.jsonc` was changed for the probe only and restored from a backup (no diff).
+- **Verified:** probe on local Auth (CLI 3.6.0), 2 runs (signup on / off), 5 + 5 OTP calls each: known → 200 `{}` 49–168 ms, hook called; unknown → 422 `otp_disabled` 4–17 ms, no hook call; 429 cool-down only for known; wrong-code verify 403 for both; signup off keeps `admin.createUser` 200 and refuses `create_user:true` with 422 `signup_disabled`. 11 hook calls captured (OTP masked). Stack restarted with the original config: phone off, signup on.
+- **NOT verified:** hosted Auth values (OTP expiry, rate limits, whether `metadata.ip_address` is the browser IP).
+- **Found:** `pnpm db:stop` hung in pnpm's `install --verify-deps-before-run-install`; calling `pnpm dlx supabase@3.6.0 stop/start` directly worked. Locally the hook fires only with a dummy SMS provider enabled and `enable_confirmations: true` (V109).
+- **Decisions (user):** answer to Q23 = start web sign-in in WhatsApp (wa.me link with a one-time nonce; the bot replies with a single-use, short-lived sign-in link; phone OTP stays off). Needs a new ADR superseding ADR-0005 and a re-plan of B23; admin TOTP part stands.
+- **Spent:** USD 0; 0 WhatsApp sends.
+- **Next step:** probe admin `generateLink` + `verifyOtp({token_hash})` for synthetic-email users on local Auth, then design the WhatsApp-started sign-in, write the ADR and re-plan B23.
