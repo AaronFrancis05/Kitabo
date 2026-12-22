@@ -4,8 +4,9 @@
 // (caps first, invariant 15); no DB writes and no logs, so a rerun is safe (#8).
 import {
   airtelPdfText, extractText, imageWaitReason, pdfPageText, statementLinesLlm, statementScanLlm,
-  STATEMENT_SCAN_EXTRACTOR, type AiDeps, type ImageExtractor, type ImageWaitReason, type LLMImageMediaType,
+  STATEMENT_SCAN_EXTRACTOR, voiceLlm, type AiDeps, type ImageExtractor, type ImageWaitReason, type LLMImageMediaType,
   type PdfTextPage, type PhoneTokenMap, type StatementContext, type StatementExtraction, type TextExtraction,
+  type Transcript, type VoiceExtraction,
 } from "@kitabo/ai";
 import { businessDate } from "@kitabo/domain";
 import { routePdf, type PdfRoute } from "./route.ts";
@@ -39,7 +40,10 @@ export type SourceInput =
   | { route: "pdf"; pages: readonly PdfTextPage[]; bytes: Uint8Array }
   | { route: "text"; message: string }
   | { route: "image"; mediaType: LLMImageMediaType; bytes: Uint8Array; width: number; height: number }
-  | { route: "voice" };
+  /** A voice note with no reader yet (no Sunbird key, D7): it waits. */
+  | { route: "voice" }
+  /** B22: a voice note Sunbird heard. `durationMs` is read from the file by code (sniff.ts), never from Sunbird. */
+  | { route: "voice_transcript"; transcript: Transcript; durationMs: number };
 
 export type WaitingFor = "image_model" | "voice_model";
 
@@ -50,6 +54,8 @@ export type Extracted =
       phones: PhoneTokenMap;
     }
   | { type: "text"; extraction: TextExtraction; message: string }
+  /** B22: `transcript` is worker memory only: never stored, logged or queued (D11). */
+  | { type: "voice"; extraction: VoiceExtraction; transcript: string }
   | { type: "waiting"; waitingFor: WaitingFor; reason: ImageWaitReason | "no_voice_model" };
 
 /** The statement's provider: a known parser says it; an LLM reader's header may (never trusted for tenant). */
@@ -119,6 +125,13 @@ export async function extractSource(input: SourceInput, ctx: ExtractContext, dep
         deps.ai,
       );
       return { type: "waiting", waitingFor: "image_model", reason: r.reason };
+    }
+    case "voice_transcript": {
+      const extraction = await voiceLlm(input.transcript, {
+        businessId: ctx.businessId, sourceId: ctx.sourceId, job: ctx.job ?? null, currency: ctx.currency,
+        businessDate: businessDate(new Date(ctx.receivedAt), ctx.timeZone), durationMs: input.durationMs,
+      }, deps.ai);
+      return { type: "voice", extraction, transcript: input.transcript.text };
     }
     case "voice":
       return { type: "waiting", waitingFor: "voice_model", reason: "no_voice_model" };

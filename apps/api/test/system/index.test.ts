@@ -26,4 +26,26 @@ describe("buildInternalRoutes (the system facade, D17)", () => {
       expect(parsed().at(-1)).toMatchObject({ event: "system_env_invalid", keys: [key] });
     }
   });
+
+  it("half a Sunbird setup turns voice off with a warning naming the key; the jobs still run (B22 D7)", () => {
+    const { log, parsed } = memoryLog();
+    const k = (...p: string[]) => p.join("_");
+    const source = {
+      [k("SUPABASE", "SECRET", "KEY")]: `${k("sb", "secret", "")}abc_123`, INTERNAL_DRAIN_SECRET: "d".repeat(32),
+      AI_PROVIDER: "groq", [k("GROQ", "API", "KEY")]: "k".repeat(40),
+      [k("WHATSAPP", "ACCESS", "TOKEN")]: "t".repeat(40), [k("WHATSAPP", "APP", "SECRET")]: "a".repeat(32),
+      [k("WHATSAPP", "VERIFY", "TOKEN")]: "v".repeat(32), WHATSAPP_PHONE_NUMBER_ID: "1".repeat(15),
+      WHATSAPP_GRAPH_VERSION: "v23.0", [k("PHONE", "HASH", "PEPPER")]: "p".repeat(43),
+      TERMS_URL: "https://example.com/terms", PRIVACY_URL: "https://example.com/privacy",
+    };
+    const warned = (extra: Record<string, string>) => {
+      buildInternalRoutes({ env: testEnv(), source: { ...source, ...extra }, runtime: testRuntime, log });
+      const lines = parsed();
+      expect(lines.filter((l) => l.event === "whatsapp_jobs_disabled" || l.event === "system_env_invalid")).toEqual([]);
+      return lines.filter((l) => l.event === "voice_notes_disabled").map((l) => l.keys);
+    };
+    expect(warned({})).toEqual([]);
+    expect(warned({ SUNBIRD_API_KEY: "s".repeat(40), SUNBIRD_MICRO_USD_PER_MINUTE: "15000" })).toEqual([]);
+    expect(warned({ SUNBIRD_API_KEY: "s".repeat(40) })).toEqual([["SUNBIRD_MICRO_USD_PER_MINUTE"]]);
+  });
 });

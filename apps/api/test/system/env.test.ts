@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EnvError } from "../../src/env.ts";
-import { loadSystemEnv } from "../../src/system/env.ts";
+import { loadSpeechEnv, loadSystemEnv } from "../../src/system/env.ts";
 
 // Built from pieces so the SEC-24 grep guard stays quiet (it covers test files too).
 const SECRET_NAME = ["SUPABASE", "SECRET", "KEY"].join("_");
@@ -42,6 +42,38 @@ describe("loadSystemEnv", () => {
       loadSystemEnv({});
     } catch (err) {
       expect([...(err as EnvError).keys].sort()).toEqual([DRAIN, SECRET_NAME].sort());
+    }
+  });
+});
+
+describe("loadSpeechEnv (B22: both or neither)", () => {
+  const KEY = "SUNBIRD_API_KEY";
+  const RATE = "SUNBIRD_MICRO_USD_PER_MINUTE";
+  const GOOD = "k".repeat(40);
+
+  it("is off when neither is set, and when both are left empty", () => {
+    expect(loadSpeechEnv({})).toBeUndefined();
+    expect(loadSpeechEnv({ [KEY]: "", [RATE]: " " })).toBeUndefined();
+  });
+
+  it("gives the key and the price as integer micro-USD", () => {
+    expect(loadSpeechEnv({ [KEY]: GOOD, [RATE]: "15000" })).toEqual({ [KEY]: GOOD, [RATE]: 15_000n });
+  });
+
+  it.each([
+    ["a key with no price", { [KEY]: GOOD }, RATE],
+    ["a price with no key", { [RATE]: "15000" }, KEY],
+    ["a price of zero, which would hide the spend from the caps", { [KEY]: GOOD, [RATE]: "0" }, RATE],
+    ["a price in dollars", { [KEY]: GOOD, [RATE]: "0.015" }, RATE],
+    ["a key with a space in it", { [KEY]: `${GOOD} ${GOOD}`, [RATE]: "15000" }, KEY],
+  ])("refuses %s, naming the key and never its value", (_name, source, bad) => {
+    try {
+      loadSpeechEnv(source);
+      expect.unreachable();
+    } catch (err) {
+      expect(err).toBeInstanceOf(EnvError);
+      expect((err as EnvError).keys).toEqual([bad]);
+      expect(String(err)).not.toContain(GOOD);
     }
   });
 });

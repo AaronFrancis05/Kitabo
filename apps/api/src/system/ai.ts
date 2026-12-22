@@ -1,9 +1,9 @@
 // Wires packages/ai for the system paths (B08 step 8, ADR-0016): the provider picked by
 // AI_PROVIDER, ai_usage as the store, the caps from env, and the injected clock.
-import { AnthropicLLM, CapReached, GroqLLM, run, type AiDeps, type AiLogger, type LLM, type RunInput, type RunResult } from "@kitabo/ai";
+import { AnthropicLLM, CapReached, GroqLLM, run, SunbirdSpeechToText, type AiDeps, type AiLogger, type LLM, type RunInput, type RunResult, type SpeechDeps } from "@kitabo/ai";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { SupabaseUsageStore } from "./ai-usage.ts";
-import type { AiEnv } from "./env.ts";
+import type { AiEnv, SpeechEnv } from "./env.ts";
 import { Defer } from "./jobs/registry.ts";
 
 export type AiRunner = <T>(input: RunInput<T>) => Promise<RunResult<T>>;
@@ -23,6 +23,16 @@ export function createAiDeps(deps: AiWiring): AiDeps {
     log: deps.log,
     now: deps.now,
     rand: deps.rand ?? Math.random,
+  };
+}
+
+/** Speech-to-text over the same ai_usage store and caps as the models, so both count together (B22 D8, invariant 15). */
+export function createSpeechDeps(deps: AiWiring & { speech: SpeechEnv }): SpeechDeps {
+  const { usage, caps, log, now, rand } = createAiDeps(deps);
+  return {
+    stt: new SunbirdSpeechToText({ apiKey: deps.speech.SUNBIRD_API_KEY }),
+    microUsdPerMinute: deps.speech.SUNBIRD_MICRO_USD_PER_MINUTE,
+    usage, caps, log, now, rand,
   };
 }
 

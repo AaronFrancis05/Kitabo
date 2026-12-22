@@ -11,6 +11,7 @@ import { localStack } from "../../db/helpers.ts";
 import { memoryLog } from "../../helpers.ts";
 import { createAuthAdmin } from "../../../src/system/auth/admin.ts";
 import { UPLOAD_COPY, uploadReplyKey, type UploadDeps } from "../../../src/system/books/ingest.ts";
+import { opusNote } from "../files/opus-fixture.ts";
 import { createBooksStore } from "../../../src/system/books/store.ts";
 import { createSystemDb } from "../../../src/system/db.ts";
 import { loadSystemEnv } from "../../../src/system/env.ts";
@@ -278,6 +279,29 @@ describe("wa.ingest → books upload (local stack)", { timeout: 30_000 }, () => 
     expect(inbound(m)).toBe("failed");
     expect(sources(biz)).toEqual([]);
     expect(w.mem.sent.map((s) => s.body)).toEqual([UPLOAD_COPY.unsupported]);
+  });
+
+  it("B22 D9: with Sunbird set, audio must be an Opus voice note under 2 minutes; without it, audio is kept as before (D7)", async () => {
+    const { log } = memoryLog();
+    const notOpus = new TextEncoder().encode(`OggS\0\x02 not opus ${RUN}`);
+    const on = world();
+    on.deps.uploads!.voice = true;
+    const { bsuid, biz } = onboarded("voice", "active");
+    on.media.files.set("v-other", { bytes: notOpus, mime: "audio/ogg" });
+    on.media.files.set("v-long", { bytes: opusNote(121_000), mime: "audio/ogg; codecs=opus" });
+    on.media.files.set("v-ok", { bytes: opusNote(9_000), mime: "audio/ogg; codecs=opus" });
+    expect(await handleIngest(on.deps, receive(bsuid, { media: "audio", id: "v-other" }), log)).toMatchObject({ upload: "refused" });
+    expect(await handleIngest(on.deps, receive(bsuid, { media: "audio", id: "v-long" }), log)).toMatchObject({ upload: "refused" });
+    expect(on.mem.sent.map((s) => s.body)).toEqual([UPLOAD_COPY.voiceOther, UPLOAD_COPY.voiceTooLong]);
+    expect(sources(biz)).toEqual([]);
+    expect(await handleIngest(on.deps, receive(bsuid, { media: "audio", id: "v-ok" }), log)).toMatchObject({ upload: "queued" });
+    expect(extractJobs(on.queue)).toHaveLength(1);
+
+    const off = world();
+    const other = onboarded("voiceoff", "active");
+    off.media.files.set("v-other", { bytes: notOpus, mime: "audio/ogg" });
+    expect(await handleIngest(off.deps, receive(other.bsuid, { media: "audio", id: "v-other" }), log)).toMatchObject({ upload: "queued" });
+    expect(off.mem.sent).toEqual([]);
   });
 
   it("a transient download failure throws for the drain to retry and leaves the row received", async () => {

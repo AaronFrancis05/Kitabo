@@ -13,6 +13,8 @@ import { QUEUES, type JobMessage, type Queue, type QueueName } from "./queue.ts"
 /** Seconds a read job stays hidden while it runs (D14). */
 export const DRAIN_VT_S = 120;
 export const DRAIN_BATCH = 5;
+/** One job per read: five voice notes could outlast the 120 s lease and be read, and paid for, twice (B22). */
+export const ONE_AT_A_TIME: ReadonlySet<QueueName> = new Set(["extract"]);
 /** Bounds one drain even where the platform gives no deadline (D14). */
 export const DRAIN_MAX_MESSAGES = 200;
 /** Stop taking work when less than this remains before the platform's deadline (V32). */
@@ -125,7 +127,7 @@ export async function drain(opts: DrainOptions): Promise<DrainResult> {
         result.stopped_by = "deadline";
         return result;
       }
-      const batch = await queue.read(q, DRAIN_VT_S, Math.min(DRAIN_BATCH, max - taken));
+      const batch = await queue.read(q, DRAIN_VT_S, Math.min(ONE_AT_A_TIME.has(q) ? 1 : DRAIN_BATCH, max - taken));
       for (const m of batch) {
         found = true;
         taken += 1;

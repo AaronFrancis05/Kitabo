@@ -5,14 +5,16 @@
 // D11: a spend cap becomes a Defer to the next 00:00 Kampala + jitter (ADR-0013, never dropped) and the
 // owner hears once per business per day. Nothing here logs bytes, page text or message bodies (SEC-14).
 import {
-  CapReached, EMPTY_HISTORY, imageWaitReason, validateCategoryPack, validateCategoryRules, validateReviewPolicy,
-  validateSmsPatterns, type AiDeps, type CategoryDef, type ImageExtractor, type PdfTextPage,
+  CapReached, EMPTY_HISTORY, imageWaitReason, SpeechToTextError, transcribeWithCaps, validateCategoryPack, VOICE_LLM_EXTRACTOR, validateCategoryRules, validateReviewPolicy,
+  validateSmsPatterns, type AiDeps, type CategoryDef, type ImageExtractor, type PdfTextPage, type SpeechDeps,
+  type VoiceLanguage,
 } from "@kitabo/ai";
 import { currencies, ugCategories, ugCategoryRules, ugRetention, ugReviewPolicy, ugSmsPatterns } from "@kitabo/country-packs";
 import { businessDate, type Kind } from "@kitabo/domain";
 import { z } from "zod";
 import type { Logger } from "../../log.ts";
 import type { FileStore } from "../files/file-store.ts";
+import { checkVoiceNote } from "../files/sniff.ts";
 import { MAX_READS } from "../jobs/backoff.ts";
 import type { Queue } from "../jobs/queue.ts";
 import { BOOKS_EXTRACT, BooksExtractPayload, Defer, defineJob, WA_SUMMARY, type JobDefinition } from "../jobs/registry.ts";
@@ -38,6 +40,10 @@ export interface BooksNotifier {
   capDelayed(x: { businessId: string; waUserId: string; day: string }): Promise<void>;
   /** D2: the source is needs_password: ask the owner (password.ts askPassword). Safe to call twice. */
   passwordNeeded(x: { businessId: string; sourceId: string; waUserId: string }): Promise<void>;
+  /** B22 D1: the language buttons. Key `vl:<wa_user_id>:<YYYY-MM-DD>` (voice.ts), so a burst of notes asks once a day. */
+  voiceLanguage(x: { businessId: string; waUserId: string; day: string }): Promise<void>;
+  /** B22 D2: what was heard, and "please type the amount". Key `vn:<source_id>`. `heard` is already cleaned (plan.ts). */
+  voiceNoAmount(x: { businessId: string; sourceId: string; waUserId: string; heard: readonly string[]; booked: boolean }): Promise<void>;
 }
 
 export interface BooksExtractDeps {
@@ -46,6 +52,8 @@ export interface BooksExtractDeps {
   queue: Pick<Queue, "send">;
   /** packages/ai deps for this job, built with the job's logger (caps, usage, provider). */
   ai: (log: Logger) => AiDeps;
+  /** B22: speech-to-text, built like `ai`. Undefined without the Sunbird key: voice notes wait (D7). */
+  speech?: ((log: Logger) => SpeechDeps) | undefined;
   imageExtractor: ImageExtractor;
   readPdf: ReadPdf;
   notify: BooksNotifier;
@@ -131,8 +139,10 @@ async function extractJob(
   const ai = deps.ai(log);
   const route = routeSource({ kind: src.kind, mime: src.mime });
 
-  // ---- waiting kinds stay `stored` (D4, B22): no bytes read, no call.
-  if (route === "voice" || (route === "image" && imageWaitReason(ai.llm, deps.imageExtractor) !== null)) {
+  // ---- waiting kinds stay `stored` (D4): no bytes read, no call. A voice note waits while no Sunbird key
+  // is set (B22 D7), or when no contact sent it, since the language is saved per contact (D1).
+  const voiceReady = route === "voice" && deps.speech !== undefined && link !== null;
+  if ((route === "voice" && !voiceReady) || (route === "image" && imageWaitReason(ai.llm, deps.imageExtractor) !== null)) {
     await deps.store.finish(biz, src.id, route === "voice" ? "voice_model" : "image_model", false);
     // The batched reply says it was kept and waits for its reader (D4, D5).
     if (link) await deps.queue.send("notify", WA_SUMMARY, { business_id: biz }, SUMMARY_DELAY_S);
@@ -140,11 +150,37 @@ async function extractJob(
     return;
   }
 
+  // ---- B22 D1: no saved language → ask once that day; the note stays `stored` and waits for the answer.
+  let language: VoiceLanguage | null = null;
+  if (voiceReady && link) {
+    language = await deps.store.voiceLanguage(link.wa_user_id);
+    if (language === null) {
+      const business = await deps.store.business(biz);
+      const day = businessDate(new Date(deps.now()), business.timezone);
+      await deps.notify.voiceLanguage({ businessId: biz, waUserId: link.wa_user_id, day });
+      // Summarised: the question was this note's reply, so other uploads' replies aren't held up.
+      await deps.store.finish(biz, src.id, "voice_language", true);
+      log.info("books_voice_language_asked");
+      // Race (s77): an answer saved between the check above and this finish reopened the link first,
+      // and the finish closed it again. Read once more; if a language is now saved, reopen and queue.
+      const late = await deps.store.voiceLanguage(link.wa_user_id);
+      if (late !== null) {
+        const reopened = await deps.store.voiceLanguageSet(link.wa_user_id, late);
+        for (const id of reopened) await deps.queue.send("extract", BOOKS_EXTRACT, { source_id: id });
+        log.info("books_voice_language_late", { queued: reopened.length });
+      }
+      return;
+    }
+    // s82: a retry reads the contact's language again, which may have changed since the first attempt.
+    // The note keeps the language of its first read, so the same clip is never sent in two languages.
+    language = (await deps.store.voiceLanguagePin(src.id, language)) ?? language;
+  }
+
   if (src.storage_path === null) throw new BooksJobError("no_storage_path");
   const bytes = await deps.files.get(src.storage_path);
 
   // ---- read the input. A locked PDF is found before any move (plan flow step 2).
-  let input: SourceInput;
+  let input: ReadInput;
   let receivedAt = new Date(src.created_at).toISOString();
   let unreadable: string | null = null;
   if (route === "pdf") {
@@ -172,6 +208,15 @@ async function extractJob(
     if (!obj.success) throw new BooksJobError("text_object_shape");
     receivedAt = new Date(obj.data.received_at).toISOString();
     input = { route: "text", message: obj.data.body };
+  } else if (route === "voice" && language !== null) {
+    // Checked again here, not only on arrival: the length is what Sunbird is paid for (D8, D9).
+    const note = checkVoiceNote(bytes);
+    if (note.ok) {
+      input = { route: "voice_audio", bytes, durationMs: note.durationMs, language };
+    } else {
+      input = { route: "voice" };
+      unreadable = note.reason;
+    }
   } else {
     // `unsupported`, or an image once an extractor is ready (B14 adds its sniffed size).
     input = { route: "voice" };
@@ -183,6 +228,12 @@ async function extractJob(
 
 /** The job's identity, recorded with every AI call and proof (packages/ai). */
 export type JobRef = { queue: string; msgId: number };
+
+/**
+ * What extractRead reads. B22: `voice_audio` is transcribed after the stored → extracting move, so two
+ * runs never both pay Sunbird for one note, and inside the cap handling (invariant 15).
+ */
+type ReadInput = SourceInput | { route: "voice_audio"; bytes: Uint8Array; durationMs: number; language: VoiceLanguage };
 
 /**
  * D2: a locked PDF opened with the owner's password, run inside the ingest job on the pages in memory.
@@ -210,7 +261,7 @@ export async function extractUnlocked(
  * locked PDF in memory and must never queue it (D2).
  */
 async function extractRead(
-  deps: BooksExtractDeps, src: SourceRow, link: SourceLink | null, input: SourceInput, receivedAt: string,
+  deps: BooksExtractDeps, src: SourceRow, link: SourceLink | null, input: ReadInput, receivedAt: string,
   unreadable: string | null, log: Logger, job: JobRef,
 ): Promise<void | Defer> {
   const biz = src.business_id;
@@ -253,7 +304,20 @@ async function extractRead(
   // ---- extract → plan. A cap anywhere in here defers the whole job (D11).
   let plan: BooksPlan;
   try {
-    const extracted = await extractSource(input, {
+    let read: SourceInput;
+    if (input.route === "voice_audio") {
+      const heard = await hear(deps, src, input, job, log);
+      if (typeof heard === "string") {
+        await failSource(deps, src, heard);
+        if (link) await deps.queue.send("notify", WA_SUMMARY, { business_id: biz }, SUMMARY_DELAY_S);
+        log.info("books_failed", { reason: heard });
+        return;
+      }
+      read = heard;
+    } else {
+      read = input;
+    }
+    const extracted = await extractSource(read, {
       businessId: biz, sourceId: src.id, job, currency: business.base_currency,
       currencyExponent: currencyExponent(business.base_currency), receivedAt, timeZone: business.timezone, prior: null,
     }, { ai, imageExtractor: deps.imageExtractor });
@@ -269,7 +333,17 @@ async function extractRead(
   }
 
   const extracted = plan.outcome !== "unreadable" && plan.outcome !== "waiting";
-  if (!extracted) {
+  const isVoice = input.route === "voice_audio";
+  if (isVoice && plan.unpriced.length > 0 && link) {
+    // D2: nothing is guessed. The owner hears what was heard and types the amount; the note's reply is this.
+    await deps.notify.voiceNoAmount({ businessId: biz, sourceId: src.id, waUserId: link.wa_user_id, heard: plan.unpriced, booked: extracted });
+  }
+  if (!extracted && isVoice && plan.reason === "no_amount" && plan.unpriced.length > 0) {
+    // Heard, but no amount: failed for the team's review, already answered, so the summary stays quiet about it.
+    await deps.store.move(biz, src.id, "extracting", "failed", "voice_no_amount");
+    await deps.store.finish(biz, src.id, null, link !== null);
+    log.info("books_failed", { reason: "voice_no_amount", skipped: plan.counts.skipped_no_amount });
+  } else if (!extracted) {
     // A source no reader can use goes to the team's review with its reason (aip §7.3).
     await failSource(deps, src, plan.reason ?? plan.outcome);
     log.info("books_failed", { reason: plan.reason ?? plan.outcome });
@@ -286,6 +360,30 @@ async function extractRead(
     // D5: one reply per business, after the uploads go quiet. D10: the first read source activates.
     await deps.queue.send("notify", WA_SUMMARY, { business_id: biz }, SUMMARY_DELAY_S);
     if (extracted) await deps.store.activate(link.wa_user_id);
+  }
+}
+
+/**
+ * B22: one voice note → its transcript, or the reason it can't be heard. A cap reached throws CapReached
+ * (the caller defers). A retryable Sunbird failure throws, so the drain backs off; after the last read
+ * giveUp fails the source and the owner hears "couldn't hear" (TB8). A failure that would repeat is final.
+ */
+async function hear(
+  deps: BooksExtractDeps, src: SourceRow, input: Extract<ReadInput, { route: "voice_audio" }>, job: JobRef, log: Logger,
+): Promise<SourceInput | string> {
+  if (!deps.speech) throw new BooksJobError("speech_not_configured");
+  try {
+    const transcript = await transcribeWithCaps(deps.speech(log), {
+      bytes: input.bytes, mime: "audio/ogg", language: input.language, durationMs: input.durationMs,
+    }, { businessId: src.business_id, sourceId: src.id, job, extractorVersion: `${VOICE_LLM_EXTRACTOR.id}@${VOICE_LLM_EXTRACTOR.version}` });
+    if (transcript.text.trim() === "") return "no_speech";
+    return { route: "voice_transcript", transcript, durationMs: input.durationMs };
+  } catch (err) {
+    if (err instanceof SpeechToTextError && !err.retryable) {
+      log.warn("books_speech_refused", { error_class: err.errorClass, status: err.status }); // no body (SEC-14)
+      return `speech_${err.errorClass}`;
+    }
+    throw err;
   }
 }
 

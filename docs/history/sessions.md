@@ -783,3 +783,103 @@
 - **Spent:** 3 Groq calls, USD 0.0025; 21 WhatsApp sends (1 summary, 10 questions, 10 answer replies; 1–3 were approved, the rest came from s71's leftover review rows).
 - **Decisions (user, s74):** commit the docs and merge PR #25; B23 next, in a fresh session. The user expects Kitabo to read any PDF with money records, whatever its structure (Q46).
 - **Next step:** plan B23; Q46 needs its own plan.
+
+## 2026-12-18 · session 75 · B22 planned
+- **Goal:** plan B22 (voice notes via Sunbird).
+- **Changed:** new `plans/B22-voice-notes.md` (review); facts.md V100, V101, Q4, Q19, Q47; context-map B22 row; memory.md. No code.
+- **Verified:** Sunbird's docs, OpenAPI file and model cards read through the web-fetch agent; Kitabo's voice seams read in the code.
+- **NOT verified:** any live Sunbird call (no key yet): OGG/Opus acceptance, accuracy on amounts, digits or words, price, limits.
+- **Decisions (user, s75):** ask the language once and remember it; with no digits for the amount, ask the owner to type it; the user supplies a key and about 10 invented notes.
+- **Found:** a payment whose amount code can't parse is skipped in `planBooks`. If it was the only one, the owner hears "I couldn't read 1 file"; if others were booked, they hear nothing about it. B22 fixes this for voice only; typed messages keep it.
+- **Spent:** USD 0 of Kitabo model or Sunbird calls, 0 WhatsApp sends.
+- **Next step:** the user approves the plan; build in a fresh session from step 1.
+
+## 2026-12-18 · session 76 · B22 step 1 started, blocked on inputs
+- **Goal:** build B22 from step 1.
+- **Changed:** branch `b22-voice-notes` (nothing committed); new `packages/ai/scripts/stt-probe.ts`; plan status and Progress; memory.md.
+- **Verified:** eslint on the script and `@kitabo/ai` typecheck clean; the probe exits 1 and names the missing inputs; stub run: 2 invented OGG headers → counts printed, no transcript or `audio_url`. Sunbird's public OpenAPI file re-read for the response shape.
+- **NOT verified:** any live Sunbird call; Q4, Q36 and Q47 stay open.
+- **Found:** the `SUNBIRD_API_KEY` line in `.env.local` has no value; `evals/samples/voice/` did not exist (created, empty).
+- **Decisions:** the user approved the plan ("Build B22"). Steps 2–10 not started, because step 1 can still change the design.
+- **Spent:** USD 0, 0 Sunbird calls, 0 WhatsApp sends.
+- **Next step:** the user adds the key and the notes; run the probe.
+- **Update, same session:** the user added the key and sent 10 notes by WhatsApp; they were copied from the private bucket to `evals/samples/voice/` (git-ignored). Probe run: V102; Q4 and Q47's price answered; 4/12 amounts right in digits → stop and ask. Spent: USD 0.013 at Sunbird, 10 calls.
+- **Step 1a, same session:** the user chose to read number words (D12) and confirmed five Luganda readings. New `parse-amount-words.ts`, `ug/number-words.json`, tests; V103, Q36 updated; plan amended. Voice only; typed messages unchanged. Not wired in yet (step 5).
+- **Next step (replaces the one above):** step 2 (ADR-0021), then step 3.
+- **Native check (user, s76):** 15,000 is "omutwalo gumu mu enkumi ttaano", 110,000 is "emitwalo kkumi nagumu", 120,000 is "emitwalo kumi neebiri". The reader now accepts the connector joined to the next word. The user raised nothing else on the list of 11 amounts shown.
+
+## 2026-12-18 · session 77 · B22 steps 2 and 3
+- **Goal:** ADR-0021, then the voice-language migration and its pgTAP tests.
+- **Changed:** new `docs/adr/0021-speech-to-text-sunbird.md` + index; ai-pipeline.md §3, §4.3, §7.2, §9.2, §11, §13; threat-model TB8; context-map; new `supabase/migrations/20261221100001_b22_voice_language.sql` and `supabase/tests/database/110_b22_voice_language.test.sql`; plan; memory.md.
+- **Verified:** ADR links resolve; `pnpm db:test` PASS 34 files / 1,126 tests (local); breaks: contact filter dropped → 5 FAIL, business filter dropped → 6 FAIL, restored (same definition hash) → PASS; `pnpm test` 104 / 1,541; lint and typecheck clean.
+- **NOT verified:** the migration on Frankfurt (step 11) and its advisors.
+- **Decisions:** the language answer reopens only notes in the business the contact still uploads to (added to the plan's design, stricter than written).
+- **Found:** a race between the language check and closing the link could book a note with no reply; the fix is written into step 9.
+- **Spent:** USD 0, 0 Sunbird calls, 0 WhatsApp sends.
+- **Next step:** step 4 (`SpeechToText`, `SunbirdSpeechToText`, `transcribeWithCaps`), then step 5.
+
+## 2026-12-18 · session 78 · B22 steps 4 and 5
+- **Goal:** the Sunbird adapter with its spend cap, then the voice extractor.
+- **Changed:** new `packages/ai/src/speech/{speech-to-text,sunbird,transcribe}.ts`, `packages/ai/src/extractors/voice-llm.ts`, `packages/ai/test/{speech,voice-llm}.test.ts`; `text-llm.ts` (a `spoken` option that only voice passes), `index.ts`, `confidence/v1.json` (`voice_llm` 5,000), `ug/msisdn.json` + its type (`spoken_pattern`); ai-pipeline §4.3; V104; plan; memory.md.
+- **Verified:** lint and typecheck 0; `pnpm test` 106 / 1,618; api build 0; breaks: no cap check → 2 FAIL, base 8,500 → 3 FAIL, partial amounts allowed → 6 FAIL, narrow phone pattern → 5 FAIL, restored → PASS. An earlier full run failed 1 test (`check-service-role`, 7.2 s); it passed alone and in the final full run.
+- **NOT verified:** the adapter against the real Sunbird API (only a local server; the probe used the same request in s76); anything on Claude; `pnpm evals`; docker.
+- **Decisions:** within the plan: stricter amount rules for voice, the wider phone pattern, a 4,000-character limit, and a bad 200 response is retried.
+- **Found:** the current prompt calls Luganda transcripts with number words "not bookkeeping" (V104). A voice prompt helps; the plan says the prompt doesn't change, so it waits for the user (step 5a).
+- **Spent:** 34 Groq calls, USD 0.015; 0 Sunbird calls; 0 WhatsApp sends.
+- **Next step:** step 5a if approved, then steps 6 and 7.
+
+## 2026-12-18 · session 79 · B22 steps 5a (built), 6 and 7
+- **Goal:** the voice-only prompt, the voice-note length check, and the Sunbird settings and wiring.
+- **Changed:** new `packages/ai/prompts/voice_message/v1.md`, `packages/ai/test/live/voice-message.live.ts`; `text-llm.ts`, `text-message-schema.ts`, `voice-llm.ts`, `prompts.generated.ts`; `sniff.ts` (`opusDurationMs`, `checkVoiceNote`, `LIMITS.voiceMs`); `env.ts` (`loadSpeechEnv`), `ai.ts` (`createSpeechDeps`), `books/{jobs,wiring}.ts`, `system/index.ts`, `jobs/drain.ts` (`ONE_AT_A_TIME`), `.env.example`; tests; ai-pipeline §3 and §4.3; V105; plan; memory.md.
+- **Verified:** lint and typecheck 0; `pnpm test` 106 / 1,650; api build 0; breaks: trust the file's claimed length → 7 FAIL, batch reads of `extract` → 1, key without a price accepted as off → 2, typed amount limit for voice → 1, restored → PASS; 10 real notes read as 53.52 s, matching V102. Live Groq: 4 Luganda notes, 3/5 amounts, 0 wrong; 1 injection text held.
+- **NOT verified:** the rest of 5a's live check (17 calls); `pnpm evals`; anything on Claude; `pnpm test:api-db` and docker (not run).
+- **Decisions:** the user allowed only the 6 calls left in the cap. Length is the longer of two readings of the file.
+- **Found:** 7 s between Groq requests is too fast (429). Nothing calls `checkVoiceNote` yet: step 8 must.
+- **Spent:** 6 Groq calls, USD 0.003; 0 Sunbird calls; 0 WhatsApp sends.
+- **Next step:** a new model-call cap, then the rest of 5a and step 8.
+
+## 2026-12-22 · session 80 · B22 step 5a (live) and step 8
+- **Goal:** the last 17 live calls of 5a under the new cap (80 model calls in total), then step 8.
+- **Changed:** new `apps/api/src/system/books/voice.ts`, `apps/api/test/system/books/{voice,voice-job}.test.ts`, `apps/api/test/system/files/opus-fixture.ts`; `books/{extract,jobs,plan,store,summary,ingest,wiring}.ts`; tests `extract-plan`, `summary`, `wiring`, `db/books-{extract,ingest,password,review,summary}`; V106; plan; memory.md.
+- **Verified:** live Groq 17 calls (V106): English 5/6 with Sunbird's `eng-08` the only wrong amount, `lug-05` 1/1, 5 no-money notes `other`, 6 injection texts flagged with 0 confirmable rows. Lint and typecheck 0; `pnpm test` 108 / 1,676; `pnpm test:api-db` 11 / 61; `pnpm db:test` 34 / 1,126 PASS; api build 0. Breaks, each FAIL → restore → PASS: char span stored as proof (3), no-amount message dropped (2), 401 treated as retryable (1), length not checked again before Sunbird (1), no arrival check (1).
+- **NOT verified:** docker `/health`; `pnpm evals`; anything on Claude; the language answer path (step 9); no live Sunbird or WhatsApp.
+- **Decisions (defaults, for the user to see):** a note heard with no amount is `failed` `voice_no_amount` with its link summarised, so the `vn:` message is its only reply; the summary shows one voice line ("couldn't hear" replaces "coming soon", which only shows without the key), to stay under 600; the language ask is sent from the job in step 8 (buttons `vl:lug` / `vl:eng`); voice copy sits in `books/voice.ts`.
+- **Spent:** 17 Groq calls, USD 0.0068 (57 of 80 used); 0 Sunbird calls; 0 WhatsApp sends.
+- **Next step:** step 9, the language answer and the s77 race.
+
+## 2026-12-22 · session 81 · B22 step 9
+- **Goal:** the language answer in `routeUpload`, and the s77 race.
+- **Changed:** `books/{ingest,jobs,store,voice}.ts` (intercept `answerVoiceLanguage`, `BooksStore.voiceLanguageSet`, `voiceLanguageAnswer`, `voiceLanguageSavedText`, the re-read after `finish("voice_language")`); new `apps/api/test/system/db/books-voice.test.ts`; tests `books/{voice,voice-job}.test.ts`; plan; memory.md.
+- **Verified:** lint and typecheck 0; `pnpm test` 108 / 1,681; `pnpm test:api-db` 12 / 64 (3 new: 3 notes → 1 ask → tap → 3 read → 1 summary, repeated tap adds nothing, other contact untouched; "voice english" change; the race); api build 0. Breaks, each FAIL → restore → PASS: race re-read off (api-db + unit), bare-word guard off (api-db).
+- **NOT verified:** `pnpm db:test` (no SQL change; 34 / 1,126 in s80); docker `/health`; `pnpm evals`; no live Sunbird or WhatsApp.
+- **Decisions (defaults, for the user to see):** the intercept runs only when Sunbird is set; the bare word "Luganda"/"English" counts only while no language is saved; new copy "Got it. I'll listen for <language> in your voice notes." (key `vls:<inbound>`, approved by the user in s81) when the answer reopens nothing and changes the language; a repeated tap with nothing waiting is silent.
+- **Spent:** 0 model calls (57 of 80 used); 0 Sunbird calls; 0 WhatsApp sends.
+- **Next step:** step 10, the privacy notice and full checks.
+
+## 2026-12-22 · session 82 · B22 step 10
+- **Goal:** step 10: the privacy notice names Sunbird; `DEFAULT_CONSENT_VERSION` → `2026-12-draft-2`; full checks; breaks a–c.
+- **Changed:** `apps/api/src/legal/privacy.ts` (§1 keeps the voice language and the recording with a masked extract, not the transcript; §3 Sunbird AI: gets the recording and the language, hears spoken names and numbers, keeps recordings with no published retention or training terms, real customers' notes not sent until it confirms in writing); `apps/api/src/env.ts` default version; `.env.example`; `apps/api/test/env.test.ts`, `apps/api/test/routes/legal.test.ts` (version, plus a new test that every processor is named); plan, memory.md.
+- **Verified:** lint 0; typecheck 0; `pnpm test` 108 / 1,682; `pnpm db:test` 34 / 1,126 PASS; `pnpm test:api-db` 12 / 64; `pnpm --filter @kitabo/api build` 0; docker build + run (dummy env) `/health` 200 `local-b22`, `/legal/privacy` shows `2026-12-draft-2` and Sunbird; no-env run refused. Breaks: (a) `checkCaps` off in `transcribe.ts` → 3 FAIL (2 speech, 1 voice-job) → PASS; (b) `voice_llm` 8,500 → 3 FAIL (voice-llm) → PASS; (c) contact filter dropped from `private.wa_voice_language_set` on the local DB (as `supabase_admin`) → pgTAP 110 tests 19, 23, 25, 27, 29 FAIL → original re-applied, `pg_get_functiondef` identical, owner `kitabo_definer`, 1,126 PASS.
+- **NOT verified:** `pnpm evals` (live only; would spend model calls); anything live (step 11); the old consent rows stay `2026-12-draft` and nobody is re-asked (by design, L4).
+- **Decisions:** the notice does not claim Sunbird was asked about retention, because nothing records that it was (Q19 is still open).
+- **Next step:** step 11, live, after the user's yes.
+
+## 2026-12-22 · session 82 (cont.) · B22 steps 11 and 11a live
+- **Goal:** step 11 live on Preview + Frankfurt; then 11a (user-approved), pinning a note's language after a live bug.
+- **Changed:** Frankfurt: `20261221100001` and `20261222100001` (each dry run listed exactly 1), local = remote 28. Vercel: `SUNBIRD_API_KEY` and `SUNBIRD_MICRO_USD_PER_MINUTE` were on Preview **and Production**; set to Preview only (user's choice, D7; values untouched). Previews `dpl_2H9p7gk6ESCntMk9cGiSpo39sw6Y` then `dpl_8bm7gCaN22XXuQLXTUyxoNE48cAt` from the repo root; Meta's alias `kitabo-api-git-b18-whatsapp-webhook` moved to each. Vault `kitabo_drain_url` placeholder → alias + bypass (psql `\getenv` from the local DB container to the pooler; length 148). Data: the 10 s76 probe notes, still `stored`, closed `stored → extracting → failed` `superseded_test_probe` (user's choice; one guarded block, 0 proofs). Code (11a): migration `20261222100001_b22_voice_language_pin.sql`, `books/store.ts` `voiceLanguagePin`, `books/jobs.ts` uses it; tests pgTAP `111`, `voice-job.test.ts`, `books-voice.test.ts`.
+- **Verified:** advisors after each push: security INFO ×10 + Auth WARN, performance INFO only. Previews: `/health` 200 `fra1`, no bypass 302, unsigned POST 401; first drain tick 202. Live 05:35–05:39 UTC: Luganda note → question `vl:` read → tap → Sunbird timeout 20 s → user typed `voice english` → retry read the new language → clip sent as `eng` → `voice_no_amount` (the bug); English: out 45,000 `stock_purchase` and in 480,000 `sale`, both `needs_review` 6,000 bp with locators; a 4th note `voice_not_money`; 28 sends all `read`; job failures 3 → 3. 11a: `pnpm db:test` 35 / 1,151 PASS, `pnpm test` 108 / 1,683, `pnpm test:api-db` 12 / 65, lint + typecheck 0, api build 0; breaks: job ignores the pin → unit 1 + api-db 1 FAIL; SQL loses first-wins → pgTAP 18, 25 FAIL → PASS. Live re-run 06:05: `voice luganda` → note pinned `lug` → timeout 20 s again → retry ok in 3.4 s, Luganda transcript → `needs_review` in 5,000 `sale`, 5,000 bp; summary delivered; job failures 3.
+- **NOT verified:** `pnpm evals`; what the user actually said in each note (asked); that the retry's Sunbird request carried `lug` (inferred from the pin and the Luganda transcript, not logged); docker image not rebuilt after 11a.
+- **Findings for close-out:** first Luganda Sunbird call timed out 2 of 2 (English 2.0–3.4 s; cold start? 20 s limit is D9); *nguze* (I bought) booked as money in; locator 1,230–1,430 ms on a whole sentence; 480,000 possibly 48,500 (V102-like).
+- **Decisions:** close the probe notes; Sunbird vars Preview only; pin the language on first read (11a). Two own mistakes caught before live: `create or replace` needs the owner (`set role kitabo_definer`); a JS `replace` turned `$$` into `$`.
+- **Spent:** Sunbird 7 calls USD 0.0089; Groq 8 calls USD 0.0034 (65 of 80 model calls); ~31 WhatsApp sends, all to the test phone.
+- **Next step:** step 12 close-out, after the user's note texts and decisions on the findings.
+
+## 2026-12-22 · session 83 · B22 step 12, close-out
+
+- **Goal:** record what the user said in the s82 notes, decide the open s82 findings, close B22.
+- **Changed:** `docs/facts.md` (V107, Q48, Q49); `docs/security/threat-model.md` (SEC-32 voice limits, SEC-35 → in-progress with Sunbird); `docs/context-map.md` (B22 row: V100–V107, Q19, Q36, Q47–Q49); `plans/B22-voice-notes.md` (step 12 ticked, Result, What we learned, Next session, status done); `memory.md`.
+- **Verified:** `wc -l CLAUDE.md memory.md .claude/rules/*.md` within budget. No code changed, so no test rerun.
+- **NOT verified:** `pnpm evals` (live only, Q33); docker image after 11a; the Luganda first-call timeout's cause.
+- **Decisions (user):** note 3 was 48,000 (Sunbird wrote 480,000), the rest as heard; keep the 20 s timeout and record (Q48); *nguze* → later `voice_message@2` behind the eval gate (Q49); 200 ms locator recorded only.
+- **Spent:** 0 model calls (65 of 80 used); 0 WhatsApp sends.
+- **Next step:** commit + PR for B22 when the user asks; restore Vault `kitabo_drain_url` if wanted; then plan B23.

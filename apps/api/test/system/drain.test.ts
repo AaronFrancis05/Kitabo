@@ -145,6 +145,25 @@ describe("drain (flows §11)", () => {
     expect(order).toEqual(["notify", "ingest"]);
   });
 
+  it("reads extract jobs one at a time, so a slow batch can't outlast its lease and run twice (B22)", async () => {
+    const seen: string[] = [];
+    let alsoLeased = -1;
+    const t = setup([
+      defineJob({
+        type: "slow.read", queue: "extract", payload: z.object({ n: z.string() }).strict(),
+        handle: async (p) => {
+          seen.push((p as { n: string }).n);
+          alsoLeased = Math.max(alsoLeased, t.queue.messages.filter((m) => m.readCt > 0).length - 1);
+          t.clock.advance(40_000); // five of these are 200 s, past the 120 s lease
+        },
+      }),
+    ]);
+    for (const n of ["1", "2", "3", "4", "5"]) await t.queue.send("extract", "slow.read", { n });
+    expect(await t.run()).toMatchObject({ processed: 5, stopped_by: "empty" });
+    expect(seen).toEqual(["1", "2", "3", "4", "5"]);
+    expect(alsoLeased).toBe(0);
+  });
+
   it("logs counts and ids only, never payloads", async () => {
     const { queue, run, parsed } = setup([job(async () => { throw new Error("x"); })]);
     await queue.send("ingest", "test.job", { ping_id: PING_ID });

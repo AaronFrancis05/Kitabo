@@ -71,6 +71,8 @@ const notes: string[] = [];
 const notify: BooksNotifier = {
   async capDelayed(x) { notes.push(`cap:${x.businessId}:${x.day}`); },
   async passwordNeeded(x) { notes.push(`pw:${x.sourceId}`); },
+  async voiceLanguage(x) { notes.push(`vl:${x.waUserId}:${x.day}`); },
+  async voiceNoAmount(x) { notes.push(`vn:${x.sourceId}`); },
 };
 
 function job(readPdf: ReadPdf, aiPatch: Partial<AiDeps> = {}): JobDefinition {

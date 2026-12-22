@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { memoryLog } from "../../helpers.ts";
 import type { BooksExtractDeps } from "../../../src/system/books/jobs.ts";
 import { PASSWORD_COPY, type PasswordDeps } from "../../../src/system/books/password.ts";
+import { VOICE_LANGUAGE_ASK, voiceLanguageKey, voiceNoAmountKey, voiceNoAmountText } from "../../../src/system/books/voice.ts";
 import { buildBooksWiring, CAP_DELAYED_COPY, capDelayedKey, lazyReadPdf, makeBooksNotifier } from "../../../src/system/books/wiring.ts";
 import type { AiEnv, WhatsAppEnv } from "../../../src/system/env.ts";
 import { LIMITS } from "../../../src/system/files/sniff.ts";
@@ -90,6 +91,32 @@ describe("makeBooksNotifier (D11, D2)", () => {
     await n.passwordNeeded({ businessId: BIZ, sourceId: SRC, waUserId: USER });
     expect(asked).toEqual([SRC]);
     expect(send.mem.sent.map((m) => m.body)).toEqual([PASSWORD_COPY.ask]);
+  });
+});
+
+describe("makeBooksNotifier: voice notes (B22 D1, D2)", () => {
+  const VOICE_USER = "UG.wiringvoice1"; // buttons need a valid BSUID
+  it("asks for the language with buttons once per contact per day, by its fixed key (invariant 8)", async () => {
+    const send = sendDeps();
+    const n = makeBooksNotifier(send, () => { throw new Error("unused"); }, memoryLog().log);
+    await n.voiceLanguage({ businessId: BIZ, waUserId: VOICE_USER, day: "2026-12-22" });
+    await n.voiceLanguage({ businessId: BIZ, waUserId: VOICE_USER, day: "2026-12-22" });
+    expect(send.keys).toEqual([voiceLanguageKey(VOICE_USER, "2026-12-22"), voiceLanguageKey(VOICE_USER, "2026-12-22")]);
+    expect(send.mem.sent).toHaveLength(1);
+    expect(send.mem.sent[0]).toMatchObject({ to: VOICE_USER, body: VOICE_LANGUAGE_ASK });
+    expect(send.mem.sent[0]!.buttons!.map((b) => b.id)).toEqual(["vl:lug", "vl:eng"]);
+    expect(voiceLanguageKey(VOICE_USER, "2026-12-22")).toBe(`vl:${VOICE_USER}:2026-12-22`);
+  });
+
+  it("sends what was heard once per note", async () => {
+    const send = sendDeps();
+    const n = makeBooksNotifier(send, () => { throw new Error("unused"); }, memoryLog().log);
+    const x = { businessId: BIZ, sourceId: SRC, waUserId: VOICE_USER, heard: ["nguze sukaali"], booked: false };
+    await n.voiceNoAmount(x);
+    await n.voiceNoAmount(x);
+    expect(send.keys).toEqual([voiceNoAmountKey(SRC), voiceNoAmountKey(SRC)]);
+    expect(send.mem.sent.map((m) => m.body)).toEqual([voiceNoAmountText(["nguze sukaali"], false)]);
+    expect(voiceNoAmountKey(SRC)).toBe(`vn:${SRC}`);
   });
 });
 

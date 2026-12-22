@@ -170,6 +170,7 @@ beforeAll(() => {
     notify: {
       async capDelayed() { throw new Error("no cap in this test"); },
       async passwordNeeded(x) { await askPassword(passwordDeps, x, log); },
+      async voiceLanguage() {}, async voiceNoAmount() {},
     },
   };
   const passwordDeps: PasswordDeps = { books: extractDeps, send };

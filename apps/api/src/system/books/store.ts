@@ -3,6 +3,7 @@
 // `books_write_batch` (one transaction, D6). System client (secret key, invariant 2). Every result is
 // Zod-checked; business_id is read from the source row and passed back, never taken from a payload (SEC-26).
 // Money is read as text (`::text`) and written as strings: JSON can't carry a bigint exactly (invariant 3, V37).
+import type { VoiceLanguage } from "@kitabo/ai";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { DedupeRow, DedupeSourceKind } from "@kitabo/domain";
 import { z } from "zod";
@@ -75,9 +76,13 @@ const RuleRowSchema = z.object({
   set_kind: z.string().nullable(), set_category_id: Uuid.nullable(),
 });
 
+/** What a finished link waits for (B20 D4; B22 adds the language question). */
+const WaitingForSchema = z.enum(["image_model", "voice_model", "voice_language"]);
+export type LinkWaitingFor = z.infer<typeof WaitingForSchema>;
+
 const Link = z.object({
   source_id: Uuid, business_id: Uuid, inbound_id: Uuid, wa_user_id: z.string().min(1),
-  waiting_for: z.enum(["image_model", "voice_model"]).nullable(), finished_at: z.string().nullable(), summarized_at: z.string().nullable(),
+  waiting_for: WaitingForSchema.nullable(), finished_at: z.string().nullable(), summarized_at: z.string().nullable(),
 });
 export type SourceLink = z.infer<typeof Link>;
 
@@ -166,7 +171,7 @@ const Claim = z.discriminatedUnion("status", [
   z.object({ status: z.literal("empty") }),
   z.object({
     status: z.literal("claimed"), claim: Uuid,
-    items: z.array(z.object({ source_id: Uuid, wa_user_id: z.string().min(1), waiting_for: z.enum(["image_model", "voice_model"]).nullable() })),
+    items: z.array(z.object({ source_id: Uuid, wa_user_id: z.string().min(1), waiting_for: WaitingForSchema.nullable() })),
   }),
 ]);
 const StrList = z.array(z.string()).nullable();
@@ -192,7 +197,19 @@ export interface BooksStore extends SummaryStore {
   /** Compare-and-set (flows §10); false when another run moved it first. */
   move(businessId: string, sourceId: string, from: SourceStatus, to: SourceStatus, error: string | null): Promise<boolean>;
   link(sourceId: string): Promise<SourceLink | null>;
-  finish(businessId: string, sourceId: string, waitingFor: "image_model" | "voice_model" | null, summarized: boolean): Promise<boolean>;
+  finish(businessId: string, sourceId: string, waitingFor: LinkWaitingFor | null, summarized: boolean): Promise<boolean>;
+  /** B22: the contact's saved voice-note language, or null (ADR-0021 D1). */
+  voiceLanguage(waUserId: string): Promise<VoiceLanguage | null>;
+  /**
+   * B22: saves the language and reopens the contact's voice notes still `stored`, in the business they
+   * upload to (SEC-26); returns those source ids, oldest first. Safe to repeat (invariant 8).
+   */
+  voiceLanguageSet(waUserId: string, language: VoiceLanguage): Promise<string[]>;
+  /**
+   * B22 (s82): pins the language on the note's first read and returns the pinned one, so a retry after the
+   * owner changes language still sends what the first attempt sent. First value wins (invariant 8).
+   */
+  voiceLanguagePin(sourceId: string, language: VoiceLanguage): Promise<VoiceLanguage | null>;
   /** first_upload → active (D10). */
   activate(waUserId: string): Promise<boolean>;
   loadExisting(businessId: string, q: ExistingQuery): Promise<DedupeRow[]>;
@@ -288,6 +305,19 @@ export function createBooksStore(db: SupabaseClient): BooksStore {
     },
     async finish(businessId, sourceId, waitingFor, summarized) {
       return (await rpc("wa_source_finish", { p_business: businessId, p_source: sourceId, p_waiting_for: waitingFor, p_summarized: summarized })) === true;
+    },
+    async voiceLanguage(waUserId) {
+      const data = await rpc("wa_voice_language", { p_wa_user_id: waUserId });
+      return data === "lug" || data === "eng" ? data : null;
+    },
+    async voiceLanguageSet(waUserId, language) {
+      const p = z.array(z.uuid()).safeParse(await rpc("wa_voice_language_set", { p_wa_user_id: waUserId, p_language: language }));
+      if (!p.success) throw new BooksStoreError("wa_voice_language_set", "shape");
+      return p.data;
+    },
+    async voiceLanguagePin(sourceId, language) {
+      const data = await rpc("wa_voice_language_pin", { p_source_id: sourceId, p_language: language });
+      return data === "lug" || data === "eng" ? data : null;
     },
     async activate(waUserId) {
       return (await rpc("wa_onboarding_activate", { p_wa_user_id: waUserId })) === true;

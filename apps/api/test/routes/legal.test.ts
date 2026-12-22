@@ -20,7 +20,7 @@ describe("GET /legal/*", () => {
     });
 
     it(`${path}: shows the default version when none is set`, async () => {
-      expect(await (await testApp().request(path)).text()).toContain("Draft, version 2026-12-draft");
+      expect(await (await testApp().request(path)).text()).toContain("Draft, version 2026-12-draft-2");
     });
 
     it(`${path}: refuses other methods`, async () => {
@@ -30,6 +30,12 @@ describe("GET /legal/*", () => {
       }
     });
   }
+
+  it("/legal/privacy names every processor, Sunbird included (B22, ADR-0021)", async () => {
+    const text = await (await testApp().request("/legal/privacy")).text();
+    for (const name of ["Meta", "Supabase", "Vercel", "Anthropic", "Groq", "Sunbird"]) expect(text).toContain(name);
+    expect(text).toMatch(/Sunbird keeps the recordings/);
+  });
 
   it("serves nothing else under /legal", async () => {
     expect((await testApp().request("/legal/cookies")).status).toBe(404);

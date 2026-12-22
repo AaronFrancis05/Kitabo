@@ -5,8 +5,8 @@ import { unavailableImageExtractor, validateCategoryPack, type AiDeps } from "@k
 import { ugCategories } from "@kitabo/country-packs";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Logger } from "../../log.ts";
-import { createAiDeps } from "../ai.ts";
-import type { AiEnv, MediaEnv, WhatsAppEnv } from "../env.ts";
+import { createAiDeps, createSpeechDeps } from "../ai.ts";
+import type { AiEnv, MediaEnv, SpeechEnv, WhatsAppEnv } from "../env.ts";
 import { SupabaseFileStore } from "../files/file-store.ts";
 import { LIMITS } from "../files/sniff.ts";
 import { PgmqQueue } from "../jobs/queue.ts";
@@ -17,6 +17,7 @@ import type { UploadDeps } from "./ingest.ts";
 import { makeBooksExtractJob, type BooksExtractDeps, type BooksNotifier, type ReadPdf } from "./jobs.ts";
 import { askPassword, type PasswordDeps } from "./password.ts";
 import { createBooksStore } from "./store.ts";
+import { sendVoiceLanguageAsk, sendVoiceNoAmount } from "./voice.ts";
 import { createReviewStore, makeWaReviewJob, type ReviewDeps } from "./review-loop.ts";
 import { makeWaSummaryJob } from "./summary.ts";
 
@@ -36,7 +37,7 @@ export const lazyReadPdf: ReadPdf = async (bytes, opts) => {
 };
 
 /** The owner-facing messages books.extract triggers, over sendText with fixed keys (invariant 8). */
-export function makeBooksNotifier(send: SendDeps<"sendText">, password: () => PasswordDeps, log: Logger): BooksNotifier {
+export function makeBooksNotifier(send: SendDeps<"sendText" | "sendButtons">, password: () => PasswordDeps, log: Logger): BooksNotifier {
   return {
     async capDelayed({ businessId, waUserId, day }) {
       const out = await sendText(send, waUserId, CAP_DELAYED_COPY, capDelayedKey(businessId, day));
@@ -44,6 +45,14 @@ export function makeBooksNotifier(send: SendDeps<"sendText">, password: () => Pa
     },
     async passwordNeeded({ businessId, sourceId }) {
       await askPassword(password(), { businessId, sourceId }, log);
+    },
+    async voiceLanguage({ businessId, waUserId, day }) {
+      const out = await sendVoiceLanguageAsk(send, waUserId, day);
+      if (out.result === "outside_window") log.warn("books_voice_language_outside_window", { business_id: businessId });
+    },
+    async voiceNoAmount({ businessId, sourceId, waUserId, heard, booked }) {
+      const out = await sendVoiceNoAmount(send, waUserId, sourceId, heard, booked);
+      if (out.result === "outside_window") log.warn("books_voice_no_amount_outside_window", { business_id: businessId });
     },
   };
 }
@@ -54,6 +63,8 @@ export interface BooksWiringInput {
   ai: AiEnv;
   /** WA_MEDIA_HOSTS; without it media can't be downloaded, so the upload path stays off (B19 parking). */
   media: MediaEnv | undefined;
+  /** Sunbird settings (B22); without them voice notes are kept and wait. */
+  speech?: SpeechEnv | undefined;
   /** Texts and reply buttons (B21 review questions). */
   send: SendDeps<"sendText" | "sendButtons">;
   log: Logger;
@@ -73,10 +84,12 @@ export function buildBooksWiring(x: BooksWiringInput): BooksWiring {
   const store = createBooksStore(x.db);
   const files = new SupabaseFileStore(x.db);
   const queue = new PgmqQueue(x.db);
+  const { speech } = x;
   const extractDeps: BooksExtractDeps = {
     store, files, queue,
     // Built per job so usage and cap logs carry the job's logger (source_id).
     ai: (log): AiDeps => createAiDeps({ env: x.ai, db: x.db, log, now: x.now }),
+    speech: speech && ((log) => createSpeechDeps({ env: x.ai, db: x.db, log, now: x.now, speech })),
     imageExtractor: unavailableImageExtractor, // D4: B14 brings the real one
     readPdf: lazyReadPdf,
     notify: makeBooksNotifier(x.send, () => password, x.log),
@@ -88,6 +101,7 @@ export function buildBooksWiring(x: BooksWiringInput): BooksWiring {
   const uploads: UploadDeps | undefined = x.media
     ? {
         store, files, queue, send: x.send, password, review,
+        voice: speech !== undefined, // D7: without Sunbird, voice notes are kept as before
         media: new MediaFetcher({ accessToken: x.wa.WHATSAPP_ACCESS_TOKEN, graphVersion: x.wa.WHATSAPP_GRAPH_VERSION, allowedHosts: x.media.WA_MEDIA_HOSTS }),
       }
     : undefined;

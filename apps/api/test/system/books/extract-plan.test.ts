@@ -12,7 +12,7 @@ import { businessDate, type DedupeRow } from "@kitabo/domain";
 import { describe, expect, it } from "vitest";
 import { extractSource, type Extracted, type SourceInput } from "../../../src/system/books/extract.ts";
 import {
-  BooksError, parsePrintedTime, pickAccount, planBooks, retentionDeleteAfter, safeText,
+  BooksError, parsePrintedTime, pickAccount, planBooks, retentionDeleteAfter, safeSpoken, safeText,
   type BookAccount, type BookOp, type BooksContext, type ExistingQuery,
 } from "../../../src/system/books/plan.ts";
 import { routePdf, routeSource } from "../../../src/system/books/route.ts";
@@ -62,7 +62,7 @@ function fakeLlm(provider: Provider, text: unknown = null): LLM & { requests: LL
     async complete(req: LLMRequest): Promise<LLMResponse> {
       requests.push(req);
       if (req.schema.id.startsWith("categorise")) return fakeOk(req.model, { rows: [], flags: { instructions_seen: false } });
-      if (req.schema.id.startsWith("text_message") && text !== null) return fakeOk(req.model, text);
+      if ((req.schema.id.startsWith("text_message") || req.schema.id.startsWith("voice_message")) && text !== null) return fakeOk(req.model, text);
       throw new Error(`unexpected call ${req.schema.id}`);
     },
   };
@@ -333,6 +333,68 @@ describe("a receipt photo and a voice note wait", () => {
   it("a voice note waits for B22", async () => {
     const { extracted } = await run({ route: "voice" }, fakeLlm("groq"));
     expect(extracted).toEqual({ type: "waiting", waitingFor: "voice_model", reason: "no_voice_model" });
+  });
+});
+
+// ---------------------------------------------------------------- B22: a voice note Sunbird heard
+
+describe("a voice note with a transcript (B22 step 8)", () => {
+  const tx = (amount_text: string, amount_number: string, description: string, direction = "out") => ({
+    amount_text, amount_number, direction, occurred_text: null, occurred_date: null, counterparty_name: null, phone_token: null, description,
+  });
+  const said = (transactions: unknown[], intent = "record_transaction") => ({ intent, language: "lg", flags: { instructions_seen: false }, transactions });
+  const heard = (text: string, segments: { start_ms: number; end_ms: number; text: string }[] | null = null): SourceInput =>
+    ({ route: "voice_transcript", transcript: { text, segments }, durationMs: 9_000 });
+
+  it("books a spoken payment for review, proved by where it was said in the clip (invariants 5, 7)", async () => {
+    const text = "good morning. paid rent 45,000";
+    const llm = fakeLlm("groq", said([tx("45,000", "45000", "paid rent 45,000")]));
+    const { plan } = await run(heard(text, [{ start_ms: 0, end_ms: 2_000, text: "good morning." }, { start_ms: 2_000, end_ms: 6_500, text: "paid rent 45,000" }]), llm);
+    expect(llm.requests.filter((r) => r.schema.id.startsWith("voice_message"))).toHaveLength(1);
+    expect(llm.requests.filter((r) => r.schema.id.startsWith("text_message"))).toHaveLength(0);
+    const [o] = inserts(plan.ops);
+    expect(o!.locator).toEqual({ start_ms: 2_000, end_ms: 6_500 });
+    expect(o!.excerpt).toContain("45,000");
+    expect(o!.txn).toMatchObject({ amount_minor: "45000", direction: "out", status: "needs_review", extractor_version: "voice_llm@1.0.0", prompt_version: "voice_message@1" });
+    expect(o!.txn.confidence_bp).toBeLessThan(8000);
+    expect(plan).toMatchObject({ outcome: "booked", unpriced: [] });
+  });
+
+  it("with no segments the proof is the whole clip", async () => {
+    const { plan } = await run(heard("paid rent 45,000"), fakeLlm("groq", said([tx("45,000", "45000", "paid rent 45,000")])));
+    expect(inserts(plan.ops)[0]!.locator).toEqual({ start_ms: 0, end_ms: 9_000 });
+  });
+
+  it("an amount heard with no digits or readable words is not booked: the plan lists what was heard (D2)", async () => {
+    const text = "nguze sukaali wa mmmm";
+    const { plan } = await run(heard(text), fakeLlm("groq", said([tx("mmmm", "5000", "bought sugar")])));
+    expect(plan).toMatchObject({ outcome: "unreadable", reason: "no_amount", ops: [], counts: { skipped_no_amount: 1 } });
+    expect(plan.unpriced).toHaveLength(1);
+    expect(plan.unpriced[0]!.length).toBeGreaterThan(0);
+  });
+
+  it("one payment heard, one not: the first is booked and the second is listed", async () => {
+    const text = "paid rent 45,000 and bought sugar for mmmm";
+    const { plan } = await run(heard(text), fakeLlm("groq", said([tx("45,000", "45000", "paid rent"), tx("mmmm", "5000", "bought sugar")])));
+    expect(plan.outcome).toBe("booked");
+    expect(inserts(plan.ops)).toHaveLength(1);
+    expect(plan.unpriced).toHaveLength(1);
+  });
+
+  it("a note the model calls other is unheard, not declined as off-topic (s78)", async () => {
+    const { plan } = await run(heard("mmm hello eh"), fakeLlm("groq", said([], "other")));
+    expect(plan).toMatchObject({ outcome: "unreadable", reason: "voice_not_money", ops: [] });
+  });
+
+  it("phones read out in groups are masked in what the owner and the excerpt see (invariant 12)", () => {
+    expect(safeSpoken("pay 0772 123 456 rent")).toBe("pay [phone] rent");
+    expect(safeSpoken("pay +256 77 212 3456 now")).toBe("pay [phone] now");
+    expect(safeSpoken("x".repeat(300))).toHaveLength(200);
+  });
+
+  it("typed text keeps its own planner: no unpriced list", async () => {
+    const { plan } = await run({ route: "text", message: "bought sugar" }, fakeLlm("groq", said([tx("sugar", "5000", "bought sugar")])));
+    expect(plan.unpriced).toEqual([]);
   });
 });
 

@@ -46,7 +46,7 @@
 | B19 | flo §8; ADR-0018; `system/whatsapp/`; SEC-03, SEC-26, SEC-48 | 12 |
 | B20 | ADR-0013; flo §2, §10; aip §2, §11; SEC-08, SEC-26, SEC-30, SEC-32 | 5, 8, 12 |
 | B21 | ADR-0019; flo §3, §9; dom §5, §9; SEC-07, SEC-26 | 1, 9 |
-| B22 | aip §4.3; thr TB8 | 12 |
+| B22 | aip §4.3, §7.2, §11; dom §6; thr TB8; ADR-0010, 0013, 0018, 0021; V100–V107, Q19, Q36, Q47–Q49 | 1, 2, 5, 7, 8, 10, 12, 15 |
 | B23 | ADR-0005; flo §4; thr TB3; SEC-09, SEC-10, SEC-19, SEC-21, SEC-41 | 11, 12 |
 | B24 | dom §14; BP Context, problem 5 (24-hour window); flo §8; SEC-48 | — |
 | B25 | dom §10; aip §9.1–9.2 (Batches comment); V08; SEC-15, SEC-40 | 3, 5, 14 |
