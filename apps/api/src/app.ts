@@ -38,10 +38,15 @@ export interface AppDeps {
    * signature and sets its own 4 MB body limit (Meta sends up to 3 MB, V80).
    */
   webhooks?: Hono<AppEnv>;
+  /**
+   * /v1/auth/wa (B23, ADR-0022), built by system/index.ts: the WhatsApp-started web sign-in. It
+   * needs no session (it makes one), so it is mounted before the /v1 JWT check.
+   */
+  authWa?: Hono<AppEnv>;
 }
 
 /** Builds the API. Reads no env and no platform globals: the entries inject both. */
-export function createApp({ env, log, jwks, userDb, internal, webhooks }: AppDeps): Hono<AppEnv> {
+export function createApp({ env, log, jwks, userDb, internal, webhooks, authWa }: AppDeps): Hono<AppEnv> {
   const app = new Hono<AppEnv>();
 
   app.use("*", requestId());
@@ -84,7 +89,10 @@ export function createApp({ env, log, jwks, userDb, internal, webhooks }: AppDep
   // B19 D5: public draft terms and privacy text, linked from the WhatsApp consent message.
   app.route("/legal", legalRoutes(env.CONSENT_VERSION));
 
-  // Everything under /v1 needs a verified user, before params are read or a query runs.
+  // B23: registered first, so its handlers answer before the JWT middleware below would run.
+  if (authWa) app.route("/v1/auth/wa", authWa);
+
+  // Everything else under /v1 needs a verified user, before params are read or a query runs.
   app.use("/v1/*", auth(env.SUPABASE_URL, jwks));
   app.route("/v1", transactionRoutes(env, userDb));
 

@@ -6,7 +6,7 @@ paths:
 
 # API rules (apps/api, packages/contracts)
 
-Specs: flows.md §1–7 and threat-model TB1–TB4 and TB9. Decisions: ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0006.
+Specs: flows.md §1–7 and threat-model TB1–TB4 and TB9. Decisions: ADR-0002, ADR-0003, ADR-0004, ADR-0022, ADR-0006.
 
 ## Every user-facing handler
 1. Verify the Supabase JWT (`jose` `createRemoteJWKSet` + `jwtVerify`, V24).
@@ -39,7 +39,7 @@ Specs: flows.md §1–7 and threat-model TB1–TB4 and TB9. Decisions: ADR-0002,
 
 ## Gotchas
 - `waitUntil` promises share the function's timeout and are cancelled with it. Use `getDeadline()` to stop the drain in time (V32).
-- The Send SMS hook payload has no client IP, so rate-limit per phone, not per IP (V28, ADR-0005).
+- `generate_link` creates a user for an unknown email even with signup off: mint only for `waAuthEmail(id)` of a user read by id (V111, ADR-0022).
 - Vercel runs a Hono app exported as the default export (V31). On Node: `@hono/node-server` (V35).
 - Tests: only `apps/api/test/system/` may import system code. The SEC-24 grep scans tests too, so build key names, `sb_secret_` and the role name from pieces. `pnpm test:api-db` runs integration tests against the local stack (kept out of `pnpm test`).
 - Imports use `.ts` extensions; tsconfig's `rewriteRelativeImportExtensions` makes Vercel's per-file compile work (V50). Don't remove it.

@@ -70,8 +70,8 @@ describe("supabaseUserDb (ADR-0004)", () => {
   it("builds a distinct client per request, carrying that user's token and the publishable key", () => {
     const create = vi.fn(() => ({}) as ReturnType<typeof createClient>) as unknown as typeof createClient;
     const factory = supabaseUserDb(TEST_ENV_SOURCE, create);
-    factory({ id: USER_ID, token: "tok-a" });
-    factory({ id: USER_ID, token: "tok-b" });
+    factory({ id: USER_ID, token: "tok-a", amr: [], aal: null, appRole: null });
+    factory({ id: USER_ID, token: "tok-b", amr: [], aal: null, appRole: null });
     const calls = vi.mocked(create).mock.calls as unknown as [string, string, { global: { headers: Record<string, string> } }][];
     expect(calls).toHaveLength(2);
     expect(vi.mocked(create).mock.results[0]!.value).not.toBe(vi.mocked(create).mock.results[1]!.value);

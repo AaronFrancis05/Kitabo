@@ -31,7 +31,7 @@
 |---|---|---|
 | TB1 | Meta → `api /webhooks/whatsapp` | inbound messages, button replies, status updates |
 | TB2 | Browser → `apps/web` → `apps/api` | owner, accountant and admin sessions |
-| TB3 | Supabase Auth → `api /hooks/send-sms` | OTP delivery |
+| TB3 | Browser ↔ `api /v1/auth/wa/*` ↔ owner's WhatsApp (ADR-0022) | web sign-in |
 | TB4 | Payment provider ↔ api/worker | request-to-pay, callbacks, status checks |
 | TB5 | api/worker → Postgres | the RLS boundary (user-scoped vs service role) |
 | TB6 | api/worker → Storage | raw files and proof crops |
@@ -72,13 +72,15 @@
 | E | Staff reach owner-only actions (share, delete, billing, team) | SEC-13, SEC-17 |
 | E | A removed member keeps access | SEC-18 |
 
-### TB3: Send SMS hook
+### TB3: WhatsApp-started web sign-in (ADR-0022)
 | STRIDE | Threat | Control |
 |---|---|---|
-| S | Forged hook call sends codes or templates to arbitrary numbers, costing money and hurting the number's rating | SEC-19 |
-| I | Account enumeration ("this number has no account") | SEC-21 |
-| D | OTP flooding of a victim's phone | SEC-04 per phone, in the hook; per IP, Supabase Auth's own OTP rate limits, because the hook never sees the IP (ADR-0005, Q20) |
-| S | OTP guessing | Supabase OTP expiry and attempt limits (configure: short expiry, low attempts), SEC-04 |
+| S | Phishing: an attacker shows the owner a code, the owner sends it, and the attacker's browser gets signed in | SEC-19 (the link works only in the browser holding the start secret) |
+| I | Account enumeration ("this number has no account") | SEC-21 (the web takes no phone number; Auth phone and email sign-in and signup are off, V108, V111) |
+| D | Start-endpoint flooding, or link spam to an owner's chat | SEC-04: per IP on `/v1/auth/wa/start`, 5 links per account per 15 min |
+| S | Guessing a pending code (login CSRF) or a link token | Code about 40 bits, 10 min; link token 32 bytes, 5 min, single use; redeem also needs the browser secret |
+| I | Link token leaks through logs, Referer or a link-preview fetch | Token in the URL fragment; `preview_url: false`; a GET never redeems; logger redaction (SEC-14) |
+| E | `generate_link` used to create or reach the wrong account | System code mints only for an email read from `getUserById` of the claimed user (V111) |
 
 ### TB4: payments
 | STRIDE | Threat | Control |
@@ -167,7 +169,7 @@ Each control is done only when its test exists and passes. Its status is tracked
 | SEC-07 | Every button or list reply is resolved by checking the referenced row belongs to the sender's business, and the expected state | B21 | test: a cross-tenant reply ID is rejected | done (B21, s67–s68: `review_answer`/`review_rule` resolve the question through `review_open_question` (contact + business + state), never the button payload; pgTAP `102_b21` cross-tenant, answered, stale and foreign-contact cases + api-db books-review "foreign question id → no change"; breaks (a) contact moved to B taps A's question, (a2) ownership check dropped → FAIL → PASS; live s68: 20 taps from the owner's phone, each answered once, 0 job failures) |
 | SEC-08 | Media is fetched only through the Graph API by media ID, with a host allowlist. A URL in the payload is never followed | B20 | test: an unknown host is refused | done (B20: `whatsapp/media.test.ts` refuses 8 host shapes incl. look-alike, http, port, user info, 169.254.169.254, `file:`, and redirects; break 12a FAIL → PASS (s62); live host `lookaside.fbsbx.com` on `WA_MEDIA_HOSTS`, V96 (s63)) |
 | SEC-09 | Session cookies are HttpOnly, Secure and SameSite=Lax, with refresh rotation (Supabase defaults confirmed). Sign-out revokes the refresh token | B23/F04 | header check in e2e | todo |
-| SEC-10 | A new web sign-in triggers a WhatsApp notice ("New sign-in on Kitabo web at 14:02. Not you? Reply STOP"). Sensitive actions (create a share link, export, delete, team changes) need a session under 15 minutes old, or a new OTP | B23 | e2e | todo |
+| SEC-10 | Sign-in happens in the owner's WhatsApp: the bot's link message ("This signs in the browser showing XXXX-XXXX. Never share this link. Not you? Ignore it.") is the notice, so there is no separate one (ADR-0022). Sensitive actions (create a share link, export, delete, team changes) need a sign-in under 15 minutes old (JWT `amr` `otp`), or the WhatsApp flow again | B23 | e2e | todo |
 | SEC-11 | The web calls the API with a bearer token. Endpoints that change data also check `Origin`/`Sec-Fetch-Site` and reject cross-site requests. Cookies are SameSite=Lax | B06 | test: a cross-origin POST is rejected | done (B06 API half: `originGuard`; foreign Origin and cross-site writes → 403, broken → 3 FAIL → PASS, s18. Cookies: none yet) |
 | SEC-12 | Strict CSP with nonces (`default-src 'self'`, no `unsafe-inline` scripts, `frame-ancestors 'none'`). React escaping only, no `dangerouslySetInnerHTML`. Extracted text is shown as plain text | F01/B06 | CSP header test; XSS payload in counterparty name renders inert (e2e) | todo |
 | SEC-13 | RLS on every table using `is_member(business_id, roles[])`. The API queries with the user's JWT | B03/B04 | pgTAP: 4 roles × read, insert, update and delete × own and other tenant | in-progress (B03: 5 tables; B04: 7 tables + `sources` bucket, matrix + cross-tenant composite FKs; `pnpm db:test` 18 files / 592 PASS, s14; B06 API half: user-scoped client, cross-tenant 404 still holds with `requireRole` removed, s18) → done |
@@ -176,9 +178,9 @@ Each control is done only when its test exists and passes. Its status is tracked
 | SEC-16 | Errors return `{code, message, request_id}`. No stack traces or SQL reach clients | B06 | test | done (B06: `errors.test.ts`, 500 hides SQL, request_id = header, s18) |
 | SEC-17 | Role checks in API handlers (`requireRole`), as well as RLS. The UI hides actions but never relies on hiding | B06 | contract tests per role | done (B06: `requireRole` non-member 404 / wrong role 403 unit + local integration, s18) |
 | SEC-18 | Removing a member deletes the membership row, so RLS denies them at once. Their active sessions see empty data, and the refresh token is revoked | B03/F12 | test | in-progress (DB half done in B03: `012_memberships` SEC-18 tests PASS; refresh-token revoke is B23/F12) |
-| SEC-19 | Check the Send SMS hook's signature using Supabase's hook secret scheme (Q5). Reject anything unsigned or stale | B23 | unit | todo |
+| SEC-19 | The sign-in link redeems only with the browser secret issued at start (hash compare, constant time); single use, 5 min; a GET never redeems (ADR-0022) | B23 | unit + api-db | todo |
 | SEC-20 | `audit_log` gets append-only entries for every change to a transaction, category, rule, member, share link, payment, admin action or deletion: actor, action, before and after (redacted) | B03+ | test: every mutating endpoint writes an entry | in-progress (B03: `private.audit_write()` + `014` tests; endpoints from B06) |
-| SEC-21 | Neutral replies for unknown numbers on the web sign-in. The hook sends nothing and still returns 200 | B23 | test | todo |
+| SEC-21 | No account enumeration on web sign-in: the web takes no phone number, Auth phone and email sign-in and signup are off, and the bot never says "no account" (ADR-0022, V108, V111) | B23 | test | todo |
 | SEC-22 | A payment callback only queues a verify job, and its body is ignored. A payment is paid only after **our authenticated GET status call** matches amount, currency and payer. Polling at +1, +5, +15 and +60 min. `provider_ref` is unique | B27 | spoofed-callback test fails safely; mismatch test | todo |
 | SEC-23 | Admin "mark paid" needs a reason and an external reference, writes `verified_by=admin` plus an audit entry, and shows up in a daily admin digest | B27/B28 | test | todo |
 | SEC-24 | The service-role key is loaded only in `apps/api/src/system/**`, enforced by an ESLint `no-restricted-imports` rule and a CI grep. The key is never in `apps/web` | B01/B06 | lint fails on a violating fixture | in-progress (B01 guard built: lint fixture + `scripts/check-service-role.mjs`, both proved by breaking them; B06 adds the secret-key name and `sb_secret_` to lint + grep, planted key → exit 1 both, s18) → done |

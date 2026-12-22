@@ -8,7 +8,7 @@ import { supabaseUserDb } from "../db.ts";
 import { createLogger } from "../log.ts";
 import { remoteJwks } from "../middleware/auth.ts";
 import type { Runtime } from "../runtime.ts";
-import { buildInternalRoutes, buildWebhookRoutes } from "../system/index.ts";
+import { buildAuthWaRoutes, buildInternalRoutes, buildWebhookRoutes } from "../system/index.ts";
 
 // waitUntil promises share the invocation's timeout; the drain stops 5 s before getDeadline() (V32).
 const runtime: Runtime = {
@@ -22,7 +22,8 @@ function build(): Hono<AppEnv> {
     const env = loadEnv(process.env);
     const internal = buildInternalRoutes({ env, source: process.env, runtime, log });
     const webhooks = buildWebhookRoutes({ env, source: process.env, runtime, log });
-    return createApp({ env, runtime, log, jwks: remoteJwks(env.SUPABASE_URL), userDb: supabaseUserDb(env), internal, webhooks });
+    const authWa = buildAuthWaRoutes({ env, source: process.env, log });
+    return createApp({ env, runtime, log, jwks: remoteJwks(env.SUPABASE_URL), userDb: supabaseUserDb(env), internal, webhooks, authWa });
   } catch (err) {
     // Fail closed with a generic body; the log names keys, never values (SEC-47).
     console.error(err instanceof EnvError ? err.message : "Environment validation failed");

@@ -121,6 +121,20 @@ export function loadMediaEnv(source: Readonly<Record<string, string | undefined>
   return { WA_MEDIA_HOSTS: hosts };
 }
 
+// B23, ADR-0022: the bot's own number, digits only (E.164 without "+"), for the `wa.me` link the
+// browser shows. Kept out of WhatsAppEnv so the webhook keeps working while it is unset; the
+// sign-in routes fail closed without it.
+export interface SigninEnv {
+  WA_SIGNIN_NUMBER: string;
+}
+
+/** Validates WA_SIGNIN_NUMBER. Throws EnvError naming the key, never its value (SEC-47). */
+export function loadSigninEnv(source: Readonly<Record<string, string | undefined>>): SigninEnv {
+  const raw = (source.WA_SIGNIN_NUMBER ?? "").trim();
+  if (!/^[1-9][0-9]{7,14}$/.test(raw)) throw new EnvError(["WA_SIGNIN_NUMBER"]);
+  return { WA_SIGNIN_NUMBER: raw };
+}
+
 // B22 D7, D8: Sunbird speech-to-text. The key is the switch, so neither set = voice notes wait. One
 // without the other is an error: a key with no price would hide the spend from the caps (invariant 15).
 const SpeechEnv = z.object({

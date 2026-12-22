@@ -1,6 +1,6 @@
 # ADR-0005: Web sign-in codes go through Supabase's Send SMS hook to a WhatsApp authentication template
 
-- **Status:** accepted (Gate A, 2026-12-14)
+- **Status:** superseded by [ADR-0022](0022-web-signin-starts-in-whatsapp.md) on 2026-12-22 (Q23 showed Auth reveals which numbers have accounts, V108); was accepted at Gate A, 2026-12-14
 - **Date:** 2026-12-12
 - **Feature(s):** B23 (built); B19 creates the accounts it signs in to
 - **Deciders:** user (at Gate A) + Claude session 4

@@ -1,6 +1,6 @@
 import { createMiddleware } from "hono/factory";
 import { createRemoteJWKSet, errors, jwtVerify, type JWTVerifyGetKey } from "jose";
-import type { AppEnv } from "../context.ts";
+import type { AmrEntry, AppEnv } from "../context.ts";
 import { ApiError } from "../errors.ts";
 
 /** Resolves a token's verification key. Remote JWKS in the entries, a local key set in tests. */
@@ -31,6 +31,25 @@ function guarded(getKey: JwksGetter): JwksGetter {
 
 const BEARER = /^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const AMR_METHOD = /^[a-z0-9_/-]{1,40}$/;
+const AMR_MAX = 16;
+
+/**
+ * Supabase's `amr` claim, `[{ method, timestamp }]` (epoch seconds), read from a token that is
+ * already verified. Malformed entries are dropped rather than refused: a missing entry can only make
+ * a guarded route ask for a new sign-in, never let one through (B23 D7).
+ */
+export function parseAmr(claim: unknown): AmrEntry[] {
+  if (!Array.isArray(claim)) return [];
+  const out: AmrEntry[] = [];
+  for (const e of claim.slice(0, AMR_MAX)) {
+    const { method, timestamp } = (e ?? {}) as { method?: unknown; timestamp?: unknown };
+    if (typeof method === "string" && AMR_METHOD.test(method) && Number.isSafeInteger(timestamp) && (timestamp as number) > 0) {
+      out.push({ method, at: timestamp as number });
+    }
+  }
+  return out;
+}
 
 /**
  * Verifies the Supabase access token before anything else reads the request (invariant 11).
@@ -46,6 +65,9 @@ export function auth(supabaseUrl: string, getKey: JwksGetter) {
     const token = m[1]!;
     let sub: unknown;
     let role: unknown;
+    let amr: unknown;
+    let aal: unknown;
+    let appMeta: unknown;
     try {
       const { payload } = await jwtVerify(token, key, {
         algorithms: ["ES256", "RS256"],
@@ -55,6 +77,9 @@ export function auth(supabaseUrl: string, getKey: JwksGetter) {
       });
       sub = payload.sub;
       role = payload.role;
+      amr = payload.amr;
+      aal = payload.aal;
+      appMeta = payload.app_metadata;
     } catch (err) {
       if (err instanceof KeySourceUnavailable) throw new ApiError("auth_unavailable", { detail: "jwks fetch failed", cause: err });
       const reason = err instanceof errors.JOSEError ? err.code : "verify_failed";
@@ -63,7 +88,14 @@ export function auth(supabaseUrl: string, getKey: JwksGetter) {
     if (typeof sub !== "string" || !UUID.test(sub) || role !== "authenticated") {
       throw new ApiError("unauthorized", { detail: "bad sub or role claim" });
     }
-    c.set("user", { id: sub, token });
+    const appRole = (appMeta as { role?: unknown } | null | undefined)?.role;
+    c.set("user", {
+      id: sub,
+      token,
+      amr: parseAmr(amr),
+      aal: aal === "aal1" || aal === "aal2" ? aal : null,
+      appRole: typeof appRole === "string" && appRole.length <= 40 ? appRole : null,
+    });
     await next();
   });
 }

@@ -5,6 +5,7 @@
 // the same replies under the same keys, which the outbound log turns into `already_sent`.
 import type { Logger } from "../../../log.ts";
 import type { AuthAdmin } from "../../auth/admin.ts";
+import { tryClaim, type ClaimDeps, type ClaimOutcome } from "../../auth/wa-signin-claim.ts";
 import { inboundAfter, routeUpload, type UploadDeps, type UploadOutcome } from "../../books/ingest.ts";
 import type { JobRef } from "../../books/jobs.ts";
 import { defineJob, type JobDefinition, WA_INGEST } from "../../jobs/registry.ts";
@@ -23,12 +24,15 @@ export interface IngestDeps {
   consentVersion: string;
   /** B20: books uploads from contacts in first_upload/active. Without it, B19 parks them. */
   uploads?: UploadDeps;
+  /** B23 D5: the web sign-in claim, tried first. Without it, a code is just text. */
+  signin?: ClaimDeps;
 }
 
 const hasUploads = (d: IngestDeps): d is IngestDeps & { uploads: UploadDeps } => d.uploads !== undefined;
 
 export type IngestOutcome =
   | { outcome: "missing" }
+  | ClaimOutcome
   | { outcome: "done_before"; status: InboundRow["status"] }
   | { outcome: "upload"; upload: UploadOutcome["upload"]; inbound: "processed" | "failed" }
   | { outcome: "handled"; step: string; result: "ok" | "replay" | "stale" | "phone_taken" | "none"; sent: number; inbound: "processed" | "parked" };
@@ -97,6 +101,12 @@ export async function handleIngest(deps: IngestDeps, inboundId: string, log: Log
     if (msg.status !== "parked" || !hasUploads(deps)) return { outcome: "done_before", status: msg.status };
     const biz = uploadBusiness(await deps.store.get(wa), msg);
     return biz === null ? { outcome: "done_before", status: msg.status } : upload(deps, msg, biz, log, job);
+  }
+
+  // B23 D5: a member's sign-in code is answered here and goes no further (before uploads and onboarding).
+  if (deps.signin) {
+    const claimed = await tryClaim(deps.signin, msg, log);
+    if (claimed !== null) return claimed;
   }
 
   const existing = await deps.store.get(wa);

@@ -95,7 +95,7 @@ kitabo/
   - pgTAP tests prove that cross-tenant reads and writes fail for each of the 4 roles (owner, staff, accountant, sacco_viewer).
   - Supabase security advisors must be clean.
 - **Identity**
-  - Login is a phone OTP from Supabase Auth, delivered by the [Send SMS hook](https://supabase.com/docs/guides/auth/auth-hooks/send-sms-hook) to our API, which sends a WhatsApp authentication template. The hook payload is signature-checked.
+  - Login starts in WhatsApp: the web shows a code, the owner sends it to the bot, and the bot replies with a single-use link that signs in only that browser (ADR-0022). The web never asks for a phone number.
   - The admin area needs TOTP two-factor login and an admin role claim.
   - Sessions use HttpOnly, Secure, SameSite=Lax cookies.
 - **Inbound endpoints**

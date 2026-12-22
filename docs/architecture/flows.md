@@ -18,7 +18,7 @@ flowchart LR
     API[apps/api<br/>Hono: REST, webhooks, hooks, worker]
   end
   subgraph Supabase["Supabase (EU region)"]
-    AUTH[Auth<br/>phone OTP]
+    AUTH[Auth<br/>sessions; sign-in starts in WhatsApp]
     PG[(Postgres + RLS<br/>pgmq, pg_cron, pg_net, Vault)]
     ST[(Storage<br/>private buckets)]
   end
@@ -34,8 +34,8 @@ flowchart LR
   LENDER --> WEB
   ADMIN --> WEB
   WEB -- "JWT (user) / share token" --> API
-  WEB -. "OTP sign-in only" .-> AUTH
-  AUTH -- "Send SMS hook (signed)" --> API
+  WEB -. "verifyOtp(token_hash) only" .-> AUTH
+  API -- "admin generate_link (system/**)" --> AUTH
   API -- "user-scoped client (RLS)" --> PG
   API -- "service role: system/** only" --> PG
   API --> ST
@@ -108,33 +108,41 @@ sequenceDiagram
 ```
 [Yes] confirms the guess in one tap; [Not mine] rejects the row. A rule is created only on [Yes] ([ADR-0019](../adr/0019-review-loop-confirm-guess-rules-on-yes.md)). Rows of an unreconciled statement are never asked one by one.
 
-## 4. Web sign-in (phone OTP through WhatsApp)
+## 4. Web sign-in (starts in WhatsApp, ADR-0022)
 ```mermaid
 sequenceDiagram
   autonumber
   participant B as Browser (apps/web)
-  participant A as Supabase Auth
-  participant H as api /hooks/send-sms
-  participant M as Meta Cloud API
   participant API as api (REST)
-  B->>B: enter phone (E.164). Rate limit per IP shown softly
-  B->>A: signInWithOtp({phone, shouldCreateUser:false})
-  A->>H: POST {user, sms.otp} signed (Q5)
-  H->>H: verify hook signature; rate limit per phone (per IP is Supabase Auth, ADR-0005)
-  alt phone has a profile
-    H->>M: authentication template with the code (copy-code button)
-  else unknown phone
-    H->>H: send nothing (no account enumeration)
+  participant O as Owner's WhatsApp
+  participant M as Meta Cloud API
+  participant A as Supabase Auth
+  B->>API: POST /v1/auth/wa/start (limit per IP)
+  API->>API: web_signins row (hashes only), code valid 10 min
+  API-->>B: code XXXX-XXXX, wa.me link, browser secret (HttpOnly cookie on the web origin)
+  B->>O: open wa.me, "Sign in XXXX-XXXX" pre-filled
+  O->>M: owner sends it
+  M->>API: webhook (signature verified first)
+  alt sender has an active membership, code pending
+    API->>API: claim (first wins), link token valid 5 min, single use, limit 5 per account per 15 min
+    API->>M: free-form reply, link /auth/wa#t=… (preview_url false)
+    M->>O: "This signs in the browser showing XXXX-XXXX. Never share this link."
+  else unknown sender, non-member, expired or used code
+    API->>M: normal reply for that state, no "no account"
   end
-  H-->>A: 200
-  A-->>B: same neutral screen: "If this number uses Kitabo, we sent a code on WhatsApp"
-  B->>A: verifyOtp(phone, code)
-  A-->>B: session (HttpOnly cookies via @supabase/ssr)
+  B->>API: POST /v1/auth/wa/status (request_id + secret), shows waiting / link_sent / expired
+  O->>B: owner taps the link (same device)
+  B->>API: POST /v1/auth/wa/redeem {link_token, browser secret}
+  API->>API: unused, unexpired, secret hash matches → mark redeemed
+  API->>A: getUserById → admin generate_link(that user's email) → token_hash (60 s)
+  API-->>B: token_hash once (wrong browser → link_other_device; else link_invalid)
+  B->>A: verifyOtp({token_hash, type: magiclink})
+  A-->>B: session (HttpOnly cookies via @supabase/ssr), amr otp
   B->>API: request + access token
   API->>API: verify JWT (JWKS), build user-scoped DB client
-  Note over B,API: Admin routes also need an aal2 session (TOTP) and the admin role claim
+  Note over B,API: Sensitive actions need amr otp < 15 min (else redo the flow). Admin routes need aal2 (TOTP), the admin role and TOTP < 8 h
 ```
-Accounts are created **only** by WhatsApp onboarding (§8), so the web can never be used to sign up an unknown number.
+Accounts are created **only** by WhatsApp onboarding (§8). The web never takes a phone number, and Auth's phone and email sign-in and signup are off, so the web can't sign up anyone or reveal whether an account exists (V108, V111).
 
 ## 5. Subscription payment
 ```mermaid

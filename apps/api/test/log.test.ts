@@ -85,4 +85,23 @@ describe("logger redaction (SEC-14)", () => {
     const reqIds = new Set(events.map((e) => e.request_id));
     expect(reqIds.size).toBe(2);
   });
+it("drops B23 sign-in secrets by key and by shape (ADR-0022)", () => {
+    const secret = "A".repeat(21) + "b_-".repeat(7) + "z";
+    expect(secret).toHaveLength(43);
+    const out = scrub({
+      code: "unknown_inbound", // error codes stay readable
+      link_token: secret, browser_secret: secret, token_hash: "pkce_abc123", code_hash: "x", wa_me_url: "https://wa.me/256700000123",
+      note: `open https://wa.me/256700000123?text=Kitabo%20sign-in%20AB12-CD34 then https://app.test/auth/wa#t=${secret}`,
+      said: "my code is 7KQ2-M9XA, or 7KQ2M9XA",
+      words: "HELP-DESK HELPDESK 2026-1222 ab12-cd34x",
+    });
+    expect(out).toEqual({
+      code: "unknown_inbound",
+      note: "open https://wa.me/2567XXXXX123?text=[redacted] then https://app.test/auth/wa#t=[redacted]",
+      said: "my code is [code], or [code]",
+      words: "HELP-DESK HELPDESK 2026-1222 ab12-cd34x",
+    });
+    expect(JSON.stringify(out)).not.toContain(secret);
+  });
 });
+

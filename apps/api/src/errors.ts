@@ -6,12 +6,16 @@ import type { AppEnv } from "./context.ts";
 const STATUS = {
   invalid_request: 400,
   unauthorized: 401,
+  reauth_required: 401,
   forbidden: 403,
   not_found: 404,
+  link_other_device: 409,
+  link_invalid: 410,
   payload_too_large: 413,
   rate_limited: 429,
   internal: 500,
   misconfigured: 500,
+  signin_unavailable: 502,
   auth_unavailable: 503,
   rate_limit_unavailable: 503,
 } as const satisfies Record<ErrorCode, ContentfulStatusCode>;
@@ -19,12 +23,16 @@ const STATUS = {
 const MESSAGE: Record<ErrorCode, string> = {
   invalid_request: "Invalid request",
   unauthorized: "Unauthorized",
+  reauth_required: "Sign in again to continue",
   forbidden: "Forbidden",
   not_found: "Not found",
+  link_other_device: "Open the link on the device where you started",
+  link_invalid: "This sign-in link has expired or was already used",
   payload_too_large: "Payload too large",
   rate_limited: "Too many requests",
   internal: "Internal error",
   misconfigured: "Service unavailable",
+  signin_unavailable: "Sign-in failed, please start again",
   auth_unavailable: "Service unavailable",
   rate_limit_unavailable: "Service unavailable",
 };
