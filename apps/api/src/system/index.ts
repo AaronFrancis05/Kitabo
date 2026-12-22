@@ -10,7 +10,7 @@ import { createSystemDb } from "./db.ts";
 import { createAiRunner } from "./ai.ts";
 import { buildBooksWiring } from "./books/wiring.ts";
 import type { UploadDeps } from "./books/ingest.ts";
-import { type AiEnv, loadAiEnv, loadMediaEnv, loadSystemEnv, loadWhatsAppEnv, type MediaEnv, type WhatsAppEnv } from "./env.ts";
+import { type AiEnv, loadAiEnv, loadMediaEnv, loadSpeechEnv, loadSystemEnv, loadWhatsAppEnv, type MediaEnv, type SpeechEnv, type WhatsAppEnv } from "./env.ts";
 import { internalRoutes } from "./internal-routes.ts";
 import { createDrainRunner, webhookKick } from "./jobs/kick.ts";
 import { PgmqQueue, QueueError } from "./jobs/queue.ts";
@@ -60,7 +60,8 @@ interface WaJobs { alert: AdminAlertDeps; ingest: JobDefinition; extract?: JobDe
 /**
  * Builds the WhatsApp jobs from settings that already loaded. Without the AI settings the books jobs
  * park and wa.ingest keeps the B19 behaviour; without WA_MEDIA_HOSTS media can't be downloaded, so
- * uploads park too (B19 `parked`, re-queued by B20) while extraction and the summary still run.
+ * uploads park too (B19 `parked`, re-queued by B20) while extraction and the summary still run. Without
+ * the Sunbird settings, or with only one of the two, voice notes are kept and wait (B22 D7).
  */
 function waJobs(db: SupabaseClient, wa: WhatsAppEnv, aiEnv: AiEnv | undefined, source: SystemDeps["source"], log: Logger, consentVersion: string): WaJobs {
   const alert = alertDeps(db, wa, log);
@@ -71,7 +72,13 @@ function waJobs(db: SupabaseClient, wa: WhatsAppEnv, aiEnv: AiEnv | undefined, s
   } catch (err) {
     log.warn("media_uploads_disabled", { keys: err instanceof EnvError ? [...err.keys] : [] });
   }
-  const books = buildBooksWiring({ db, wa, ai: aiEnv, media, send: sendDeps(db, wa, log), log, now: () => Date.now() });
+  let speech: SpeechEnv | undefined;
+  try {
+    speech = loadSpeechEnv(source);
+  } catch (err) {
+    log.warn("voice_notes_disabled", { keys: err instanceof EnvError ? [...err.keys] : [] });
+  }
+  const books = buildBooksWiring({ db, wa, ai: aiEnv, media, speech, send: sendDeps(db, wa, log), log, now: () => Date.now() });
   return { alert, ingest: ingestJob(db, wa, log, consentVersion, books.uploads), extract: books.extract, summary: books.summary, review: books.review };
 }
 

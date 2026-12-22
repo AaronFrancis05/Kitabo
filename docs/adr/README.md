@@ -24,6 +24,7 @@ Each ADR records one decision, the options weighed and how we'll know it held. N
 | [0018](0018-whatsapp-identity-bsuid.md) | WhatsApp address = BSUID (phones HMAC + mask); messaging tables are a second `private` class (amends 0015) | accepted 2026-12-16 | B18 (B19, B20, B23, B24, B28, B29) | domain.md §14; facts V82; CLAUDE.md invariants 1, 12 |
 | [0019](0019-review-loop-confirm-guess-rules-on-yes.md) | Review loop confirms the guess ([Yes] [No, change] [Not mine]); a rule only on the owner's yes at the 2nd identical answer | accepted 2026-12-17 | B21 (F08) | domain.md §9; flows.md §3; SEC-07; facts V90 |
 | [0020](0020-fast-guarded-drain-tick.md) | Guarded 5 s drain tick (kick only when a job is due), `extract` on the webhook kick, 20 s summary debounce (amends 0003 item 4, B20 D5) | accepted 2026-12-18 | Q44 (B07, B18, B20) | flows.md §7; facts V18, V32, V99, Q44 |
+| [0021](0021-speech-to-text-sunbird.md) | Voice notes through Sunbird: one saved language per contact, number words read by code, never auto-confirmed, key on Preview only until Q19 | accepted 2026-12-18 | B22 (F07, L4) | ai-pipeline.md §3, §4.3, §7.2, §11; threat-model TB8; facts V100–V103, Q19, Q36 |
 
 ## Open conflicts
 - None open. (ADR-0017 vs the B04 index was cleared in s38: migration `20261216100001_b16_dedup_key.sql` rebuilds `transactions_external_ref` on `(business_id, account_id, external_ref, direction, ref_leg)`; domain.md §7, §8, §15 and CLAUDE.md invariant 8 were fixed in s37.)

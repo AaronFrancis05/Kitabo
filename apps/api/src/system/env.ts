@@ -121,6 +121,25 @@ export function loadMediaEnv(source: Readonly<Record<string, string | undefined>
   return { WA_MEDIA_HOSTS: hosts };
 }
 
+// B22 D7, D8: Sunbird speech-to-text. The key is the switch, so neither set = voice notes wait. One
+// without the other is an error: a key with no price would hide the spend from the caps (invariant 15).
+const SpeechEnv = z.object({
+  SUNBIRD_API_KEY: API_KEY,
+  /** Above zero; Sunbird publishes no price, so there is no default (V102, Q47). */
+  SUNBIRD_MICRO_USD_PER_MINUTE: z.string().regex(/^[1-9][0-9]{0,8}$/).transform((s) => BigInt(s)),
+});
+export type SpeechEnv = z.infer<typeof SpeechEnv>;
+
+/** The speech settings, or undefined when voice is off. Throws EnvError naming the bad keys, never their values (SEC-47). */
+export function loadSpeechEnv(source: Readonly<Record<string, string | undefined>>): SpeechEnv | undefined {
+  const value = (k: keyof SpeechEnv) => source[k]?.trim() || undefined;
+  const raw = { SUNBIRD_API_KEY: value("SUNBIRD_API_KEY"), SUNBIRD_MICRO_USD_PER_MINUTE: value("SUNBIRD_MICRO_USD_PER_MINUTE") };
+  if (raw.SUNBIRD_API_KEY === undefined && raw.SUNBIRD_MICRO_USD_PER_MINUTE === undefined) return undefined;
+  const result = SpeechEnv.safeParse(raw);
+  if (!result.success) throw new EnvError([...new Set(result.error.issues.map((i) => String(i.path[0])))]);
+  return result.data;
+}
+
 /** Validates the WhatsApp settings. Throws EnvError naming the bad keys, never their values (SEC-47). */
 export function loadWhatsAppEnv(source: Readonly<Record<string, string | undefined>>): WhatsAppEnv {
   const empty = (v: string | undefined) => (v === undefined || v.trim() === "" ? undefined : v);

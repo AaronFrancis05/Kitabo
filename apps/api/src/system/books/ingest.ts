@@ -12,7 +12,7 @@ import { isPackSms, validateSmsPatterns } from "@kitabo/ai";
 import { ugSmsPatterns } from "@kitabo/country-packs";
 import type { Logger } from "../../log.ts";
 import { FileStoreError, sourcePath, type FileStore } from "../files/file-store.ts";
-import { checkUpload, LIMITS, type FileClass } from "../files/sniff.ts";
+import { checkUpload, checkVoiceNote, LIMITS, type FileClass } from "../files/sniff.ts";
 import type { Queue } from "../jobs/queue.ts";
 import { BOOKS_EXTRACT } from "../jobs/registry.ts";
 import { MediaError, type DownloadedMedia } from "../whatsapp/media.ts";
@@ -24,6 +24,7 @@ import { answerPassword, type PasswordDeps, type PasswordOutcome } from "./passw
 import { answerReview, type ReviewDeps, type ReviewOutcome } from "./review-loop.ts";
 import type { SourceKind } from "./route.ts";
 import type { BooksStore } from "./store.ts";
+import { voiceLanguageAnswer, voiceLanguageSavedKey, voiceLanguageSavedText, type VoiceLanguage } from "./voice.ts";
 
 /** Owner-facing replies of the upload path, each under 600 characters (product rule). */
 export const UPLOAD_COPY = {
@@ -32,6 +33,8 @@ export const UPLOAD_COPY = {
   tooLarge: "This file is too big for me. Please send a PDF under 10 MB or a photo under 5 MB.",
   tooLong: "That message is too long for me. Please send one payment per message.",
   notDownloaded: "I couldn't download this file. Please send it again.",
+  voiceTooLong: "That voice note is too long for me. Please keep it under 2 minutes.",
+  voiceOther: "I can only listen to WhatsApp voice notes. Please record one here, or type it.",
 } as const;
 type CopyKey = keyof typeof UPLOAD_COPY;
 
@@ -39,7 +42,7 @@ type CopyKey = keyof typeof UPLOAD_COPY;
 export const uploadReplyKey = (inboundId: string) => `up:${inboundId}:0`;
 
 export interface UploadDeps {
-  store: Pick<BooksStore, "create" | "source" | "move">;
+  store: Pick<BooksStore, "create" | "source" | "move" | "voiceLanguage" | "voiceLanguageSet">;
   files: FileStore;
   /** MediaFetcher in production; tests pass a fake that returns bytes. */
   media: { fetch(mediaId: string): Promise<DownloadedMedia> };
@@ -49,6 +52,8 @@ export interface UploadDeps {
   password?: PasswordDeps;
   /** B21: answers to review questions (taps, or text that answers the open one). Without it, none are read. */
   review?: ReviewDeps;
+  /** B22 D7: Sunbird is set, so audio must be an OGG/Opus voice note under 2 minutes, and language answers are read (step 9). Off: audio is kept as before. */
+  voice?: boolean;
 }
 
 export type UploadOutcome =
@@ -57,6 +62,7 @@ export type UploadOutcome =
   | { upload: "refused"; reason: string }
   | { upload: "password"; result: PasswordOutcome }
   | { upload: "review"; result: ReviewOutcome }
+  | { upload: "voice_language"; language: VoiceLanguage; queued: number }
   | { upload: "ignored" };
 
 /** What the inbound row becomes after the upload path ran. */
@@ -125,6 +131,11 @@ async function prepareMedia(deps: UploadDeps, msg: InboundRow): Promise<Prep> {
   }
   const check = checkUpload(media.bytes, media.declaredMime);
   if (!check.ok) return { ok: false, refuse: check.reason === "too_large" || check.reason === "too_many_pixels" ? "tooLarge" : "unsupported", reason: `sniff_${check.reason}` };
+  if (check.file.class === "audio" && deps.voice) {
+    // D9: other audio is never stored or sent out; the job checks the length again before Sunbird.
+    const note = checkVoiceNote(media.bytes);
+    if (!note.ok) return { ok: false, refuse: note.reason === "voice_too_long" ? "voiceTooLong" : "voiceOther", reason: `sniff_${note.reason}` };
+  }
   return { ok: true, file: { kind: KIND_OF[check.file.class], mime: check.file.mime, ext: check.file.ext, bytes: media.bytes, sha256: media.sha256 } };
 }
 
@@ -150,6 +161,28 @@ async function putOnce(files: FileStore, path: string, f: Prepared): Promise<voi
 }
 
 /**
+ * B22 step 9 (plan flow step 3): saves the language and queues the contact's waiting notes. The tenant
+ * comes from the contact's links in SQL (SEC-26), never from the tap. Safe to repeat: a note already
+ * read isn't returned, one still `stored` is queued again and the extract job's compare-and-set lets one
+ * read win (invariant 8). Null: this message is no language answer.
+ */
+async function answerVoiceLanguage(deps: UploadDeps, msg: InboundRow, log: Logger): Promise<UploadOutcome | null> {
+  const ans = voiceLanguageAnswer(msg);
+  if (ans === null) return null;
+  const before = await deps.store.voiceLanguage(msg.wa_user_id);
+  if (ans.needsUnset && before !== null) return null; // a bare "English" after it was saved is a book line
+  const sources = await deps.store.voiceLanguageSet(msg.wa_user_id, ans.language);
+  for (const id of sources) await deps.queue.send("extract", BOOKS_EXTRACT, { source_id: id });
+  // Notes reopened: the summary of what was heard is the reply. None and a change: say it was saved.
+  if (sources.length === 0 && before !== ans.language) {
+    const out = await sendText(deps.send, msg.wa_user_id, voiceLanguageSavedText(ans.language), voiceLanguageSavedKey(msg.id));
+    if (out.result === "outside_window") log.warn("books_voice_language_outside_window", { inbound_id: msg.id });
+  }
+  log.info("books_voice_language_saved", { language: ans.language, queued: sources.length, changed: before !== ans.language });
+  return { upload: "voice_language", language: ans.language, queued: sources.length };
+}
+
+/**
  * Routes one inbound message of an onboarded contact into the books. `businessId` is the contact's
  * upload business from the onboarding row (SEC-26); the SQL checks it again.
  */
@@ -161,6 +194,11 @@ export async function routeUpload(
   if (msg.type === "text" && deps.password) {
     const pending = await deps.password.books.store.passwordGet(msg.wa_user_id);
     if (pending !== null) return { upload: "password", result: await answerPassword(deps.password, msg, pending, businessId, l, job) };
+  }
+  // B22 step 9: the voice-note language (a tap, "voice luganda", or the bare word while none is saved).
+  if (deps.voice) {
+    const answered = await answerVoiceLanguage(deps, msg, l);
+    if (answered !== null) return answered;
   }
   // B21 D10: a review tap, or text that answers the open question, is an answer, never a book line.
   if (deps.review && (msg.type === "interactive" || msg.type === "text")) {

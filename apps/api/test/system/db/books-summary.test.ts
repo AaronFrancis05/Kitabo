@@ -67,7 +67,7 @@ const log = createLogger({ sink: (l) => lines.push(l) });
 function extractJob(): JobDefinition {
   return makeBooksExtractJob({
     store, files, queue, imageExtractor: unavailableImageExtractor, now: () => NOW, pepper: "b21-test-pepper-0123456789abcdef0123",
-    notify: { async capDelayed() {}, async passwordNeeded() {} },
+    notify: { async capDelayed() {}, async passwordNeeded() {}, async voiceLanguage() {}, async voiceNoAmount() {} },
     readPdf: async () => ({ status: "ok", pages: airtelPages(BASE_HEADER, BASE_ROWS) }),
     ai: () => ({
       llm: fakeLlm(), usage: new MemoryUsageStore(), caps: { businessDailyMicroUsd: 500_000n, globalDailyMicroUsd: 20_000_000n },

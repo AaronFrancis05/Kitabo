@@ -50,7 +50,8 @@ Each extractor is a pure function of its input plus a context, and returns candi
 | `statement_scan_llm` | scanned PDF pages | Haiku | `{page, line}` | B12 |
 | `receipt_image_llm` | normalised image | Haiku | `{bbox, page:1}` | B14 |
 | `sms_regex` | forwarded SMS text | none | `{char_start, char_end}` | B13 |
-| `text_llm` | text, or a voice transcript | Haiku | `{char_start, char_end}` or `{start_ms, end_ms}` | B13, B22 |
+| `text_llm` | text | Haiku | `{char_start, char_end}` | B13 |
+| `voice_llm` | a voice transcript (prompt `voice_message@1`, ADR-0021) | Haiku | `{start_ms, end_ms}` | B22 |
 
 ```ts
 // Shape only (Zod lives in packages/ai). Not application code: Gate A.
@@ -126,9 +127,10 @@ type Candidate = {
 ### 4.3 Text, SMS and voice
 - **SMS forwards** first try the country pack's provider SMS patterns (`ug/sms-patterns.json`, built from user-supplied samples, Q10). The provider transaction ID in an SMS de-duplicates exactly against the statement line. **As built (B13 SMS-patterns):** `ug/sms-patterns.json` holds `patterns[]` (Airtel Money "SENT", AirtelCard "loaded") and `notices[]` (MomoAdvance, Quickloan, Zenka and failed-card wordings), all from real samples (V75). Every regex must match the whole trimmed message: the validator requires `^…$` and compiles it as `^(?:…)$`, so an SMS with extra text goes to `text_llm` (invariant 10). A pattern needs `amount` and `currency` groups; fee and balance reuse `\k<currency>`, and may be zero. The currency must be in `currencies.json` (UGX, USD; V36, V74), or the candidate goes to review with no amount. A printed date (`occurred_format`) is parsed strictly and bounded; its time is never trusted (Q37), and a time within 1 hour of midnight adds `date_near_midnight`. Card digits are never captured. MTN and Airtel money-in wordings have no sample yet (Q35): they go to `text_llm`.
 - **Free text** ("paid Mukasa 300k for sugar yesterday") goes to `text_llm`. The user turn carries the business date in Kampala, so "yesterday" can be resolved. The date is never placed in the cached system prompt.
-- **Voice:** the `SpeechToText` adapter (Sunbird, **Q4**) produces a transcript plus a language tag, then the transcript goes to `text_llm`.
-  - If the STT returns word timestamps, the locator is `{start_ms, end_ms}`; otherwise it is the whole clip (**Q4**).
-  - If STT fails, reply "I couldn't hear that; please type it" (threat-model TB8).
+- **Voice (ADR-0021, B22):** the `SpeechToText` adapter (Sunbird) transcribes the clip in the contact's saved language (`lug` or `eng`, asked once). The transcript then goes to `voice_llm`: `text_llm`'s checks with the voice prompt `voice_message@1` (`text_message@2` plus a section on transcripts and number words, V104, V105), under its own extractor id and base score (§7.2). It never goes through the SMS patterns.
+  - Sunbird's timestamps are per segment, not per word (V100). The locator runs from the first to the last segment the payment's text overlaps, or covers the whole clip when there are no usable segments. Short notes come back as one segment (V102).
+  - Luganda amounts come back as number words (V102), so code reads them with `parseAmountWords` and `ug/number-words.json`. One unknown or misplaced word means no amount: nothing is booked and the owner is asked to type it. The same holds when the model's excerpt isn't in the transcript, or is only part of a longer spoken amount.
+  - If STT fails, the owner is asked to type it instead (§11, threat-model TB8).
 - `text_llm` also returns an `intent`: `record_transaction | correction | question_about_books | notice | other` (`notice` from `text_message@2`: a forwarded message where no money moved). For `other`, the bot gives the polite bookkeeping-only decline (WhatsApp policy). For `notice`, nothing is recorded (B20 tells the owner).
 
 ## 5. Calling Claude (`packages/ai`)
@@ -216,7 +218,7 @@ Taking the minimum means the owner is asked about the *weaker* part: "Is the amo
 | Base: known-format parser or `sms_regex` | 8,500 |
 | Base: `text_llm` | 6,500 |
 | Base: `statement_lines_llm`, `receipt_image_llm` | 6,000 |
-| Base: `statement_scan_llm`, voice | 5,000 |
+| Base: `statement_scan_llm`, `voice_llm` | 5,000 |
 | `balance_reconciled` (all three checks in domain.md §8 pass) | +3,000 |
 | `amount_text_agrees`: code's parse of `amount_text` equals the model's `amount_minor` | +1,000 |
 | `receipt_total_matches_lines`: Σ line totals = receipt total | +1,000 |
@@ -296,7 +298,7 @@ Volume assumption (Q14): 1 statement (6 pages, about 300 lines), 60 receipt phot
 | **Worst plausible month** (scanned statement plus a Sonnet re-run) | | | **≈ 0.36** |
 
 - Sonnet retries are the largest cost driver. B17 reports the retry rate per extractor, and a prompt that lowers it pays for itself.
-- **Not included:** speech-to-text (Q4) and WhatsApp template messages (Q6). The full cost per customer is finished once those are verified.
+- **Not included:** speech-to-text (USD 0.015 per minute, billed per second, V102) and WhatsApp template messages (Q6). The full cost per customer is finished once the template price is verified.
 - **Measured (B17):** cost per case, calls, review and retry rates per purpose now live in [`evals/baseline.json`](../../evals/baseline.json), written by `pnpm evals --write-baseline` from a complete, passing run. Read the measured figures there; the table above stays as the planning assumption.
 
 ### 9.3 Controls (SEC-05, ADR-0013), approved at Gate A
@@ -352,6 +354,9 @@ Volume assumption (Q14): 1 statement (6 pages, about 300 lines), 60 receipt phot
 | 429 / 5xx / timeout | SDK error classes | SDK retries ×2, then job backoff, then the DLQ after 3 (flows.md §7) | the reply arrives later; DLQ → admin alert |
 | Blurry or tiny image | pre-check (§4.1) or `legibility: poor` | ask for a better photo, or lower confidence | "Can you send a clearer photo of the receipt?" |
 | Encrypted PDF | text extraction | `needs_password` | "This statement has a password. Send it and I'll open it once; I won't keep it." |
+| Speech-to-text down, slow or 429 | typed adapter error | job backoff, 3 reads in all, then the source is `failed` | "I couldn't hear 1 voice note. Please type it instead." |
+| Nothing heard (empty transcript) | `no_speech` | the source is `failed`, no retry | same as above |
+| Voice amount with no digits and no readable number words | `parseAmountWords` fails | nothing booked for it | "I heard: “…”. I couldn't get the amount. Please type it with numbers, like: paid sugar 45,000." |
 | Not a financial document | `not_a_financial_document` / `intent: other` | nothing booked | polite bookkeeping-only reply |
 | Spend cap reached | wrapper pre-check | job waits (§9.3) | "Got it. I'll finish reading these tomorrow morning." |
 
@@ -370,4 +375,4 @@ Volume assumption (Q14): 1 statement (6 pages, about 300 lines), 60 receipt phot
 ## 13. Open questions raised here
 - **Q21:** which Node PDF library handles text extraction, in-memory decryption with a password, and page splitting, on both Vercel functions and the Docker image. Decide in B10 with the samples.
 - **Q22:** the Anthropic rate-limit tier for `claude-haiku-5-5` and `claude-sonnet-5-5` on our account. Check https://platform.claude.com/docs/en/api/rate-limits and the Console before the pilot.
-- **Q4 (extended):** does Sunbird return word timestamps (for voice locators)?
+- **Q4 (extended), answered:** Sunbird returns segment timestamps, not word timestamps (V100).

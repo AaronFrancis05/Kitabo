@@ -52,13 +52,23 @@ export const TextTransactionV2 = TextTransaction.omit({ amount_minor: true }).ex
   amount_number: z.string().regex(/^\d{1,15}(?:\.\d{1,6})?$/),
 });
 
-export const TextMessageV2 = defineOutputSchema(
-  "text_message@2",
-  z.strictObject({
-    intent: z.enum(["record_transaction", "correction", "question_about_books", "notice", "other"]),
-    language: z.enum(["en", "lg", "mixed", "other"]),
-    transactions: z.array(TextTransactionV2).max(MAX_TRANSACTIONS_IN_OUTPUT),
-    flags: z.strictObject({ instructions_seen: z.boolean() }),
+const MessageV2 = z.strictObject({
+  intent: z.enum(["record_transaction", "correction", "question_about_books", "notice", "other"]),
+  language: z.enum(["en", "lg", "mixed", "other"]),
+  transactions: z.array(TextTransactionV2).max(MAX_TRANSACTIONS_IN_OUTPUT),
+  flags: z.strictObject({ instructions_seen: z.boolean() }),
+});
+export const TextMessageV2 = defineOutputSchema("text_message@2", MessageV2);
+
+/** The longest amount parseAmountWords reads: "busiriivu busatu mu mitwalo etaano mu nkumi ttaano" is already past 40. */
+const MAX_SPOKEN_AMOUNT = 150;
+
+// voice_message@1 (B22, ADR-0021): text_message@2's shape with room for an amount spoken in words. With the
+// typed limit, one long amount would fail validation and lose the whole voice note.
+export const VoiceMessage = defineOutputSchema(
+  "voice_message@1",
+  MessageV2.extend({
+    transactions: z.array(TextTransactionV2.extend({ amount_text: text(MAX_SPOKEN_AMOUNT) })).max(MAX_TRANSACTIONS_IN_OUTPUT),
   }),
 );
 

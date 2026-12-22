@@ -89,7 +89,7 @@ let pages = airtelPages(HEADER_1, ROWS_1);
 function extractJob(): JobDefinition {
   return makeBooksExtractJob({
     store, files, queue, imageExtractor: unavailableImageExtractor, now: () => NOW, pepper: PEPPER,
-    notify: { async capDelayed() {}, async passwordNeeded() {} },
+    notify: { async capDelayed() {}, async passwordNeeded() {}, async voiceLanguage() {}, async voiceNoAmount() {} },
     readPdf: async () => ({ status: "ok", pages }),
     ai: () => ({
       llm: fakeLlm(), usage: new MemoryUsageStore(), caps: { businessDailyMicroUsd: 500_000n, globalDailyMicroUsd: 20_000_000n },

@@ -12,7 +12,7 @@ import { Defer, defineJob, WA_REVIEW, WA_SUMMARY, WaSummaryPayload, type JobDefi
 import type { ReviewStore } from "./review-loop.ts";
 import { MAX_REPLY_CHARS, sendText, type SendDeps } from "../whatsapp/send.ts";
 import type { SourceKind } from "./route.ts";
-import type { SourceStatus } from "./store.ts";
+import type { LinkWaitingFor, SourceStatus } from "./store.ts";
 
 /** The quiet period before the reply (B20 D5, 20 s since ADR-0020), in seconds. books.extract delays its enqueue by the same. */
 export const SUMMARY_QUIET_S = 20;
@@ -33,7 +33,7 @@ export interface SummarySource {
   waUserId: string;
   kind: SourceKind;
   status: SourceStatus;
-  waitingFor: "image_model" | "voice_model" | null;
+  waitingFor: LinkWaitingFor | null;
   txns: SummaryTxn[];
 }
 
@@ -54,16 +54,23 @@ export interface SummaryCounts {
   receipts: number;
   voice: number;
   failed: number;
+  /** B22: voice notes Kitabo couldn't hear (Sunbird failed, nothing heard, or nothing about money). */
+  voiceFailed: number;
 }
 
 /** The facts of one contact's batch. Pure. A payment proved by two sources of the batch counts once. */
 export function summaryCounts(sources: readonly SummarySource[]): SummaryCounts {
-  const c: SummaryCounts = { read: 0, payments: 0, known: 0, needsReview: 0, balanced: 0, unbalanced: 0, receipts: 0, voice: 0, failed: 0 };
+  const c: SummaryCounts = { read: 0, payments: 0, known: 0, needsReview: 0, balanced: 0, unbalanced: 0, receipts: 0, voice: 0, failed: 0, voiceFailed: 0 };
   const seen = new Map<string, SummaryTxn>();
   for (const s of sources) {
     if (s.waitingFor === "image_model") { c.receipts++; continue; }
     if (s.waitingFor === "voice_model") { c.voice++; continue; }
-    if (s.status === "failed") { c.failed++; continue; }
+    if (s.waitingFor === "voice_language") continue; // the language question was its reply (B22 D1)
+    if (s.status === "failed") {
+      if (s.kind === "voice_note") c.voiceFailed++;
+      else c.failed++;
+      continue;
+    }
     if (s.status !== "extracted") continue; // nothing to say yet (should not be claimed)
     c.read++;
     const live = s.txns.filter((t) => t.status !== "merged");
@@ -118,7 +125,11 @@ export function summaryText(c: SummaryCounts): string | null {
   if (c.receipts > 0) {
     lines.push(`I've kept ${plural(c.receipts, "receipt photo", "receipt photos")}. Reading receipts is coming soon, and I'll add ${c.receipts === 1 ? "it" : "them"} then.`);
   }
-  if (c.voice > 0) {
+  // One voice line. A note is unheard only with the Sunbird key set, and waits for voice_model only
+  // without it (B22 D7), so one batch never needs both; this keeps every reply under 600 characters.
+  if (c.voiceFailed > 0) {
+    lines.push(`I couldn't hear ${plural(c.voiceFailed, "voice note", "voice notes")}. Please type ${c.voiceFailed === 1 ? "it" : "them"} instead.`);
+  } else if (c.voice > 0) {
     lines.push(`I've kept ${plural(c.voice, "voice note", "voice notes")}. Voice notes are coming soon, and I'll add ${c.voice === 1 ? "it" : "them"} then.`);
   }
   if (lines.length === 0) return null;
@@ -130,7 +141,7 @@ export function summaryText(c: SummaryCounts): string | null {
 export type ClaimResult =
   | { status: "busy" }
   | { status: "empty" }
-  | { status: "claimed"; claim: string; items: { source_id: string; wa_user_id: string; waiting_for: "image_model" | "voice_model" | null }[] };
+  | { status: "claimed"; claim: string; items: { source_id: string; wa_user_id: string; waiting_for: LinkWaitingFor | null }[] };
 
 export interface SummaryStore {
   summaryClaim(businessId: string, quietS: number): Promise<ClaimResult>;
@@ -188,7 +199,7 @@ export async function runSummary(deps: WaSummaryDeps, businessId: string, log: L
     }
     log.info("books_summary_sent", {
       claim: claim.claim, result: out.result, read: counts.read, payments: counts.payments, needs_review: counts.needsReview,
-      failed: counts.failed, waiting: counts.receipts + counts.voice,
+      failed: counts.failed, voice_failed: counts.voiceFailed, waiting: counts.receipts + counts.voice,
     });
   }
   const done = await deps.store.summaryDone(claim.claim);

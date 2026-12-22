@@ -20,6 +20,8 @@ export const LIMITS = {
   imageBytes: 5 * 1024 * 1024,
   imagePixels: 40_000_000,
   audioBytes: 16 * 1024 * 1024,
+  /** Our policy, not Sunbird's limit (B22 D9): two minutes. */
+  voiceMs: 120_000,
   /** A typed or forwarded message stored as a text source (D7). */
   textBytes: 4 * 1024,
 } as const;
@@ -95,6 +97,95 @@ export function imageSize(b: Uint8Array, mime: string): { width: number; height:
     return null;
   }
   return null;
+}
+
+// ---------------------------------------------------------------- voice notes (B22)
+
+export type VoiceNoteCheck =
+  | { ok: true; durationMs: number }
+  | { ok: false; reason: "not_voice_note" | "voice_too_long" };
+
+/** Opus counts time in samples at 48 kHz, whatever the recording's own rate (RFC 7845 §4). */
+const OPUS_PER_MS = 48;
+const NO_GRANULE = 0xffff_ffff_ffff_ffffn;
+
+/** Samples in one Opus packet, from its first byte and, for code 3, its second (RFC 6716 §3.1–3.2). */
+function opusPacketSamples(toc: number, second: number): number {
+  const config = toc >>> 3;
+  const frame =
+    config < 12 ? [480, 960, 1920, 2880][config & 3]!
+    : config < 16 ? [480, 960][config & 1]!
+    : [120, 240, 480, 960][config & 3]!;
+  const code = toc & 3;
+  return frame * (code === 0 ? 1 : code === 3 ? second & 0x3f : 2);
+}
+
+/**
+ * Length of an OGG/Opus file in ms, or null when it isn't one whole, single Opus stream. The length
+ * decides the limit and what the call is charged (invariant 15), and the file is untrusted, so two
+ * readings are taken and the longer one wins: the last page's position, and the packets' own durations.
+ */
+export function opusDurationMs(b: Uint8Array): number | null {
+  const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  let at = 0;
+  let pages = 0;
+  let packets = 0;
+  let samples = 0;
+  let serial = 0;
+  let preSkip = 0;
+  let granule = 0n;
+  let continued = false; // the last packet runs on into the next page
+  while (at < b.length) {
+    if (at + 27 > b.length || !startsWith(b, ascii("OggS"), at) || b[at + 4] !== 0) return null;
+    const segments = b[at + 26]!;
+    const body = at + 27 + segments;
+    if (body > b.length) return null;
+    const lacing = b.subarray(at + 27, body);
+    const end = lacing.reduce((sum, n) => sum + n, body);
+    if (end > b.length) return null; // cut off
+
+    if (pages === 0) {
+      if (end - body < 19 || !startsWith(b, ascii("OpusHead"), body)) return null;
+      serial = view.getUint32(at + 14, true);
+      preSkip = le16(b, body + 10);
+    } else if (view.getUint32(at + 14, true) !== serial) {
+      return null; // a second stream, joined on or mixed in
+    }
+
+    let start = body;
+    let pos = body;
+    for (const n of lacing) {
+      pos += n;
+      if (n === 255) continue; // the packet goes on in the next segment
+      // Packets 0 and 1 are OpusHead and OpusTags. A continued packet was counted on the page it began.
+      if (!continued) {
+        if (packets >= 2 && pos > start) samples += opusPacketSamples(b[start]!, pos - start > 1 ? b[start + 1]! : 0);
+        packets += 1;
+      }
+      continued = false;
+      start = pos;
+    }
+    if (pos > start && !continued) {
+      if (packets >= 2) samples += opusPacketSamples(b[start]!, b[start + 1]!);
+      packets += 1;
+      continued = true;
+    }
+
+    const position = view.getBigUint64(at + 6, true);
+    if (position !== NO_GRANULE && position > granule) granule = position;
+    pages += 1;
+    at = end;
+  }
+  if (packets < 3 || continued) return null;
+  const longest = Math.max(samples, Number(granule)) - preSkip;
+  return longest > 0 ? Math.ceil(longest / OPUS_PER_MS) : null;
+}
+
+/** Whether an audio file is a WhatsApp voice note Kitabo can read (B22 D9). Other audio is never sent out. */
+export function checkVoiceNote(b: Uint8Array): VoiceNoteCheck {
+  const durationMs = opusDurationMs(b);
+  if (durationMs === null) return { ok: false, reason: "not_voice_note" };
+  return durationMs > LIMITS.voiceMs ? { ok: false, reason: "voice_too_long" } : { ok: true, durationMs };
 }
 
 const CLASS_OF_DECLARED = (mime: string): FileClass | null =>

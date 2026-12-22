@@ -11,7 +11,7 @@ import { Defer, WA_REVIEW } from "../../../src/system/jobs/registry.ts";
 import { MemoryMessenger } from "../../../src/system/whatsapp/messenger.ts";
 import { MAX_REPLY_CHARS, type SendDeps } from "../../../src/system/whatsapp/send.ts";
 
-const ZERO: SummaryCounts = { read: 0, payments: 0, known: 0, needsReview: 0, balanced: 0, unbalanced: 0, receipts: 0, voice: 0, failed: 0 };
+const ZERO: SummaryCounts = { read: 0, payments: 0, known: 0, needsReview: 0, balanced: 0, unbalanced: 0, receipts: 0, voice: 0, failed: 0, voiceFailed: 0 };
 const KEYS = Object.keys(ZERO) as (keyof SummaryCounts)[];
 const len = (s: string) => [...s].length;
 
@@ -30,9 +30,9 @@ describe("summaryText", () => {
       texts++;
       longest = Math.max(longest, len(t));
     }
-    expect(texts).toBeGreaterThan(200_000);
+    expect(texts).toBeGreaterThan(800_000);
     expect(longest).toBeLessThanOrEqual(MAX_REPLY_CHARS);
-  });
+  }, 60_000); // 4^10 mixes since B22 added voiceFailed
 
   it("every line at the maximum count fits", () => {
     const max = Object.fromEntries(KEYS.map((k) => [k, 99_999_999])) as unknown as SummaryCounts;
@@ -194,5 +194,29 @@ describe("runSummary", () => {
     await runSummary({ store, send: { store: outbound(), messenger: mem } }, "b", log, () => NOW);
     expect(mem.sent).toHaveLength(0);
     expect(store.done).toEqual([]);
+  });
+});
+
+describe("voice notes in the summary (B22 step 8)", () => {
+  const src = (n: number, over: Partial<SummarySource>): SummarySource =>
+    ({ sourceId: `s${n}`, waUserId: "u", kind: "voice_note", status: "stored", waitingFor: null, txns: [], ...over });
+
+  it("an unheard note is its own line, not an unreadable file", () => {
+    const c = summaryCounts([src(1, { status: "failed" }), src(2, { kind: "momo_statement", status: "failed" })]);
+    expect(c).toMatchObject({ voiceFailed: 1, failed: 1 });
+    expect(summaryText({ ...ZERO, voiceFailed: 1 })).toBe("I couldn't hear 1 voice note. Please type it instead.");
+    expect(summaryText({ ...ZERO, voiceFailed: 2 })).toBe("I couldn't hear 2 voice notes. Please type them instead.");
+  });
+
+  it("a note waiting for the language question says nothing more: the question was its reply (D1)", () => {
+    const c = summaryCounts([src(1, { waitingFor: "voice_language" })]);
+    expect(c).toEqual(ZERO);
+    expect(summaryText(c)).toBeNull();
+  });
+
+  it("an unheard note replaces the 'coming soon' line, which only shows without the Sunbird key (D7)", () => {
+    const t = summaryText({ ...ZERO, voice: 1, voiceFailed: 1 })!;
+    expect(t).toContain("couldn't hear");
+    expect(t).not.toContain("coming soon");
   });
 });

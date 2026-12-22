@@ -5,7 +5,10 @@
 // (invariant 15) → code locates every excerpt, parses every amount and bounds every date; anything
 // it can't confirm adds a review reason and is never "fixed" (invariants 3, 5, 7). Pure apart from run().
 import { currencies as packCurrencies, ugMsisdn } from "@kitabo/country-packs";
-import { addDays, parseAmountText, parseBusinessDate, parseTypedAmount, splitCurrency, type BusinessDate, type CurrencyUnit } from "@kitabo/domain";
+import {
+  addDays, parseAmountText, parseAmountWords, parseBusinessDate, parseTypedAmount, splitCurrency,
+  type BusinessDate, type CurrencyUnit, type NumberWords,
+} from "@kitabo/domain";
 import { wrapDocument, type RandomBytes } from "../document.ts";
 import { PhoneTokeniser, type PhonePattern, type PhoneTokenMap } from "../phone-tokens.ts";
 import { run, type AiDeps } from "../run.ts";
@@ -13,6 +16,7 @@ import { ExcerptLocator, spanOf } from "./locate.ts";
 import {
   MAX_TRANSACTIONS_PER_MESSAGE,
   TextMessageV2,
+  VoiceMessage,
   type TextMessageV2Output,
   type TextTransactionV2Output,
 } from "./text-message-schema.ts";
@@ -20,6 +24,7 @@ import {
   MAX_FUTURE_DAYS,
   MAX_PAST_DAYS,
   withReview,
+  type CharLocator,
   type TextCandidate,
   type TextContext,
   type TextExtraction,
@@ -28,14 +33,20 @@ import {
 
 export const TEXT_LLM_EXTRACTOR = { id: "text_llm", version: "1.1.0" } as const;
 export const TEXT_MESSAGE_PROMPT = "text_message@2";
-const EXTRACTOR_VERSION = `${TEXT_LLM_EXTRACTOR.id}@${TEXT_LLM_EXTRACTOR.version}`;
+/** text_message@2 plus a section on transcripts and number words (B22 step 5a, V104). */
+export const VOICE_MESSAGE_PROMPT = "voice_message@1";
 
 export interface TextLlmContext extends TextContext {
   /** The country pack's mobile-number pattern; defaults to Uganda's. */
   msisdn?: PhonePattern;
   /** The country pack's currency table; defaults to currencies.json. */
   currencies?: readonly CurrencyUnit[];
+  /** Set only by voiceLlm: the message is a transcript, so it gets the voice prompt and the spoken amount rules (ADR-0021). */
+  spoken?: { extractor: { id: string; version: string }; numberWords: NumberWords };
 }
+
+const extractorOf = (ctx: TextLlmContext) => ctx.spoken?.extractor ?? TEXT_LLM_EXTRACTOR;
+const versionOf = (ctx: TextLlmContext) => `${extractorOf(ctx).id}@${extractorOf(ctx).version}`;
 
 export interface TextLlmDeps extends AiDeps {
   /** For the document nonce; tests pass a fixed source. */
@@ -85,6 +96,42 @@ function checkDate(t: TextTransactionV2Output, today: BusinessDate, reasons: Tex
   return d;
 }
 
+/** How many words on each side of a spoken amount are checked for the rest of a longer one. */
+const AMOUNT_NEIGHBOURS = 5;
+/** What a transcript writes after digits and parseTypedAmount refuses: "45000 shillings", "45,000.". */
+const SPOKEN_TAIL = /(?:\s+(?:shillings?|ssiringi|ssilingi|siringi|silingi))?[.,;:!?]*$/i;
+
+/**
+ * Reads a spoken amount from the transcript itself: digits, else number words (ADR-0021 §4). Null, so nothing
+ * is booked, when the model's excerpt isn't in the transcript (it may have turned words into digits), starts
+ * with 0 (part of a phone number), or is only part of a longer amount: "emitwalo kkumi" in "emitwalo kkumi
+ * n'ebiri" is 120,000, not 100,000.
+ */
+function readSpokenAmount(message: string, at: CharLocator | null, ctx: TextLlmContext, words: NumberWords, table: readonly CurrencyUnit[]): bigint | null {
+  if (at === null) return null;
+  const read = (text: string): bigint | null => {
+    const unit = splitCurrency(text.replace(SPOKEN_TAIL, ""), table, ctx.currency);
+    if (!unit.ok || /^0/.test(unit.rest)) return null;
+    const typed = parseTypedAmount(unit.rest, unit.exponent);
+    if (typed.ok) return typed.minor;
+    if (typed.reason !== "no_numerals") return null;
+    const spoken = parseAmountWords(unit.rest, unit.exponent, words);
+    return spoken.ok ? spoken.minor : null;
+  };
+  const amount = read(message.slice(at.char_start, at.char_end));
+  if (amount === null) return null;
+
+  const after = [...message.slice(at.char_end).matchAll(/\S+/g)].slice(0, AMOUNT_NEIGHBOURS)
+    .map((m) => message.slice(at.char_start, at.char_end + m.index + m[0].length));
+  const before = [...message.slice(0, at.char_start).matchAll(/\S+/g)].slice(-AMOUNT_NEIGHBOURS)
+    .map((m) => message.slice(m.index, at.char_end));
+  const partOfLonger = [...after, ...before].some((text) => {
+    const longer = read(text);
+    return longer !== null && longer !== amount;
+  });
+  return partOfLonger ? null : amount;
+}
+
 /** Turns one validated model output into candidates. Exported for tests; extractText is the entry point. */
 export function normaliseTextOutput(
   message: string,
@@ -112,18 +159,24 @@ export function normaliseTextOutput(
     const unit = splitCurrency(t.amount_text, table, ctx.currency);
     let amountMinor: bigint | null = null;
     let modelMinor: bigint | null = null;
+    const amountAt = locator.locate(t.amount_text, "amount");
     if (!unit.ok) reasons.push("currency_unknown");
     else {
       const model = parseAmountText(t.amount_number, unit.exponent);
       modelMinor = model.ok ? model.minor : null;
-      const amount = parseTypedAmount(unit.rest, unit.exponent);
-      if (!amount.ok) reasons.push(amount.reason === "no_numerals" ? "amount_not_code_checked" : "amount_unparsed");
-      else if (amount.minor !== modelMinor) reasons.push("amount_disagrees");
-      amountMinor = amount.ok ? amount.minor : null;
+      if (ctx.spoken) {
+        amountMinor = readSpokenAmount(message, amountAt, ctx, ctx.spoken.numberWords, table);
+        if (amountMinor === null) reasons.push("amount_not_code_checked");
+      } else {
+        const amount = parseTypedAmount(unit.rest, unit.exponent);
+        if (!amount.ok) reasons.push(amount.reason === "no_numerals" ? "amount_not_code_checked" : "amount_unparsed");
+        amountMinor = amount.ok ? amount.minor : null;
+      }
+      if (amountMinor !== null && amountMinor !== modelMinor) reasons.push("amount_disagrees");
     }
 
     const spans = [
-      locator.locate(t.amount_text, "amount"),
+      amountAt,
       t.occurred_text === null ? undefined : locator.locate(t.occurred_text, "occurred"),
       locator.locate(t.description, "description"),
     ];
@@ -159,7 +212,7 @@ export function normaliseTextOutput(
       balance_after_text: null,
       balance_after_minor: null,
       locator: spanOf(spans.filter((s) => s !== undefined)),
-      extractor_version: EXTRACTOR_VERSION,
+      extractor_version: versionOf(ctx),
       prompt_version: promptVersion,
       ...withReview(reasons),
     };
@@ -179,17 +232,17 @@ export async function textLlm(message: string, ctx: TextLlmContext, deps: TextLl
   const tokenised = t.tokenise(message);
 
   const r = await run<TextMessageV2Output>(deps, {
-    purpose: "text_message",
-    promptId: TEXT_MESSAGE_PROMPT,
-    schema: TextMessageV2,
+    ...(ctx.spoken
+      ? { purpose: "voice_message", promptId: VOICE_MESSAGE_PROMPT, schema: VoiceMessage }
+      : { purpose: "text_message", promptId: TEXT_MESSAGE_PROMPT, schema: TextMessageV2 }),
     user: textUserTurn(ctx.businessDate, tokenised, deps.randomBytes),
     businessId: ctx.businessId,
     sourceId: ctx.sourceId ?? null,
     job: ctx.job ?? null,
-    extractorVersion: EXTRACTOR_VERSION,
+    extractorVersion: versionOf(ctx),
   });
 
-  const result = emptyTextExtraction("ok", TEXT_LLM_EXTRACTOR, r.promptVersion);
+  const result = emptyTextExtraction("ok", extractorOf(ctx), r.promptVersion);
   result.phoneTokens = t.map;
   if (r.outcome === "refused") return { ...result, status: "refused" };
   // A message this short can't legitimately fill 4,096 tokens, so truncation is treated as invalid.

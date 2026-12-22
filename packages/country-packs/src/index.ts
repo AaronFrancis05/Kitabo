@@ -1,11 +1,12 @@
 // Country rules as dated, sourced data (invariant 14, ADR-0008 §2).
 // This package holds data only: it may import types from @kitabo/domain and nothing else internal (ADR-0001).
 // Callers validate before use: validateTaxRules(ugTax) from @kitabo/domain.
-import type { RawTaxRuleSet } from "@kitabo/domain";
+import type { NumberWords, RawTaxRuleSet } from "@kitabo/domain";
 import currencies from "../currencies.json" with { type: "json" };
 import ugCategoriesJson from "../ug/categories.json" with { type: "json" };
 import ugCategoryRulesJson from "../ug/category-rules.json" with { type: "json" };
 import ugMsisdnJson from "../ug/msisdn.json" with { type: "json" };
+import ugNumberWordsJson from "../ug/number-words.json" with { type: "json" };
 import ugRetentionJson from "../ug/retention.json" with { type: "json" };
 import ugReviewPolicyJson from "../ug/review-policy.json" with { type: "json" };
 import ugSmsPatternsJson from "../ug/sms-patterns.json" with { type: "json" };
@@ -14,7 +15,15 @@ import ugTaxJson from "../ug/tax.json" with { type: "json" };
 export type CurrencyEntry = { code: string; exponent: number; source: string; checked: string };
 
 /** A mobile-number pattern for phone tokenisation (ADR-0012 §5, aip §5.4). `pattern` is a JS regex source, used with the "g" flag. */
-export type MsisdnRule = { country_code: string; pattern: string; source: string; checked: string; verified: boolean };
+export type MsisdnRule = {
+  country_code: string;
+  pattern: string;
+  /** For voice transcripts, where a number read out in groups can carry commas or dots ("0772, 123, 456"). */
+  spoken_pattern: string;
+  source: string;
+  checked: string;
+  verified: boolean;
+};
 
 /**
  * One forwarded-SMS transaction pattern (aip §4.3, B13). `regex` is a JS regex source anchored `^…$`, with
@@ -71,3 +80,5 @@ export const ugReviewPolicy: unknown = ugReviewPolicyJson;
 export type RetentionPolicy = { effective_from: string; checked: string; source: string; raw_upload_days: number };
 /** Uganda raw-upload retention (B20 D3): sets sources.retention_delete_after; the purge job comes later. */
 export const ugRetention: RetentionPolicy = ugRetentionJson;
+/** Luganda number words for spoken amounts (B22, Q36). `verified` stays false until a native speaker has checked every word. */
+export const ugNumberWords: NumberWords = ugNumberWordsJson;

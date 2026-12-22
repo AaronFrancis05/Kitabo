@@ -1,0 +1,22 @@
+{
+  "language": "lug",
+  "source": "https://en.wikipedia.org/wiki/Luganda#Numbers ; e-forms after emitwalo: B22 voice notes, confirmed by a native speaker (V102, V103)",
+  "checked": "2026-12-18",
+  "verified": false,
+  "connectors": ["mu", "na", "n"],
+  "digits": { "mukaaga": 6, "musanvu": 7, "munaana": 8, "mwenda": 9 },
+  "ten": "kkumi",
+  "fixed": {
+    "nkaaga": 60, "nsanvu": 70, "kinaana": 80, "kyenda": 90,
+    "lukaaga": 600, "lusanvu": 700, "lunaana": 800, "lwenda": 900,
+    "kakaaga": 6000, "kasanvu": 7000, "kanaana": 8000, "kenda": 9000
+  },
+  "scales": [
+    { "value": 1000000, "singular": ["akakadde", "kakadde"], "plural": ["obukadde", "bukadde"], "one": ["kamu"], "units": { "bubiri": 2, "busatu": 3, "buna": 4, "butaano": 5 }, "bare": false },
+    { "value": 100000, "singular": ["akasiriivu", "kasiriivu"], "plural": ["obusiriivu", "busiriivu"], "one": ["kamu"], "units": { "bubiri": 2, "busatu": 3, "buna": 4, "butaano": 5 }, "bare": false },
+    { "value": 10000, "singular": ["omutwalo", "mutwalo"], "plural": ["emitwalo", "mitwalo"], "one": ["gumu", "emu"], "units": { "ebiri": 2, "esatu": 3, "ena": 4, "etaano": 5 }, "bare": false },
+    { "value": 1000, "singular": ["olukumi", "lukumi"], "plural": ["enkumi", "nkumi"], "one": ["lumu"], "units": { "bbiri": 2, "ssatu": 3, "nnya": 4, "ttaano": 5 }, "bare": false },
+    { "value": 100, "singular": ["ekikumi", "kikumi"], "plural": ["ebikumi", "bikumi"], "one": ["kimu"], "units": { "bibiri": 2, "bisatu": 3, "bina": 4, "bitaano": 5 }, "bare": true },
+    { "value": 10, "singular": [], "plural": ["amakumi", "makumi"], "one": [], "units": { "abiri": 2, "asatu": 3, "ana": 4, "ataano": 5 }, "bare": true }
+  ]
+}

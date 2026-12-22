@@ -1,8 +1,9 @@
-import { AnthropicLLM, CapReached, GroqLLM } from "@kitabo/ai";
+import { AnthropicLLM, CapReached, GroqLLM, SunbirdSpeechToText } from "@kitabo/ai";
 import { describe, expect, it } from "vitest";
+import { createClient } from "@supabase/supabase-js";
 import { EnvError } from "../../src/env.ts";
-import { createLLM, deferOnCap } from "../../src/system/ai.ts";
-import { usageRowToJson } from "../../src/system/ai-usage.ts";
+import { createLLM, createSpeechDeps, deferOnCap } from "../../src/system/ai.ts";
+import { SupabaseUsageStore, usageRowToJson } from "../../src/system/ai-usage.ts";
 import { loadAiEnv } from "../../src/system/env.ts";
 import { Defer } from "../../src/system/jobs/registry.ts";
 
@@ -53,6 +54,21 @@ describe("createLLM", () => {
   it("picks the adapter named by AI_PROVIDER", () => {
     expect(createLLM(loadAiEnv({ AI_PROVIDER: "anthropic", [ANTHROPIC]: KEY }))).toBeInstanceOf(AnthropicLLM);
     expect(createLLM(loadAiEnv({ AI_PROVIDER: "groq", [GROQ]: KEY }))).toBeInstanceOf(GroqLLM);
+  });
+});
+
+describe("createSpeechDeps (B22)", () => {
+  it("charges the configured price against the same caps as the models (inv. 15)", () => {
+    const env = loadAiEnv({ AI_PROVIDER: "groq", [GROQ]: KEY, AI_CAP_BUSINESS_DAILY_MICRO_USD: "7", AI_CAP_GLOBAL_DAILY_MICRO_USD: "9" });
+    const d = createSpeechDeps({
+      env, db: createClient("http://127.0.0.1:9", "unused"), log: { info() {}, warn() {}, error() {} }, now: () => 5,
+      speech: { SUNBIRD_API_KEY: KEY, SUNBIRD_MICRO_USD_PER_MINUTE: 15_000n },
+    });
+    expect(d.stt).toBeInstanceOf(SunbirdSpeechToText);
+    expect(d.microUsdPerMinute).toBe(15_000n);
+    expect(d.caps).toEqual({ businessDailyMicroUsd: 7n, globalDailyMicroUsd: 9n });
+    expect(d.usage).toBeInstanceOf(SupabaseUsageStore);
+    expect(d.now()).toBe(5);
   });
 });
 

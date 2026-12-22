@@ -7,8 +7,9 @@ import {
   categoriseRows, fromStatementCandidate, fromTextCandidate, scoreConfidence,
   type AiDeps, type CategoriseHistory, type CategoriseRow, type Classification, type ConfidenceResult,
   type ExtractSignals, type HardRule, type PhoneTokenMap, type ReviewPolicy, type RuleContext, type StatementCandidate,
-  type TextCandidate,
+  type TextCandidate, type VoiceCandidate,
 } from "@kitabo/ai";
+import { ugMsisdn } from "@kitabo/country-packs";
 import {
   addDays, businessDate, fingerprintInput, parseBusinessDate, planBatch, zonedLocalToInstant,
   type DedupeRow, type DedupeSourceKind, type Direction, type Kind, type OwnAccount, type PlanAction, type RefLeg,
@@ -60,7 +61,8 @@ export interface BooksDeps {
 
 // ---------------------------------------------------------------- output (the writer's op list)
 
-export type Locator = { page: number; line: number } | { char_start: number; char_end: number };
+/** domain.md §6. A voice note's proof is its time span (B22); its char span only picks the excerpt. */
+export type Locator = { page: number; line: number } | { char_start: number; char_end: number } | { start_ms: number; end_ms: number };
 
 /**
  * Who the money went to or came from, as `books_write_batch` upserts it (B21 D6). `key` is the dom §9
@@ -118,6 +120,11 @@ export interface BooksPlan {
   reconciled: boolean | null;
   /** Why it waits or why nothing was read; for the summary and the logs (no content). */
   reason: string | null;
+  /**
+   * B22 D2: what was heard for each voice row with no amount, cleaned like an excerpt (phones masked,
+   * ≤ 200). The owner is asked to type these; nothing is guessed. Empty for other sources.
+   */
+  unpriced: string[];
 }
 
 // ---------------------------------------------------------------- helpers
@@ -127,6 +134,12 @@ const PHONE = /(?<!\d)(?:\+?256|0)?7\d{8}(?!\d)/g;
 const clip = (s: string, n: number) => (s.length <= n ? s : `${s.slice(0, n - 1)}…`);
 export function safeText(s: string, max = 200): string {
   return clip(s.replace(PHONE, "[phone]").replace(/\s+/g, " ").trim(), max);
+}
+
+/** Phones read aloud come back in groups ("0772 123 456"): the pack's wider pattern (B22, s78). */
+const SPOKEN_PHONE = new RegExp(ugMsisdn.spoken_pattern, "g");
+export function safeSpoken(s: string, max = 200): string {
+  return safeText(s.replace(SPOKEN_PHONE, "[phone]"), max);
 }
 
 const HAS_PHONE = /(?<!\d)(?:\+?256|0)?7\d{8}(?!\d)/;
@@ -335,11 +348,19 @@ function statementDrafts(x: Extract<Extracted, { type: "statement" }>, ctx: Book
   return drafts;
 }
 
-function textDrafts(x: Extract<Extracted, { type: "text" }>, ctx: BooksContext, skipped: Skipped): Draft[] {
+function textDrafts(x: Extract<Extracted, { type: "text" | "voice" }>, ctx: BooksContext, skipped: Skipped, unpriced: string[]): Draft[] {
   const ex = x.extraction;
+  const voice = x.type === "voice";
+  const message = voice ? x.transcript : x.message;
+  const clean = voice ? safeSpoken : safeText;
   const drafts: Draft[] = [];
   ex.candidates.forEach((c: TextCandidate, i) => {
-    if (c.amount_minor === null || c.amount_minor < 1n) { skipped.n++; return; }
+    const span = c.locator ?? { char_start: 0, char_end: Math.max(1, message.length) };
+    if (c.amount_minor === null || c.amount_minor < 1n) {
+      skipped.n++;
+      if (voice) unpriced.push(clean(message.slice(span.char_start, span.char_end)));
+      return;
+    }
     // The books hold the business currency only (B04 trigger). A row the SMS shows in another known
     // code ("USD 23.60") is not booked, not converted: no rate is guessed (found live in s63).
     if (c.currency !== null && c.currency !== ctx.currency) { skipped.n++; skipped.foreign++; return; }
@@ -357,16 +378,17 @@ function textDrafts(x: Extract<Extracted, { type: "text" }>, ctx: BooksContext, 
       counterparty_key: cp?.key ?? null,
     });
     const agree = agreement(c.amount_minor, c.model_amount_minor);
-    const locator: Locator = c.locator ?? { char_start: 0, char_end: Math.max(1, x.message.length) };
+    // Invariant 5: a voice row's proof is where it was said in the clip (voice-llm.ts timeLocator).
+    const locator: Locator = voice ? (c as VoiceCandidate).time_locator : span;
     drafts.push({
       ref, cat, account, occurredAt: at.toISOString(), timeTrusted: false,
       businessDate: c.business_date, externalRef: c.external_ref, balanceAfter: c.balance_after_minor,
       fingerprintBase: null, locator,
-      excerpt: safeText(x.message.slice(locator.char_start, locator.char_end)),
-      description: c.description ? safeText(c.description) : null,
+      excerpt: clean(message.slice(span.char_start, span.char_end)),
+      description: c.description ? clean(c.description) : null,
       counterpartyName: c.counterparty.name,
       counterparty: cp,
-      sourceKind: ex.sms_pattern !== null ? "sms" : "text",
+      sourceKind: voice ? "voice" : ex.sms_pattern !== null ? "sms" : "text",
       signals: { ...NO_SIGNALS, amount_text_agrees: agree.agrees, external_ref_present: c.external_ref !== null },
       flags: {
         reconciliation_failed: false, amount_disagrees: agree.disagrees, instructions_seen: ex.flags.instructions_seen,
@@ -395,8 +417,9 @@ interface Leg {
 
 export async function planBooks(extracted: Extracted, ctx: BooksContext, deps: BooksDeps): Promise<BooksPlan> {
   const empty = (outcome: BooksOutcome, reconciled: boolean | null, reason: string | null, skipped = 0): BooksPlan =>
-    ({ outcome, ops: [], counts: { inserted: 0, attached: 0, confirmed: 0, needs_review: 0, skipped_no_amount: skipped }, reconciled, reason });
+    ({ outcome, ops: [], counts: { inserted: 0, attached: 0, confirmed: 0, needs_review: 0, skipped_no_amount: skipped }, reconciled, reason, unpriced: [...unpriced] });
 
+  const unpriced: string[] = [];
   if (extracted.type === "waiting") return empty("waiting", null, extracted.reason);
 
   const skipped: Skipped = { n: 0, foreign: 0 };
@@ -413,8 +436,12 @@ export async function planBooks(extracted: Extracted, ctx: BooksContext, deps: B
   } else {
     const ex = extracted.extraction;
     if (ex.status === "unreadable" || ex.status === "refused" || ex.status === "invalid_output") return empty("unreadable", null, ex.status);
-    if (ex.intent !== "record_transaction") return empty("not_bookkeeping", null, ex.intent ?? ex.status);
-    drafts = textDrafts(extracted, ctx, skipped);
+    // s78: a voice note that isn't about money is more likely misheard than off-topic, so it gets
+    // "couldn't hear, please type it", never the bookkeeping-only decline.
+    if (ex.intent !== "record_transaction") {
+      return extracted.type === "voice" ? empty("unreadable", null, "voice_not_money") : empty("not_bookkeeping", null, ex.intent ?? ex.status);
+    }
+    drafts = textDrafts(extracted, ctx, skipped, unpriced);
   }
   if (drafts.length === 0) {
     const reason = skipped.n === 0 ? null : skipped.foreign === skipped.n ? "foreign_currency" : "no_amount";
@@ -484,7 +511,7 @@ export async function planBooks(extracted: Extracted, ctx: BooksContext, deps: B
     ops.push(...insertOps(a, l, ctx, catId, counts));
   }
 
-  return { outcome: "booked", ops, counts, reconciled, reason: null };
+  return { outcome: "booked", ops, counts, reconciled, reason: null, unpriced };
 }
 
 function insertOps(

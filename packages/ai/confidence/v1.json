@@ -9,7 +9,8 @@
       "text_llm": 6500,
       "statement_lines_llm": 6000,
       "receipt_image_llm": 6000,
-      "statement_scan_llm": 5000
+      "statement_scan_llm": 5000,
+      "voice_llm": 5000
     },
     "balance_reconciled": 3000,
     "amount_text_agrees": 1000,

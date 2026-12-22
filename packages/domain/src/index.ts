@@ -5,6 +5,7 @@ export const DOMAIN_PACKAGE = "@kitabo/domain";
 
 export * from "./money.ts";
 export * from "./parse-amount.ts";
+export * from "./parse-amount-words.ts";
 export * from "./dates.ts";
 export * from "./ledger.ts";
 export * from "./tax.ts";
