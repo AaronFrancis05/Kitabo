@@ -10,7 +10,7 @@
     "test": "vitest run --root ../.. apps/api"
   },
   "dependencies": {
-    "@hono/node-server": "2.1.11",
+    "@hono/node-server": "2.1.13",
     "@kitabo/ai": "workspace:*",
     "@kitabo/contracts": "workspace:*",
     "@kitabo/country-packs": "workspace:*",
