@@ -17,7 +17,7 @@
     "@kitabo/domain": "workspace:*",
     "@supabase/supabase-js": "2.120.0",
     "@vercel/functions": "4.0.0",
-    "hono": "5.0.2",
+    "hono": "5.0.3",
     "jose": "6.3.1",
     "pdfjs-dist": "6.5.438",
     "zod": "4.6.7"
