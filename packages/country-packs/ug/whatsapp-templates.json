@@ -1,0 +1,22 @@
+{
+  "checked": "2026-12-23",
+  "source": "Kitabo's own wording, chosen by the user (plan B24, D15). Limits, categories and languages: docs/facts.md V202 to V206 and V210. Luganda is not a template language (V204)",
+  "templates": [
+    {
+      "name": "weekly_summary_v1",
+      "language": "en",
+      "category": "utility",
+      "message_send_ttl_seconds": 43200,
+      "body": "Your week, {{week}}\n{{result}}\nMoney in: {{in}}\nMoney out: {{out}}\n{{waiting}}\nThis counts only what you sent and answered. Loans, your own money and transfers are left out.",
+      "footer": "Reply STOP to end this Monday summary.",
+      "buttons": ["Answer now"],
+      "params": [
+        { "name": "week", "example": "14 Dec to 20 Dec", "max_chars": 20 },
+        { "name": "result", "example": "You earned UGX 652,000", "max_chars": 80 },
+        { "name": "in", "example": "UGX 1,120,500", "max_chars": 40 },
+        { "name": "out", "example": "UGX 468,500", "max_chars": 40 },
+        { "name": "waiting", "example": "3 items still need your answer (UGX 143,000)", "max_chars": 90 }
+      ]
+    }
+  ]
+}

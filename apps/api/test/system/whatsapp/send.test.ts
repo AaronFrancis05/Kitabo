@@ -269,3 +269,60 @@ describe("sendButtons", () => {
     expect(await sendButtons({ store, messenger: new MemoryMessenger() }, TO, "Agree?", YES_NO, "ob:k5")).toMatchObject({ result: "sent" });
   });
 });
+
+describe("sendTemplate (B24, V204, V210)", () => {
+  const T = { name: "weekly_summary_v1", language: "en", params: [{ name: "week", text: "14 Dec to 20 Dec" }, { name: "in", text: "UGX 1" }] };
+  const PAYLOAD = {
+    messaging_product: "whatsapp", recipient_type: "individual", type: "template",
+    template: {
+      name: "weekly_summary_v1", language: { code: "en" },
+      components: [{ type: "body", parameters: [
+        { type: "text", parameter_name: "week", text: "14 Dec to 20 Dec" }, { type: "text", parameter_name: "in", text: "UGX 1" },
+      ] }],
+    },
+  };
+
+  it("POSTs exactly the documented payload, to the BSUID", async () => {
+    const { fetch, calls } = stubFetch(() => Response.json({ messages: [{ id: "wamid.T1" }] }));
+    expect(await meta(fetch).sendTemplate(TO, T)).toEqual({ wa_message_id: "wamid.T1" });
+    expect(calls.map((c) => JSON.parse(String(c.init.body)))).toEqual([{ ...PAYLOAD, recipient: TO }]);
+  });
+
+  it("on the test number, retries once by phone (131030), as every send does", async () => {
+    const bodies: unknown[] = [];
+    const fetch = (async (_u: string, init: RequestInit) => {
+      bodies.push(JSON.parse(String(init.body)));
+      return bodies.length === 1 ? Response.json({ error: { code: 131030, message: "no" } }, { status: 400 }) : Response.json({ messages: [{ id: "wamid.T2" }] });
+    }) as unknown as typeof globalThis.fetch;
+    const m = new MetaCloudMessenger({ accessToken: "t".repeat(40), phoneNumberId: "1234567890", graphVersion: "v27.0", fetch, devRecipients: new Map([[TO, "+256700000001"]]) });
+    expect(await m.sendTemplate(TO, T)).toEqual({ wa_message_id: "wamid.T2" });
+    expect(bodies).toEqual([{ ...PAYLOAD, recipient: TO }, { ...PAYLOAD, to: "+256700000001" }]);
+  });
+
+  it.each<[string, Partial<typeof T>]>([
+    ["a line break", { params: [{ name: "week", text: "a\nSECRET" }] }],
+    ["a tab", { params: [{ name: "week", text: "a\tSECRET" }] }],
+    ["a line separator", { params: [{ name: "week", text: "a\u2028SECRET" }] }],
+    ["an empty value", { params: [{ name: "week", text: " " }] }],
+    ["a repeated parameter", { params: [{ name: "week", text: "SECRET" }, { name: "week", text: "b" }] }],
+    ["a bad parameter name", { params: [{ name: "Week1", text: "SECRET" }] }],
+    ["a bad template name", { name: "Weekly Summary" }],
+    ["a bad language", { language: "english" }],
+  ])("both messengers refuse %s before any call, without repeating the value", async (_name, patch) => {
+    const { fetch, calls } = stubFetch(() => Response.json({}));
+    const memory = new MemoryMessenger();
+    for (const m of [meta(fetch), memory]) {
+      const err = await m.sendTemplate(TO, { ...T, ...patch }).then(() => null, (e: Error) => e);
+      expect(err?.message).toMatch(/^messenger: /);
+      expect(err?.message).not.toContain("SECRET");
+    }
+    expect(calls).toHaveLength(0);
+    expect(memory.sent).toHaveLength(0);
+  });
+
+  it("refuses anything but a BSUID", async () => {
+    const { fetch, calls } = stubFetch(() => Response.json({}));
+    await expect(meta(fetch).sendTemplate("256700000001", T)).rejects.toThrow("BSUID");
+    expect(calls).toHaveLength(0);
+  });
+});

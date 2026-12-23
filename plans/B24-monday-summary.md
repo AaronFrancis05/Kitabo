@@ -30,6 +30,8 @@ Answered by the user (s200):
 - **D4 Figures:** income, costs and profit, shown as "Money in", "Money out" and "You earned". No tax figure, so no "estimate" label.
 - **D14 Words shared with D7 (agreed after approval, s200):** D7's labels, and typing STOP is the only way to stop (no "Stop this summary" button). The line "Loans, your own money and transfers are not counted" stays, because `plEffect` leaves those kinds out and the labels would be untrue without it.
 
+- **D15 Final wording (session 201, replaces D14's text):** the user confirmed D7's shorter message: no shop name, and the waiting line shows the amount too. Waiting amounts are **added as plain amounts**, whether received or paid, and both legs of a transfer count once. The STOP reply changed with it.
+
 Defaults, change any at approval:
 
 - **D5 Who gets it:** only the owner, and only if the owner's own number is connected and their `wa_templates` opt-in is active. Staff can connect a number too, but domain §2 doesn't let staff see reports.
@@ -58,18 +60,18 @@ Defaults, change any at approval:
 ### The template (`weekly_summary_v1`, language `en`, category utility)
 
 ```
-Your Kitabo summary for {{shop}}, {{week}}.
-
+Your week, {{week}}
 {{result}}
 Money in: {{in}}
 Money out: {{out}}
-Loans, your own money and transfers are not counted.
-
-Payments still waiting for your answer: {{waiting}}. They are not in these figures.
+{{waiting}}
+This counts only what you sent and answered. Loans, your own money and transfers are left out.
 ```
 Footer: `Reply STOP to end this Monday summary.` · Quick reply: `Answer now`.
 
-Example: shop "Nakato Traders", week "14 to 20 December", result "You earned UGX 350,000" (or, in a loss week, "More went out than came in: UGX 50,000"), in "UGX 1,250,000", out "UGX 900,000", waiting "3" ("0" when nothing waits; the button stays, because the template is fixed). The body doesn't start or end with a parameter (V202), every value is one line, and the filled text stays under 600 characters with an 80-character shop name.
+- week "14 Dec to 20 Dec"; result "You earned UGX 652,000", or in a loss week "More went out than came in: UGX 81,000"; in and out are amounts.
+- waiting "3 items still need your answer (UGX 143,000)", "1 item still needs your answer (UGX 80,000)" or "Nothing needs your answer". The button stays every week, because the template is fixed.
+- The body doesn't start or end with a parameter (V202), every value is one line, and the longest filled text stays under 600 characters.
 
 ### Data (migration `*_b24_weekly_summary.sql`)
 
@@ -80,7 +82,7 @@ Example: shop "Nakato Traders", week "14 to 20 December", result "You earned UGX
 | Function | What it does |
 |---|---|
 | `weekly_enqueue(p_now)` | For each eligible shop: insert the row `on conflict do nothing` and queue `weekly.summary` in the same transaction. Cron only |
-| `weekly_facts(business, week)` | Confirmed sums per kind and direction (as text), and the count of `needs_review` rows in that week |
+| `weekly_facts(business, week)` | Confirmed sums per kind and direction (as text), and the count and total of `needs_review` rows in that week |
 | `weekly_begin(business, week, figures)` | Locks the row and checks again: not late, switch on, owner's number linked, opt-in active. Returns `skip`, `already_sent`, or `send` with the number and the **stored** figures. Writes the outbound row with `business_id`, `category` and `template_name` |
 | `weekly_finish(business, week, wamid)` | Records the wamid and moves the row to `sent`, in one transaction |
 | `weekly_close(business, week, status, reason, error)` | `queued` → `skipped` or `failed` only |
@@ -96,7 +98,7 @@ Example: shop "Nakato Traders", week "14 to 20 December", result "You earned UGX
 3. `weekly_begin` [transaction], then compose from the stored figures and send the template [network call], then `weekly_finish` [transaction].
 4. Reply handling in `routeUpload`, before the password question, so STOP always works:
    - A template tap is type `button` (V205), matched on its folded label. Typed `stop`, `stop summary`, `start` and `start summary` work too, as whole messages only.
-   - STOP: "OK, no more weekly messages. Send START to get them again." START: "Your Monday summary is back on."
+   - STOP: "Done. I won't send the Monday summary any more. Reply START to get it again." START: "Your Monday summary is back on."
    - Answer now: `review_plan`, then the next question. If one is already open, Kitabo points to it. If there is none to ask, Kitabo says so and suggests resending a PDF that didn't add up.
    - From a staff number, these words stay ordinary messages.
 
@@ -133,13 +135,13 @@ Example: shop "Nakato Traders", week "14 to 20 December", result "You earned UGX
 
 - [x] 1. ADR-0050 written and indexed; the `weekly_summaries` state machine in flows.md; dom §14 pointer (check: links resolve, line budgets hold)
 - [x] 2. `periodPl` in `packages/domain` (check: worked examples from dom §4, refunds, transfers excluded, loss; total equals the sum of `plEffect` as a property test)
-- [ ] 3. `whatsapp-templates.json` and its validator (check: body, footer and label limits, no parameter at either end, an example for each parameter, worst case under 600 characters)
-- [ ] 4. `Messenger.sendTemplate` on both messengers, reusing the 131030 dev fallback (check: exact payload with `recipient`; line breaks in a value refused)
-- [ ] 5. Migration and pgTAP `120_b24_weekly_summary` (check: 4 roles × own and other tenant; Monday and timezone edges; enqueue twice → 1 job; each skip reason; cross-tenant STOP changes nothing; `pnpm db:test` PASS)
-- [ ] 6. `weekly.summary` job, registry (parkable without WhatsApp settings) and wiring (check: unit tests for quiet, late, off, D10 codes, retry; rerun sends nothing)
-- [ ] 7. STOP, START and Answer now in the upload path (check: the Answer now button, typed STOP and START; staff number; while a password question is open; replay of the same message)
-- [ ] 8. `wa:template submit|check` command, `WHATSAPP_BUSINESS_ACCOUNT_ID` in `.env.example` (check: unit test with a stubbed Graph; prints no token)
-- [ ] 9. Privacy notice: the Monday message and how to stop it; `CONSENT_VERSION` → `2026-12-draft-4` (check: legal and env tests)
+- [x] 3. `whatsapp-templates.json` and its validator (check: body, footer and label limits, no parameter at either end, an example for each parameter, worst case under 600 characters)
+- [x] 4. `Messenger.sendTemplate` on both messengers, reusing the 131030 dev fallback (check: exact payload with `recipient`; line breaks in a value refused)
+- [x] 5. Migration and pgTAP `120_b24_weekly_summary` (check: 4 roles × own and other tenant; Monday and timezone edges; enqueue twice → 1 job; each skip reason; cross-tenant STOP changes nothing; `pnpm db:test` PASS)
+- [x] 6. `weekly.summary` job, registry (parkable without WhatsApp settings) and wiring (check: unit tests for quiet, late, off, D10 codes, retry; rerun sends nothing)
+- [x] 7. STOP, START and Answer now in the upload path (check: the Answer now button, typed STOP and START; staff number; while a password question is open; replay of the same message)
+- [x] 8. `wa:template submit|check` command, `WHATSAPP_BUSINESS_ACCOUNT_ID` in `.env.example` (check: unit test with a stubbed Graph; prints no token)
+- [x] 9. Privacy notice: the Monday message and how to stop it; `CONSENT_VERSION` → `2026-12-draft-4` (check: legal and env tests)
 - [ ] 10. api-db test over the production wiring: Monday → 1 template → STOP → next Monday 0; plus full checks and the breaks below
 - [ ] 11. Live, asking before each part: push to Frankfurt; submit the template and wait for approval; deploy a Preview; turn the drain on; queue one summary by hand; tap Answer now, then type STOP and START; drain off
 - [ ] 12. Close-out: SEC-48 status, context map (B24, B27, F04, F13), memory.md, sessions.md

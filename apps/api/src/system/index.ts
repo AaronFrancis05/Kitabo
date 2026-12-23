@@ -13,11 +13,12 @@ import { createSystemDb } from "./db.ts";
 import { createAiRunner } from "./ai.ts";
 import { buildBooksWiring } from "./books/wiring.ts";
 import type { UploadDeps } from "./books/ingest.ts";
-import { type AiEnv, loadAiEnv, loadBotEnv, loadMediaEnv, loadSpeechEnv, loadSystemEnv, loadWhatsAppEnv, type MediaEnv, type SpeechEnv, type WhatsAppEnv } from "./env.ts";
+import { type AiEnv, loadAiEnv, loadBotEnv, loadMediaEnv, loadSpeechEnv, loadSystemEnv, loadTemplateAdminEnv, loadWhatsAppEnv, type MediaEnv, type SpeechEnv, type WhatsAppEnv } from "./env.ts";
 import { internalRoutes } from "./internal-routes.ts";
 import { createDrainRunner, webhookKick } from "./jobs/kick.ts";
 import { PgmqQueue, QueueError } from "./jobs/queue.ts";
 import { defaultRegistry, type AdminAlertDeps, type JobDefinition } from "./jobs/registry.ts";
+import { ugWhatsAppTemplates } from "@kitabo/country-packs";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAuthAdmin } from "./auth/admin.ts";
 import { type ConnectDeps, createClaimStore } from "./whatsapp/connect/claim.ts";
@@ -25,9 +26,13 @@ import { connectRoutes, createConnectStore } from "./whatsapp/connect/routes.ts"
 import { MetaCloudMessenger } from "./whatsapp/messenger.ts";
 import { makeWaIngestJob } from "./whatsapp/onboarding/handler.ts";
 import { createOnboardingStore } from "./whatsapp/onboarding/store.ts";
+import { makeWeeklySummaryJob } from "./weekly/job.ts";
+import { createWeeklyStore } from "./weekly/store.ts";
 import { whatsappRoutes } from "./whatsapp/routes.ts";
 import { sendText } from "./whatsapp/send.ts";
 import { createWaStore } from "./whatsapp/store.ts";
+import { checkTemplates, submitTemplate } from "./whatsapp/template-admin.ts";
+import { validateTemplates } from "./whatsapp/templates.ts";
 
 /** The real Messenger over the outbound log (D8), with the dev fallback when listed (B19 D1). */
 function sendDeps(db: SupabaseClient, wa: WhatsAppEnv, log: Logger) {
@@ -88,7 +93,7 @@ function ingestJob(db: SupabaseClient, wa: WhatsAppEnv, log: Logger, { webOrigin
 }
 
 /** The WhatsApp-driven job handlers. Without them the jobs park (D7, D9); see defaultRegistry. */
-interface WaJobs { alert: AdminAlertDeps; ingest: JobDefinition; extract?: JobDefinition; summary?: JobDefinition; review?: JobDefinition }
+interface WaJobs { alert: AdminAlertDeps; ingest: JobDefinition; extract?: JobDefinition; summary?: JobDefinition; review?: JobDefinition; weekly: JobDefinition }
 
 /**
  * Builds the WhatsApp jobs from settings that already loaded. Without the AI settings the books jobs
@@ -99,7 +104,9 @@ interface WaJobs { alert: AdminAlertDeps; ingest: JobDefinition; extract?: JobDe
  */
 function waJobs(db: SupabaseClient, wa: WhatsAppEnv, aiEnv: AiEnv | undefined, source: SystemDeps["source"], log: Logger, settings: IngestSettings): WaJobs {
   const alert = alertDeps(db, wa, log);
-  if (aiEnv === undefined) return { alert, ingest: ingestJob(db, wa, log, settings) };
+  // B24: needs only WhatsApp, no model.
+  const weekly = makeWeeklySummaryJob({ store: createWeeklyStore(db), messenger: sendDeps(db, wa, log).messenger });
+  if (aiEnv === undefined) return { alert, ingest: ingestJob(db, wa, log, settings), weekly };
   let media: MediaEnv | undefined;
   try {
     media = loadMediaEnv(source);
@@ -113,7 +120,7 @@ function waJobs(db: SupabaseClient, wa: WhatsAppEnv, aiEnv: AiEnv | undefined, s
     log.warn("voice_notes_disabled", { keys: err instanceof EnvError ? [...err.keys] : [] });
   }
   const books = buildBooksWiring({ db, wa, ai: aiEnv, media, speech, send: sendDeps(db, wa, log), log, now: () => Date.now() });
-  return { alert, ingest: ingestJob(db, wa, log, settings, books.uploads), extract: books.extract, summary: books.summary, review: books.review };
+  return { alert, ingest: ingestJob(db, wa, log, settings, books.uploads), extract: books.extract, summary: books.summary, review: books.review, weekly };
 }
 
 export interface SystemDeps {
@@ -264,4 +271,26 @@ export async function adminGrant({ env, source, userId }: {
   userId: string;
 }): Promise<"granted" | "already_admin"> {
   return createAuthAdmin(createSystemDb(env, loadSystemEnv(source))).grantAdmin(userId);
+}
+
+/**
+ * `wa:template` (B24 step 8): sends the country pack's templates to Meta for review, or compares Meta's
+ * copy with ours. The token is read here and never returned (SEC-24, SEC-14).
+ */
+export async function waTemplate({ source, action, fetch }: {
+  source: SystemDeps["source"];
+  action: "submit" | "check";
+  /** Tests only. */
+  fetch?: typeof globalThis.fetch;
+}): Promise<{ ok: boolean; lines: string[] }> {
+  const env = loadTemplateAdminEnv(source);
+  const templates = validateTemplates(ugWhatsAppTemplates);
+  const deps = { accessToken: env.WHATSAPP_ACCESS_TOKEN, businessAccountId: env.WHATSAPP_BUSINESS_ACCOUNT_ID, graphVersion: env.WHATSAPP_GRAPH_VERSION, fetch };
+  if (action === "check") {
+    const { ready, lines } = await checkTemplates(deps, templates.values());
+    return { ok: ready, lines };
+  }
+  const lines: string[] = [];
+  for (const t of templates.values()) lines.push(await submitTemplate(deps, t));
+  return { ok: true, lines };
 }

@@ -13,7 +13,7 @@ import { z } from "zod";
 import type { Logger } from "../../log.ts";
 import type { Queue } from "../jobs/queue.ts";
 import { defineJob, WA_REVIEW, WaReviewPayload, type JobDefinition } from "../jobs/registry.ts";
-import { sendButtons, sendText, type SendDeps } from "../whatsapp/send.ts";
+import { sendButtons, sendText, type SendDeps, type SendResult } from "../whatsapp/send.ts";
 import type { InboundRow } from "../whatsapp/onboarding/store.ts";
 import {
   answerReply, CHANGE_KINDS, changeCategory, questionMessage, reviewInput, stepOf, typedAction,
@@ -106,21 +106,26 @@ export interface ReviewDeps {
 export const answerReplyKey = (inboundId: string) => `rva:${inboundId}`;
 export const questionKey = (questionId: string, step: string) => `rv:${questionId}:${step}`;
 
-function exponentOf(code: string): number {
+export function exponentOf(code: string): number {
   const c = (currencies as ReadonlyArray<{ code: string; exponent: number }>).find((x) => x.code === code);
   if (!c) throw new Error("review: unknown currency");
   return c.exponent;
 }
 
-/** Sends the contact's asked question (or asks the oldest queued one). False when nothing is left. */
-export async function sendNextQuestion(deps: ReviewDeps, waUserId: string, log: Logger): Promise<boolean> {
+/**
+ * Sends the contact's asked question (or asks the oldest queued one). `none` when nothing is left;
+ * `already_sent` when that question went out before and is still open.
+ */
+export async function sendNextQuestion(
+  deps: ReviewDeps, waUserId: string, log: Logger,
+): Promise<SendResult["result"] | "none"> {
   const q = await deps.store.next(waUserId);
-  if (q === null) return false;
+  if (q === null) return "none";
   const m = questionMessage(q, deps.pack, exponentOf(q.currency));
   const out = await sendButtons(deps.send, waUserId, m.body, m.buttons, questionKey(q.question_id, q.step));
   if (out.result === "outside_window") log.warn("review_outside_window", { question_id: q.question_id });
   else log.info("review_question_sent", { question_id: q.question_id, step: q.step, result: out.result });
-  return true;
+  return out.result;
 }
 
 // ---------------------------------------------------------------- the intercept (flow step 3)
@@ -195,7 +200,7 @@ export function makeWaReviewJob(deps: ReviewDeps): JobDefinition {
     payload: WaReviewPayload,
     handle: async ({ business_id, wa_user_id }, ctx) => {
       const log = ctx.log.child({ business_id });
-      if (!(await sendNextQuestion(deps, wa_user_id, log))) log.info("review_none_left");
+      if ((await sendNextQuestion(deps, wa_user_id, log)) === "none") log.info("review_none_left");
     },
   });
 }
