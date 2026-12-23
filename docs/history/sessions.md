@@ -1111,3 +1111,13 @@
 - **Spent:** USD 0; 0 WhatsApp sends; 0 emails.
 - **With the user's yes:** a guards line in `.claude/rules/api.md`, the B23 row in BUILD_PLAN, commit, push and PR to `main`. `TERMS_URL`/`PRIVACY_URL` stay on Vercel until the merge.
 - **Next step:** merge the PR; then B24.
+
+## Session 104 · 2026-12-23 · B24 plan (Monday summary)
+- **Goal:** plan B24 on a new branch; answer Q6; no code.
+- **Changed:** docs only. New `plans/B24-monday-summary.md` (status `approved`); `docs/facts.md` (V122–V130, Q6 answered, Q54 new); `docs/context-map.md` (B24 row); memory.md; this file.
+- **Verified:** PR #32 `MERGED` (`3dcd519`), CI check, docker, db and gitleaks green; branch created from `origin/main`. Utility price for Uganda read from Meta's own USD rate files (2026-10-01 and 2027-01-01 cards, both 0.004).
+- **NOT verified:** whether the test number can send our own template, and whether it needs a payment method (Q54); whether a template parameter may hold a newline (the plan never sends one).
+- **Decisions (user):** STOP ends only the Monday summary; a quiet week sends nothing; an "Answer now" button starts the review questions; the message shows income, costs and profit. Plan approved, with ADR-0024 to be written in step 1; build in a fresh session.
+- **Notes:** Meta's hosts timed out from this machine at first and answered on a later try. Meta has charged for service messages since 2026-10-01 beyond 1,000 a month per number (V123), which affects every reply Kitabo sends, not only B24.
+- **Spent:** USD 0 AI; 0 WhatsApp sends.
+- **Next step:** build steps 1–10 in a fresh session; ask before step 11 (live).
