@@ -317,6 +317,12 @@ const TP = data.team_page;
   }
   if (role !== "owner" && !/^They (don’t|can’t) /.test(TP.roles[role].cannot ?? "")) fail(`${role}: the page must say what they can't do`);
 });
+// The shop menu: what a role may not manage isn't in its menu. Everyone has Settings, because anyone can delete their own account (ADR-0027).
+const manages = caps.find((c) => c[1] === "Manage the team"), menuFor = (i) => (manages[2 + i].trim() === "✓"
+  ? [["Team", "Who can see your books"], ["Billing", "Until when Kitabo is on"], ["Settings", "Shop, WhatsApp, language, your data"], ["Sign out"]]
+  : [["Settings", "WhatsApp, language, your account"], ["Sign out"]]);
+const menus = { owner: menuFor(0), staff: menuFor(1), accountant: menuFor(2) };
+if (menus.owner.length !== 4 || menus.staff.length !== 2 || menus.accountant.length !== 2) fail("the shop menu: owners have 4 rows, staff and accountants 2 (domain.md §2)");
 const act = data.team.filter((p) => p.status === "active"), inv = data.team.find((p) => p.status === "invited"), gone = data.team.find((p) => p.name === TP.remove);
 if (!gone || gone.role === "owner") fail("the person being removed must be on the team, and never the owner");
 if (!inv.email.endsWith("@example.com")) fail("the invited person's email must be on example.com");
@@ -531,7 +537,7 @@ const strings = {
     document_reason: data.admin.document_reason,
   },
   manage: { team: teamCopy, settings: settingsCopy, billing: billingCopy }, lender: lenderCopy, admin_pages: adminCopy,
-  nav: { places: ["Home", "Transactions", "Needs your help", "Reports"], count: String(waiting.length), menu: ["Team", "Billing", "Settings", "Sign out"] },
+  nav: { places: ["Home", "Transactions", "Needs your help", "Reports"], count: String(waiting.length), menus },
 };
 const found = new Set();
 const collect = (v) => {

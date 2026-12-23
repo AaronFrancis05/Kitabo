@@ -149,7 +149,7 @@ Save a named Figma version before step 1 and after step 9.
 - Step 3 (`a75c3f3`): `check-links.mjs` exit 0: 6 flows, 46 frames, 44 links, 15 starts, 11 ends; 3 breaks (wrong reply, missing note, missing link) → exit 1 each → restored → 0.
 - Steps 4–8: page `17 Prototypes` drawn. `check-figma.mjs` compares it with `strings.json` and `links.json`: 46 frames, 33 chats word for word, 44 links, 15 starts, 13 copied screens equal to their originals, exit 0.
 - Step 9: audit of page 17: 46 frames, 3,935 layers, 926 texts, lowest text contrast 4.73. It first gave 40 hits, all on the reduced motion List (a list that runs on below the phone screen); with that case allowed, a recheck of that frame gives 0. Page 16 rerun with the narrower rule: 0. Break test on four temporary copies: the clean one passes; the wrong link, the changed amount and the unmasked phone each exit 1; copies deleted, 46 frames and 15 starts left.
-- After the close-out: final Monday text in 5 chats and in the chat on `06 WhatsApp`; `check-chats.mjs` (52 Kitabo messages, longest 250 characters), `check-links.mjs` and `check-figma.mjs` exit 0; every Monday chat fits its frame (least room left 146 px); no old wording left on pages 06 and 17.
+- After the close-out: final Monday text in 4 chats and in the chat on `06 WhatsApp`, and Question 1 shortened; `check-chats.mjs` (52 Kitabo messages, longest 250 characters), `check-links.mjs` and `check-figma.mjs` exit 0; every Monday chat fits its frame (least room left 146 px); no old wording left on pages 06 and 17.
 
 ## Result
 Done 2026-12-23 (s116). Six flows on page [`17 Prototypes`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-42): 46 frames, 44 links, 15 starting points.
@@ -178,7 +178,7 @@ Figma versions: before `2436145398354255646`, after `2436146780778089910`.
 - Copying a frame that is a starting point adds a starting point; deleting the copy removes it.
 
 ## Next session
-"Run the D-review (critique and accessibility review, Gate D2) in the worktree `.claude/worktrees/d1-research-moodboard`. D1–D7 are done. Draw the open shop menu first, after asking what staff see in it. Read .claude/rules/design.md, DESIGN.md and the Results of plans/D6-screens.md and plans/D7-whatsapp-flows.md. Plan it and stop for approval."
+"Run the D-review (critique and accessibility review, Gate D2) in the worktree `.claude/worktrees/d1-research-moodboard`. D1–D7 are done, and the open shop menu is drawn. Ask whether to draw the Settings page for staff and accountants first (D6 plan, "For D-review"). Read .claude/rules/design.md, DESIGN.md and the Results of plans/D6-screens.md and plans/D7-whatsapp-flows.md. Plan it and stop for approval."
 
 **The prompt that started this build:**
 "Build D7 from plans/D7-whatsapp-flows.md in the worktree `.claude/worktrees/d1-research-moodboard`. Read .claude/rules/design.md and DESIGN.md (Motion) first, then start at the first unticked step."

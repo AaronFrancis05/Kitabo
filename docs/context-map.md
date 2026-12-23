@@ -18,7 +18,7 @@
 | D3 | [ADR-0024](adr/0024-visual-direction-counter-book.md); PRODUCT.md; tile A (FigJam 39-1808); `.taste-skill/quiet-instrument/direction.json` (palette, type); BP §6 D3; design.md; `figma-use` + `figma-generate-library` skills | 3 |
 | D4 | [plans/D4-icon-system.md](../plans/D4-icon-system.md); BP §6 D4 (icon spec) | — |
 | D5 | DESIGN.md; BP §6 D5; dom §6 (proof viewer); aip §7 (confidence badge); ADR-0025 | 5, 7 |
-| D6 | done (s112): [plan](../plans/D6-screens.md) Result, incl. "For the code"; DESIGN.md Shell; Figma pages `07 Shell`, `10 Core` to `16 Landing`; data and checks in `design/d6/` | 3, 5, 6, 7, 9, 12, 14 |
+| D6 | done (s112): [plan](../plans/D6-screens.md) Result, incl. "For the code"; DESIGN.md Shell; Figma pages `07 Shell`, `10 Core` (with the [shop menu](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=180-9133)) to `16 Landing`; data and checks in `design/d6/` | 3, 5, 6, 7, 9, 12, 14 |
 | D7 | D6 plan Result; `06 WhatsApp` parts; ADR-0025 (prototype the number → proof move too); BP §6 D7; flo §2, §3, §8; dom §14; plan Result; page [`17 Prototypes`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-42) | 12 |
 | D-review | D6 plan Result, "For D-review"; DESIGN.md; ADR-0025; rules design.md (quality bar); impeccable critique; design:accessibility-review | — |
 
@@ -71,7 +71,7 @@
 | F10 | dom §12; D6 frames [`12 Reports` / Tax](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=112-1445) | 14 |
 | F11 | dom §11; flo §13; SEC-39; D6 frames [`12 Reports` / Loan pack](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=113-2174) | 12 |
 | F12 | ADR-0026; dom §2; SEC-10 (`requireFreshSession`), SEC-18; D6 frames [`13 Manage` / Team](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=123-43) | 1 |
-| F13 | ADR-0027; ADR-0023 §4 (connected number, disconnect); SEC-31 (delete my data, delete my account); D6 frames [`13 Manage` / Settings](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=124-555) | 12 |
+| F13 | ADR-0027; ADR-0023 §4 (connected number, disconnect); SEC-31 (delete my data, delete my account); D6 frames [`13 Manage` / Settings](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=124-555) (owner only; staff and accountants need their own, D6 plan "For D-review") | 12 |
 | F14 | dom §13; flo §12; D6 frames [`13 Manage` / Billing](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=124-1362); D7 prototype [`17` / 5 Payment](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-47) (the checking page needs its own words for a late shop) | 9 |
 | F15 | thr TB11; SEC-41, SEC-42; D6 frames [`15 Admin`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=125-742) | 1, 13 |
 | F16 | flo §6, §13; thr TB10; SEC-37, SEC-38; D6 frames [`14 Lender` / Shared loan pack](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=125-43) | 12 |

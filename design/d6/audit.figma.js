@@ -53,7 +53,7 @@ let nodes = 0, texts = 0, lowest = 99;
 const addresses = [];
 
 for (const frame of frames) {
-  const sheet = frame.children.find((n) => n.name === 'Sheet' || n.name === 'Dialog'); // what floats over a scrim
+  const sheet = frame.children.find((n) => ['Sheet', 'Dialog', 'Menu'].includes(n.name)); // what floats over the screen
   const all = [frame];
   const walk = (n, exempt, under) => {
     for (const c of n.children || []) {
@@ -145,6 +145,7 @@ for (const frame of frames) {
   }
   const words = all.filter((n) => n.type === 'TEXT').map((n) => n.characters);
   if (words.some((w) => /\btax\b/i.test(w) && !/^Estimate, not tax advice$/.test(w)) && words.some((w) => /UGX/.test(w)) && !words.includes('Estimate, not tax advice')) add('tax label', frame, frame);
+  if (/Staff/.test(frame.name) && all.some((n) => n.type === 'TEXT' && !meta.get(n).under && /^(Team|Billing)$/.test(n.characters))) add('staff sees team or billing', frame, frame);
   if (/Staff/.test(frame.name) && words.some((w) => /you earned|profit|went out than came in/i.test(w))) add('staff sees profit', frame, frame);
 
   // Manage names no price, trial length or grace length (Q12, Q18).

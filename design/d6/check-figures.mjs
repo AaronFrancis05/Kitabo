@@ -96,6 +96,7 @@ const G = d6.manage, TM = G.team, ST = G.settings, BL = G.billing, LE = d6.lende
 TM.rows.forEach((r, i) => { group[`team.row.${i}`] = [r.name, r.phone]; group[`team.row.${i}.wide`] = [r.name, r.wide, r.role]; });
 block("lender_sources", LE.sources.lines, LE.sources.total);
 const dialog = (x) => [x.title, x.body, x.confirm, x.cancel], panel = (x) => [x.title, x.body, "Try again"], state = (x) => [x.title, x.body, ...(x.rows ?? []).flat()];
+for (const [role, rows] of Object.entries(d6.nav.menus)) group[`menu.${role}`] = rows.flat();
 Object.assign(group, {
   "team.invited": [TM.invited.name, TM.invited.phone], "team.invited.wide": [TM.invited.name, TM.invited.wide, TM.invited.role], "team.roles": TM.roles.flat(),
   "team.form": [TM.form.name_label, TM.form.name, TM.form.email_label, TM.form.email, TM.form.email_hint, TM.form.role_label, ...TM.roles.slice(1).flat()],

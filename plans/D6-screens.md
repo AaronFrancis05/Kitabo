@@ -77,7 +77,7 @@ Phone frames show the full content height, with a guide at 844 (the first screen
 
 A screen that needs any other new part stops and asks.
 
-### Screens (111 frames; 110 planned, plus Delete account, user s109)
+### Screens (115 frames; 110 planned, plus Delete account, user s109, and the shop menu, user s116)
 P = 390, W = 1280, S = 360 stress (longest name, UGX 150,000,000, labels 40% longer). **Std** = Loading, Error, Offline at P. "New shop" = one MTN statement and nothing else.
 
 | Page | Screen | Its answer, in order | Main action | Frames |
@@ -86,6 +86,7 @@ P = 390, W = 1280, S = 360 stress (longest name, UGX 150,000,000, labels 40% lon
 | | **Transactions** | rows by day; one row of filters (wallet, more filters) and search | Open a row's proof | Busy P W · Filters · New shop · Nothing yet · Nothing matches · Staff · Std · S = **11** |
 | | **Transaction and proof** | the amount → the source line → what Kitabo checked → category, with "Change" | Change or confirm | Statement P W · Needs your help · Two sources · Loading · Couldn't load · S = **7** |
 | | **Needs your help** | the questions, oldest first, each with "See the proof" | Yes / No, change / Not mine | Busy P W · Change answer · Rule offer · Statement doesn't add up · New shop · All done · Std · S = **11** |
+| | **Shop menu** (s116) | what this person can open | Open a row | Owner P W · Staff P W = **4** |
 | `11 Account` | **Sign in, sign up, setup, connect** | one job per screen; Google first, then email | the one primary button | Sign in P W + wrong password · Create P W · Check email · Reset · New password · Set up P W S · Connect P W + Connected · "Sign in again" dialog = **15** |
 | `12 Reports` | **Reports** | December so far: you earned UGX 1,737,500 → where the money went, by category → months chart → each wallet's cash flow → links to Tax and Loan pack | Download (B25) | P W · New shop · Nothing yet · Std · S = **8** |
 | | **Tax** | about UGX 295,271 with records → UGX 400,000 without → what records save → how it was worked out, rule dates and source | See how it's worked out | P W · Too early · Above the limit · Std · S = **8** |
@@ -273,14 +274,19 @@ Build in fresh sessions: 1–2, 3–4, 5–7, **stop**, 8–9, 10–11, 12–13,
     - **Audit** of page 16: 3 frames, 943 nodes, 371 texts, 0 faults, lowest text contrast 4.73, every headline 2 lines or fewer. New rule `dark area`: 0 on the page, 1 on a temporary copy with a dark hero, copy deleted, 0 again.
     - `check-figures.mjs` reads the new deck: 89 frames, 767 keyed figures, 0 wrong; one changed sentence in the deck → 3 wrong, exit 1 → restored → 0. `check-screens.mjs` and `check-sample.mjs` exit 0.
     - ADR-0024's landing hero line is amended. The browser title in the deck changed with the headline.
+- 2026-12-23 · session 116 · **the open shop menu** (asked for by the user, relayed by another session): section [Shop menu](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=180-9133) on `10 Core`, 4 frames. [Screenshot](../design/d6/shop-menu-s116.png). 115 frames. Figma versions: before `2436152179550376259`, after `2436151810185074040`.
+  - **Rows:** owners see Team, Billing, Settings and Sign out. Staff and accountants see Settings and Sign out, because only the owner manages the team and billing (domain.md §2) and anyone can delete their own account (ADR-0027).
+  - **Choices:** a `Sheet` with the shop's name on phones; on desktop a 360 px menu, 4 px under the shop name, with the button shown pressed while it is open. The rows are the ones from `07 Shell`. For staff the line under Settings says "WhatsApp, language, your account". An accountant has the staff menu with the owner's four places, so it has no frame of its own. No new part.
+  - **Audit** of `10 Core`: 41 frames, 8,716 nodes, 2,132 texts, 0 faults, lowest text contrast 4.73. New rule `staff sees team or billing`. `check-figures.mjs`: 93 frames, 835 keyed figures, 0 wrong; the figures of the 37 older frames didn't change. `check-screens.mjs` builds the rows from domain.md §2.
+  - **Break:** "Team" in a temporary copy of the staff menu → the new rule fires and the menu's text no longer matches; copy deleted. "Staff may manage the team" in domain.md → `check-screens.mjs` exit 1 → restored → 0.
 
 ## Result
-Done 2026-12-23 (s112); the landing page was redrawn and approved in s115. 111 frames on 7 pages (`10 Core` to `16 Landing`), drawn from library parts and one dataset that adds up. The final audit is 0 on every page, and all 767 keyed figures equal the data.
+Done 2026-12-23 (s112); the landing page was redrawn and approved in s115. The shop menu was added in s116. 115 frames on 7 pages (`10 Core` to `16 Landing`), drawn from library parts and one dataset that adds up. The final audit is 0 on every page, and all 835 keyed figures equal the data.
 
-**Reviewed by the user:** `10 Core` approved (s106); `11 Account` and `12 Reports` "okay for now" (s109); `16 Landing` approved (s115). `13 Manage`, `14 Lender` and `15 Admin` look fine to the user (2026-12-23, relayed by another session). **Not reviewed yet:** the new email field on Loan pack / P Make (s111). **To draw after D7 (user: yes):** the open shop menu, on phone and desktop; what staff see in it is still undecided.
+**Reviewed by the user:** `10 Core` approved (s106); `11 Account` and `12 Reports` "okay for now" (s109); `16 Landing` approved (s115). `13 Manage`, `14 Lender` and `15 Admin` look fine to the user (2026-12-23, relayed by another session). **Not reviewed yet:** the new email field on Loan pack / P Make (s111); the open [shop menu](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=180-9133) (s116).
 
 **For D-review** (found at close-out, not changed)
-- **The open shop menu is on no screen.** Its rows are drawn on `07 Shell` (73:746), but Team, Billing, Settings and Sign out are reached only through it. What staff see in it isn't decided.
+- **Staff and accountants have no Settings page of their own.** Their menu opens Settings, but `13 Manage` shows only the owner's, with the shop, "Delete my data" and what the owner agreed to. Theirs should hold their WhatsApp number, language and "Delete my account".
 - "The answer is the largest element" isn't met everywhere. On Loan pack and Team on desktop, the page title (28) is larger than the answer (22). In the proof sheet the title (18) is larger than the amount (16), because the amount keeps its row's size for the opening move; the user approved that sheet (s106).
 - The words "Needs your help" on the phone bar end 1 px above its bottom edge (measured on Home). The safe area gives them room on some phones only.
 
@@ -301,7 +307,7 @@ Done 2026-12-23 (s112); the landing page was redrawn and approved in s115. 111 f
 - Give every figure a key when it is drawn. That is what let 752 figures on 89 frames be checked after each session, and it named the out-of-date blocks before anyone looked.
 - Put the audit script in the repo and run that copy. One call can cover all 7 pages.
 - Compare renders byte by byte at the same size. It shows at once which screens a shared-part fix has touched.
-- A frame count proves that the planned frames exist, not that the plan was complete: the shop menu was in the Shell table but never in the list of frames.
+- A frame count proves that the planned frames exist, not that the plan was complete: the shop menu was in the Shell table but never in the list of frames (drawn in s116).
 
 ## Next session
 "Plan D7 (WhatsApp flow prototypes) in the worktree `.claude/worktrees/d1-research-moodboard`. D6 is done (s112): Figma file NzSyyzAwgFzot9Ou5fzCCA, pages 10–16, data in design/d5 and design/d6. Read .claude/rules/design.md, DESIGN.md, the D6 plan's Result and BUILD_PLAN §6 D7 first. Write the plan and stop for approval."

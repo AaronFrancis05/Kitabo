@@ -1430,12 +1430,43 @@
       "Reports"
     ],
     "count": "3",
-    "menu": [
-      "Team",
-      "Billing",
-      "Settings",
-      "Sign out"
-    ]
+    "menus": {
+      "owner": [
+        [
+          "Team",
+          "Who can see your books"
+        ],
+        [
+          "Billing",
+          "Until when Kitabo is on"
+        ],
+        [
+          "Settings",
+          "Shop, WhatsApp, language, your data"
+        ],
+        [
+          "Sign out"
+        ]
+      ],
+      "staff": [
+        [
+          "Settings",
+          "WhatsApp, language, your account"
+        ],
+        [
+          "Sign out"
+        ]
+      ],
+      "accountant": [
+        [
+          "Settings",
+          "WhatsApp, language, your account"
+        ],
+        [
+          "Sign out"
+        ]
+      ]
+    }
   },
   "money_strings": [
     "+UGX 1,737,500",

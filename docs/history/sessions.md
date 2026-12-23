@@ -1375,7 +1375,8 @@
 - **Decided by the user:** the plan; and, relayed by another session, one fixed Monday template in D7's words, typed STOP only, D6 pages 13–15 look fine, draw the open shop menu.
 - **Verified:** `check-chats`, `check-links`, `check-figma`, `check-sample`, `check-screens`, `check-figures` exit 0; audit of page 17 at 0 after one allowed case; break test 3 of 3 caught.
 - **NOT verified:** no flow was played; Smart Animate in flow 6 never seen moving; no shop owner has seen it.
-- **Waiting:** the user's yes to the exact Monday text and STOP reply; what staff see in the shop menu.
+- **After the close-out (user's answers, relayed by the B24 session):** the final Monday text, footer and STOP reply are in the script, the copy review and 5 Figma chats. The open [shop menu](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=180-9133) is drawn: 4 frames on `10 Core`, owners 4 rows, staff and accountants 2 ([D6 plan](../../plans/D6-screens.md), Progress s116). Audit of page 10: 41 frames, 0 faults; `check-figures` 835 figures, 0 wrong; 2 breaks caught.
+- **Found:** staff and accountants have no Settings page of their own.
 - **Found, not fixed:** the summary of an unbalanced statement asks for answers that Kitabo never asks for (copy review, change 1).
 - **Spent:** 0 USD AI, 0 WhatsApp sends, 0 Figma AI calls.
-- **Next:** the open shop menu, then D-review.
+- **Next:** D-review.
