@@ -85,4 +85,45 @@ describe("logger redaction (SEC-14)", () => {
     const reqIds = new Set(events.map((e) => e.request_id));
     expect(reqIds.size).toBe(2);
   });
+  it.each([
+    ["a plain address", "for ann.smith+shop@example.co.ug now", "for [email] now"],
+    ["the end of a sentence", "Sent to Ann_1@Example.com.", "Sent to [email]."],
+    ["URL-encoded", "GET /verify?email=ann.smith%40example.com&type=signup", "GET /verify?email=[email]&type=signup"],
+    ["our own masked form", "account a•••@example.com", "account [email]"],
+    ["an apostrophe and non-Latin letters", "o'brien@example.com, žofia@příklad.cz", "[email], [email]"],
+    ["quotes and brackets around it", 'user <ann@example.com> "ben@example.com"', 'user <[email]> "[email]"'],
+    ["a phone number as the name", "0772123456@example.com", "[email]"],
+    ["a host without a dot", "root@localhost", "[email]"],
+    ["cut off after the @", "ann.smith@", "[email]"],
+  ])("redacts an email address: %s (B23, invariant 12)", (_what, said, logged) => {
+    expect(scrub({ note: said, list: [{ said }] })).toEqual({ note: logged, list: [{ said: logged }] });
+  });
+
+  it("leaves text that only holds an @ alone, and stays fast on a long run of letters", () => {
+    for (const s of ["@kitabo/contracts", "2 @ 5000", "total 50,000"]) expect(scrub(s)).toBe(s);
+    const started = performance.now();
+    scrub("a".repeat(100_000));
+    scrub(`${"a.".repeat(900)}@${"b.".repeat(100)}`);
+    expect(performance.now() - started).toBeLessThan(200);
+  });
+
+  it("drops B23 sign-in secrets by key and by shape (ADR-0022)", () => {
+    const secret = "A".repeat(21) + "b_-".repeat(7) + "z";
+    expect(secret).toHaveLength(43);
+    const out = scrub({
+      code: "unknown_inbound", // error codes stay readable
+      link_token: secret, browser_secret: secret, token_hash: "pkce_abc123", code_hash: "x", wa_me_url: "https://wa.me/256700000123",
+      note: `open https://wa.me/256700000123?text=Kitabo%20sign-in%20AB12-CD34 then https://app.test/auth/wa#t=${secret}`,
+      said: "my code is 7KQ2-M9XA, or 7KQ2M9XA",
+      words: "HELP-DESK HELPDESK 2026-1222 ab12-cd34x",
+    });
+    expect(out).toEqual({
+      code: "unknown_inbound",
+      note: "open https://wa.me/2567XXXXX123?text=[redacted] then https://app.test/auth/wa#t=[redacted]",
+      said: "my code is [code], or [code]",
+      words: "HELP-DESK HELPDESK 2026-1222 ab12-cd34x",
+    });
+    expect(JSON.stringify(out)).not.toContain(secret);
+  });
 });
+

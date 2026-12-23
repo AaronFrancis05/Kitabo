@@ -6,8 +6,11 @@ import type { AppEnv } from "./context.ts";
 const STATUS = {
   invalid_request: 400,
   unauthorized: 401,
+  reauth_required: 401,
   forbidden: 403,
   not_found: 404,
+  already_set_up: 409,
+  already_connected: 409,
   payload_too_large: 413,
   rate_limited: 429,
   internal: 500,
@@ -19,8 +22,11 @@ const STATUS = {
 const MESSAGE: Record<ErrorCode, string> = {
   invalid_request: "Invalid request",
   unauthorized: "Unauthorized",
+  reauth_required: "Sign in again to continue",
   forbidden: "Forbidden",
   not_found: "Not found",
+  already_set_up: "This account already has a shop",
+  already_connected: "This account already has a WhatsApp number",
   payload_too_large: "Payload too large",
   rate_limited: "Too many requests",
   internal: "Internal error",

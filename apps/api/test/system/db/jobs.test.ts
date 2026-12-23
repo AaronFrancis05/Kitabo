@@ -110,7 +110,7 @@ describe("job system against the local stack", () => {
     const pingId = randomUUID();
     const msgId = sql(`select private.job_enqueue('scheduled', 'system.ping', jsonb_build_object('ping_id', '${pingId}'))`);
     createdMsgs.push(["scheduled", msgId]);
-    const { app, mem, settle } = wiring((runtime, log) => buildInternalRoutes({ env: { SUPABASE_URL: stackUrl }, source, runtime, log }));
+    const { app, mem, settle } = wiring((runtime, log) => buildInternalRoutes({ env: { SUPABASE_URL: stackUrl, WEB_ORIGIN: "http://localhost:3001" }, source, runtime, log }));
 
     const res = await app.request("/internal/jobs/drain", signedDrain('{"queues":["scheduled"]}'));
     expect(res.status).toBe(202);
@@ -160,7 +160,7 @@ describe("job system against the local stack", () => {
   }, 60_000);
 
   it("replaying the same signed request → 401 (nonce recorded in Postgres)", async () => {
-    const { app, settle } = wiring((runtime, log) => buildInternalRoutes({ env: { SUPABASE_URL: stackUrl }, source, runtime, log }));
+    const { app, settle } = wiring((runtime, log) => buildInternalRoutes({ env: { SUPABASE_URL: stackUrl, WEB_ORIGIN: "http://localhost:3001" }, source, runtime, log }));
     const req = signedDrain('{"queues":["scheduled"]}');
     expect((await app.request("/internal/jobs/drain", req)).status).toBe(202);
     await settle();

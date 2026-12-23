@@ -5,7 +5,7 @@ begin;
 \ir ../helpers/tenants.psql
 select tests.seed_two_tenants();
 
-select plan(37);
+select plan(40);
 
 --                    table       op        tenant  owner/staff/accountant/viewer
 -- Owner sees its members' profiles; staff sees itself; accountant and viewer see only themselves.
@@ -28,6 +28,14 @@ select is(tests.attempt_as('anon', 'A', $$select 1 from public.profiles$$), 'den
 select throws_ok($$insert into public.profiles (id, phone_hash, phone_masked)
                    values (tests.id('outsider'), 'h-x', '256712345678')$$,
                  '23514', null, 'phone_masked rejects an unmasked number');
+
+-- B23 (ADR-0023): a web account has no phone until it connects one; the two phone columns go together.
+select lives_ok($$insert into public.profiles (id) values (tests.create_user('nophone@example.test'))$$,
+                'a profile may have no phone (web account, not yet connected)');
+select throws_ok($$insert into public.profiles (id, phone_hash) values (tests.create_user('half1@example.test'), 'h-half')$$,
+                 '23514', null, 'a phone hash without a mask is refused');
+select throws_ok($$insert into public.profiles (id, phone_masked) values (tests.create_user('half2@example.test'), '2567XXXXX998')$$,
+                 '23514', null, 'a mask without a phone hash is refused');
 
 reset role;
 select * from finish();

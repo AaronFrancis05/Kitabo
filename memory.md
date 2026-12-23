@@ -3,23 +3,23 @@
 > Imported into every session by [CLAUDE.md](CLAUDE.md). **Current status only, under 8 KB.** A finished item leaves "Now". The Evidence cell is one short line; the full evidence is in the plan's Result. Status: `todo` · `in-progress` · `done` · `blocked`. Branch: `<id>-<slug>`.
 
 ## Now
-- **Stage D** (worktree `d1-research-moodboard`, committed, not pushed): D1–D6 done. Gate D1 passed with direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)); Gate D2 not started. Screens are in the [Figma Design file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA), pages `10`–`16`. **Next: D7.**
-- **Backend:** B23 done on `b23-auth-otp`, [PR #32](https://github.com/AaronFrancis05/Kitabo/pull/32) open; its plan, ADRs 0022–0023 and facts V108–V121 arrive with it. **Next: B24.**
-- **After PR #32 merges:** remove `TERMS_URL`/`PRIVACY_URL` from Vercel; a migration to drop 10 unused B19 function pairs; Q51, Q52 and a CAPTCHA before outside sign-ups.
-- **Open:** Q46 (payments in non-statement PDFs are dropped; needs a plan), Q48, Q49 (needs the eval gate). Sunbird is on Preview only until Q19. The Vault drain URL is empty (drain off). B17's baseline waits for a paid key.
+- **Stage D** (worktree `d1-research-moodboard`, `main` merged in, not pushed): D1–D6 done. Gate D1 passed with direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)); Gate D2 not started. Screens are in the [Figma Design file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA), pages `10`–`16`. **Next: D7.**
+- **Backend:** B23 is on `main` ([PR #32](https://github.com/AaronFrancis05/Kitabo/pull/32), merged 2026-12-23), live on Preview and Frankfurt (31 migrations); its screens are F04 and F13. **Next: B24** (Monday summary).
+- **B23 follow-ups, now due:** remove `TERMS_URL`/`PRIVACY_URL` from Vercel; a migration to drop 10 unused B19 function pairs (ask first). Before outside sign-ups: Q51, Q52, a CAPTCHA and a contact address for "delete my data" (L4).
+- **Open:** Q46 (payments in non-statement PDFs are dropped; PDF rows carry no currency, so fix that first; plan it with Q53), Q48, Q49 (needs the eval gate). Sunbird is on Preview only until Q19. The Vault drain URL is empty (drain off). Meta's alias points at the B23 preview. B17's baseline waits for a paid key.
 
 ## Numbers
-Two branches are open, so each has its own block. Once both are merged, go back to one sequence.
-- **Stage D:** ADR 0024–0049, V122–V199, Q54–Q99, sessions 104–199. Next free: ADR-0031, V144, Q68, session 114.
-- **Backend work started before the merge:** ADR 0050+, V200+, Q100+, sessions 200+.
+Stage D isn't on `main` yet, so each side keeps its own block. Once it is, go back to one sequence.
+- **Stage D:** ADR 0024–0049, V122–V199, Q54–Q99, sessions 104–199. Next free: ADR-0031, V144, Q68, session 115.
+- **Backend work started from `main` before that:** ADR 0050+, V200+, Q100+, sessions 200+.
 
 ## Waiting on the user
 - D6: look at pages `13`–`16`, and say whether to draw the open shop menu.
-- A domain for email (Q51); a lawyer for Q9 and Q67 (L4); a paid Anthropic or Groq key (B17).
+- A domain for email and for publishing the Google app (Q51); a lawyer for Q9 and Q67 (L4); a paid Anthropic or Groq key (B17).
 - 5 MTN + 5 Airtel statements (Q10), 20 receipt photos (Q11), a check of the Luganda number words (Q36).
 
 ## Last session
-**2026-12-23 · session 113 · rules review.** Workflow rules rewritten for Opus 5.6 ([ADR-0030](docs/adr/0030-whole-feature-sessions-fewer-stops.md)), Stage D committed, clashing numbers fixed, this board cut to 8 KB. **Next:** plan D7 (WhatsApp flow prototypes).
+**2026-12-23 · session 114 · `main` merged into Stage D.** PR #32 merged first (user's yes), then `main` into `d1-research-moodboard`: 6 document conflicts resolved, B23's evidence moved into its plan, checks green ([log](docs/history/sessions.md)). **Next:** plan D7 (WhatsApp flow prototypes).
 
 ## Feature registry
 
@@ -62,7 +62,7 @@ Two branches are open, so each has its own block. Once both are merged, go back 
 | B21 | Review loop + learned rules | done | [plan](plans/B21-review-loop.md) | PR #23; live |
 | Q44 | Reply latency | done | [plan](plans/Q44-reply-latency.md) | PR #25; 33.5 s live |
 | B22 | Voice notes via Sunbird | done | [plan](plans/B22-voice-notes.md) | PR #31; live |
-| B23 | Web accounts, Connect WhatsApp, admin TOTP | done | — | PR #32 open; plan on its branch |
+| B23 | Web accounts, Connect WhatsApp, admin TOTP | done | [plan](plans/B23-auth-otp.md) | PR #32; live; no web screens yet (F04, F13) |
 | B24 | Monday summary job | todo | — | — |
 | B25 | Monthly P&L + cash-flow PDF | todo | — | — |
 | B26 | Loan pack + share links | todo | — | — |

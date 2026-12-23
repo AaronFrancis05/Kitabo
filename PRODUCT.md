@@ -7,7 +7,7 @@
 web
 
 ## Users
-- **Primary: the shop owner, on their phone.** An owner-run shop in Kampala (retail, a kiosk, a small wholesaler). The owner already runs the business through MTN and Airtel Mobile Money, cash and WhatsApp. They sign up once on the web, set up the shop and connect their WhatsApp. After that, they open the web app (often from a link Kitabo sends in WhatsApp), usually on a mid- or low-end Android phone over mobile data. They use it to check what they earned, answer the items Kitabo is unsure about, and share a loan pack. (Confirmed s89; sign-up on the web from ADR-0023 *Web accounts and Connect WhatsApp*, branch `b23-auth-otp`, s97.)
+- **Primary: the shop owner, on their phone.** An owner-run shop in Kampala (retail, a kiosk, a small wholesaler). The owner already runs the business through MTN and Airtel Mobile Money, cash and WhatsApp. They sign up once on the web, set up the shop and connect their WhatsApp. After that, they open the web app (often from a link Kitabo sends in WhatsApp), usually on a mid- or low-end Android phone over mobile data. They use it to check what they earned, answer the items Kitabo is unsure about, and share a loan pack. (Confirmed s89; sign-up on the web from [ADR-0023](docs/adr/0023-web-accounts-connect-whatsapp.md), s97.)
 - **Secondary:** staff the owner adds; an accountant who keeps the books for the shop; a SACCO or bank loan officer who opens a shared loan pack (roles `owner`, `staff`, `accountant`, ADR-0004). A lender is never a member: they see only the share page, never the dashboard (ADR-0026).
 - **Operator:** a Kitabo admin (admin pages, TOTP-protected, B28).
 
@@ -34,7 +34,7 @@ What a neighbouring product can't truthfully copy:
 
 ## Capabilities and Constraints
 - Built and live in preview: WhatsApp webhook, statement/photo/voice/text capture, Airtel PDF parsing with reconciliation, categorising, de-duplication, the review loop with learned rules, voice notes through Sunbird (B18–B22).
-- Being built: web accounts (email + password, Google), shop setup on the web, Connect WhatsApp and admin TOTP (B23). It replaces both the WhatsApp onboarding (B19) and the earlier sign-in that started in WhatsApp (ADR-0022).
+- Backend built and live in preview, screens still to come (F04, F13): web accounts (email + password, Google), shop setup on the web, Connect WhatsApp and admin TOTP (B23). It replaces both the WhatsApp onboarding (B19) and the earlier sign-in that started in WhatsApp (ADR-0022).
 - Planned: Monday summary, monthly P&L and cash-flow PDF, loan pack with share links, billing, admin, delete my data (B24–B29); the whole web UI (F01–F16, after Gate D2).
 - Web constraints: WCAG AA; Lighthouse mobile ≥ 90 on a 3G budget; about 150 KB gzipped JS or less per dashboard route; every data screen has loading, empty, error and offline states.
 - Money is shown with tabular figures and formatted with `Intl.NumberFormat`; sample figures must add up and agree across screens.

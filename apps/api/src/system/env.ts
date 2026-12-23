@@ -68,10 +68,6 @@ const WhatsAppEnv = z.object({
   WHATSAPP_GRAPH_VERSION: z.string().regex(/^v[0-9]{1,3}\.[0-9]$/).default("v27.0"),
   PHONE_HASH_PEPPER: z.string().min(32).max(256),
   ADMIN_WA_USER_ID: z.string().regex(/^[A-Z]{2}\.[A-Za-z0-9]{1,128}$/).optional(),
-  // B19 D5: where the consent message points. Part of this group, so a deployment without
-  // WhatsApp needs neither. CONSENT_VERSION is in ApiEnv: the /legal pages show it too.
-  TERMS_URL: z.url({ protocol: /^https$/ }),
-  PRIVACY_URL: z.url({ protocol: /^https$/ }),
   // B19 D1: dev-only `BSUID=E.164` pairs, comma-separated (parsed below; never logged or stored).
   WA_DEV_RECIPIENTS: z.string().max(2000).optional(),
 });
@@ -119,6 +115,20 @@ export function loadMediaEnv(source: Readonly<Record<string, string | undefined>
     new Set(hosts).size === hosts.length;
   if (!ok) throw new EnvError(["WA_MEDIA_HOSTS"]);
   return { WA_MEDIA_HOSTS: hosts };
+}
+
+// B23, ADR-0023: the bot's own number, digits only (E.164 without "+"), for the Connect `wa.me` link the
+// browser shows. Kept out of WhatsAppEnv so the webhook keeps working while it is unset; the
+// Connect routes fail closed without it.
+export interface BotEnv {
+  WA_BOT_NUMBER: string;
+}
+
+/** Validates WA_BOT_NUMBER. Throws EnvError naming the key, never its value (SEC-47). */
+export function loadBotEnv(source: Readonly<Record<string, string | undefined>>): BotEnv {
+  const raw = (source.WA_BOT_NUMBER ?? "").trim();
+  if (!/^[1-9][0-9]{7,14}$/.test(raw)) throw new EnvError(["WA_BOT_NUMBER"]);
+  return { WA_BOT_NUMBER: raw };
 }
 
 // B22 D7, D8: Sunbird speech-to-text. The key is the switch, so neither set = voice notes wait. One

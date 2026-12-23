@@ -884,6 +884,234 @@
 - **Spent:** 0 model calls (65 of 80 used); 0 WhatsApp sends.
 - **Next step:** commit + PR for B22 when the user asks; restore Vault `kitabo_drain_url` if wanted; then plan B23.
 
+## Session 84 · 2026-12-22 · B22 to PR, Vault off, B23 plan
+- **Goal:** check B22 is committed and merged and Vault `kitabo_drain_url` restored; plan B23 on `b23-auth-otp` from main.
+- **Found:** B22 not committed (66 files), no PR; Vault still pointed at the `kitabo-api-git-b18-whatsapp-webhook` alias.
+- **Changed:** commit `2e86b92` on `b22-voice-notes`, pushed, PR #31. Vault `kitabo_drain_url` → `''` via `vault.update_secret` (06:19:07 UTC); the s72/s74 placeholder string was never recorded, and `''` makes `private` drain return before any HTTP call. New `plans/B23-auth-otp.md` (review). memory.md.
+- **Verified:** before commit `pnpm lint` 0, `pnpm typecheck` 0, `pnpm test` 108 / 1,683. PR #31 CI: check, db, docker, gitleaks, Vercel pass; `evals` FAIL (Groq, 10 cases run, 1 error; injectionConfirmed 0, forbiddenFields 0). Vault length 0.
+- **NOT verified:** that pg_net makes no drain calls after the change (not queried).
+- **Decisions (user):** commit + PR B22 and branch B23 after the merge; restore the drain URL; B23 D1 raw phone in `auth.users.phone`, D2 `standardwebhooks`, D3 `app_metadata.role`.
+- **Spent:** USD 0.0064 (CI evals, Groq); 0 WhatsApp sends.
+- **Next step:** user merges PR #31; `git checkout main && git pull && git checkout -b b23-auth-otp`; carry the plan; approve or change it.
+- **Approval:** user approved the B23 plan, build in a fresh session.
+- **Merges (user asked):** PR #31 → `0d0f915`; Dependabot #27 hono 5.0.3, #28 next 16.5.3, #29 @types/react 19.3.4, #26 @anthropic-ai/sdk 1.23.0, #30 @hono/node-server 2.1.13 (after `@dependabot rebase`). Main CI on `4ec7586`: check, db, docker, gitleaks success. Branch `b23-auth-otp` from `4ec7586`.
+
+## Session 85 · 2026-12-22 · B23 step 1, Q23 probe → decision
+- **Goal:** build B23 from step 1; stop for a decision if Auth answers differently for unknown numbers.
+- **Changed:** docs/facts.md V108 (Q23 probe), V109 (hook payload, local config needs), V110 (hook and Auth limits); Q23 answered, Q20 partly. Plan progress + status `draft`; memory.md. `supabase/config.jsonc` was changed for the probe only and restored from a backup (no diff).
+- **Verified:** probe on local Auth (CLI 3.6.0), 2 runs (signup on / off), 5 + 5 OTP calls each: known → 200 `{}` 49–168 ms, hook called; unknown → 422 `otp_disabled` 4–17 ms, no hook call; 429 cool-down only for known; wrong-code verify 403 for both; signup off keeps `admin.createUser` 200 and refuses `create_user:true` with 422 `signup_disabled`. 11 hook calls captured (OTP masked). Stack restarted with the original config: phone off, signup on.
+- **NOT verified:** hosted Auth values (OTP expiry, rate limits, whether `metadata.ip_address` is the browser IP).
+- **Found:** `pnpm db:stop` hung in pnpm's `install --verify-deps-before-run-install`; calling `pnpm dlx supabase@3.6.0 stop/start` directly worked. Locally the hook fires only with a dummy SMS provider enabled and `enable_confirmations: true` (V109).
+- **Decisions (user):** answer to Q23 = start web sign-in in WhatsApp (wa.me link with a one-time nonce; the bot replies with a single-use, short-lived sign-in link; phone OTP stays off). Needs a new ADR superseding ADR-0005 and a re-plan of B23; admin TOTP part stands.
+- **Spent:** USD 0; 0 WhatsApp sends.
+- **Next step:** probe admin `generateLink` + `verifyOtp({token_hash})` for synthetic-email users on local Auth, then design the WhatsApp-started sign-in, write the ADR and re-plan B23.
+
+## Session 86 · 2026-12-22 · B23 re-plan: link probe, design, ADR-0022
+- **Goal:** probe admin `generate_link` + `verify(token_hash)` for a synthetic-email user with email sign-in and signup off; design session; write the ADR superseding ADR-0005; rewrite the B23 plan (admin TOTP kept). No code.
+- **Changed:** docs/facts.md V111 (link probe), Q23 marked decided, new Q50; docs/adr/0022-web-signin-starts-in-whatsapp.md (new, accepted); ADR-0005 status → superseded; docs/adr/README.md (0022 row, 0005 status, open conflicts with CLAUDE.md, `.claude/rules/api.md`, BUILD_PLAN §4); docs/architecture/flows.md (overview Auth node and edges, §4 rewritten); docs/security/threat-model.md (TB3 row and section, SEC-10/19/21); docs/context-map.md (B23 row); plans/B23-auth-otp.md (rewritten, `review`); memory.md.
+- **Verified:** scratch probe against local Auth (CLI 3.6.0), 2 passes. Pass 1 (defaults): `generate_link` 200, `hashed_token` 56 chars; `verify` → session, `amr` `otp`; reuse 403. Pass 2 (email off, signup off, `otp_expiry` 60): same, plus a newer link voids the older one (403), 70 s wait → 403, public `/otp` email 422 and `/signup` 422, `generate_link` for an unknown email creates the user. Config restored (`git diff` empty), Auth env back to defaults, 0 leftover users.
+- **NOT verified:** hosted Auth with the email provider off; Q50 (which browser a WhatsApp link opens); Vercel client-IP header.
+- **Found:** I first ran an unpinned `pnpm dlx supabase start`, which pulled CLI 3.7.0 images and hung for minutes; stopped it and used the pinned `pnpm db:start`. Pass-1 probe left 2 Auth users (a script bug read the wrong response field); deleted.
+- **Decisions (user):** same-browser link binding; code 10 min, link 5 min; any active member; no separate sign-in notice (re-auth = redo the flow); design approved → ADR-0022. Claude's clarification in the ADR: a member's failed code gets one uniform reply (no guessing oracle).
+- **Spent:** USD 0; 0 WhatsApp sends.
+- **Approval:** user approved the plan (build in a fresh session) and the instruction-file edits; applied to CLAUDE.md (Identity, Commands), `.claude/rules/api.md` (9, 42), BUILD_PLAN §4; ADR index conflict cleared.
+- **Next step:** build B23 from step 1 in a fresh session.
+
+## Session 87 · 2026-12-22 · B23 build, steps 1–6
+- **Goal:** build B23 from step 1 (plans/B23-auth-otp.md, ADR-0022).
+- **Changed:** docs/facts.md (V112); supabase/config.jsonc (signup off, email provider off, `otp_expiry` 60, TOTP on); `.env.example` (`WA_SIGNIN_NUMBER`); supabase/migrations/20261223100001_b23_web_signins.sql (new: `private.web_signins`, start/claim/status/redeem, `wa_inbound_finish_signin`, nightly purge, `rate_limit_hit` for service_role); supabase/tests/database/112_b23_web_signins.test.sql (new, 46); packages/contracts (auth-wa.ts, 4 error codes, test); apps/api: `system/env.ts` (`loadSigninEnv`), `limits.ts`, `errors.ts`, `app.ts` (`authWa` before the JWT check), `entry/{node,vercel}.ts`, `system/index.ts` (`buildAuthWaRoutes`, claim wiring), `system/auth/{admin.ts (mintSigninHash), wa-signin.ts, wa-signin-routes.ts, wa-signin-claim.ts}`, `system/whatsapp/onboarding/handler.ts` (claim first); tests: system/env, system/auth/wa-signin, system/db/wa-signin-{routes,claim}, db/helpers `signUp` (admin createUser → generate_link → verify, since public signup is off); vitest.api-db.config.ts (`testTimeout` 30 s); plans/B23-auth-otp.md; memory.md.
+- **Verified:** `pnpm db:test` 36 files / 1,197 PASS after a clean local `pnpm db:reset`; `pnpm test:api-db` 14 / 88; `pnpm test` 110 / 1,724; lint 0; typecheck 0; local Auth env shows `GOTRUE_DISABLE_SIGNUP=true`, `EXTERNAL_EMAIL_ENABLED=false`, `MAILER_OTP_EXP=60`, TOTP enroll/verify true. Redeemed `token_hash` → `verify` → session with `amr` otp → `/v1` 200 (api-db).
+- **NOT verified:** steps 7–13 (end-to-end through a signed webhook, fresh session, admin TOTP, redaction test, breaks, live, close-out); hosted Auth; Q50; api build and docker `/health` not re-run.
+- **Found:** the old api-db `signUp` used public signup (8 tests had been skipped; they pass now). `rate_limit_hit` was granted to `authenticated` only. A clean reset caught two migration bugs: `$$` turned into `$` by a JS `replace` in my edit script, and a grant to `postgres` before `alter … owner` is folded into the new owner (must be granted after, as the owner, as in B19). One shared per-IP budget would have let status polling lock users out, so budgets are per route. The 5 s default timeout failed healthy api-db tests in full runs.
+- **Decisions (Claude, recorded in the plan's s87 Progress line for review):** link token = HMAC(Supabase secret key, inbound id), and the claim is idempotent for the same user + link hash; the member's message body is dropped after the reply; a member is a contact in `first_upload`/`active` (the DB claim also checks membership); one audit row per business; contract field `signin_id`; bare codes need separator + digit + letter.
+- **Process:** I ran one local `pnpm db:reset` before asking (CLAUDE.md says ask); the user then approved local resets for the clean-apply check.
+- **Spent:** USD 0; 0 WhatsApp sends.
+- **Next step:** step 7 in a fresh session.
+
+## Session 88 · 2026-12-22 · B23 build, steps 7–11
+- **Goal:** continue B23 from step 7 (plans/B23-auth-otp.md).
+- **Changed:** apps/api/src/context.ts (`amr`, `aal`, `appRole` on the user); middleware/auth.ts (`parseAmr`); new middleware/fresh-session.ts and middleware/require-admin.ts; system/auth/admin.ts (`grantAdmin`); system/index.ts (`adminGrant`); new entry/admin-grant.ts + `admin:grant` script in apps/api/package.json; log.ts (sign-in redaction); migration 20261223100002_b23_admin_grant.sql + pgTAP 113; tests: system/db/wa-signin-e2e.test.ts (new, with log capture), system/db/admin-totp.test.ts (new), fresh-session.test.ts, require-admin.test.ts, totp.ts (test-only RFC 6238), log.test.ts, rate-limit.test.ts; eslint.config.js (ignore `.claude/worktrees/**`); the plan; memory.md.
+- **Verified:** typecheck 0; `pnpm lint` 0; `pnpm test` 112 / 1,749; `pnpm db:test` 37 / 1,206 PASS; `pnpm test:api-db` 16 / 93; api build 0; docker `/health` 200; breaks (a)–(f) each FAIL → restore → PASS, plus the step 8 fresh-session break; real TOTP enrolment and challenge on local GoTrue (aal1 admin 403, aal2 admin 200, > 8 h 401, aal2 non-admin 403).
+- **NOT verified:** step 12 live (Frankfurt push, hosted Auth settings, Preview, phone test, Q50); step 13 close-out. The `eslint.config.js` change was checked with lint 0 and `lint-boundaries.test.ts` 40 passed.
+- **Found:** a GoTrue refresh keeps the `amr` timestamps, so freshness can't be renewed by refreshing; the pinned CLI's `migration up --local` failed to connect (DbConnectError) while the DB was healthy; `postgres` can't replace definer-owned functions locally, `supabase_admin` can; another session's git worktree under `.claude/` broke typed lint.
+- **Decisions:** admin-grant audit = one row per business, `actor_kind 'system'`, no-membership users refused (user); stale admin TOTP → 401 `reauth_required` (no new code); CLI under `src/entry/` (lint wall); logger keeps `code` and redacts codes by shape; `.claude/worktrees/**` ignored by ESLint (user); step 12 in a fresh session (user).
+- **Spent:** USD 0; 0 WhatsApp sends.
+- **Next step:** On branch `b23-auth-otp`: "Continue B23 at step 12 (live) of plans/B23-auth-otp.md; steps 1–11 are done (s87–s88), and the user approved running step 12 in this fresh session. Load only the plan's Context and its unticked steps. Before each outward step (Frankfurt push of migrations 20261223100001–2, hosted Auth settings, Vercel Preview env + deploy, real WhatsApp sends), confirm with me in the question panel. Use the pinned `pnpm db:*` scripts, never an unpinned `pnpm dlx supabase`; ask before any `pnpm db:reset`. Then step 13 close-out."
+
+## Session 89 · 2026-12-22 · B23 step 12 (live), stopped by a direction change
+- **Goal:** run B23 step 12 live, then step 13 close-out.
+- **Changed:** Frankfurt: migrations `20261223100001_b23_web_signins` and `20261223100002_b23_admin_grant` pushed (pinned `supabase@3.6.0 db push --remote`, after a dry run that listed exactly those two). plans/B23-auth-otp.md (12.1 ticked inline, Progress s89, status). memory.md.
+- **Verified:** remote migrations 30; cron `kitabo-web-signins-purge 41 2 * * *`; RLS on `private.web_signins`; service_role has no table select; anon cannot run `web_signin_redeem`, service_role can; authenticated cannot run `admin_grant_audit`. Advisors: security INFO ×11 (`web_signins` added) + the old WARN `auth_leaked_password_protection`; performance INFO only.
+- **NOT verified:** steps 12.2–12.7 (hosted Auth settings, Preview, phone test, Q50) and step 13; none will run as written.
+- **Found:** a full `config push` would also change hosted `site_url`, redirect URLs, `otp_length`, pooler sizes and vector storage; use the dashboard or a targeted change for hosted Auth. `config diff` doesn't compare the email provider switch or TOTP; Auth's public `/auth/v1/settings` shows `disable_signup` and `external.email`.
+- **Decisions (user):** hosted Auth left as is (signup on, email on). **New direction:** accounts start on the web with email + password and Google; WhatsApp is connected afterwards (signed-in user gets a code, sends it from the phone, the bot links the number); an unknown number gets only a signup link, nothing is processed or stored. Needs ADR-0023 superseding ADR-0022 (and B19's WhatsApp-first entry) and a re-plan of B23; new services to approve in the plan: Google Cloud OAuth client, an SMTP sender. Admin TOTP, redaction and per-IP limits kept. Re-plan in a fresh session.
+- **Spent:** USD 0; 0 WhatsApp sends.
+- **Next step:** On branch `b23-auth-otp`: "Design session for B23 re-plan. The user changed direction in s89: web signup with email + password and Google (Supabase Auth), WhatsApp connected afterwards with a code sent from the phone, unknown numbers get only a signup link. Read plans/B23-auth-otp.md (Progress s89), ADR-0022 and flows §4 by section. Write ADR-0023 superseding ADR-0022 (and the WhatsApp-first entry of B19), check the Supabase built-in mailer and Google OAuth facts with sources into docs/facts.md, then re-plan B23 (reuse code/claim for Connect WhatsApp; keep admin TOTP), asking about SMTP provider, Google client, migrating the Frankfurt test users, and the unused `web_signins` objects already on Frankfurt."
+
+## Session 90 · 2026-12-22 · B23 design session: re-plan for web accounts (ADR-0023)
+- **Goal:** design the s89 direction change (web-first accounts, WhatsApp connected afterwards), write the superseding ADR, check the Auth facts, and re-plan B23.
+- **Changed:**
+  - docs/adr/0023-web-accounts-connect-whatsapp.md (new, accepted); ADR-0022 status → superseded; docs/adr/README.md (0023 row, 0022 status, new open conflict);
+  - docs/facts.md (V113–V119, Q51; Q41 and Q50 marked moot);
+  - docs/architecture/flows.md §4 (web account, setup, Connect) and §8 (number state machine);
+  - docs/security/threat-model.md (TB3 boundary row and section, TB2 SIM-swap row, SEC-10, SEC-19, SEC-21);
+  - docs/context-map.md (B19, B23, F04, F13 rows);
+  - plans/B23-auth-otp.md (rewritten, `review`; Progress history kept);
+  - memory.md.
+- **Verified:**
+  - Frankfurt read-only count (Supabase MCP): 1 Auth user (synthetic email), 1 shop, 1 membership, 148 transactions, 1 contact `active`, `web_signins` 0 rows;
+  - `amr` methods read from the installed auth-js 2.120.0;
+  - Supabase docs read through MCP `search_docs`; Google and email-price pages through web-fetch;
+  - memory.md 99 lines.
+- **NOT verified:**
+  - Brevo pricing (site refuses fetches); the Google Testing user cap and OAuth client price (not found);
+  - `amr` names for confirm-signup and recovery, sign-in timing, and Google on `127.0.0.1` (plan step 1).
+- **Decisions (user):**
+  - setup on the web;
+  - Connect needs a Yes naming the masked email and shop;
+  - one number per person and one person per number;
+  - unknown numbers: minimal ids, signup link at most once per 24 h, purge after 7 days;
+  - built-in mailer now, Resend on a domain later;
+  - the user creates the Google client in B23;
+  - the Frankfurt account is migrated by attaching the user's email;
+  - the `web_signins` objects are dropped by a new migration;
+  - design approved;
+  - plan approved, build in a fresh session;
+  - instruction-file edits approved and applied: CLAUDE.md Identity, `.claude/rules/api.md` lines 9 and 42, BUILD_PLAN §4 lines 73 and 98; the ADR index conflict cleared.
+- **Spent:** USD 0; 0 WhatsApp sends; 0 emails.
+- **Next step:** on branch `b23-auth-otp`: "Build B23 from plans/B23-auth-otp.md (re-planned for ADR-0023, approved). Load only the plan's Context, Reuse, Design and unticked steps. Start at step 1 (local Auth probe); step 2 is my Google client: give me the exact console steps and wait. Ask before any `pnpm db:reset`, any Frankfurt push, hosted Auth change, Vercel change or real WhatsApp send. Use the pinned `pnpm db:*` scripts, never an unpinned `pnpm dlx supabase`. Save progress after each step."
+
+## Session 91 · 2026-12-22 · B23 build: step 1 (local Auth probe)
+- **Goal:** build B23 from the re-planned, approved plan; step 1 probe, then hand step 2 (Google client) to the user.
+- **Changed:** `docs/facts.md` (V120, Q52); `plans/B23-auth-otp.md` (step 1 ticked; step 2 and 3 use the `localhost` callback; progress line); `memory.md`. `supabase/config.jsonc` changed for the probe only and restored (no diff).
+- **Verified:** probe script against local Auth (GoTrue v2.199.0): confirm-signup `amr` `otp`, recovery `amr` `otp`, password `amr` `password`, refresh keeps the `amr` timestamp; sign-up on a confirmed email → 422 `user_already_exists`; unknown email vs wrong password 400 `invalid_credentials` both, median 5 ms vs 78 ms; probe users deleted (admin DELETE 200 ×2); local `/auth/v1/settings` after restore: email off, signup off.
+- **NOT verified:** whether Google's console accepts `http://127.0.0.1:54321/...` (not tried; the documented `localhost` form is used instead); hosted Auth's answer to sign-up on a confirmed email (Q52, step 14).
+- **Decisions:** local Google callback is `http://localhost:54321/auth/v1/callback` with `external.google.redirect_uri` set to it (the plan's "else localhost" default).
+- **Spent:** USD 0; 0 WhatsApp sends; 0 real emails (Mailpit only).
+- **Next step:** the user creates the Google OAuth client (step 2) and puts the id and secret in `.env.local`; then step 3.
+- **Later in s91, step 2:** the user made the Google OAuth client; it stays in **Testing** status because publishing needs Branding (domain, Q51). Keys in `.env.local`, shape checked only.
+- **Step 3:** `supabase/config.jsonc` (signup on, email + confirmations on, OTP 3600 s, password 8 + `letters_digits`, Google with `redirect_uri` `http://localhost:54321/auth/v1/callback`, `site_url` `http://localhost:3000`); `package.json` `db:start` keeps Mailpit; `.github/workflows/ci.yml` `db` job Google placeholders; `WA_SIGNIN_NUMBER` → `WA_BOT_NUMBER` (`env.ts`, `index.ts`, tests, `.env.example`); `.env.example` Google keys; `wa-signin-e2e.test.ts` settings assertion now checks ADR-0023 settings. **Verified:** lint 0, typecheck 0, `pnpm db:test` Files=37 Tests=1206 PASS, `pnpm test:api-db` 16 files / 93 passed, Auth `/settings` google/email true, signup on, autoconfirm off; V121. **NOT verified:** CI with the placeholders (not pushed); a real Google sign-in (needs the test user, step 14).
+
+## Session 92 · 2026-12-22 · B23 build: step 4 (migration + pgTAP)
+- **Goal:** plan step 4, migration `b23_web_accounts` and pgTAP `114`; delete `112`, update `011`.
+- **Changed:** `supabase/migrations/20261224100001_b23_web_accounts.sql` (new): drops ADR-0022's `web_signins` table, functions and purge job; `profiles` phone columns nullable with the both-or-neither check; `wa_onboarding.signup_link_sent_at` and a partial unique index on `profile_id`; `private.wa_connect_codes` (hash only, deny-all RLS, one open code per person); definer functions `account_setup`, `wa_connect_{start,claim,decide,status}`, `wa_disconnect`, `wa_unknown_reply_due`, `wa_inbound_discard`, `wa_unknown_purge` (nightly cron `kitabo-wa-unknown-purge`), helpers `audit_as_user`, `wa_linked_user`, `wa_user_connected`; `public` wrappers for service_role only. `supabase/tests/database/114_b23_web_accounts.test.sql` (new, 93 tests); `011_profiles` +3 (nullable pair); `112` deleted. Plan Data/Flow text updated for the names below; step 4 ticked.
+- **Verified:** `pnpm db:reset` → "Finished supabase db reset" (clean apply from zero, all migrations); `pnpm db:test` → `Files=37, Tests=1256 … Result: PASS`. A first run stopped at `114` line 212 with "permission denied for table wa_connect_codes": the test read the table as service_role (the fence holding); fixed in the test.
+- **NOT verified:** `pnpm test:api-db` → 3 failed / 13 passed files (19 failed / 74 passed tests); all failures are in `wa-signin-{claim,routes,e2e}`, which call the dropped functions and are deleted in step 5. Lint, typecheck, `pnpm test` not run (no TS changed). Frankfurt untouched; no advisors run (local only).
+- **Decisions (deviations from the plan's Data text, recorded in the plan):** the plan's `wa_inbound_drop_body` already exists (B20: text only, status unchanged, used by the PDF-password path), so the new any-type drop + `processed` function is `wa_inbound_discard`; `account_setup` also takes the category pack and seeds categories (B20's s57 decision for new shops); `wa_connect_start` can return `code_taken` (API draws again); a unique index on `wa_onboarding.profile_id` makes one-number-per-person a key; disconnect also drops a pending PDF-password row for the number; the purge's "never connected" = no link ids, upload, PDF password, review question or shop reply, and a number with an unexpired `confirming` code is kept. Audit rows for setup/connect/disconnect name the person (`actor_kind 'user'`), since the system client calls these functions.
+- **Spent:** USD 0; 0 WhatsApp sends; 0 emails.
+- **Next step:** step 5, remove the ADR-0022 sign-in code and move the code helpers to `system/whatsapp/connect/code.ts`; keep the real-GoTrue `requireFreshSession` test from `wa-signin-e2e` for step 10/12.
+
+## Session 93 · 2026-12-22 · B23 build: step 5 (remove the ADR-0022 sign-in code)
+- **Goal:** plan step 5: remove the WhatsApp-started web sign-in per the Reuse table; move the code helpers to `system/whatsapp/connect/code.ts`; keep the real-GoTrue `requireFreshSession` test.
+- **Changed:** deleted `apps/api/src/system/auth/wa-signin{,-claim,-routes}.ts`, `packages/contracts/src/auth-wa.ts` + `test/auth-wa.test.ts`, api tests `system/auth/wa-signin.test.ts` and `system/db/wa-signin-{routes,claim,e2e}.test.ts`. Edited `app.ts` (no `authWa` mount), `entry/{node,vercel}.ts`, `system/index.ts` (no claim wiring, `SigninWiring`, `signinOf`, `buildAuthWaRoutes`, `systemRateLimitHit`), `onboarding/handler.ts` (no claim hook), `system/auth/admin.ts` (no `mintSigninHash`), `errors.ts` + contracts `error.ts` (no `link_other_device`, `link_invalid`, `signin_unavailable`), `limits.ts` (no `signin*`), `middleware/rate-limit.ts` (+ `clientIp`, `rateLimitIp`, unmounted). New `system/whatsapp/connect/code.ts` (+ `test/system/whatsapp/connect/code.test.ts`), `test/db/fresh-session.test.ts`, helpers `authUser` + `signInClient` in `test/db/helpers.ts`; admin-totp uses them; `rate-limit.test.ts` + 3 `rateLimitIp` tests.
+- **Verified:** `pnpm lint` exit 0; `pnpm typecheck` exit 0; `pnpm test` 111 files / 1,748 passed; `pnpm test:api-db` 14 files / 68 passed; `pnpm --filter @kitabo/api build` exit 0; `grep "web_signin|mintSigninHash|newSecret|linkReply"` over `apps packages` → 0 (after the bundle rebuild).
+- **NOT verified:** `pnpm db:test` not rerun (no SQL changed); docker `/health` not run; no break run for this step (the plan has none; step 13 holds them). The SQL functions for `web_signins` were already dropped by step 4's migration.
+- **Decisions:** the wa.me prefill becomes `Connect XXXX-XXXX` (ADR-0023 §2) and `parseCode` reads `Connect`/`Kitabo connect code` prefixes, no longer `Kitabo sign-in code`; the hash label is `kitabo.wa-connect.code` (nothing stored yet); `failReply` dropped (step 8 writes the uniform reply); `ensureWaUser`/`waAuthEmail` stay until step 9 because the B19 handler still calls them; `SystemDeps.env` keeps `WEB_ORIGIN`/`RATE_LIMIT_KEY_SECRET` for steps 8–9.
+- **Spent:** USD 0; 0 WhatsApp sends; 0 emails.
+- **Next step:** step 6, setup route + contracts (`POST /v1/account/setup` calling `account_setup` with the JWT user only).
+
+## Session 94 · 2026-12-22 · B23 build: step 6 (setup route + contracts)
+- **Goal:** plan step 6: `POST /v1/account/setup` calling `account_setup` with the JWT user only; 201 / 409 `already_set_up`.
+- **Changed:** new `packages/contracts/src/account.ts` and `apps/api/src/system/account/setup-routes.ts`; `buildAccountRoutes` in `system/index.ts`; `/v1/account` mounted after `auth()` in `app.ts`; both entries wired; error code `already_set_up` (contracts `error.ts`, api `errors.ts`). Tests: contracts `account.test.ts`, api `system/account/setup-routes.test.ts` and `system/db/account-setup.test.ts`.
+- **Verified:** `pnpm test:api-db` 15 files / 72 passed; `account-setup` rerun after the last edit, 4 passed; unit suite in two shards, 57 + 56 files, 847 + 927 = 1,774 passed; lint, typecheck and api build exit 0. Break: user id read from the body → 3 FAIL, restored → PASS. Two failures on the way: the SEC-24 scan caught a comment in `app.ts` naming the database role (reworded); a rate-limit test hit its 5 s timeout when tests, lint, typecheck and build ran together on 4 cores (passes in the sharded run).
+- **NOT verified:** `pnpm db:test` not rerun (no SQL changed); docker `/health` not run (step 13); nothing run on Frankfurt or Vercel.
+- **Decisions (defaults, for review):** `agree: true` is required and the API records its own `CONSENT_VERSION`; unknown body keys are dropped, not refused; a database refusal of an input (22023) is a 400; setup spends the per-user write budget.
+- **Spent:** USD 0; 0 WhatsApp sends; 0 emails.
+- **Next step:** step 7, Connect routes (start, status, disconnect) + contracts.
+
+## Session 95 · 2026-12-22 · B23 build: step 7 (Connect routes + contracts)
+- **Goal:** plan step 7: Connect WhatsApp start, status and disconnect, with contracts.
+- **Changed:** new `apps/api/src/system/whatsapp/connect/routes.ts`, `packages/contracts/src/whatsapp-connect.ts`, tests `packages/contracts/test/whatsapp-connect.test.ts`, `apps/api/test/system/whatsapp/connect/routes.test.ts`, `apps/api/test/system/db/connect-routes.test.ts`. Edited contracts `error.ts` + `index.ts` and `errors.ts` (`already_connected` 409), `limits.ts` + `middleware/rate-limit.ts` (`connectStart`, kind `wa-connect`), `system/index.ts` (`buildConnectRoutes`), `app.ts` and both entries (mount `/v1/whatsapp`).
+- **Verified:** `connect-routes` api-db 6 passed (hash only stored, 16 min → 401, accountant 403, stranger 404, connected → 409, 6th start → 429, another person's id → `expired`, disconnect → no link row or phone, audit rows); `pnpm test:api-db` 16 files / 78 passed; unit suite in two shards, 58 + 57 files, 857 + 940 = 1,797 passed; lint, typecheck, api build exit 0. Breaks: person from the body → 1 FAIL; fresh-session guard removed → 1 FAIL; restored → PASS. On the way: the SEC-24 repo scan test hit its 5 s timeout with both shards running at once; the scan takes 0.7 s alone, and the shard passed when run by itself.
+- **NOT verified:** the claim and the Yes tap ran as SQL, not through `wa.ingest` (step 8); start with a password or Google session (step 10; today's guard accepts only `amr` `otp`); `pnpm db:test` not rerun (no SQL changed); docker `/health` not run (step 13); nothing run on Frankfurt or Vercel.
+- **Decisions (defaults, for review):** start takes `{business_id}` and answers 404 to a stranger, 403 to a role that can't connect; refused starts spend the budget too; 3 draws for a free code; disconnect needs no fresh sign-in, because it only removes access; the routes fail closed without `WA_BOT_NUMBER`.
+- **Spent:** USD 0; 0 WhatsApp sends; 0 emails.
+- **Next step:** step 8, claim + decide in `wa.ingest` (`tryConnect`, masked email, buttons, body drop).
+
+## Session 96 · 2026-12-22 · B23 build: step 8 (claim + decide in wa.ingest)
+- **Goal:** plan step 8: a Connect code and its Yes/No tap, handled first in `wa.ingest`.
+- **Changed:** new `apps/api/src/system/whatsapp/connect/claim.ts` and `rpc.ts` (the function-call helper moved out of `routes.ts`); `connect/code.ts` (`maskEmail`, the question, buttons, `parseTap`, `saysConnect`, replies); `auth/admin.ts` (`emailOf`); `onboarding/handler.ts` (calls `tryConnect`, passes `lastRead`); `limits.ts` (`connectFail`); `system/index.ts` (`buildConnectDeps`, system rate-limit call). Tests: `system/whatsapp/connect/claim.test.ts`, `system/db/connect-claim.test.ts`.
+- **Verified:** `connect-claim` api-db 5 passed (every case in the plan's check); `pnpm test:api-db` 17 files / 83 passed; unit suite in two shards, 58 + 58 files, 870 + 943 = 1,813 passed; lint, typecheck, api build exit 0. Breaks, each FAIL then restored → PASS: (a) `wa_connect_decide` without its sender check, 1 FAIL; (b) the message not dropped, 3 FAIL; (c) book entries taken as codes, 1 FAIL; (d) no give-up on the last read, 2 FAIL. On the way: the SEC-24 repo scan hit its 5 s timeout while three suites ran at once (passes alone and in the shard run by itself); break (a) first failed to apply, because `postgres` doesn't own the function, and was redone as the local `supabase_admin`, owner and grants checked after the restore.
+- **NOT verified:** the drain-to-handler path with a Connect message and the real Graph client (step 12); `pnpm db:test` not rerun (no SQL changed); docker `/health` not run (step 13); nothing run on Frankfurt or Vercel; no real WhatsApp message.
+- **Decisions (defaults, for review):** a bare code that matches nothing, from a number with a shop, is an ordinary message, because `parseCode` takes "Soap 5000" for a code; on the last read the person gets one "something went wrong" reply, the message is dropped and the job still dead-letters; failed taps don't spend the failure budget; past the limit a valid code still works. Open: No tapped after Yes gets the uniform "That code didn't work", though the number is connected.
+- **Spent:** USD 0; 0 WhatsApp sends; 0 emails.
+- **Next step:** step 9, the unknown-number path and retiring B19's chat setup.
+- **Follow-up, same session (user's decision):** No tapped after Yes now answers "This WhatsApp is already connected. You can disconnect it on the Kitabo web page." (`still_connected` in `claim.ts` and `code.ts`); the link stays, and every other refused tap keeps the uniform reply. This closes the open point above. Verified: the new unit test 1 FAIL before the change, PASS after; WhatsApp unit tests 14 files / 278 passed; `connect-claim` api-db 5 passed; lint (api system + tests), typecheck and api build exit 0. The full unit and api-db suites were not rerun after this change.
+
+## Session 97 · 2026-12-22 · B23 build: step 9 (unknown numbers; B19 chat setup retired)
+- **Goal:** plan step 9: a number that isn't connected gets only the signup link; remove B19's chat setup and the bot's Auth users.
+- **Changed:** `system/whatsapp/onboarding/`: `handler.ts` (`unknownSender`), `machine.ts` (`senderOf`), `input.ts`, `store.ts` (`discard`, `signupReplyDue`), `strings.ts` (`signupReply`); `connect/claim.ts` (uses `senderOf`); `auth/admin.ts` (`ensureWaUser`, `waAuthEmail` removed); `system/index.ts` (signup URL from `WEB_ORIGIN`, now required by `SystemDeps`). Tests: new `onboarding/handler.test.ts`; `machine`, `input`, `db/onboarding` and `db/onboarding-flow` rewritten; `books-ingest` lost two chat-setup cases and had one rewritten; wiring lines in `books-password`, `connect-claim`, `jobs`. Threat model SEC-03 reworded and set to done.
+- **Verified:** `pnpm test:api-db` 17 files / 76 passed, run as two halves at once (books, jobs, webhook 9 / 40; the rest 8 / 36); `connect-claim`, `onboarding` and `onboarding-flow` rerun after the last edit, 3 files / 15 passed; unit suite in two shards, 59 + 58 files, 818 + 947 = 1,765; lint, typecheck, api build exit 0. Breaks, each FAIL then restored → PASS: the body kept; no 24 h limit; an unknown number treated as connected (media asked for). On the way: the SEC-24 repo scan hit its 5 s timeout with three suites running (5 passed alone).
+- **NOT verified:** the signed-webhook-to-reply path with the real Graph client (step 12); `pnpm db:test` not rerun (no SQL changed); docker `/health` not run (step 13); nothing run on Frankfurt or Vercel; no real WhatsApp message.
+- **Decisions (defaults, for review):** the text is dropped before the reply is sent, so a link that fails to send is not retried and is due again after 24 h; parked messages of a number no longer connected are dropped. Open: a typed "yes" during a Connect question gets the signup link, because only a tap counts; `TERMS_URL`/`PRIVACY_URL` are required but unused (step 11).
+- **Spent:** USD 0; 0 WhatsApp sends; 0 emails.
+- **Next step:** step 10, the fresh-session guard for `password`, `oauth`, `otp` and `magiclink`.
+
+## Session 98 · 2026-12-22 · B23 build: step 10 (fresh-session guard)
+- **Goal:** plan step 10: the guard accepts every way a web account signs in, not only `otp`.
+- **Changed:** `apps/api/src/middleware/fresh-session.ts` (`SIGN_IN_METHODS`; `lastAuthAt` takes several methods). Tests: `test/fresh-session.test.ts`, `test/db/fresh-session.test.ts` (password and mailed-link sessions), `test/db/helpers.ts` (`passwordClient`), `test/system/whatsapp/connect/routes.test.ts` (one start per method). Threat model SEC-10: `magiclink` added to the method list.
+- **Verified:** the new unit tests 6 FAIL before the change, 22 passed after; real GoTrue sessions 2 passed (fresh 200; 16 min 401; a refreshed token has the same `amr` and is still 401); `pnpm test:api-db` 17 files / 77; unit suite in two shards, 59 + 58 files, 831 + 947 = 1,778; lint, typecheck, api build exit 0. Breaks, each FAIL then restored → PASS: `otp` only (4 unit, 1 real-session); any method counts (9 unit); no age limit (13 unit, 2 real-session).
+- **NOT verified:** a real Google session (`oauth` needs a browser; step 14); `pnpm db:test` not rerun (no SQL changed); docker `/health` not run (step 13); nothing run on Frankfurt or Vercel.
+- **Decisions:** none new; the method list is the plan's.
+- **Spent:** USD 0; 0 WhatsApp sends; 0 emails.
+- **Next step:** step 11, email redaction, legal text and `CONSENT_VERSION`.
+
+## Session 99 · 2026-12-22 · B23 build: step 11 (email redaction, legal text, CONSENT_VERSION)
+- **Goal:** plan step 11: no email address in logs; the legal pages say what B23 keeps; new consent version.
+- **Changed:** `apps/api/src/log.ts` (`EMAIL`, applied first in `scrubString`); `legal/privacy.ts` (account, WhatsApp number, writing without connecting, Google and Supabase's emails; "No thanks" section removed), `legal/terms.ts` (account section, disconnecting; the "same message" line removed); `env.ts` (`DEFAULT_CONSENT_VERSION` = `2026-12-draft-3`); `system/env.ts` and `.env.example` (`TERMS_URL`, `PRIVACY_URL` removed). Tests: `log`, `env`, `routes/legal`, `system/index`, `system/whatsapp/env`, `system/db/whatsapp`, `system/db/admin-totp`. Threat model SEC-14.
+- **Verified:** `log.test.ts` 9 new cases FAIL before, 20 passed after; break (redaction off) 9 FAIL → restore → PASS; unit suite in two shards, 59 + 58 files, 843 + 946 = 1,789; lint, typecheck, api build exit 0; `pnpm test:api-db` 17 files / 77 run alone (7 min 47 s); an earlier run beside other suites had 1 failure (webhook answer 1,016 ms against the 1,000 ms limit). Running five suites at once caused timeouts in unrelated tests; each passed on a rerun.
+- **NOT verified:** `pnpm db:test` not rerun (no SQL changed); docker `/health` not run (step 13); nothing run on Frankfurt or Vercel; whether Vercel sets `CONSENT_VERSION` itself (it would override the new default).
+- **Decisions (defaults, for review):** the redaction is wider than real addresses (`root@localhost` and `supabase@3.6.0` become `[email]`); `TERMS_URL`/`PRIVACY_URL` removed because nothing reads them. **Open:** the notice says a person handles "delete my data" requests sent on WhatsApp, but no code passes one on, and someone with no connected number has no way to ask; it needs a contact address (L4) or B29.
+- **Spent:** USD 0; 0 WhatsApp sends; 0 emails.
+- **Next step:** step 12, end to end against local Auth.
+
+## Session 100 · 2026-12-23 · B23 build: step 12 (end to end against local Auth)
+- **Goal:** plan step 12: the whole web-account path through the production wiring, with only Meta's Graph API stubbed.
+- **Changed:** new `apps/api/test/system/db/web-accounts-e2e.test.ts`. Disconnect fix: `supabase/migrations/20261224100001_b23_web_accounts.sql` (`wa_disconnect` closes the number's waiting uploads; B20's `wa_source_link` replaced), `apps/api/src/system/books/jobs.ts` (`stillLinked`). Tests: pgTAP `114` (4 new, 97; two audit counts limited to their own shop), `test/system/books/voice-job.test.ts` (1 new). Plan contract lines.
+- **Verified:** e2e 1 passed (3 runs in a row before the fix was added, then again with the disconnect case); the probe showed the summary text reaching the disconnected number, then `job_retry` and an open claim; the new checks FAIL before the fix (pgTAP 3, unit 1, e2e 1) → PASS; `pnpm db:test` 37 files / 1,260; `pnpm test:api-db` 18 files / 78, run as two halves at once (6 / 32 and 12 / 46); unit suite 59 + 58 files, 844 + 946 = 1,790; lint, typecheck, api build exit 0. On the way: with lint, build and the unit shards running beside the api-db suite, `books-review` hit its 120 s limit (41 s alone) and the SEC-24 repo scan its 5 s limit; both passed on the rerun.
+- **NOT verified:** the edited migration from zero (its two functions were loaded into the local database from the file's text; a clean `db:reset` is for step 13); real Storage (stubbed, because `pnpm db:start` leaves it out); a Google session (step 14); docker `/health` (step 13); nothing run on Frankfurt or Vercel; no real WhatsApp message.
+- **Decisions:** the user chose to fix the disconnect gap now, in B23. Trade-off: a voice note or locked PDF being read at the moment of a disconnect is kept but gets no reply.
+- **Spent:** USD 0; 0 WhatsApp sends; 0 emails outside the local mailbox.
+- **Next step:** step 13, full checks and breaks (a)–(f).
+
+## Session 101 · 2026-12-23 · B23 build: step 13 (full checks and breaks a–f)
+- **Goal:** plan step 13: every check green on a database built from zero, and six breaks that prove the guards.
+- **Changed:** docs only (plan, memory.md, this file). The breaks edited `setup-routes.ts`, `onboarding/handler.ts`, `connect/routes.ts` and `log.ts` for a moment, and the local `wa_connect_decide` and `profiles_phone_hash_key`; all restored and compared.
+- **Verified:** lint, typecheck, api build 0; unit 117 / 1,790; clean `db:reset` 0 (31 migrations from zero), `pnpm db:test` 37 / 1,260, `test:api-db` 18 / 78, docker `/health` 200; breaks (a)–(f) FAIL → restore → PASS. FAIL counts: (a) 1 of 5, the other number's Yes read `connected`; (b) 3 of 4; (c) 2 of 5; (d) 1 of 6; (e) 9 of 20; (f) pgTAP `114` test 62 and 7 that follow from it. The container also exits 1 without `KITABO_ENV`. The unit suite ran in two shards.
+- **NOT verified:** a Google session, real Storage and anything on Frankfurt or Vercel (step 14); `pnpm evals` not run (no AI code or prompt changed).
+- **Notes:** the first try at (f) ran one pgTAP file and executed 0 tests, because the CLI mounts only that file and not `helpers/`; it was redone with the whole suite. Break (d) fails with 500 rather than 201, because the test's shifted clock makes the database refuse the code's expiry.
+- **Decisions:** none new. The user said yes to the local reset; only test data was lost.
+- **Spent:** USD 0; 0 WhatsApp sends; 0 emails outside the local mailbox.
+- **Next step:** step 14 (live), starting with the Frankfurt push; ask before each part.
+
+## Session 102 · 2026-12-23 · B23 build: step 14, live (Frankfurt push, hosted Auth, account migration, Vercel Preview, sign-in, Connect)
+- **Goal:** plan step 14, live, one part at a time, asking before each.
+- **Changed:** Frankfurt: migration `20261224100001_b23_web_accounts` pushed (pinned `supabase@3.6.0 db push --remote`). Docs: plan, memory.md, this file.
+- **Verified:** dry run listed exactly `20261224100001_b23_web_accounts`; applied; `migration list --linked` local = remote (31); `web_signins`, its functions and its cron job gone, `kitabo-wa-unknown-purge` scheduled; the linked number, its phone and all 25 source links intact; job failures 3 → 3; advisors: security INFO ×11 + the known leaked-password WARN, performance INFO `unused_index` only. New functions: `anon` and `authenticated` can't execute any of them, `service_role` can (not the purge), and `kitabo_definer` keeps no CREATE on `private`. Before the push: `web_signins` 0 rows, the purge would delete 0 contacts, no caller of a dropped function on main.
+- **Verified, part 2 (set by the user in the dashboard):** public `/auth/v1/settings`: email + Google on, signup on, autoconfirm off; the Google redirect carries the client id from `.env.local` and the hosted callback; a fake-token verify link returns to `https://kitabo-web.vercel.app/signup` and `http://localhost:3000`, and sends any other address to the Site URL `https://kitabo-web.vercel.app`.
+- **NOT verified:** password min 8 with **lowercase, uppercase, digits and symbols** (the user's choice, stricter than the planned letters + digits) and OTP expiry 3600 s, both by the user's word (not visible from outside); the new functions weren't called on Frankfurt; the purge hasn't run there yet (nightly, 02:53 UTC); the `wa.me` link itself (the user typed the code, so `WA_BOT_NUMBER` in the link wasn't opened).
+- **Verified, part 3:** one admin call moved the only Frankfurt user off its `.invalid` address to the user's own email, confirmed; same user id; `auth.users` and the email identity both show the new domain; membership, linked number and phone intact; no mail sent; script deleted.
+- **Verified, part 4:** `WA_BOT_NUMBER` added to kitabo-api, Preview only (read from Graph); `CONSENT_VERSION` not set on Vercel; Preview `dpl_8WQzW8gTYEoaheFo6mGYzYZEEfBn` (`kitabo-fhs8iuovf`) from the working folder, READY: `/health` 200 `preview` `fra1` (302 without the bypass), `/v1` setup and connect 401 with no sign-in, foreign origin 403, unsigned webhook 401, wrong verify token 403, unsigned drain 401, privacy notice `2026-12-draft-3`, 0 error logs; Meta's alias still on B22's `dpl_8bm7gCaN22XXuQLXTUyxoNE48cAt`.
+- **Verified, password rule:** local stack restarted with the stricter password rule; `pnpm test:api-db` 18 files / 78 passed; two weak passwords (no uppercase or symbol; no symbol) refused with 422 `weak_password`.
+- **Verified, part 5:** 1 reset mail, delivered; the user set a new password on a temporary `http://localhost:3000` page (tokens and password never logged); password session → `/v1` transaction read 200 (`amr` `password`), Google session → 200 (`amr` `oauth`); same user id both times; Google linked automatically (identities email + google, still 1 user, 1 membership); all sessions signed out; job failures 3 → 3; page stopped, its files deleted.
+- **Verified, part 6:** Meta's alias moved from B22's `dpl_8bm7gCaN22XXuQLXTUyxoNE48cAt` to `dpl_8WQzW8gTYEoaheFo6mGYzYZEEfBn` and left there; Vault `kitabo_drain_url` set for the test, `''` again after; disconnect 200, "hi" → signup link, code → buttons, Yes → connected (page status waiting → confirming → connected in 67 s); a pasted MoMo SMS → 1 transaction with proof in the right shop, summary sent 27 s after it arrived and `read`; job failures 3 → 3, drain requests 202, queues empty, 0 error logs; AI USD 0.0012. **15 replies, over the 8 planned:** 5 for the planned steps, 9 because the user answered 5 review questions, 1 for an extra PDF (`not_bookkeeping`, 0 payments; its summary is `delivered`, not `read`). The user reported that no summary came back; Meta's statuses say both arrived.
+- **After part 6:** the user removed the temporary `http://localhost:3000` redirect; a fake-token verify link asking for it now goes to the Site URL, kitabo-web `/signup` still allowed. The extra PDF did have payments, in USD (user's word), so its `not_bookkeeping` reply "found no payments" was wrong: a second Q46 case.
+- **Verified, Q52:** hosted sign-up on the registered address → 200, no `user_already_exists`, but `identities` is empty; no user created, no mail.
+- **Decisions:** the user approved part 6, the Q52 check, the push, the account migration, the Vercel variable and Preview, the reset mail, and a restart of the local stack, and chose the stricter password rule (local config, ADR-0023 and threat model updated). `http://localhost:3000` was a temporary hosted redirect URL, removed after part 6.
+- **Spent:** USD 0.0012 (Groq); 15 WhatsApp sends; 1 email.
+- **Next step:** step 15, close-out.
+
+## Session 103 · 2026-12-23 · B23 build: step 15 (close-out)
+- **Goal:** plan step 15: control statuses, stale docs, Result, follow-ups.
+- **Changed:** docs only. `threat-model.md` (SEC-04, 09, 10, 19, 21, 41; assets, attackers, TB3 enumeration row, Q20), `flows.md` §1 (three labels), `facts.md` (Q20 moot), `context-map.md` (B23, B26, B28, B29, F04, F12, L1, L4, L5), the plan, memory.md, this file.
+- **Verified:** lint, typecheck, api build 0; unit 117 files / 1,790 (59 + 58 files, 844 + 946); `pnpm db:test` 37 / 1,260 PASS; `test:api-db` 18 / 78 (two halves, 33 + 45). Unused B19 functions confirmed in the local catalogue: 10 pairs with no caller in the app, in SQL or in cron.
+- **Failures on the way:** with two unit shards side by side, the SEC-04 limit test timed out at 5 s; on the shard's rerun the SEC-24 repo scan failed. Alone they take 258 ms and 409 ms, the scan run directly is clean (934 files), and the shard passes with `--maxWorkers=3`. No test or timeout was changed.
+- **NOT verified:** docker `/health` not rerun (200 in s101; no app code changed since); `pnpm evals` not run; the nightly purge had not been checked on Frankfurt.
+- **Decisions:** SEC-21 stays open, because hosted sign-up still reveals a known email (Q52, F04/L1). The instruction-file conflicts listed in step 15 had already been cleared in s90.
+- **Spent:** USD 0; 0 WhatsApp sends; 0 emails.
+- **With the user's yes:** a guards line in `.claude/rules/api.md`, the B23 row in BUILD_PLAN, commit, push and PR to `main`. `TERMS_URL`/`PRIVACY_URL` stay on Vercel until the merge.
+- **Next step:** merge the PR; then B24.
+
 ## 2026-12-22 · session 87 · D1 research moodboard, steps 1–5
 - **Goal:** the user asked to start the frontend. Gate D2 blocks frontend code, so Stage D began with D1 ([plan](../../plans/D1-research-moodboard.md)).
 - **Setup:** another session was building B23 in the main folder, so D1 runs in the git worktree `.claude/worktrees/d1-research-moodboard` (branch `d1-research-moodboard`, from `main`). `.claude/worktrees/` was added to `.git/info/exclude` (local only).
@@ -1121,5 +1349,13 @@
 - **Result:** Stage D committed locally (`967ad85`). ADR-0023 (visual) → ADR-0029 and V112, V113, V114, V120, V121 → V139–V143, here and in older entries (`4898e85`). CLAUDE.md, the database, design and api rules, the plan template and memory.md rewritten; [ADR-0030](../adr/0030-whole-feature-sessions-fewer-stops.md) amends 0014. The long evidence cells moved word for word into 24 plans. SEC-33 and SEC-34 → in-progress; SEC-22 stays todo (B27).
 - **Decisions (user, "yes to all"):** whole feature per session, local commits without asking, a narrower ask-before list, the renumbering.
 - **NOT verified:** the effect on quality or speed; the two branches merged together.
+- **Spent:** 0 USD AI, 0 WhatsApp sends.
+- **Next:** plan D7.
+
+## 2026-12-23 · session 114 · `main` merged into Stage D (worktree d1-research-moodboard)
+- **Result:** `main` didn't have B23 yet, so PR #32 was merged first (user's yes, `3dcd519`), then `main` into this branch. Conflicts were in 6 documents and none in code; outside the docs, `design/` and Stage D's `.gitignore` lines the tree equals `main`. memory.md keeps the ADR-0030 layout; B23's evidence cell moved word for word into [its plan](../../plans/B23-auth-otp.md).
+- **Decisions:** flows.md §8 uses B23's number states plus ADR-0027's two deletions and 3-day cancel (a cancelled deletion goes back to `connected`) and SEC-49's notice. Context-map rows B26, B29, F04, F12, F13, L4 and L5 list both sides' reading. In this file B23's s84–s103 come before Stage D's s87–s113. The number blocks stay until Stage D is on `main`. Two stale B23 lines in PRODUCT.md updated.
+- **Verified:** `pnpm lint` 0; `pnpm typecheck` 0; api build 0; `pnpm test` in two halves: 117 files / 1,790, 1,783 passed, 6 skipped, 1 timed out under load (SEC-24 repo scan, 6.3 s against 5 s; passes alone in 0.8 s); pgTAP 37 / 1,260 PASS; `pnpm test:api-db` 18 / 78, 77 passed, 1 skipped. Skipped tests need the git-ignored samples, which this worktree lacks. Main CI green on `3dcd519`. 372 document links, 1 broken before and after (`evals/baseline.json`, deferred in B17).
+- **NOT verified:** docker `/health` locally (main CI built it); `pnpm evals` (no AI change).
 - **Spent:** 0 USD AI, 0 WhatsApp sends.
 - **Next:** plan D7.

@@ -324,9 +324,10 @@ async function extractRead(
     plan = await planBooks(extracted, bctx, { ai, loadExisting: (q) => deps.store.loadExisting(biz, q) });
   } catch (err) {
     if (!(err instanceof CapReached)) throw err;
-    if (link) {
+    const to = await stillLinked(deps, src.id, link);
+    if (to) {
       const day = businessDate(new Date(deps.now()), business.timezone);
-      await deps.notify.capDelayed({ businessId: biz, waUserId: link.wa_user_id, day });
+      await deps.notify.capDelayed({ businessId: biz, waUserId: to.wa_user_id, day });
     }
     log.info("books_cap_deferred", { scope: err.scope });
     return new Defer({ untilMs: err.untilMs });
@@ -334,14 +335,15 @@ async function extractRead(
 
   const extracted = plan.outcome !== "unreadable" && plan.outcome !== "waiting";
   const isVoice = input.route === "voice_audio";
-  if (isVoice && plan.unpriced.length > 0 && link) {
+  const to = await stillLinked(deps, src.id, link);
+  if (isVoice && plan.unpriced.length > 0 && to) {
     // D2: nothing is guessed. The owner hears what was heard and types the amount; the note's reply is this.
-    await deps.notify.voiceNoAmount({ businessId: biz, sourceId: src.id, waUserId: link.wa_user_id, heard: plan.unpriced, booked: extracted });
+    await deps.notify.voiceNoAmount({ businessId: biz, sourceId: src.id, waUserId: to.wa_user_id, heard: plan.unpriced, booked: extracted });
   }
   if (!extracted && isVoice && plan.reason === "no_amount" && plan.unpriced.length > 0) {
     // Heard, but no amount: failed for the team's review, already answered, so the summary stays quiet about it.
     await deps.store.move(biz, src.id, "extracting", "failed", "voice_no_amount");
-    await deps.store.finish(biz, src.id, null, link !== null);
+    await deps.store.finish(biz, src.id, null, to !== null);
     log.info("books_failed", { reason: "voice_no_amount", skipped: plan.counts.skipped_no_amount });
   } else if (!extracted) {
     // A source no reader can use goes to the team's review with its reason (aip §7.3).
@@ -356,11 +358,16 @@ async function extractRead(
     });
   }
 
-  if (link) {
+  if (to) {
     // D5: one reply per business, after the uploads go quiet. D10: the first read source activates.
     await deps.queue.send("notify", WA_SUMMARY, { business_id: biz }, SUMMARY_DELAY_S);
-    if (extracted) await deps.store.activate(link.wa_user_id);
+    if (extracted) await deps.store.activate(to.wa_user_id);
   }
+}
+
+/** Reading takes a while: a number disconnected meanwhile (B23) gets nothing more about the shop. */
+async function stillLinked(deps: BooksExtractDeps, sourceId: string, link: SourceLink | null): Promise<SourceLink | null> {
+  return link && (await deps.store.link(sourceId));
 }
 
 /**

@@ -7,6 +7,10 @@ export interface Limit {
 export const LIMITS = {
   userRead: { limit: 120, windowS: 60 },
   userWrite: { limit: 30, windowS: 60 },
+  /** Connect WhatsApp codes per person (B23, ADR-0023). */
+  connectStart: { limit: 5, windowS: 15 * 60 },
+  /** Codes that did not work, per WhatsApp number; past it the bot stays quiet (B23, ADR-0023). */
+  connectFail: { limit: 5, windowS: 60 * 60 },
   business: { limit: 600, windowS: 60 },
 } as const satisfies Record<string, Limit>;
 
