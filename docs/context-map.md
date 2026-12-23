@@ -43,17 +43,17 @@
 | B16 | ADR-0017 (key: account + ID + direction + `ref_leg`), ADR-0001, ADR-0010; dom §4, §6, §7 (as built B16), §16.2, §16.5, §16.6; flo §9; aip §2, §7.3; V76, Q37; code `packages/domain/src/dedupe.ts`, migrations `20261216100001`–`02` | 1, 5, 6, 7, 8 |
 | B17 | ADR-0010, ADR-0016; aip §9.2, §10 (as built B17); BP §5 (eval thresholds); SEC-33, SEC-35; V77, Q33; rules ai.md; code `packages/ai/evals/{schemas,load,score,gate,run,report,private,cli}.ts`, `evals/README.md`, `.github/workflows/evals.yml` | 7, 10, 12 |
 | B18 | flo §2; dom §14; ADR-0018; thr TB1; SEC-01, SEC-02, SEC-06, SEC-26; rules api.md | 8, 11, 12 |
-| B19 | flo §8; ADR-0018; `system/whatsapp/`; SEC-03, SEC-26, SEC-48 | 12 |
+| B19 | flo §8 (chat setup retired by ADR-0023); ADR-0018; `system/whatsapp/`; SEC-03, SEC-26, SEC-48 | 12 |
 | B20 | ADR-0013; flo §2, §10; aip §2, §11; SEC-08, SEC-26, SEC-30, SEC-32 | 5, 8, 12 |
 | B21 | ADR-0019; flo §3, §9; dom §5, §9; SEC-07, SEC-26 | 1, 9 |
 | B22 | aip §4.3, §7.2, §11; dom §6; thr TB8; ADR-0010, 0013, 0018, 0021; V100–V107, Q19, Q36, Q47–Q49 | 1, 2, 5, 7, 8, 10, 12, 15 |
-| B23 | ADR-0005; flo §4; thr TB3; SEC-09, SEC-10, SEC-19, SEC-21, SEC-41 | 11, 12 |
+| B23 | ADR-0023 (supersedes 0022 and B19's WhatsApp-first accounts); flo §4, §8; thr TB3; SEC-04, SEC-09, SEC-10, SEC-14, SEC-19, SEC-21, SEC-41; facts V85, V90, V112–V121, Q51, Q52 | 1, 2, 8, 11, 12, 13 |
 | B24 | dom §14; BP Context, problem 5 (24-hour window); flo §8; SEC-48 | — |
 | B25 | dom §10; aip §9.1–9.2 (Batches comment); V08; SEC-15, SEC-40 | 3, 5, 14 |
-| B26 | dom §11; flo §6, §13; thr TB10; SEC-37, SEC-38, SEC-39, SEC-40 | 1, 12 |
+| B26 | dom §11; flo §6, §13; thr TB10; SEC-10 (`requireFreshSession`), SEC-37, SEC-38, SEC-39, SEC-40 | 1, 12 |
 | B27 | ADR-0006; dom §13; flo §5, §12; thr TB4; SEC-22, SEC-23 | 8, 9, 11 |
-| B28 | ADR-0006; aip §9; thr TB11; SEC-23, SEC-41, SEC-42, SEC-48 | 1, 13 |
-| B29 | thr §6; SEC-31 | 12, 13 |
+| B28 | ADR-0006; aip §9; thr TB11; SEC-23, SEC-41 (`requireAdmin`, `admin:grant` from B23), SEC-42, SEC-48 | 1, 13 |
+| B29 | thr §6; SEC-10 (`requireFreshSession`), SEC-31; the privacy notice promises a person for WhatsApp requests | 12, 13 |
 | B30 | SEC-14 | 12 |
 
 ## Stage F: frontend (after Gate D2; rules: design.md)
@@ -62,7 +62,7 @@
 | F01 | Figma variables from D3; SEC-12, SEC-46 | — |
 | F02 | Figma components from D5; `figma-design-to-code` skill | — |
 | F03 | the D2 direction; skill design-taste-frontend | — |
-| F04 | flo §4; SEC-09 | 12 |
+| F04 | ADR-0023; flo §4; SEC-09, SEC-10, SEC-21; facts V113, V115, V118, V120, Q51, Q52 (password rule: 8+ with lower, upper, digit, symbol; sign-up, sign-in, reset, Google, setup, Connect screens) | 12 |
 | F05 | dom §10; the D6 home frame | 3 |
 | F06 | dom §4, §5; the D6 frame | 3, 6 |
 | F07 | dom §6; flo §9; SEC-30 | 5, 12 |
@@ -70,8 +70,8 @@
 | F09 | dom §10 | 3 |
 | F10 | dom §12 | 14 |
 | F11 | dom §11; flo §13; SEC-39 | 12 |
-| F12 | dom §2; SEC-18 | 1 |
-| F13 | SEC-31 (delete my data) | 12 |
+| F12 | dom §2; SEC-10 (`requireFreshSession`), SEC-18 | 1 |
+| F13 | SEC-31 (delete my data); ADR-0023 §4 (connected number, disconnect) | 12 |
 | F14 | dom §13; flo §12 | 9 |
 | F15 | thr TB11; SEC-41, SEC-42 | 1, 13 |
 | F16 | flo §6, §13; thr TB10; SEC-37, SEC-38 | 12 |
@@ -79,9 +79,9 @@
 ## Stage L: launch hardening
 | ID | Read | Invariants |
 |---|---|---|
-| L1 | thr (re-walk all of §4, §5, §7) | all |
+| L1 | thr (re-walk all of §4, §5, §7); facts Q52 (sign-up enumeration, CAPTCHA) | all |
 | L2 | BP §6 L2; aip §9 | 15 |
 | L3 | SEC-28 | — |
-| L4 | thr §6; SEC-35 | 12 |
-| L5 | BP §8 | all |
+| L4 | thr §6; SEC-35; a contact address for "delete my data" (B23 s99) | 12 |
+| L5 | BP §8; facts Q51 (domain, custom SMTP, publishing the Google app), CAPTCHA (ADR-0023) | all |
 | L6 | ADR-0002; BP §2 (How it runs) | — |

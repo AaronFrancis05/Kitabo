@@ -38,10 +38,20 @@ export interface AppDeps {
    * signature and sets its own 4 MB body limit (Meta sends up to 3 MB, V80).
    */
   webhooks?: Hono<AppEnv>;
+  /**
+   * /v1/account (B23 web setup, ADR-0023), built by system/index.ts: its database call needs the
+   * system client. Mounted after the /v1 JWT check; it takes the person from the token only.
+   */
+  account?: Hono<AppEnv>;
+  /**
+   * /v1/whatsapp (B23 Connect WhatsApp: start, status, disconnect), built by system/index.ts for the
+   * same reason and mounted the same way. Not /webhooks, which is Meta's side.
+   */
+  whatsapp?: Hono<AppEnv>;
 }
 
 /** Builds the API. Reads no env and no platform globals: the entries inject both. */
-export function createApp({ env, log, jwks, userDb, internal, webhooks }: AppDeps): Hono<AppEnv> {
+export function createApp({ env, log, jwks, userDb, internal, webhooks, account, whatsapp }: AppDeps): Hono<AppEnv> {
   const app = new Hono<AppEnv>();
 
   app.use("*", requestId());
@@ -84,9 +94,11 @@ export function createApp({ env, log, jwks, userDb, internal, webhooks }: AppDep
   // B19 D5: public draft terms and privacy text, linked from the WhatsApp consent message.
   app.route("/legal", legalRoutes(env.CONSENT_VERSION));
 
-  // Everything under /v1 needs a verified user, before params are read or a query runs.
+  // Everything else under /v1 needs a verified user, before params are read or a query runs.
   app.use("/v1/*", auth(env.SUPABASE_URL, jwks));
   app.route("/v1", transactionRoutes(env, userDb));
+  if (account) app.route("/v1/account", account);
+  if (whatsapp) app.route("/v1/whatsapp", whatsapp);
 
   if (internal) app.route("/internal", internal);
   if (webhooks) app.route("/webhooks", webhooks);

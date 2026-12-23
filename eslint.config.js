@@ -141,6 +141,7 @@ export default defineConfig(
     "**/next-env.d.ts",
     "apps/api/bundle/*.js", // esbuild output (V64)
     "tooling/lint-fixtures/**", // files that must FAIL lint; linted only by their test
+    ".claude/worktrees/**", // other sessions' git worktrees: a second tsconfig root breaks typed lint (s88)
   ]),
   tseslint.configs.recommended,
   {

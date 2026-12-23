@@ -16,7 +16,6 @@ import { ugCategories } from "@kitabo/country-packs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { loadEnv } from "../../../src/env.ts";
 import { createLogger } from "../../../src/log.ts";
-import { createAuthAdmin } from "../../../src/system/auth/admin.ts";
 import type { UploadDeps } from "../../../src/system/books/ingest.ts";
 import { makeBooksExtractJob, type BooksExtractDeps, type ReadPdf } from "../../../src/system/books/jobs.ts";
 import { askPassword, PASSWORD_COPY, passwordAskKey, type PasswordDeps } from "../../../src/system/books/password.ts";
@@ -42,7 +41,6 @@ const DB_CONTAINER = process.env.KITABO_DB_CONTAINER ?? "supabase_db_kitabo";
 const KEY_NAME = ["SUPABASE", "SECRET", "KEY"].join("_"); // pieces: the SEC-24 guard scans tests
 const RUN = randomBytes(4).toString("hex");
 const NOW = Date.now();
-const COPY = { termsUrl: "https://kitabo.test/legal/terms", privacyUrl: "https://kitabo.test/legal/privacy" };
 
 // Every password this run types. Distinct, unguessable strings, so a hit anywhere is a leak.
 const RIGHT = `Kb-right-${RUN}-7Q`;
@@ -177,7 +175,7 @@ beforeAll(() => {
   extractJob = makeBooksExtractJob(extractDeps);
   const uploads: UploadDeps = { store: books, files, media, queue, send, password: passwordDeps };
   ingestDeps = {
-    store: createOnboardingStore(db), auth: createAuthAdmin(db), copy: COPY, consentVersion: "2026-12-draft", send, uploads,
+    store: createOnboardingStore(db), signupUrl: "https://kitabo.test/signup", send, uploads,
   };
 }, 120_000);
 

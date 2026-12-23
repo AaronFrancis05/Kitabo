@@ -4,8 +4,11 @@ import { z } from "zod";
 export const ErrorCode = z.enum([
   "invalid_request", // 400
   "unauthorized", // 401: missing or invalid token; one body for every reason
+  "reauth_required", // 401: a guarded action needs a sign-in from the last 15 minutes (B23)
   "forbidden", // 403: a member without the role, or a cross-site write
   "not_found", // 404: also for a business the caller is not a member of
+  "already_set_up", // 409: the person already owns a shop (B23 setup); nothing was written
+  "already_connected", // 409: the person already has a WhatsApp number (B23 Connect); disconnect it first
   "payload_too_large", // 413
   "rate_limited", // 429, with Retry-After
   "internal", // 500

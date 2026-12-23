@@ -40,18 +40,21 @@ interface World {
   sets: VoiceLanguage[];
   /** s82: the language pinned on the note's link at its first read. */
   pinned: VoiceLanguage | null;
+  /** B23: the number is disconnected while the note is being read (the job's first link read still finds it). */
+  cut: boolean;
+  links: number;
 }
 
 /** One stored voice note of `ms`, linked to USER. */
 function world(language: VoiceLanguage | null): World {
-  return { status: "stored", error: null, language, finished: [], written: [], queued: [], notes: [], gets: 0, stt: [], llm: [], speechUsage: new MemoryUsageStore(), lateReads: [], reads: 0, sets: [], pinned: null };
+  return { status: "stored", error: null, language, finished: [], written: [], queued: [], notes: [], gets: 0, stt: [], llm: [], speechUsage: new MemoryUsageStore(), lateReads: [], reads: 0, sets: [], pinned: null, cut: false, links: 0 };
 }
 
 function store(w: World): BooksStore {
   const row = (): SourceRow => ({ id: SRC, business_id: BIZ, kind: "voice_note", mime: "audio/ogg", status: w.status, storage_path: `${BIZ}/n.ogg`, created_at: new Date(NOW).toISOString() });
   const s: Partial<BooksStore> = {
     async source() { return row(); },
-    async link() { return { source_id: SRC, business_id: BIZ, inbound_id: uuid(3), wa_user_id: USER, waiting_for: null, finished_at: null, summarized_at: null }; },
+    async link() { return w.links++ > 0 && w.cut ? null : { source_id: SRC, business_id: BIZ, inbound_id: uuid(3), wa_user_id: USER, waiting_for: null, finished_at: null, summarized_at: null }; },
     async business() { return { base_currency: "UGX", timezone: "Africa/Kampala", country_pack: "ug" }; },
     async accounts() { return [{ id: CASH, kind: "cash", provider: null, archived: false }]; },
     async categories() { return []; },
@@ -206,6 +209,23 @@ describe("books.extract on a voice note (B22 step 8)", () => {
     await runJob(deps(w, { hear: { text, segments: null }, answer: said([tx("45,000", "45000", "paid rent 45,000"), tx("mmmm", "5000", "sugar mmmm")]) }));
     expect(w.status).toBe("extracted");
     expect(w.notes).toEqual([`vn:${SRC}:true:1`]);
+  });
+
+  it("B23: a number disconnected while its note is read hears nothing about it; the books are written all the same", async () => {
+    const quiet = { ...world("lug"), cut: true };
+    const text = "nguze sukaali wa mmmm";
+    await runJob(deps(quiet, { hear: { text, segments: null }, answer: said([tx("mmmm", "5000", text)]) }));
+    expect(quiet).toMatchObject({ status: "failed", error: "voice_no_amount", notes: [], queued: [] });
+
+    const capped = { ...world("lug"), cut: true };
+    expect(await runJob(deps(capped, { hear: HEARD, capped: true }))).toBeInstanceOf(Defer);
+    expect(capped.notes).toEqual([]);
+
+    const booked = { ...world("lug"), cut: true };
+    await runJob(deps(booked, { hear: HEARD, answer: said([tx("45,000", "45000", "nguze sukaali wa 45,000")]) }));
+    expect(booked.status).toBe("extracted");
+    expect(booked.written).toHaveLength(1);
+    expect(booked.queued).toEqual([]);
   });
 
   it("nothing heard → failed no_speech, no model call", async () => {

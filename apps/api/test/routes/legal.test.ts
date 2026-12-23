@@ -1,4 +1,4 @@
-// B19 D5: the public terms and privacy pages linked from the WhatsApp consent message.
+// B19 D5: the public terms and privacy pages, which web setup asks people to agree to (B23).
 import { describe, expect, it } from "vitest";
 import { testApp, testEnv } from "../helpers.ts";
 
@@ -20,7 +20,7 @@ describe("GET /legal/*", () => {
     });
 
     it(`${path}: shows the default version when none is set`, async () => {
-      expect(await (await testApp().request(path)).text()).toContain("Draft, version 2026-12-draft-2");
+      expect(await (await testApp().request(path)).text()).toContain("Draft, version 2026-12-draft-3");
     });
 
     it(`${path}: refuses other methods`, async () => {
@@ -35,6 +35,19 @@ describe("GET /legal/*", () => {
     const text = await (await testApp().request("/legal/privacy")).text();
     for (const name of ["Meta", "Supabase", "Vercel", "Anthropic", "Groq", "Sunbird"]) expect(text).toContain(name);
     expect(text).toMatch(/Sunbird keeps the recordings/);
+  });
+
+  it("/legal/privacy tells what B23 keeps: the email, Google, the connected number and the 7-day purge (ADR-0023)", async () => {
+    // Lines are wrapped for reading, so match on the text with the breaks folded.
+    const text = (await (await testApp().request("/legal/privacy")).text()).replace(/\s+/g, " ");
+    expect(text).toContain("Your email address is kept with your sign-in account, not in your books");
+    expect(text).toContain("Google tells Kitabo your email address, your name and your profile picture");
+    expect(text).toContain("You can connect one WhatsApp number to your account");
+    expect(text).toContain("If you never connect, these are deleted 7 days after your first message");
+  });
+
+  it("neither page describes the retired chat sign-up (B19)", async () => {
+    for (const path of PATHS) expect(await (await testApp().request(path)).text()).not.toMatch(/No thanks|same message|during sign-up/);
   });
 
   it("serves nothing else under /legal", async () => {

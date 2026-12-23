@@ -45,7 +45,7 @@ Context is the scarcest resource. A long session loses early instructions and mi
 
 ## Who owns what
 Each responsibility has one owner. Ask before moving one.
-- **Identity:** Supabase Auth phone OTP, delivered by the Send SMS hook as a WhatsApp template (ADR-0005). The browser uses Supabase Auth for sign-in only.
+- **Identity:** Supabase Auth accounts made on the web (email + password with Confirm email on, Google); a WhatsApp number is linked by Connect (code from the phone + Yes, one number per person, ADR-0023); the bot never creates accounts. The browser uses Supabase Auth for sign-in only.
 - **Tenancy and roles:** `memberships` (owner, staff, accountant, sacco_viewer) plus RLS through `is_member(business_id, roles[])` (ADR-0004).
 - **Data:** Postgres on Supabase (region in ADR-0007). Migrations and pgTAP tests live in `supabase/`.
 - **HTTP:** `apps/api` (Hono) only. `apps/web` holds no secrets and calls only `apps/api`; the browser never queries Postgres. Privileged code lives in `apps/api/src/system/**`.
@@ -110,7 +110,7 @@ pnpm db:start && pnpm db:test                # B02 (local Supabase + pgTAP RLS t
 pnpm evals                                  # B17 (required when AI code or prompts change)
 docker build …                              # B01 (images built in CI from day one)
 ```
-Tools on this machine (V20): Node 24, pnpm 12, Docker 29, git, gh. The Supabase CLI runs through `pnpm dlx supabase`. The repo path contains spaces, so quote it.
+Tools on this machine (V20): Node 24, pnpm 12, Docker 29, git, gh. The Supabase CLI runs only through the pinned `pnpm db:*` scripts (3.6.0); an unpinned `pnpm dlx supabase` pulls new images and hangs (s86). The repo path contains spaces, so quote it.
 
 ## Known gotchas
 Cross-cutting ones only. Area gotchas live in `.claude/rules/`.

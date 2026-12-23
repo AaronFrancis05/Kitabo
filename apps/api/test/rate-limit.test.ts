@@ -3,7 +3,7 @@ import type { createClient } from "@supabase/supabase-js";
 import { ErrorResponse } from "@kitabo/contracts";
 import { supabaseUserDb } from "../src/db.ts";
 import { LIMITS, rateKey } from "../src/limits.ts";
-import { rateLimitBusiness, rateLimitUser } from "../src/middleware/rate-limit.ts";
+import { rateLimitBusiness, rateLimitIp, rateLimitUser, type RateLimitHit } from "../src/middleware/rate-limit.ts";
 import { requireRole } from "../src/middleware/require-role.ts";
 import { userDb } from "../src/middleware/user-db.ts";
 import { localJwks, mint, USER_ID } from "./auth-keys.ts";
@@ -66,12 +66,60 @@ describe("rate limits (SEC-04)", () => {
   });
 });
 
+describe("rateLimitIp (pre-auth, V112)", () => {
+  const limit = { limit: 2, windowS: 900 };
+  function ipApp(hitFn: RateLimitHit) {
+    const a = testApp({ jwks: localJwks });
+    a.post("/pre/thing", rateLimitIp(SECRET, "pre", limit, hitFn), (c) => c.json({ ok: true }));
+    return a;
+  }
+  /** A counting store, like private.rate_limit_hit: keys seen so far. */
+  function counter() {
+    const keys: string[] = [];
+    const hitFn: RateLimitHit = async (key, max, windowS) => {
+      keys.push(key);
+      const n = keys.filter((k) => k === key).length;
+      return { allowed: n <= max, retryAfterS: windowS };
+    };
+    return { keys, hitFn };
+  }
+  const post = (a: ReturnType<typeof ipApp>, headers: Record<string, string>) => a.request("/pre/thing", { method: "POST", headers });
+
+  it("budgets each client IP (first x-forwarded-for hop; Vercel's header first) and keys by HMAC only", async () => {
+    const { keys, hitFn } = counter();
+    const a = ipApp(hitFn);
+    const one = { "x-forwarded-for": "203.0.113.7, 10.0.0.1" };
+    expect((await post(a, one)).status).toBe(200);
+    expect((await post(a, { "x-vercel-forwarded-for": "203.0.113.7", "x-forwarded-for": "198.51.100.9" })).status).toBe(200);
+    const third = await post(a, one);
+    expect(third.status).toBe(429);
+    expect(ErrorResponse.parse(await third.json()).code).toBe("rate_limited");
+    expect((await post(a, { "x-forwarded-for": "198.51.100.9" })).status).toBe(200); // another IP, its own budget
+    expect(keys[0]).toBe(await rateKey(SECRET, "pre-ip", "203.0.113.7"));
+    expect(keys.join()).not.toContain("203.0.113");
+  });
+
+  it("puts callers with no IP header in one shared budget", async () => {
+    const { keys, hitFn } = counter();
+    const a = ipApp(hitFn);
+    await post(a, {});
+    expect(keys[0]).toBe(await rateKey(SECRET, "pre-ip", "unknown"));
+  });
+
+  it("fails closed with 503 when the store errors", async () => {
+    const a = ipApp(async () => { throw new Error("down"); });
+    const res = await post(a, { "x-forwarded-for": "203.0.113.7" });
+    expect(res.status).toBe(503);
+    expect(ErrorResponse.parse(await res.json()).code).toBe("rate_limit_unavailable");
+  });
+});
+
 describe("supabaseUserDb (ADR-0004)", () => {
   it("builds a distinct client per request, carrying that user's token and the publishable key", () => {
     const create = vi.fn(() => ({}) as ReturnType<typeof createClient>) as unknown as typeof createClient;
     const factory = supabaseUserDb(TEST_ENV_SOURCE, create);
-    factory({ id: USER_ID, token: "tok-a" });
-    factory({ id: USER_ID, token: "tok-b" });
+    factory({ id: USER_ID, token: "tok-a", amr: [], aal: null, appRole: null });
+    factory({ id: USER_ID, token: "tok-b", amr: [], aal: null, appRole: null });
     const calls = vi.mocked(create).mock.calls as unknown as [string, string, { global: { headers: Record<string, string> } }][];
     expect(calls).toHaveLength(2);
     expect(vi.mocked(create).mock.results[0]!.value).not.toBe(vi.mocked(create).mock.results[1]!.value);

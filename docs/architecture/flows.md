@@ -18,7 +18,7 @@ flowchart LR
     API[apps/api<br/>Hono: REST, webhooks, hooks, worker]
   end
   subgraph Supabase["Supabase (EU region)"]
-    AUTH[Auth<br/>phone OTP]
+    AUTH[Auth<br/>web accounts: email + password, Google]
     PG[(Postgres + RLS<br/>pgmq, pg_cron, pg_net, Vault)]
     ST[(Storage<br/>private buckets)]
   end
@@ -34,8 +34,8 @@ flowchart LR
   LENDER --> WEB
   ADMIN --> WEB
   WEB -- "JWT (user) / share token" --> API
-  WEB -. "OTP sign-in only" .-> AUTH
-  AUTH -- "Send SMS hook (signed)" --> API
+  WEB -. "sign-up, sign-in, reset only" .-> AUTH
+  API -- "admin: read email, grant admin (system/**)" --> AUTH
   API -- "user-scoped client (RLS)" --> PG
   API -- "service role: system/** only" --> PG
   API --> ST
@@ -108,33 +108,40 @@ sequenceDiagram
 ```
 [Yes] confirms the guess in one tap; [Not mine] rejects the row. A rule is created only on [Yes] ([ADR-0019](../adr/0019-review-loop-confirm-guess-rules-on-yes.md)). Rows of an unreconciled statement are never asked one by one.
 
-## 4. Web sign-in (phone OTP through WhatsApp)
+## 4. Web account, setup and Connect WhatsApp (ADR-0023)
 ```mermaid
 sequenceDiagram
   autonumber
   participant B as Browser (apps/web)
   participant A as Supabase Auth
-  participant H as api /hooks/send-sms
-  participant M as Meta Cloud API
   participant API as api (REST)
-  B->>B: enter phone (E.164). Rate limit per IP shown softly
-  B->>A: signInWithOtp({phone, shouldCreateUser:false})
-  A->>H: POST {user, sms.otp} signed (Q5)
-  H->>H: verify hook signature; rate limit per phone (per IP is Supabase Auth, ADR-0005)
-  alt phone has a profile
-    H->>M: authentication template with the code (copy-code button)
-  else unknown phone
-    H->>H: send nothing (no account enumeration)
+  participant O as Owner's WhatsApp
+  participant M as Meta Cloud API
+  B->>A: signUp(email, password) or signInWithOAuth(google)
+  A-->>B: email → confirmation mail → confirm → session; Google → session (HttpOnly cookies via @supabase/ssr)
+  B->>API: POST /v1/account/setup {consent version, shop name, wallets}
+  API->>API: verify JWT → one transaction: profile (no phone), shop, owner membership, 4 consents, wallets + cash, audit
+  B->>API: POST /v1/whatsapp/connect {business_id} (sign-in < 15 min, owner or staff, no number yet)
+  API-->>B: code XXXX-XXXX (hash stored, valid 10 min), wa.me link "Connect XXXX-XXXX"
+  B->>O: open wa.me (or type the code)
+  O->>M: owner sends it
+  M->>API: webhook (signature verified first)
+  alt code pending and this number not connected
+    API->>M: buttons "Connect this WhatsApp to a•••@gmail.com (shop X)? [Yes, connect] [No]"
+    O->>M: taps Yes
+    M->>API: button reply (must come from the same number)
+    API->>API: link number ↔ person ↔ shop; phone hash + mask on the profile; audit
+    API->>M: "Connected. Send a statement, a receipt photo or a voice note."
+  else number already connected
+    API->>M: "already connected", or "connected to another account; disconnect it there first"
+  else unknown, expired, used or declined code
+    API->>M: one uniform "That code didn't work. Get a new one on the Kitabo web page."
   end
-  H-->>A: 200
-  A-->>B: same neutral screen: "If this number uses Kitabo, we sent a code on WhatsApp"
-  B->>A: verifyOtp(phone, code)
-  A-->>B: session (HttpOnly cookies via @supabase/ssr)
-  B->>API: request + access token
-  API->>API: verify JWT (JWKS), build user-scoped DB client
-  Note over B,API: Admin routes also need an aal2 session (TOTP) and the admin role claim
+  B->>API: GET /v1/whatsapp/connect/{id} → waiting / confirming / connected / declined / expired
+  B->>API: later requests with the access token → verify JWT (JWKS) → user-scoped DB client
+  Note over B,API: Sensitive actions need a sign-in < 15 min (amr password, oauth or otp), else sign in again. Admin routes need aal2 (TOTP), the admin role and TOTP < 8 h
 ```
-Accounts are created **only** by WhatsApp onboarding (§8), so the web can never be used to sign up an unknown number.
+Accounts are created **only** on the web, by Supabase Auth with Confirm email on (ADR-0023). The bot never creates accounts. A number with no link gets only a signup link (§8). Email goes through Supabase's built-in mailer (team addresses only, V113) until Kitabo has a domain and custom SMTP (Q51); Google sign-up sends no email.
 
 ## 5. Subscription payment
 ```mermaid
@@ -218,25 +225,26 @@ sequenceDiagram
   end
 ```
 
-## 8. WhatsApp onboarding state machine
+## 8. WhatsApp number state machine (ADR-0023)
 ```mermaid
 stateDiagram-v2
-  [*] --> new_number: first message from unknown phone
-  new_number --> consent_pending: greet + explain + terms and privacy links
-  consent_pending --> declined: "No"
-  declined --> [*]: store only a hashed phone + decline; drop the message content
-  consent_pending --> business_name: "I agree" (consents rows written)
-  business_name --> wallets: name saved
-  wallets --> first_upload: wallets chosen (MTN / Airtel / bank) + cash created
-  first_upload --> active: first document processed
-  active --> active: documents, questions, commands
-  active --> deleting: "delete my data" + confirmation
+  [*] --> unknown: first message from a number with no link
+  unknown --> unknown: any message: text dropped, media never fetched; signup link at most once per 24 h
+  unknown --> [*]: never connected: its ids are deleted after 7 days
+  unknown --> confirming: a valid Connect code sent from this number (code bound to its BSUID)
+  confirming --> connected: "Yes, connect" from the same number while the code is valid
+  confirming --> unknown: "No", or the code expires (10 min)
+  connected --> connected: documents, questions, commands (uploads go to the linked shop)
+  connected --> unknown: disconnected from the web
+  connected --> deleting: "delete my data" + confirmation (B29)
   deleting --> [*]: done within 7 days, audit entry kept
-  note right of consent_pending
-    Nothing is processed before consent.
-    A document sent early is kept unread for 24 h, then dropped.
+  note right of unknown
+    Consent, shop name and wallets are set on the web (ADR-0023),
+    so nothing from a number is processed before it is connected.
+    One person has at most one number; a number belongs to one person.
   end note
 ```
+Until ADR-0023, B19 ran consent, shop name and wallets in the chat (`new_number` → `consent_pending` → `business_name` → `wallets` → `first_upload`). That path is retired.
 
 ## 9. Transaction state machine
 ```mermaid

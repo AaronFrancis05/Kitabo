@@ -9,8 +9,6 @@ export const GOOD_WA_ENV = {
   WHATSAPP_ACCESS_TOKEN: "t".repeat(40),
   WHATSAPP_PHONE_NUMBER_ID: "1234567890",
   PHONE_HASH_PEPPER: "p".repeat(32),
-  TERMS_URL: "https://kitabo.test/legal/terms",
-  PRIVACY_URL: "https://kitabo.test/legal/privacy",
 };
 
 const DEV = "UG.Dev1=256712345123,UG.Dev2=+256701234567";
@@ -36,17 +34,11 @@ describe("loadWhatsAppEnv", () => {
   it("names every missing key", () => {
     expect(keysOf(() => loadWhatsAppEnv({})).sort()).toEqual([
       "PHONE_HASH_PEPPER",
-      "PRIVACY_URL",
-      "TERMS_URL",
       "WHATSAPP_ACCESS_TOKEN",
       "WHATSAPP_APP_SECRET",
       "WHATSAPP_PHONE_NUMBER_ID",
       "WHATSAPP_VERIFY_TOKEN",
     ]);
-  });
-  it("requires https consent links (B19 D5)", () => {
-    expect(keysOf(() => loadWhatsAppEnv({ ...GOOD_WA_ENV, TERMS_URL: "http://kitabo.test/legal/terms" }))).toEqual(["TERMS_URL"]);
-    expect(keysOf(() => loadWhatsAppEnv({ ...GOOD_WA_ENV, PRIVACY_URL: "not a url" }))).toEqual(["PRIVACY_URL"]);
   });
 
   describe("WA_DEV_RECIPIENTS (B19 D1)", () => {
