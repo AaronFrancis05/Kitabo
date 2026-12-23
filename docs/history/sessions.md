@@ -1359,3 +1359,10 @@
 - **NOT verified:** docker `/health` locally (main CI built it); `pnpm evals` (no AI change).
 - **Spent:** 0 USD AI, 0 WhatsApp sends.
 - **Next:** plan D7.
+
+## 2026-12-23 · session 115 · Landing page version 2 (worktree d1-research-moodboard)
+- **Goal:** the user's feedback: the landing page doesn't show what the business does; open with a welcome over a video or image, show the problems, leave places for pictures and film.
+- **Result:** three frames in Figma section [Landing v2](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=155-761), a draft beside version 1; [copy and shot list](../../design/d6/landing-copy-v2.md). Evidence and choices: [D6 plan](../../plans/D6-screens.md), Progress s115.
+- **NOT verified:** contrast over real footage; the new copy against a script; the three problems with real shop owners.
+- **Spent:** 0 USD AI, 0 WhatsApp sends, 0 Figma AI calls.
+- **Next:** the user's verdict, then plan D7.

@@ -3,23 +3,23 @@
 > Imported into every session by [CLAUDE.md](CLAUDE.md). **Current status only, under 8 KB.** A finished item leaves "Now". The Evidence cell is one short line; the full evidence is in the plan's Result. Status: `todo` · `in-progress` · `done` · `blocked`. Branch: `<id>-<slug>`.
 
 ## Now
-- **Stage D** (worktree `d1-research-moodboard`, `main` merged in, not pushed): D1–D6 done. Gate D1 passed with direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)); Gate D2 not started. Screens are in the [Figma Design file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA), pages `10`–`16`. **Next: D7.**
+- **Stage D** (worktree `d1-research-moodboard`, `main` merged in, not pushed): D1–D6 done, except the landing page: version 2 is a draft waiting for the user. Gate D1 passed with direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)); Gate D2 not started. Screens are in the [Figma Design file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA), pages `10`–`16`. **Next: D7.**
 - **Backend:** B23 is on `main` ([PR #32](https://github.com/AaronFrancis05/Kitabo/pull/32), merged 2026-12-23), live on Preview and Frankfurt (31 migrations); its screens are F04 and F13. **Next: B24** (Monday summary).
 - **B23 follow-ups, now due:** remove `TERMS_URL`/`PRIVACY_URL` from Vercel; a migration to drop 10 unused B19 function pairs (ask first). Before outside sign-ups: Q51, Q52, a CAPTCHA and a contact address for "delete my data" (L4).
 - **Open:** Q46 (payments in non-statement PDFs are dropped; PDF rows carry no currency, so fix that first; plan it with Q53), Q48, Q49 (needs the eval gate). Sunbird is on Preview only until Q19. The Vault drain URL is empty (drain off). Meta's alias points at the B23 preview. B17's baseline waits for a paid key.
 
 ## Numbers
 Stage D isn't on `main` yet, so each side keeps its own block. Once it is, go back to one sequence.
-- **Stage D:** ADR 0024–0049, V122–V199, Q54–Q99, sessions 104–199. Next free: ADR-0031, V144, Q68, session 115.
+- **Stage D:** ADR 0024–0049, V122–V199, Q54–Q99, sessions 104–199. Next free: ADR-0031, V144, Q68, session 116.
 - **Backend work started from `main` before that:** ADR 0050+, V200+, Q100+, sessions 200+.
 
 ## Waiting on the user
-- D6: look at pages `13`–`16`, and say whether to draw the open shop menu.
+- D6: approve or change [Landing v2](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=155-761); then photos and film from its [shot list](design/d6/landing-copy-v2.md). Look at pages `13`–`15`, and say whether to draw the open shop menu.
 - A domain for email and for publishing the Google app (Q51); a lawyer for Q9 and Q67 (L4); a paid Anthropic or Groq key (B17).
 - 5 MTN + 5 Airtel statements (Q10), 20 receipt photos (Q11), a check of the Luganda number words (Q36).
 
 ## Last session
-**2026-12-23 · session 114 · `main` merged into Stage D.** PR #32 merged first (user's yes), then `main` into `d1-research-moodboard`: 6 document conflicts resolved, B23's evidence moved into its plan, checks green ([log](docs/history/sessions.md)). **Next:** plan D7 (WhatsApp flow prototypes).
+**2026-12-23 · session 115 · Landing page version 2 drawn** on the user's feedback, beside version 1: welcome over a full-screen video, the owner's problems, 10 labelled places for pictures and film ([log](docs/history/sessions.md)). **Next:** the user's verdict on it, then plan D7 (WhatsApp flow prototypes).
 
 ## Feature registry
 
@@ -32,7 +32,7 @@ Stage D isn't on `main` yet, so each side keeps its own block. Once it is, go ba
 | D3 | Foundations | done | [plan](plans/D3-foundations.md) | contrast 39 pairs, 0 fail; tabular check moved to F01 |
 | D4 | Icon system | done | [plan](plans/D4-icon-system.md) | audit 0 |
 | D5 | Components | done | [plan](plans/D5-components.md) | audit 0 on 5 pages |
-| D6 | Screens | done | [plan](plans/D6-screens.md) | 111 frames, audit 0; 752 figures, 0 wrong |
+| D6 | Screens | in-progress (landing v2) | [plan](plans/D6-screens.md) | 111 frames, audit 0; 752 figures, 0 wrong |
 | D7 | WhatsApp flow prototypes | todo | — | — |
 | D-review | Critique + accessibility review (Gate D2) | todo | — | — |
 

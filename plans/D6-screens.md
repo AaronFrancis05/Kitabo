@@ -264,7 +264,16 @@ Build in fresh sessions: 1–2, 3–4, 5–7, **stop**, 8–9, 10–11, 12–13,
   - **Screenshots:** fresh renders of all 14 sections compared with the saved ones. 8 are byte-identical, 4 differ only in the grey margin round the section, and 2 changed because of the shared-part fixes of s106: [Home](../design/d6/home-s112.png) and [the proof](../design/d6/proof-s112.png). Both looked at.
   - `audit.figma.js` now takes a list of pages.
 
+- 2026-12-23 · session 115 · the user rejected the landing page as drawn: it shows messages and receipts before it says what Kitabo does. They asked for a welcome over a background video or image, the problems Kitabo solves, and places for pictures and film, each with a description. This reverses "no photo at the top" (s102). Figma versions: before `2436126372174063977`, after `2436140708767590430`.
+  - **Version 2, a draft beside version 1:** section [Landing v2](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=155-761): W 1440 155:775, P 390 155:1047, S 360 155:1283, and a `Media slot` component set 155:774 (its notes hide with one switch). Copy and shot list: [landing-copy-v2.md](../design/d6/landing-copy-v2.md). [Screenshot](../design/d6/landing-v2-s115.png).
+  - **Checked** with the core rules of `audit.figma.js`, run on the three frames: 943 nodes, 371 texts, every headline 2 lines or fewer, lowest text contrast 4.73, 1 fault (the closing headline's box under a photo note), fixed after the run and confirmed clear by measuring. Contrast over real footage can't be known yet.
+  - **Choices:** the weekly message moved to the fourth section; phones get a still instead of the video; content is 1312 wide on desktop, not 976; white labels on the dark hero are colour overrides on `Button` (Quiet), so F02 may need a variant for pictures.
+  - **Not done until the user approves:** delete version 1, move `check-figures.mjs` and `figures-16.json` to version 2, amend ADR-0024's landing hero.
+  - **Seen in version 1:** "How it works" now sits above the hero in the 1440 frame. Not changed by Claude, and left alone.
+
 ## Result
+**Reopened in s115 for the landing page only** (see the last Progress entry).
+
 Done 2026-12-23 (s112). 111 frames on 7 pages (`10 Core` to `16 Landing`), drawn from library parts and one dataset that adds up. The final audit is 0 on every page, and all 752 keyed figures equal the data.
 
 **Reviewed by the user:** `10 Core` approved (s106); `11 Account` and `12 Reports` "okay for now" (s109); the landing copy approved (s110). **Not reviewed yet:** the drawn frames of `13 Manage`, `14 Lender`, `15 Admin`, `16 Landing`, and the new email field on Loan pack / P Make (s111).
