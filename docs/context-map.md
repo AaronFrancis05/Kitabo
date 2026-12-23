@@ -71,7 +71,7 @@
 | F10 | dom §12; D6 frames [`12 Reports` / Tax](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=112-1445) | 14 |
 | F11 | dom §11; flo §13; SEC-39; D6 frames [`12 Reports` / Loan pack](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=113-2174) | 12 |
 | F12 | ADR-0026; dom §2; SEC-10 (`requireFreshSession`), SEC-18; D6 frames [`13 Manage` / Team](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=123-43) | 1 |
-| F13 | ADR-0027; ADR-0023 §4 (connected number, disconnect); SEC-31 (delete my data, delete my account); D6 frames [`13 Manage` / Settings](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=124-555) (owner only; staff and accountants need their own, D6 plan "For D-review") | 12 |
+| F13 | ADR-0027; ADR-0023 §4 (connected number, disconnect); SEC-31 (delete my data, delete my account); D6 frames [`13 Manage` / Settings](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=124-555) (owner; `P Staff`, `W Staff`, `P Accountant` and `P Staff, delete account` for the others, D-review) | 12 |
 | F14 | dom §13; flo §12; D6 frames [`13 Manage` / Billing](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=124-1362); D7 prototype [`17` / 5 Payment](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-47) (the checking page needs its own words for a late shop) | 9 |
 | F15 | thr TB11; SEC-41, SEC-42; D6 frames [`15 Admin`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=125-742) | 1, 13 |
 | F16 | flo §6, §13; thr TB10; SEC-37, SEC-38; D6 frames [`14 Lender` / Shared loan pack](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=125-43) | 12 |

@@ -10,6 +10,7 @@ const ONLY = null;
 const PAGES = ['78:42', '103:42', '105:42', '123:42', '125:42', '125:741', '138:42', '172:42'];
 
 const TAPPABLE = ['Button', 'Icon button', 'Category chip', 'Account chip', 'List row', 'Transaction row', 'Google button'];
+const STAFF_SENT = ['t48']; // the only waiting item the sample staff member sent; the owner answers the rest (Q64)
 const EXEMPT = ['Google button', 'Continue with Google']; // V131: keeps Google's own raw values
 let faults = [];
 const add = (kind, frame, node, note) => faults.push([kind, frame.name, node.id, node.name, note || '']);
@@ -147,6 +148,11 @@ for (const frame of frames) {
   if (words.some((w) => /\btax\b/i.test(w) && !/^Estimate, not tax advice$/.test(w)) && words.some((w) => /UGX/.test(w)) && !words.includes('Estimate, not tax advice')) add('tax label', frame, frame);
   if (/Staff/.test(frame.name) && all.some((n) => n.type === 'TEXT' && !meta.get(n).under && /^(Team|Billing)$/.test(n.characters))) add('staff sees team or billing', frame, frame);
   if (/Staff/.test(frame.name) && words.some((w) => /you earned|profit|went out than came in/i.test(w))) add('staff sees profit', frame, frame);
+
+  // A staff member is asked only about what they sent. On anything else the row says "Waiting for the owner" (Q64).
+  if (/Staff/.test(frame.name)) for (const r of all.filter((n) => /^Transaction row · /.test(n.name) && !STAFF_SENT.includes(n.name.split(' · ')[1]))) if (r.findOne((x) => x.type === 'TEXT' && x.characters === 'Needs your help')) add('staff badge', frame, r);
+  // Staff and accountants see their own settings, never the shop's (domain.md §2). An accountant can't connect WhatsApp (ADR-0023 §4).
+  if (/^Settings \/ . (Staff|Accountant)/.test(frame.name)) for (const w of words) if (/Delete my data|Download|Wallets|agreed|opens your files/.test(w) || (/Accountant/.test(frame.name) && /WhatsApp/.test(w))) add('not their setting', frame, frame, w);
 
   // Manage names no price, trial length or grace length (Q12, Q18).
   if (/^(Team|Settings|Billing) /.test(frame.name)) for (const w of words) if (/UGX|USD|\d+[- ]days? (free|trial)|(free|trial|grace)[^.]{0,20}\d+ (days|weeks|months)/i.test(w)) add('price or trial length', frame, frame, w);
