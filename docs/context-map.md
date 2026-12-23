@@ -61,7 +61,7 @@
 |---|---|---|
 | F01 | Figma variables from D3 + the `Motion` collection (ADR-0025); SEC-12, SEC-46; V130 (browser test: equal-length Money amounts have equal widths with `tabular-nums`) | — |
 | F02 | Figma components from D5; `figma-design-to-code` skill | — |
-| F03 | the D2 direction; ADR-0025 (one CSS scene, `inspect.mjs --allow still-page`); skill design-taste-frontend; D6 frames [`16 Landing`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=138-43) | — |
+| F03 | the D2 direction; ADR-0025 (one CSS scene, `inspect.mjs --allow still-page`); skill design-taste-frontend; D6 frames [`16 Landing`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=155-761); its [copy and shot list](../design/d6/landing-copy.md) | — |
 | F04 | ADR-0023; flo §4; D6 frames [`11 Account`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=103-43); SEC-09, SEC-10, SEC-21; facts V113, V115, V118, V120, Q51, Q52 (password rule: 8+ with lower, upper, digit, symbol; sign-up, sign-in, reset, Google, setup, Connect screens) | 12 |
 | F05 | dom §10; D6 frames [`10 Core` / Home](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=78-43) | 3 |
 | F06 | dom §4, §5; D6 frames [`10 Core` / Transactions](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=80-1235) | 3, 6 |

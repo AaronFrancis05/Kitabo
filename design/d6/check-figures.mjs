@@ -124,19 +124,21 @@ Object.assign(lines, { "transactions.count": d6.transactions.count, "transaction
 // Landing: its words come from the approved copy deck; its bot messages and figures from strings.json.
 const deck = readFileSync(new URL("./landing-copy.md", import.meta.url), "utf8").replace(/\r/g, "");
 const pick = (re) => { const m = deck.match(re); if (!m) { console.error("landing-copy.md: nothing matches " + re); process.exit(1); } return m.slice(1); };
-const [h1, support] = pick(/^\*\*# (.+?)\*\*\n\n(.+)$/m), [caption] = pick(/^Caption: (.+)$/m), CTA = "Create your account", chat = d5.chat;
-const week = pick(/^> (Your week[^]+?)\n\n/m)[0].replace(/^> /gm, ""), q48 = d6.questions.find((x) => x.id === "t48");
+const head = (h) => pick(new RegExp("^\\*\\*##? (" + h + ".*?)\\*\\*\\n\\n(.+)$", "m")), item = (h) => pick(new RegExp("^\\*\\*### (" + h + ".*?)\\*\\*\\n(.+)$", "m"));
+const [caption] = pick(/^Caption: (.+)$/m), CTA = "Create your account", chat = d5.chat;
+const week = pick(/^> (Your week[^]+?)\n\n/m)[0].replace(/^> /gm, "");
 for (const s of [d6.home.week, `${d6.home.label} ${d6.home.amount}`, `Money in: ${d6.home.money_in}`, `Money out: ${d6.home.money_out}`, d6.home.waiting.line]) if (!week.includes(s)) { console.error("The weekly message lacks " + s); process.exit(1); }
-const step = (w) => pick(new RegExp("^\\*\\*(" + w + " .+?)\\*\\* (.+)$", "m")), extra = (w) => pick(new RegExp("^\\*\\*### (" + w + ".+?)\\*\\*\\n(.+)$", "m"));
-const L38 = row("t38", false).split("~"), l3 = link("s3");
+const hero = [...head("Know"), CTA, "See how it works"];
 Object.assign(group, {
-  "landing.hero": [h1, support, CTA, "See how it works", "K", "Kitabo", "Business account", chat.day, week, "08:00", caption],
-  "landing.how": ["How it works", ...step("First,"), `Connect ${d6.account.connect.code}`, "07:58", d6.account.connect.connected, "07:59", ...step("Then"), chat.file, chat.file_meta, chat.times.statement, chat.summary, chat.times.summary, ...step("Answer"), chat.question, chat.times.summary, ...chat.buttons, chat.answer, chat.times.answer, chat.reply, chat.times.answer],
-  "landing.proof_intro": pick(/^\*\*## (Every .+?)\*\*\n\n(.+)$/m), "landing.statement": d6.proofs.t43.lines.flat(), "landing.unbalanced": pick(/^(If a statement .+)$/m),
-  "landing.voice": ["0:09", "09:05", q48.body, "09:06", ...extra("Speak")], "landing.transfer": [L38[0], L38[2], L38[1], "Charge", L38[3], ...extra("Moving")],
-  "landing.lender": [l3.recipient, `${l3.period} · ${l3.state}`, ...extra("Show")], "landing.tax": [T.answer.with, d6.tax.with_records, label, T.unverified, ...extra("A tax")],
+  "landing.hero": hero, "landing.hero.wide": [...hero, "Pause video"], // phones get a still, so nothing to pause
+  "landing.problem": head("Money moves"), "landing.problems": ["Your money", "The book", "A lender"].flatMap(item),
+  "landing.send": head("Send it"), "landing.way.0": item("Your statement"), "landing.way.1": item("A photo"), "landing.way.2": item("A voice"),
+  "landing.earned": [...head("See what"), "K", "Kitabo", "Business account", chat.day, week, "08:00", caption],
+  "landing.proof_intro": head("Every"), "landing.unbalanced": pick(/^(If a statement .+)$/m),
+  "landing.how": head("How it works"), "landing.steps": ["Create your account", "Connect", "Send your first"].flatMap(item),
+  "landing.ready": pick(/^\*\*## (Ready .+?)\*\*$/m), "landing.lender": item("When a lender"), "landing.tax": [...item("When tax"), label],
   "landing.questions": ["Questions", ...[...deck.matchAll(/^\d+\. \*\*(.+?)\*\* (.+?) \*\(/gm)].flatMap((m) => [m[1], m[2]])],
-  "landing.close": [...pick(/^(Create your account, connect .+)$/m), CTA], "landing.footer": ["Books for your shop", "Terms", "Privacy", "Sign in", "© 2026 Kitabo"],
+  "landing.close": [...head("Start"), CTA], "landing.footer": ["Books for your shop", "Terms", "Privacy", "Sign in", "© 2026 Kitabo"],
 });
 const bars = {};
 for (const m of d6.months) { bars[`sales.${m.name}`] = m.sales_px; bars[`costs.${m.name}`] = m.costs_px; }

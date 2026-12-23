@@ -1,32 +1,59 @@
-# Landing page: copy deck
+# Landing page: copy deck and shot list
 
-Status: **approved by the user** (s110). Drawn in Figma, page `16 Landing` (https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=138-43). `check-figures.mjs` compares every sentence on the frames with this file, so change both together.
+Status: **approved by the user** (s115): version 2, on the condition that no part of the page is dark. Version 1 (s110) is deleted; its frames are in the Figma version history and its copy is in git.
+Drawn in Figma, page `16 Landing`, section [Landing](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=155-761). `check-figures.mjs` compares the sentences on the frames with this file, so change both together.
 For: Kampala shop owners on a phone. The one action: **Create your account**.
-Every figure and bot message is copied from `design/d5/strings.json` and `design/d6/strings.json`. Text marked *bot* is WhatsApp text and keeps the bot's own straight apostrophes.
 
-**The idea:** the message Kitabo sends the owner is the page's picture. A number in it can be followed back to the statement line it came from.
-
-## The argument
-| # | Claim | Proof on the page | Source |
-|---|---|---|---|
-| 1 | You see your real profit without typing it in | the weekly WhatsApp message | PRODUCT.md Positioning |
-| 2 | You send what you already have; Kitabo asks only when unsure | three short chats | PRODUCT.md Principles 2, 3; ADR-0019; ADR-0023 (web accounts) |
-| 3 | Every number has proof | one payment: statement, books, proof | PRODUCT.md Positioning 1, 2; ADR-0025 |
-| 4 | The same messages give you more | voice note, cash withdrawal, loan pack, tax estimate | PRODUCT.md Positioning 3–5; ADR-0021, 0026; CLAUDE.md invariant 6 |
-| 5 | The awkward questions have straight answers | ten answers | per answer, below |
+**The idea:** say what Kitabo does over a real shop, show the owner's own problems, then show how each one goes away. Pictures carry most of it.
+**Light everywhere:** every area of the page is light, and so is every photo and video behind words. Only the button is a deep colour.
 
 ## Top bar
 Kitabo · How it works · Proof · Questions · Sign in · **[Create your account]**
 Phone: Kitabo · Sign in. The button sits under the headline.
 
-## 1. First screen
-**# Real profit, with no typing**
+## 1. First screen (words over a full-screen video)
+**# Know your real profit**
 
-Send Mobile Money statements, receipt photos and voice notes on WhatsApp. Kitabo does the books and shows the proof behind every number.
+Kitabo keeps your shop’s books on WhatsApp. Send your Mobile Money statements, receipts and voice notes, and it tells you what you really earned.
 
-**[Create your account]** · See how it works
+**[Create your account]** · See how it works · Pause video (desktop only)
 
-*Bot message (chosen by the user; D7 sets the final words):*
+## 2. The problem
+**## Money moves all day. What stays?**
+
+You know what you sold today. What you earned is harder to say.
+
+**### Your money is in too many places**
+Some on MTN, some on Airtel, some in the cash box. None of them shows you the whole week.
+
+**### The book waits until evening**
+Customers come first, so sales and costs get written down late, or not at all.
+
+**### A lender asks for your records**
+Old messages and loose receipts are hard to show to a bank or a SACCO.
+
+The three problems are everyday situations, not research results, so the page gives no numbers for them. Check them with real shop owners.
+
+## 3. What you send
+**## Send it on WhatsApp**
+
+You already have the records. Kitabo turns them into books.
+
+**### Your statement**
+Send your MTN or Airtel statement. Kitabo reads every payment and checks them against the balances.
+
+**### A photo of a receipt**
+Kitabo reads what you paid and who you paid, and keeps the photo as the proof.
+
+**### A voice note**
+Say it in Luganda or English. Kitabo writes down what it heard and asks you before it counts.
+
+## 4. What you get
+**## See what you really earned**
+
+Each week, one message tells you what came in, what went out and what you earned. If Kitabo isn’t sure about a payment, it asks you. It doesn’t guess.
+
+*Bot message (D7 sets the final words):*
 > Your week, 14 Dec to 20 Dec
 > You earned UGX 652,000
 > Money in: UGX 1,120,500
@@ -35,63 +62,42 @@ Send Mobile Money statements, receipt photos and voice notes on WhatsApp. Kitabo
 
 Caption: Figures from a sample shop.
 
-## 2. How it works
-**## How it works**
-
-**First, connect your WhatsApp.** Create your account on the web, send the code it shows you, and say yes when Kitabo asks.
-- Owner: Connect K7QM-4XRD
-- *Bot:* Connected. Send a statement, a receipt photo or a voice note.
-
-**Then send your statement.** Kitabo reads every payment and checks them against the balances.
-- Owner: MTN statement.pdf (PDF, 2 pages)
-- *Bot:*
-> I read 1 upload and found 27 payments.
-> Your statement balances: the opening and closing balances match the payments.
-> 1 payment needs your answer before it goes in your books.
-
-**Answer only what Kitabo isn’t sure about.** One tap is enough.
-- *Bot:*
-> 18 Dec 2026: you received UGX 80,000 from 2567XXXXX418.
-> I think it's a sale (Sales). Is that right?
-- Buttons: Yes / No, change / Not mine
-- Owner: Yes
-- *Bot:* Got it: a sale.
-
-## 3. Proof (the page's one animated scene; complete without motion)
+## 5. Proof (the page's one animated scene, ADR-0025; complete without motion)
 **## Every number opens to its proof**
 
 Tap an amount to see the statement line or receipt it came from.
 
-| State | What it shows |
-|---|---|
-| On your statement | 19 Dec · Nile Wholesalers · -UGX 190,000, between its two real neighbours |
-| In your books | Nile Wholesalers · Stock · MTN · Sat 19 Dec, 10:55 · -UGX 190,000 |
-| Its proof | MTN statement, Page 2, line 8 · Balance after: UGX 312,750 · Matches your statement balance · Has its own transaction ID · Same category as the last 2 times |
+Shown: the payment to Nile Wholesalers, -UGX 190,000, in the books, and its proof from the MTN statement.
 
 If a statement doesn’t add up, Kitabo puts all its payments aside and asks you for the file again.
 
-## 4. What else you get
-**## What else you get**
+## 6. How it works
+**## How it works**
 
-**### Speak it in Luganda or English**
-Record a cash sale or a cost as a voice note. Kitabo writes down what it heard and asks you before it counts.
-Shown: a voice note, then *bot:*
-> 20 Dec 2026: you paid UGX 18,000 to Milk for the shop.
-> I think it's an expense (Stock). Is that right?
+Follow one shop for a week, from Monday’s first sale to the message that shows what it earned.
 
-**### Moving money isn’t spending**
-Take out cash or move money between your wallets, and Kitabo doesn’t count it as a cost. Only the charge is.
-Shown: MTN to Cash, UGX 200,000 · Charge -UGX 3,500
+**[Play the film]**
 
-**### Show a lender, on your terms**
+**### Create your account**
+On the web, with your email or with Google.
+
+**### Connect your WhatsApp**
+Send the code the page shows you, then say yes when Kitabo asks.
+
+**### Send your first statement**
+Kitabo reads it and tells you what it found.
+
+## 7. When someone asks
+**## Ready when someone asks**
+
+**### When a lender asks**
 Share your books with a bank or a SACCO by link. It stops on the day you choose, or sooner if you say so. You see each time it was opened.
-Shown: Sample SACCO · 1 Jul to 20 Dec · Works until 4 Jan 2027
 
-**### A tax estimate, with its rules**
+**### When tax time comes**
 See about how much tax you might owe this year, how Kitabo worked it out, and the date of the rules it used.
-Shown: With your records, you might owe about UGX 295,271 · Estimate, not tax advice · Kitabo hasn’t checked these rates with URA yet.
+Label: Estimate, not tax advice
 
-## 5. Questions
+## 8. Questions
 **## Questions**
 
 1. **Do I need to install anything?** No. You send things on WhatsApp and see your books in your phone’s browser. *(PRODUCT.md Operating Context)*
@@ -105,28 +111,42 @@ Shown: With your records, you might owe about UGX 295,271 · Estimate, not tax 
 9. **Can I delete everything?** Yes, in Settings. You have 3 days to change your mind, and it’s done within 7. Records of what you paid Kitabo and a short note of the request stay, and backup copies clear later. *(ADR-0027, SEC-31)*
 10. **What does it cost?** You see the price before you pay. *(Billing screen; price undecided, Q12, Q18)*
 
-## 6. Close
+## 9. Close (words over a photo)
+**## Start with one statement**
+
 Create your account, connect your WhatsApp, and send your first statement.
+
 **[Create your account]**
 
 ## Footer
 Books for your shop · Terms · Privacy · Sign in · © 2026 Kitabo
 
+## Shot list
+Each place on the frames has a note that says what to shoot. The notes are for whoever shoots it and never show on the live page; in Figma, "Show brief" on `Media slot` hides them. Sizes are the place on the 1440 page. Shoot at twice that size.
+
+| Section | What | Size | Shows |
+|---|---|---|---|
+| 1 | Background video, 10 to 15 s, silent, loops | 1440 × 820 | A Kampala shop on a bright, busy morning. The shutter goes up, a customer pays by phone, the owner serves the next one. Keep the lower left light and calm, because the words sit there. |
+| 1, phone | One still from the video | 390 × 780 | The owner behind the counter, facing us, in bright daylight. Keep the lower half light and calm for the words. |
+| 2 | Photo | 800 × 600 | Late afternoon light. The owner at the counter with a phone, a cash box and a pile of receipts, trying to work out the day. |
+| 3 | Screen recording | 544 × 400 | A hand holding a phone. A Mobile Money statement goes into the Kitabo chat, and the reply comes back. |
+| 3 | Photo | 416 × 400 | A receipt on the counter, seen through the phone camera, with goods around it. |
+| 3 | Photo | 288 × 400 | The owner talks into the phone while serving. |
+| 4 | Photo | 672 × 820 | The same owner on Monday morning, reading the message and smiling. Warm daylight, shop open behind. |
+| 6 | Film, about 1 minute, with captions | 1312 × 660 | A week in one shop: a sale, a statement sent on WhatsApp, one question answered with a tap, the weekly message, then a number opened to its proof. It plays only when tapped. |
+| 7 | Photo | 752 × 480 | The owner across a desk from a loan officer. The officer looks at the shop’s books on a screen. |
+| 7 | Photo | 528 × 480 | The owner at a table by a window, calm, phone in hand and papers put away. |
+| 9 | Photo | 1440 × 640 | The owner at the shop door in bright daylight, smiling, phone in hand. Keep the lower part light for the words. |
+
+- One real shop and one real owner in every shot, with written consent. Never AI-generated people (PRODUCT.md). No real customer's number, name or message in a recording.
+- Each file goes into `assets/images/manifest.json` with its source, licence and photographer.
+
 ## For the browser (F03)
-- Title: Kitabo: real profit, with no typing
+- Title: Kitabo: know your real profit
 - Description: Send your statements, receipts and voice notes on WhatsApp. Kitabo keeps your shop’s books and shows the proof behind every number.
-
-## Headline fit
-Real Literata in headless Chrome, s110. `Display L` 48 and `Heading L` 28 at 328 px (a 360 px phone, 16 px margins).
-
-| Heading | Style | Lines at 360 |
-|---|---|---|
-| Real profit, with no typing | Display L (Display XL on desktop) | 2 |
-| Every number opens to its proof | Heading L | 2 |
-| How it works / What else you get / Questions | Heading L | 1 |
-| The four small headings in section 4 | Heading S, 250 px column | 2 or fewer |
-
-The tile’s headline, “Your real profit, without typing”, takes 3 lines at 360, so it isn’t used.
+- Phones get the still, not the video: Lighthouse mobile 90 on 3G, and the owner pays for the data. The video also stays off with reduced motion or data saving.
+- A video that plays by itself for more than 5 seconds needs a visible pause (WCAG 2.2.2): "Pause video".
+- Dark words on a picture must still reach 4.5:1 over the real footage. The drawing only proves it on the plain stone ground, so measure again with the real files. If it falls short, use a lighter shot or a light layer, never a dark one.
 
 ## Must be true before launch (L5)
 The page describes the finished product. Each line below isn't true for real customers yet. Drop or change the claim if its feature isn't live.
@@ -139,21 +159,11 @@ The page describes the finished product. Each line below isn't true for real cus
 | Voice notes | Sunbird's written terms (Q19); Preview only today |
 | Seeing books, proof and staff limits on the web | F04–F13 |
 | Loan pack link | B26, F11, F16 |
-| Tax figure | the rates checked with URA (Q1); then the “hasn’t checked” line goes too |
+| Tax estimate | the rates checked with URA (Q1) |
 | Kitabo's team access log, delete in Settings | B28, B29, F13 |
 | Price answer | Q12, Q18 |
+| The film and the screen recording | the real product working as shown; no staged replies |
 | Footer | the final Terms and Privacy (L4), a contact address, a domain (Q51) |
-
-## Photo shortlist (s110)
-Searched Openverse for Kampala and Ugandan shops and traders; Wikimedia's own search was busy. Judged by title, date and licence only, none opened. **No photo is used,** and there is no empty slot.
-
-| Candidate | Licence | Why not |
-|---|---|---|
-| "Musoke Deo MDK-MUSO, a variety of cereals…" (Wikimedia Commons 101386174) | CC BY-SA 4.0 | another company's packaged goods |
-| Three men in front of a bicycle shop, and a man in front of a row of shops, Kampala, 1961 (86463592, 86463413) | CC BY-SA 4.0 | from 1961, so not today's trader |
-| "Mobile duka" (Flickr 3934373528) | CC BY 2.0 | 1024 px wide; nothing in the record says Kampala |
-
-A real shop owner photographed with written consent would be better than any of these.
 
 ## Left out on purpose
 Customers, user counts, ratings, partner or lender logos, any price or trial length, “approved by”, and any promise that a loan will be granted. The tax saving (with and without records) is also left out: as an advert it is a savings claim based on rates nobody has checked.

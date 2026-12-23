@@ -142,7 +142,7 @@ Durations and curves are the Figma `Motion` variables. Animate only `transform`,
 
 - **Money never counts up or rolls.** Charts have no entrance animation. Nothing animates when a screen first loads.
 - A tap during an animation must work.
-- Landing page: one CSS-only scene showing the signature idea. The page is complete without it.
+- Landing page: one CSS-only scene showing the signature idea. The page is complete without it. The background video pauses with a button and stays off on phones and with reduced motion. No area of the page is dark (ADR-0024).
 
 ## Do's and Don'ts
 - Do show the source beside the claim. Don't add trust badges, invented numbers or made-up customers.
