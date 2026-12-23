@@ -652,8 +652,8 @@
     "connect": {
       "code": "K7QM-4XRD",
       "code_minutes": 10,
-      "masked_email": "a•••@gmail.com",
-      "question": "Connect this WhatsApp to the Kitabo account a•••@gmail.com (shop: Sample Shop)? Only say yes if this is your own account.",
+      "masked_email": "n•••@example.com",
+      "question": "Connect this WhatsApp to the Kitabo account n•••@example.com (shop: Sample Shop)? Only say yes if this is your own account.",
       "connected": "Connected. Send a statement, a receipt photo or a voice note."
     },
     "again": {
@@ -862,7 +862,7 @@
     "shops": [
       {
         "name": "Sample Shop",
-        "owner": "a•••@gmail.com",
+        "owner": "n•••@example.com",
         "plan": "Free trial",
         "last_upload": "21 Dec"
       },
@@ -1333,7 +1333,7 @@
           [
             [
               "Sample Shop",
-              "a•••@gmail.com · Last upload 21 Dec",
+              "n•••@example.com · Last upload 21 Dec",
               "Free trial"
             ],
             [

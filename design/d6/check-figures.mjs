@@ -133,7 +133,7 @@ Object.assign(group, {
   "landing.hero": hero, "landing.hero.wide": [...hero, "Pause video"], // phones get a still, so nothing to pause
   "landing.problem": head("Money moves"), "landing.problems": ["Your money", "The book", "A lender"].flatMap(item),
   "landing.send": head("Send it"), "landing.way.0": item("Your statement"), "landing.way.1": item("A photo"), "landing.way.2": item("A voice"),
-  "landing.earned": [...head("See what"), "K", "Kitabo", "Business account", chat.day, week, "08:00", caption],
+  "landing.earned": [...head("See what"), "K", "Kitabo", "Business account", chat.weekly_day, week, chat.times.weekly, caption],
   "landing.proof_intro": head("Every"), "landing.unbalanced": pick(/^(If a statement .+)$/m),
   "landing.how": head("How it works"), "landing.steps": ["Create your account", "Connect", "Send your first"].flatMap(item),
   "landing.ready": pick(/^\*\*## (Ready .+?)\*\*$/m), "landing.lender": item("When a lender"), "landing.tax": [...item("When tax"), label],

@@ -5,7 +5,7 @@
     "place": "Kampala",
     "currency": "UGX",
     "time_zone": "Africa/Kampala",
-    "owner_email_masked": "a•••@gmail.com"
+    "owner_email_masked": "n•••@example.com"
   },
   "as_of": "2026-12-20",
   "saved_at_local": "2026-12-21T14:05",
@@ -810,7 +810,7 @@
     "statement_file": "MTN statement.pdf",
     "statement_pages": 2,
     "question_about": "t42",
-    "times_local": { "statement": "2026-12-21T08:02", "summary": "2026-12-21T08:03", "answer": "2026-12-21T08:05" }
+    "times_local": { "statement": "2026-12-20T19:02", "summary": "2026-12-20T19:03", "answer": "2026-12-20T19:05", "weekly": "2026-12-21T08:00" }
   },
   "tax": {
     "first_tx_date": "2026-07-01",

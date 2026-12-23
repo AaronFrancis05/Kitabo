@@ -1,4 +1,4 @@
-// Loads the bot's own wording (apps/api .../books/review.ts) so mock-ups can't promise words it doesn't use.
+// Loads the bot's own wording (reviews, summary, Connect, sign-up and password replies) so mock-ups can't promise words it doesn't use.
 // This worktree has no node_modules. @kitabo/* always means THIS checkout's source; third-party packages may
 // come from the nearest parent checkout that has them installed. Read-only: nothing is installed or written.
 import { registerHooks } from "node:module";
@@ -35,4 +35,7 @@ registerHooks({
 });
 
 export const bot = { ...(await import("../../apps/api/src/system/books/review.ts")), summaryText: (await import("../../apps/api/src/system/books/summary.ts")).summaryText };
+export const connect = await import("../../apps/api/src/system/whatsapp/connect/code.ts");
+export const { signupReply } = await import("../../apps/api/src/system/whatsapp/onboarding/strings.ts");
+export const { PASSWORD_COPY } = await import("../../apps/api/src/system/books/password.ts");
 export const { validateCategoryPack } = await import("../../packages/ai/src/categorise/pack.ts");

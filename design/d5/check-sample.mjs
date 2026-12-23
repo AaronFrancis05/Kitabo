@@ -92,6 +92,7 @@ if (ch.step <= 0n || ch.max % ch.step !== 0n) fail("chart: the scale isn't in wh
 for (const w of weeks) if (w.inn > ch.max || w.out > ch.max) fail(`chart: week ${w.from} is taller than the scale`);
 const stmt = rows.filter((r) => r.account === "mtn" && r.source === "momo_statement");
 const asked = stmt.find((r) => r.id === data.chat.question_about);
+if (!(data.chat.times_local.answer < data.chat.times_local.weekly)) fail("chat: the weekly message counts a statement that was sent after it");
 if (asked?.status !== "needs_review") fail("chat: the question isn't about a statement row in review");
 
 if (failures.length) {
@@ -147,6 +148,7 @@ const strings = {
   // The bot's own words: summaryText, questionMessage and answerReply in apps/api/src/system/books.
   chat: {
     day: day(data.chat.times_local.statement.slice(0, 10), { weekday: "short" }),
+    weekly_day: day(data.chat.times_local.weekly.slice(0, 10), { weekday: "short" }),
     file: data.chat.statement_file, file_meta: `PDF, ${data.chat.statement_pages} pages`,
     times: Object.fromEntries(Object.entries(data.chat.times_local).map(([k, v]) => [k, clock(v)])),
     summary: `I read 1 upload and found ${stmt.length} payments.\nYour statement balances: the opening and closing balances match the payments.\n${stmtReview} payment needs your answer before it goes in your books.`,

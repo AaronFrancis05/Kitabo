@@ -1,7 +1,7 @@
 {"_note":"Read from Figma by audit.figma.js (s112, whole file), page 15 Admin. Per frame: [node id, key, wide row, fingerprint of the live text; a bar has its height]. Don't edit; run the audit again.","frames":{"Admin / W Authenticator code":[["125:749","block:admin.totp",0,"1m95sfv"]],
 "Admin / W Shops":[["125:814","admin.shops.count",1,"9mtgtx"],
 ["125:817","block:admin.shops.0",1,"18rd2f"],
-["125:851","block:admin.shops.1",1,"17e1ohr"],
+["125:851","block:admin.shops.1",1,"15qm4ww"],
 ["125:880","block:admin.shops.2",1,"rjkpg"]],
 "Admin / W One shop":[["125:945","admin.shop.title",1,"aznlx5"],
 ["125:949","block:admin.details",0,"1m54cji"],

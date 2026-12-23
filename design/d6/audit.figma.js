@@ -156,7 +156,7 @@ for (const frame of frames) {
   if (/^Landing/.test(frame.name)) {
     for (const n of all) if (n.type === 'TEXT' && /^Heading \d$/.test(n.name) && n.lineHeight.unit === 'PIXELS' && n.height / n.lineHeight.value > 2.1) add('headline over 2 lines', frame, n, n.characters);
     for (const n of all) if (['FRAME', 'INSTANCE', 'RECTANGLE', 'ELLIPSE'].includes(n.type) && n.name !== 'Button' && n.width > 8 && n.height > 8 && solid(n) && lum(solid(n).color) < 0.18) add('dark area', frame, n, lum(solid(n).color).toFixed(2));
-    for (const w of words) if (/USD|\/ ?month|per month|(free|trial)[^.]{0,20}\d+ (days|weeks|months)|\d+[- ]days? (free|trial)|trusted by|customers|testimonial|approved by|records save you/i.test(w)) add('landing promise', frame, frame, w);
+    for (const w of words) if (/USD|\/ ?month|per month|(free|trial)[^.]{0,20}\d+ (days|weeks|months)|\d+[- ]days? (free|trial)|trusted by|\b(our|happy|\d[\d,]*\+?|thousands of|hundreds of) customers|testimonial|approved by|records save you/i.test(w)) add('landing promise', frame, frame, w);
   }
   // A long value beside a label can squeeze the label to nothing.
   for (const n of all) if (n.type === 'TEXT' && n.width < 24 && n.characters.length > 6) add('crushed', frame, n, n.characters);

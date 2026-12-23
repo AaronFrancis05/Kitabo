@@ -83,12 +83,12 @@
       "wallets_label": "What does your shop use besides cash?", "wallets": { "mtn": "MTN MoMo", "airtel": "Airtel Money", "bank": "Bank" },
       "agree": "I agree to the terms and the privacy notice. Kitabo may use AI to read what I send, and may message me on WhatsApp."
     },
-    "connect": { "code": "K7QM-4XRD", "code_minutes": 10, "masked_email": "a•••@gmail.com" },
+    "connect": { "code": "K7QM-4XRD", "code_minutes": 10, "masked_email": "n•••@example.com" },
     "again": { "title": "Sign in again to connect", "body": "You last signed in more than 15 minutes ago. Kitabo asks again before it connects a WhatsApp number.", "minutes": 15 }
   },
   "admin": {
     "shops": [
-      { "name": "Sample Shop", "owner_masked": "a•••@gmail.com", "status": "trialing", "last_upload": "2026-12-21" },
+      { "name": "Sample Shop", "owner_masked": "n•••@example.com", "status": "trialing", "last_upload": "2026-12-21" },
       { "name": "Sample Salon", "owner_masked": "g•••@gmail.com", "status": "active", "last_upload": "2026-12-20" },
       { "name": "Sample Hardware", "owner_masked": "m•••@yahoo.com", "status": "past_due", "last_upload": "2026-12-12" },
       { "name": "Sample Drug Shop", "owner_masked": "r•••@gmail.com", "status": "grace", "last_upload": "2026-12-05" },

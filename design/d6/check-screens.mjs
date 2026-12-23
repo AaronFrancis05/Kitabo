@@ -6,7 +6,7 @@ import {
   KIND_RULES, MIN_DAYS_FOR_ESTIMATE, addDays, businessDate, cashFlowEffect, currencyCode, daysInclusive, estimateTax, fiscalYear, ledgerAmount, money,
   parseBusinessDate, plEffect, turnoverEffect, validateTaxRules, zonedLocalToInstant,
 } from "../../packages/domain/src/index.ts";
-import { bot, validateCategoryPack } from "./load-bot.mjs";
+import { bot, connect as connectWords, validateCategoryPack } from "./load-bot.mjs";
 
 const read = (rel) => JSON.parse(readFileSync(new URL(rel, import.meta.url), "utf8"));
 const d5 = read("../d5/sample-data.json"), s5 = read("../d5/strings.json"), data = read("./sample-screens.json");
@@ -297,6 +297,8 @@ if (up) {
 }
 if (!/^[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/.test(AC.connect.code)) fail("the sample code isn't a possible code");
 if (!AC.email.endsWith("@example.com")) fail("the sample email must be on example.com");
+const masked = connectWords.maskEmail(AC.email); // the bot's own mask, wherever the sample owner's email shows
+for (const [where, m] of [["Connect", AC.connect.masked_email], ["Admin", data.admin.shops.find((s) => s.name === d5.shop.name)?.owner_masked]]) same(`masked email on ${where}`, masked, m);
 for (const t of [AC.sign_in.wrong, AC.check_email.body, AC.reset.body]) if (/no account|doesn.t exist|already (have|has|registered)|not registered|wrong password|unknown email/i.test(t)) fail(`this line says whether an account exists: ${t}`);
 for (const t of [AC.check_email.body, AC.reset.body]) if (!/^If /.test(t) || !t.includes(`${AC.link_hours} hour`)) fail(`must start with "If" and name the link's life: ${t}`);
 
