@@ -180,7 +180,7 @@ Rules for every feature:
 | ID | Feature | Done when |
 |---|---|---|
 | B01 | Monorepo skeleton, env validation, `/health`, CI (lint, typecheck, test, Docker build) | both apps deploy as Vercel previews; CI green |
-| B02 | Local Supabase, trimmed for 8 GB RAM (`supabase start -x studio,realtime,…`), via `pnpm dlx supabase`; pgTAP harness | `supabase test db` runs |
+| B02 | Local Supabase, trimmed for 8 GB RAM (`supabase start -x studio,realtime,…`), via the pinned `pnpm db:*` scripts; pgTAP harness | `supabase test db` runs |
 | B03 | Schema 1: businesses, memberships, consents, audit_log + RLS | cross-tenant pgTAP tests pass for all 4 roles |
 | B04 | Schema 2: accounts, sources, transactions, transaction_sources, categories, counterparties, rules + RLS | same as B03, plus Supabase advisors clean |
 | B05 | `packages/domain`: money, dates, tax calculator from `tax.json` | tests at band edges (10/30/50/80/150M) and the PDF's examples (40M saves 70k; 120M pays 640k vs 900k) |
@@ -240,7 +240,7 @@ Every screen gets an impeccable audit and polish, a WCAG AA check, and a 3G budg
 
 ## 7. `memory.md` (repo root) and the session protocol in `CLAUDE.md`
 Replaced on 2026-12-14 by the layout in [ADR-0014](adr/0014-agent-context-layout.md) (proposed). The live description is [CLAUDE.md](../CLAUDE.md) → "Where truth lives" and "Session protocol":
-- `memory.md` is now a status board of up to 100 lines (Now, Last session, feature registry), imported into every session.
+- `memory.md` is now a status board of up to 8 KB (Now, Last session, feature registry), imported into every session.
 - Facts and open questions moved to [facts.md](facts.md), and the session log to [history/sessions.md](history/sessions.md).
 - Per-feature reading lists are in [context-map.md](context-map.md), and plans live in `plans/<ID>-<slug>.md`.
 

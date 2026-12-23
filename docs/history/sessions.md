@@ -1,6 +1,6 @@
 # Kitabo: session history
 
-> Append-only. **Not read by default**; open it only to answer "why did we…?" or to recover a lost session. Each session appends its full entry here at the end, and memory.md keeps only the latest one under "Last session". Sessions 1–4 were moved here from memory.md on 2026-12-14 (A7, ADR-0014) with only link paths adjusted, so their text still says "memory.md" for facts and questions that now live in [docs/facts.md](../facts.md).
+> Append-only. **Not read by default**; open it only to answer "why did we…?" or to recover a lost session. Each session appends one short entry here at the end (result, decisions, NOT verified, next step); the evidence is in the plan (ADR-0030). Sessions 87–103 exist twice, once for Stage D and once for B23, which ran side by side. Sessions 1–4 were moved here from memory.md on 2026-12-14 (A7, ADR-0014) with only link paths adjusted, so their text still says "memory.md" for facts and questions that now live in [docs/facts.md](../facts.md).
 
 ### 2026-12-12 · session 1 · planning + A1
 - **Goal:** turn the "AI bookkeeping assistant: launch and build plan" PDF into an approved build plan, then start Stage A.
@@ -1115,4 +1115,11 @@
 - **NOT verified:** the user's view of pages 13–16; contrast of borders and icons; anything in a browser. The 12 unchanged sections were compared by script, not looked at again.
 - **Found, not changed:** the open shop menu is on no screen; the title is larger than the answer on Loan pack and Team on desktop. Named stand-ins for the missing state frames (proof offline, lender, admin) in DESIGN.md.
 - **Spent:** 0 USD AI, 0 WhatsApp sends, 0 Figma AI calls.
+- **Next:** plan D7.
+
+## 2026-12-23 · session 113 · rules review for Opus 5.6 (worktree d1-research-moodboard)
+- **Result:** Stage D committed locally (`967ad85`). ADR-0023 (visual) → ADR-0029 and V112, V113, V114, V120, V121 → V139–V143, here and in older entries (`4898e85`). CLAUDE.md, the database, design and api rules, the plan template and memory.md rewritten; [ADR-0030](../adr/0030-whole-feature-sessions-fewer-stops.md) amends 0014. The long evidence cells moved word for word into 24 plans. SEC-33 and SEC-34 → in-progress; SEC-22 stays todo (B27).
+- **Decisions (user, "yes to all"):** whole feature per session, local commits without asking, a narrower ask-before list, the renumbering.
+- **NOT verified:** the effect on quality or speed; the two branches merged together.
+- **Spent:** 0 USD AI, 0 WhatsApp sends.
 - **Next:** plan D7.

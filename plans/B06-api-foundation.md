@@ -182,3 +182,9 @@ Not done here: no signed-in request against the preview (Frankfurt lacks the rat
 ```
 Start B07 (job system: pgmq, pg_cron drain, DLQ). Load its context-map row, write plans/B07-…md, and stop for approval before writing code.
 ```
+
+## Evidence from the status board
+
+Moved word for word from memory.md on 2026-12-23 (ADR-0030).
+
+lint + typecheck 0; `pnpm test` 24 files / 312; `pnpm db:test` 19 files / 612 PASS; `pnpm test:api-db` 8/8; 4 breaks FAIL→PASS (RLS backstop holds); docker `/health` 200; Vercel preview kitabo-b1oco3hax `/health` 200 fra1, `/v1` 401 (s18); not pushed, migration not on Frankfurt

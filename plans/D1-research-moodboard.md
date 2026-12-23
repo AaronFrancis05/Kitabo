@@ -130,3 +130,9 @@ A moodboard only helps once the user prunes it, and they can only prune what the
 ## Next session
 
 "Start D2 (PRODUCT.md + 3 directions, Gate D1) in the worktree `.claude/worktrees/d1-research-moodboard`. Read the D1 plan Result (all 31 references kept; where they agree and where they pull apart), BP §6 Stage D and `.claude/rules/design.md`. Run impeccable `init` for PRODUCT.md, then deal 3 directions with design-taste-frontend that share the board's common ground and differ along its tensions, and recommend the best one. Ask me where the Figma design file for D3+ should live."
+
+## Evidence from the status board
+
+Moved word for word from memory.md on 2026-12-23 (ADR-0030).
+
+plan approved (s87); steps 1–5: V139; [`00 Research`](https://www.figma.com/board/7bbxr5Yb5pv5OzlnRWIW6n?node-id=25-1808) 6 sections, 31/31 images, 31 notes (use_figma count); manifest 31 rows; break: ignore rule removed → 31 captures visible to git → restored → 0; manifest 31 keep / 0 drop / 0 empty; board note 32:1828 (s87)

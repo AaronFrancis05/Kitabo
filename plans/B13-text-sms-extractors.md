@@ -148,3 +148,9 @@ An owner can type "paid Mukasa 300k for sugar yesterday" or "sold 3 crates 45,00
 ## Next session
 
 `Start B15 (categoriser + confidence formula). Load its context-map row; plan first. Include the aip §7.3 hard rules B13 left to it: instruction-like description patterns and the amount sanity ceiling.` B14 stays blocked on receipt photos (Q11); B13's SMS patterns wait on Q35 samples.
+
+## Evidence from the status board
+
+Moved word for word from memory.md on 2026-12-23 (ADR-0030).
+
+lint + typecheck 0; `pnpm test` 56 files / 768; `pnpm db:test` 22 files / 736 PASS; `pnpm test:api-db` 14/14; bundle builds; docker `/health` 200; breaks (a) 2 FAIL, (b) 1 FAIL → PASS; live Groq 10/10 cases, 10 calls, USD 0 (s29); PR #14 CI green (run 49527532350), merged `9a6577d`; **SMS-patterns follow-up** ([plan](B13-sms-patterns.md), s31): lint + typecheck 0; `pnpm test` 58 files / 857; samples 38/38 (local); `pnpm db:test` 736 PASS; `pnpm test:api-db` 14/14; docker `/health` 200; breaks (a) 6, (b) 2 FAIL → PASS; live Groq 20/20, USD 0; commit `7d8ce35`, [PR #15](https://github.com/AaronFrancis05/Kitabo/pull/15) open (s32), merged `9476581` (s36); **money-in follow-up** (V76, s32): `pnpm test` 59 files / 885; samples 71/71 (local); breaks (a) 1, (b) 1 FAIL → PASS; api bundle builds; commit `457b4c9` (s32)

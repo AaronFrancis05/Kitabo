@@ -84,3 +84,9 @@ Figma's Plugin API can read OpenType features but not set them, either on nodes 
 
 ## Next session
 "D3 is done. In the worktree `.claude/worktrees/d1-research-moodboard`, review the D4 plan (plans/D4-icon-system.md) for direction A and the D3 variables, then stop for approval. Figma file NzSyyzAwgFzot9Ou5fzCCA."
+
+## Evidence from the status board
+
+Moved word for word from memory.md on 2026-12-23 (ADR-0030).
+
+Design file [`NzSyyzAwgFzot9Ou5fzCCA`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA); C built (s90), saved as version `2435769872698211997` (s91); **A steps 1–6 (s92):** V122; 103 variables (19/25/12/18/29), 0 `ALL_SCOPES`, 0 missing WEB syntax; 14 Literata styles; contrast 39 pairs 0 fail, min 4.73, break 4.30 FAIL → PASS; [specimen](../design/d3/foundations-a-s92.png) no clipped text; version `2435782096201881303`. Step 7 tabular probe failed s93 + s94 ([column](../design/d3/tabular-column-s94.png): 184/156/189 px); user moved the check to an F01 browser test (V130); closed s94

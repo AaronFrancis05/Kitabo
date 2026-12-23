@@ -167,3 +167,9 @@ B01 is done. The workspace, env validation, `/health`, lint boundaries, Docker i
 ## Next session
 
 Git-link both projects when Vercel can see the repo (`vercel git connect`), then B02: "Start B02 (local Supabase + pgTAP harness). Load its context-map row, write plans/B02-…md, and stop for approval before writing code."
+
+## Evidence from the status board
+
+Moved word for word from memory.md on 2026-12-23 (ADR-0030).
+
+steps 1–9 local green (s8); PR #1 CI green, run 49240461894 (s9); api preview `/health` 200 `region: fra1` (kitabo-15yfz39bq), web preview 200 (kitabo-n6dgr4l6x); CI run 49244974088 green on `7b22677` (s10)

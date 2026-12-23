@@ -28,7 +28,7 @@ Specs: domain.md §15 (ERD) and §16 (invariants become constraints), and threat
 
 ## Migrations
 - Migrations are committed and never edited once applied. A change is a new migration.
-- Ask before any migration that changes or drops data that exists, and before resetting a database.
+- Ask before any migration that changes or drops data that exists, and before any change to the hosted database (push or reset). `pnpm db:reset` is local and needs no asking.
 
 ## Queues and cron
 - Background work goes on pgmq queues. Handlers are idempotent by a natural key, because a handler that outlives its visibility timeout runs twice (ADR-0003, V23).
@@ -38,7 +38,7 @@ Specs: domain.md §15 (ERD) and §16 (invariants become constraints), and threat
 ## Gotchas
 - transactions: `external_ref`, `direction` and `ref_leg` are frozen after insert (ADR-0017), so key tests insert rows; merges and transfer links go only through `merge_transaction` / `link_transfer` (B16).
 - `least`/`greatest` are SQL constructs: write them unqualified even under `search_path = ''` (`pg_catalog.least` doesn't exist) (B06).
-- Supabase Free pauses after 7 days of low activity (V17). The CLI runs through `pnpm dlx supabase`.
+- Supabase Free pauses after 7 days of low activity (V17). The CLI runs only through the pinned `pnpm db:*` scripts (CLAUDE.md → Commands).
 - The JWKS endpoint returns **no keys** unless the project uses asymmetric signing keys (V24).
 - PostgREST returns `bigint` as a JSON number, so `JSON.parse` loses precision above 2^53. Select money as `::text` (V53).
 - Test helpers are `supabase/tests/helpers/*.psql`, pulled in with `\ir ../helpers/<file>.psql`. `pg_prove` runs only `*.sql`, and `test db <path>` mounts only that path, so `db:test` runs the whole tree.

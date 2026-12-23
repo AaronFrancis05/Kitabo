@@ -149,3 +149,9 @@ B21 is built and live on Frankfurt (3 migrations): the review intercept, `wa.rev
 ## Next session
 
 "B21 is done (s68). Commit the B21 work on branch `b21-review-loop` and open the PR." Then a B11 follow-up for Q45 (why the second Airtel PDF doesn't reconcile), and a plan for Q44 (reply latency).
+
+## Evidence from the status board
+
+Moved word for word from memory.md on 2026-12-23 (ADR-0030).
+
+plan approved (s66); steps 1–12 (s67): ADR-0019; `pnpm db:test` 32 / 1,080 PASS (local); 4 breaks FAIL → PASS; `pnpm test` 102 / 1,463; `pnpm test:api-db` 11 / 60; docker `/health` 200; step 13 (s67): Frankfurt push (25), advisors INFO + Auth WARN; preview checks green; phone test blocked by Meta (V98); s68: Q43 cleared, phone test 20 questions → 20 taps → 20 corrections + audit, 42 sends `read`, 0 job failures, USD 0.0014; rule offer not verified live (PDF unreconciled, Q45); SEC-07 done; commits `f28a2fe`, `ec29896`, PR #23 CI green (run 50197776895), merged `5e4d448` (s69); **rule offer verified live (s71):** reconciled Airtel PDF → 10 answers → offer `ry` → 1 rule from a correction, 0 job failures

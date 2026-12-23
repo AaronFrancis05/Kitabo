@@ -13,7 +13,7 @@ paths:
 This file loads on its own only when a matching file is opened. **Figma work opens no repo file**, so Stage D sessions read it by hand first (CLAUDE.md → Gates).
 
 ## Gates and skills
-- **Gate D1:** the user picks one of 3 directions before foundations. **Gate D2:** no `apps/web` UI, tokens or components until the user approves the Figma screens. memory.md shows both gates.
+- **Gate D1:** passed 2026-12-22, direction A (ADR-0024). **Gate D2:** no `apps/web` UI, tokens or components until the user approves the Figma screens. memory.md shows both gates.
 - **Read [DESIGN.md](../../DESIGN.md) first:** tokens, layout, the question each screen answers, motion. When a skill disagrees with an ADR, DESIGN.md or PRODUCT.md, the project wins.
 - **Skills by step** (s99 audit; load only the ones for the step):
   - D5: `figma-use` + `figma-generate-library`; `dataviz` for charts.
@@ -26,6 +26,7 @@ This file loads on its own only when a matching file is opened. **Figma work ope
 
 ## No AI slop
 - No emoji as icons, no gradient blobs, and no fake logo bars, testimonials, user counts or invented stats.
+- Not the model's habits: an italic accent word in a headline, 01/02/03 section labels, monospace labels, or pill-shaped buttons (pills are for badges and chips).
 - No lorem ipsum. Sample UGX data must add up, and the figures must agree across screens.
 - Copy is plain English. Luganda copy is reviewed by a native speaker.
 
@@ -48,7 +49,7 @@ This file loads on its own only when a matching file is opened. **Figma work ope
 - Before presenting screens, run an impeccable critique and an accessibility review (D-review).
 
 ## Building from Figma (Stage F)
-- Read the installed Next.js version and its bundled docs, if it ships them, before writing code (Q25). `apps/web` holds no secrets and calls only `apps/api`.
+- Read the installed Next.js version and its bundled docs in `apps/web/node_modules/next/dist/docs/` before writing code (V48). `apps/web` holds no secrets and calls only `apps/api`.
 - Use `get_design_context` per node, after loading the `figma-design-to-code` skill. Map every value to a token, and list any missing value as a proposed token. Never put a raw colour, font or radius in a component.
 - Screenshot at 390, 768 and 1440 px for the landing page, and at 390 and 1280 px for the dashboard. Compare with the approved frames, list the differences, fix them, and repeat.
 - Every data screen handles loading, empty, error and offline states, modelled as one state type rather than loose booleans. Filters, tabs and the open proof live in the URL.

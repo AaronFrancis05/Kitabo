@@ -145,3 +145,9 @@ Status: done (baseline deferred, s41)
 
 ## Next session
 B17 is closed. The baseline follow-up waits for a paid key (see Result). Next feature: B18 (WhatsApp webhook + Messenger adapter).
+
+## Evidence from the status board
+
+Moved word for word from memory.md on 2026-12-23 (ADR-0030).
+
+plan approved (s39); steps 1–10, 12 (s40): eval tests 6 / 50, `pnpm test` 76 / 1,106, `pnpm db:test` 776 PASS, lint + typecheck 0, breaks (a) exit 1, (b) 6/7 → PASS; live Groq incomplete (429 at call 102), injection 0 confirmed, USD 0.029; retry s41 incomplete again (102 calls, ~100 RPD), USD 0.030; baseline **deferred** by the user until a paid key (s41)

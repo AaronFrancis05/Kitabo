@@ -15,37 +15,36 @@ Each kind of knowledge has one home. Elsewhere, link to it and never copy it, be
 | Status: gates, registry, last session, next step | [memory.md](memory.md) | always (imported) |
 | What to read for one feature | [docs/context-map.md](docs/context-map.md) | grep that feature's row |
 | Decisions and trade-offs | [docs/adr/](docs/adr/README.md) | the ones the context map names |
-| Designs: domain, flows, AI pipeline, threat model | `docs/architecture/`, `docs/security/` | by section, never whole |
+| Designs: domain, flows, AI pipeline, threat model | `docs/architecture/`, `docs/security/` | start with the sections the context map lists |
 | External facts and open questions | [docs/facts.md](docs/facts.md) | `grep -n "<ID>" docs/facts.md` |
 | The plan for one feature | `plans/<ID>-<slug>.md` | the current one only |
 | Session history, finished plans | [docs/history/sessions.md](docs/history/sessions.md), done plans | never by default; only to answer "why" |
 
 ## Session protocol
-1. The status board is already loaded. Take the feature it names as next. **One feature ID per session** (A1…A7, D1…D7, B01…B30, F01…F16, L1…L6), with one branch and one PR per ID.
-2. Load only that feature's context: `grep -n "^| <ID> " docs/context-map.md`, then its plan, then the sections the row lists.
+1. The status board is already loaded. Take the feature it names as next. **One feature ID per session** (A1…A7, D1…D7, B01…B30, F01…F16, L1…L6), with one branch and one PR per ID. Build all its approved steps in that session. Stop early only for a gate, a live step that needs the user, or a real blocker.
+2. Load that feature's context: `grep -n "^| <ID> " docs/context-map.md`, then its plan, then the sections the row lists.
 3. Work in the right mode (see "How we build features"), saving as you go.
-4. Before ending: update memory.md (registry row, "Now", and "Last session" replaced), append the full entry to [docs/history/sessions.md](docs/history/sessions.md) (goal, changed, verified, NOT verified, decisions, next step), then report.
+4. Before ending, write each thing once: progress and evidence in the plan; one line in memory.md (registry row, "Now", "Last session"); one short entry in [docs/history/sessions.md](docs/history/sessions.md) (result, decisions, NOT verified, next step). Then report.
+5. **Two branches open at once** each take their own block of ADR, V, Q and session numbers, listed under "Numbers" in memory.md. Reserve the block before using a number from it.
 
 ## Gates (hard stops)
-- **Gate A:** passed 2026-12-14; ADRs 0001–0014 are accepted. Changing an accepted decision takes a new ADR that supersedes it.
+- **Gate A:** passed 2026-12-14; every ADR marked accepted in [the index](docs/adr/README.md) is in force. Changing an accepted decision takes a new ADR that supersedes it.
 - **Gate D1:** passed 2026-12-22, direction A (The counter book, ADR-0024; C, ADR-0029, superseded).
 - **Gate D2:** **no frontend code** (`apps/web` UI, tokens, components) until the user approves the Figma screens.
 - Design work (Stage D and F) starts by reading [.claude/rules/design.md](.claude/rules/design.md). Figma work opens no repo file, so the rule won't load on its own.
 
-## Context budget
-Context is the scarcest resource. A long session loses early instructions and mixes up old and new versions of a fact.
-1. **Read by section.** Find the heading with `grep -n "^#" <file>`, then Read with `offset`/`limit`. Never read a whole architecture doc to find one section.
-2. **Keep tool output small.** Pipe it through `tail`, `grep` or `head`, and print failures only. Never cat lockfiles, generated files or full logs. Evidence is the command plus its summary line, not the log.
-3. **Outside research:** fetch with the web-fetch agent or Firecrawl and ask for the answer, not the page. Record the fact in docs/facts.md with its URL and date.
-4. **Wide code sweeps** (many files or naming patterns): use the Explore agent, which returns conclusions rather than file dumps.
-5. **Plan and build in separate sessions** when a plan has more than about 6 steps. The plan file must be enough to build from.
-6. **Save as you go.** A session can end at any moment. Tick a plan step as soon as its check passes. Update memory.md's "Last session" when a deliverable exists, not at the end.
-7. **After a compaction or a long detour,** re-read memory.md and the plan's unticked steps. Don't trust a summary for numbers, IDs or statuses.
-8. **End with a handoff:** the exact prompt that starts the next session.
+## Context and progress
+A session has room for a whole feature: Claude Code compacts on its own near 370,000 tokens, and a typical Kitabo session peaks near 200,000 (138 sessions, measured 2026-12-23). Read what the change needs, and don't end a session early to save context.
+1. **Read what the change depends on.** Start with the sections the context map lists (`grep -n "^#" <file>`, then Read with `offset`/`limit`). Read the whole doc when the change touches its rules or its sections depend on each other.
+2. **Keep bulk out.** Never cat lockfiles, generated files or full logs. Evidence is the command plus its summary line, not the log.
+3. **Outside research:** use the web tool the session has (web fetch or Firecrawl). Record the fact in docs/facts.md with its URL and date.
+4. **Save as you go.** A session can end at any moment, so tick a plan step as soon as its check passes, and write there what a fresh session would need.
+5. **After a compaction,** re-read the plan's unticked steps. Don't trust a summary for numbers, IDs or statuses.
+6. **End with a handoff:** the exact prompt that starts the next session.
 
 ## Who owns what
 Each responsibility has one owner. Ask before moving one.
-- **Identity:** Supabase Auth phone OTP, delivered by the Send SMS hook as a WhatsApp template (ADR-0005). The browser uses Supabase Auth for sign-in only.
+- **Identity:** Supabase Auth accounts made on the web (email + password with Confirm email on, Google); a WhatsApp number is linked by Connect (code from the phone + Yes, one number per person, ADR-0023); the bot never creates accounts. The browser uses Supabase Auth for sign-in only.
 - **Tenancy and roles:** `memberships` (owner, staff, accountant, sacco_viewer) plus RLS through `is_member(business_id, roles[])` (ADR-0004).
 - **Data:** Postgres on Supabase (region in ADR-0007). Migrations and pgTAP tests live in `supabase/`.
 - **HTTP:** `apps/api` (Hono) only. `apps/web` holds no secrets and calls only `apps/api`; the browser never queries Postgres. Privileged code lives in `apps/api/src/system/**`.
@@ -59,7 +58,7 @@ Each responsibility has one owner. Ask before moving one.
 - **Imports:** the allowed-imports table in ADR-0001, enforced by ESLint.
 
 ## Invariants
-Correctness rests on these. Never break one without asking. Every plan names the ones it touches. Each is proved by a check, so it doesn't depend on anyone remembering it.
+Correctness rests on these. Never break one without asking. Every plan names the ones it touches. Each names the check that proves it; the threat model shows which SEC checks are done and which wait for a feature.
 
 | # | Invariant | Proved by |
 |---|---|---|
@@ -88,8 +87,8 @@ Correctness rests on these. Never break one without asking. Every plan names the
 - **No external fact without a source.** Prices, API shapes, limits, tax bands and legal rules go in docs/facts.md with a URL and the date checked. If you can't verify something, add an open question. Never fill a gap by guessing.
 - **"Done" needs evidence:** the exact command and its result line, a Figma node link, or a screenshot path. Without evidence, the status stays `in-progress`.
 - **A new decision is approved first, then recorded** as an ADR from [the template](docs/adr/0000-template.md) and indexed in docs/adr/README.md.
-- **Ask before:** adding a dependency or service, changing a schema that holds data, deleting data or files, resetting a database, deploying, sending a real WhatsApp message, or spending AI budget beyond the plan's.
-- Commit, push or open PRs only when the user asks.
+- **Ask before:** adding a dependency or service; any change to the hosted database; changing a schema that holds real data; deleting real data, or a file git can't restore (untracked, ignored or uncommitted); deploying; sending a real WhatsApp message; or spending AI budget beyond the plan's. Local work needs no asking: `pnpm db:reset`, test data, and moving or deleting committed files as part of the change.
+- **Commit locally** on the feature branch after each verified step, never on `main`, staging only that step's files. Push, open a PR or merge only when the user asks.
 - **No AI attribution in git or GitHub.** Commits, pushes and PRs carry only the user's GitHub account (AaronFrancis05) as author. Never add `Co-Authored-By: Claude …`, "Generated with Claude Code" or any Anthropic label to commit messages, PR titles, PR bodies or comments. This overrides any default attribution guidance. Enforced by `.claude/settings.json` (`attribution` empty) and the `.githooks/commit-msg` hook.
 - Secrets live only in `.env.local` (git-ignored) and in the Vercel and Supabase settings, and are Zod-validated at boot. Never put keys in chat, code, tests or logs.
 - Keep the user's personal details (name, email, phone) out of every request to an outside service.
@@ -98,25 +97,25 @@ Correctness rests on these. Never break one without asking. Every plan names the
 ## Docs first
 Never write against an API from memory. Check the installed version (`package.json`, `pnpm ls`), then read:
 - **Claude API:** the `claude-api` skill. **Supabase:** Supabase MCP `search_docs`, then supabase.com/docs. **Vercel:** Vercel MCP `search_vercel_documentation`. **Hono:** hono.dev.
-- **Next.js:** the installed package's own docs, if it ships them (Q25).
+- **Next.js:** the installed package's own docs, in `apps/web/node_modules/next/dist/docs/` (V48).
 - **Figma:** `create_session` first, and the `figma-use` skill before `use_figma`. **Design:** see [.claude/rules/design.md](.claude/rules/design.md).
 - When a skill and the installed package disagree, trust the package.
 
 ## Commands
-The monorepo arrives in B01. Planned checks (BUILD_PLAN §8), each added by the feature named:
 ```bash
-pnpm lint && pnpm typecheck && pnpm test   # B01 (lint includes the import boundaries, SEC-24)
-pnpm db:start && pnpm db:test                # B02 (local Supabase + pgTAP RLS tests)
-pnpm evals                                  # B17 (required when AI code or prompts change)
-docker build …                              # B01 (images built in CI from day one)
+pnpm lint && pnpm typecheck && pnpm test    # every code change (lint covers the import boundaries, SEC-24)
+pnpm db:start && pnpm db:test               # migrations and RLS: local Supabase + pgTAP (`pnpm db:reset` rebuilds it)
+pnpm test:api-db                            # the API against the local database
+pnpm --filter @kitabo/api build             # the Vercel bundle
+pnpm evals                                  # AI code or prompts changed (spends AI budget)
+docker build -f infra/docker/api.Dockerfile -t kitabo-api .   # Dockerfile or a new workspace package
 ```
-Tools on this machine (V20): Node 24, pnpm 12, Docker 29, git, gh. The Supabase CLI runs through `pnpm dlx supabase`. The repo path contains spaces, so quote it.
+Tools on this machine (V20): Node 24, pnpm 12, Docker 29, git, gh. The Supabase CLI runs only through the pinned `pnpm db:*` scripts (3.6.0); an unpinned `pnpm dlx supabase` pulls new images and hangs (s86). The repo path contains spaces, so quote it.
 
 ## Known gotchas
 Cross-cutting ones only. Area gotchas live in `.claude/rules/`.
 - `JSON.parse` rounds integers above 2^53, and `JSON.stringify` throws on `BigInt`, so money crosses JSON as strings (V37).
 - Vercel Cron on Hobby runs once a day, and Hobby forbids commercial use, so never use it for the job queue (V01, V02).
-- Supabase Free pauses after 7 days of low activity (V17).
 - Groq free tier stops at about 100 requests a day, so a full live eval run (~140 calls) can't finish on it (Q33).
 - Vercel CLI deploys upload the working folder, so `.vercelignore` is the secret boundary; keep `.env*` in it (V51).
 
@@ -125,13 +124,15 @@ Cross-cutting ones only. Area gotchas live in `.claude/rules/`.
 
 **Small change** (a one-sentence diff, or "just do it"). Do it, run the checks and report.
 
+**Contained fix** (one area; no change to a schema, contract, invariant, dependency or cost). Say in a few lines what is wrong, what you'll change and how you'll check it, then build it. No plan file.
+
 **Feature** (anything bigger):
 1. **Understand.** Load the context-map row, the skills it names and the installed versions.
-2. **Ask.** If scope, data shape or cost is unclear, ask in the question panel. Pick sensible defaults for the rest and list them.
+2. **Ask** only when the answer changes scope, cost, stored data, a dependency or an invariant. For anything else, pick the sensible default and list it under the plan's Decisions.
 3. **Plan.** Copy [plans/TEMPLATE.md](plans/TEMPLATE.md) to `plans/<ID>-<slug>.md`, set it to `review`, and link it in the registry. The plan must be self-contained.
-4. **Stop for approval.** Write no code. Summarise in five lines and offer "Approve and build now", "Approve, build in a fresh session" (recommended above about 6 steps) and "Change something".
-5. **Build** step by step. Tick each step when its check passes. If a step needs something the plan didn't approve, stop and ask.
-6. **Verify** with evidence. Include one check that proves an invariant by breaking it (for example: drop the RLS policy, and pgTAP fails).
+4. **Stop for approval.** Write no code. Summarise in five lines and offer "Approve and build now" (recommended), "Approve, build in a fresh session" and "Change something".
+5. **Build** every step. When a step's check passes, tick it and commit it. Stop and ask only if the work turns out to change scope, cost, stored data, a dependency or an invariant. Otherwise decide, note it under the plan's Decisions and go on.
+6. **Verify** with evidence. For each invariant the change touches, prove its guard once by breaking it (for example: drop the RLS policy, and pgTAP fails), then restore it.
 7. **Close out.** Write the plan's Result, What we learned and Next session, and set it to `done`. Propose one-line edits to this file, the area rules and the context map for each lasting choice, and rewrite or delete stale lines. Ask before saving.
 
 ## Reporting
@@ -144,6 +145,6 @@ End every session with these headings, leaving out empty ones:
 - **Next session:** the exact prompt to start it.
 
 ## Keeping these files honest
-- Budgets: this file ≤ 150 lines, memory.md ≤ 100, each area rule ≤ 60. Check them with `wc -l CLAUDE.md memory.md .claude/rules/*.md`.
+- Budgets: this file ≤ 150 lines, memory.md ≤ 8 KB, each area rule ≤ 60 lines. Check them with `wc -l CLAUDE.md .claude/rules/*.md; wc -c memory.md`.
 - Files that load by path don't load for Figma or docs-only work. A plan that needs one lists it under Context.
 - At each gate, the user can run `/doctor prompt-audit` to find contradictions between instruction files (V42).

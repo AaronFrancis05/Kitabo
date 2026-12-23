@@ -130,3 +130,9 @@ Done. Page `01 Icons` (22:2): spec frame 22:3, `UI glyphs` 24:2 (32 sets), `Doma
 
 ## Next session
 "Plan D5 (components) in the worktree `.claude/worktrees/d1-research-moodboard`. Figma file NzSyyzAwgFzot9Ou5fzCCA; D3 variables + D4 icons (page `01 Icons`, `Icon/<name>`, Size 16/20/24) are done. Read .claude/rules/design.md first."
+
+## Evidence from the status board
+
+Moved word for word from memory.md on 2026-12-23 (ADR-0030).
+
+page `01 Icons` (s96): 52 sets × 16/20/24 = 156 variants, audit 0 violations, break 2 → 0; [16 px at 4×](../design/d4/16px-review-4x-after-s96.png), [domain](../design/d4/domain-24-2x-s96.png), [state chips](../design/d4/state-chips-4-79-s96.png); SVG export 1.5 px round, no image ([files](../design/d4/export/)); 0 Figma AI calls

@@ -208,3 +208,9 @@ Done 2026-12-22 (s101). Five Figma pages hold every part named in BUILD_PLAN §6
 
 ## Next session
 "Plan D6 (screens) in the worktree `.claude/worktrees/d1-research-moodboard`. D5 is done (s101): Figma file NzSyyzAwgFzot9Ou5fzCCA, pages 02–06, sample data in design/d5/strings.json. Read .claude/rules/design.md, DESIGN.md, design/audit-s99.md ("For D6") and the D5 plan's Result first. Write the plan and stop for approval."
+
+## Evidence from the status board
+
+Moved word for word from memory.md on 2026-12-23 (ADR-0030).
+
+plan approved (s97): live Figma read (2 pages, 103 variables, 14 styles, 0 components outside `01 Icons`); 4 user answers (chart hue sage, confidence in words, neutral chat, `UGX 652,000`); steps 1–5 (s98): `check-sample.mjs` exit 0, break → 1 → 0; contrast break FAIL → PASS; [controls review](../design/d5/controls-review-s98.png), [badge](../design/d5/state-badge-s98.png); audit 0 unbound (Google excepted, V131); step 5a (s99 audit): Money 36/24, disabled fill, `Motion` 7 variables (124 total, 0 `ALL_SCOPES`, 0 missing WEB), [controls](../design/d5/controls-review-s99.png); steps 6–9 (s100): 13 parts on `03 Data`, audit 0 unbound, 26 amounts all in `strings.json`, break → 4 + 1 → 0, [data review](../design/d5/data-review-s100.png); steps 10–13 (s101): charts, states, WhatsApp, audit 0 on 5 pages, variant counts = plan, break → 6 → 0; [charts](../design/d5/charts-review-s101.png), [states](../design/d5/states-review-s101.png), [whatsapp](../design/d5/whatsapp-review-s101.png); [Figma](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=36-47); not committed
