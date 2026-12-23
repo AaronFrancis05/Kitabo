@@ -1,6 +1,6 @@
 # B24 · Monday summary job
 
-Status: approved
+Status: in-progress
 
 <!-- review → approved → in-progress → done, or dropped. Only the user approves. -->
 
@@ -131,8 +131,8 @@ Example: shop "Nakato Traders", week "14 to 20 December", result "You earned UGX
 
 ## Steps
 
-- [ ] 1. ADR-0050 written and indexed; the `weekly_summaries` state machine in flows.md; dom §14 pointer (check: links resolve, line budgets hold)
-- [ ] 2. `periodPl` in `packages/domain` (check: worked examples from dom §4, refunds, transfers excluded, loss; total equals the sum of `plEffect` as a property test)
+- [x] 1. ADR-0050 written and indexed; the `weekly_summaries` state machine in flows.md; dom §14 pointer (check: links resolve, line budgets hold)
+- [x] 2. `periodPl` in `packages/domain` (check: worked examples from dom §4, refunds, transfers excluded, loss; total equals the sum of `plEffect` as a property test)
 - [ ] 3. `whatsapp-templates.json` and its validator (check: body, footer and label limits, no parameter at either end, an example for each parameter, worst case under 600 characters)
 - [ ] 4. `Messenger.sendTemplate` on both messengers, reusing the 131030 dev fallback (check: exact payload with `recipient`; line breaks in a value refused)
 - [ ] 5. Migration and pgTAP `120_b24_weekly_summary` (check: 4 roles × own and other tenant; Monday and timezone edges; enqueue twice → 1 job; each skip reason; cross-tenant STOP changes nothing; `pnpm db:test` PASS)
