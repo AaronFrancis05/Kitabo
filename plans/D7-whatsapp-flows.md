@@ -92,8 +92,8 @@ flows.md §2 leaves the final copy review to D7. Step 2 reads every text the bot
 ## Steps
 Save a named Figma version before step 1 and after step 9.
 
-- [ ] 1. **Fix the sample first:** the statement times and the email mask in the D5 and D6 data; rerun the scripts; update every Figma text that shows the old values, found by text search on all pages (Landing v2 isn't in the figure check). (check: `check-sample.mjs`, `check-screens.mjs`, `check-figures.mjs` exit 0; a text search finds 0 old values; audit 0 on changed pages)
-- [ ] 2. **Words:** `design/d7/check-chats.mjs` builds `design/d7/strings.json` from the bot's own functions plus the new words; write `copy-review.md`. (check: exit 0; every message under 600 characters, buttons ≤ 20, footers ≤ 60; no unmasked phone; no price, trial length or word like "renew", "upgrade" or "offer" in a template; break: one changed bot sentence and one "Renew now" → exit 1 each → restored → 0)
+- [x] 1. **Fix the sample first:** the statement times and the email mask in the D5 and D6 data; rerun the scripts; update every Figma text that shows the old values, found by text search on all pages (Landing v2 isn't in the figure check). (check: `check-sample.mjs`, `check-screens.mjs`, `check-figures.mjs` exit 0; a text search finds 0 old values; audit 0 on changed pages)
+- [x] 2. **Words:** `design/d7/check-chats.mjs` builds `design/d7/strings.json` from the bot's own functions plus the new words; write `copy-review.md`. (check: exit 0; every message under 600 characters, buttons ≤ 20, footers ≤ 60; no unmasked phone; no price, trial length or word like "renew", "upgrade" or "offer" in a template; break: one changed bot sentence and one "Renew now" → exit 1 each → restored → 0)
 - [ ] 3. **Link table:** `design/d7/links.json`: every source, trigger, destination and transition. (check: a script finds no dead end without a note, no frame that can't be reached, and 45 frames)
 - [ ] 4. Page `17 Prototypes` and flow 1. (check: 10 frames; copies equal their originals; links equal the table; screenshot)
 - [ ] 5. Flows 2 and 3. (check: 16 frames; texts equal `strings.json`; links equal the table; screenshot)
