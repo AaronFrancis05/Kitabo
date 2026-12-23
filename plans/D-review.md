@@ -105,7 +105,7 @@ USD 0 of Kitabo's AI budget, 0 WhatsApp sends, 0 Figma AI calls. Two sub-agents,
 - [x] 3. Figures and pictures: `figures.json` and `figures-13.json` updated, screenshots saved, DESIGN.md (Shell) and context-map row F13 corrected (check: `check-figures.mjs` exit 0)
 
 **Part 2: review**
-- [ ] 4. Write `a11y.figma.js` and export the pictures (check: on a temporary copy with a faint field edge, a 30 px button and an unnamed icon button → 3 of 3 caught → copy deleted)
+- [x] 4. Write `a11y.figma.js` and export the pictures (check: on a temporary copy with a faint field edge, a 30 px button and an unnamed icon button → 3 of 3 caught → copy deleted)
 - [ ] 5. Run A and B as two separate sub-agents at the same time (check: both return in full; A's prompt holds no known faults)
 - [ ] 6. Check each fault against Figma myself, drop the false ones and say which; then write `report.md` and `a11y-spec.md`, with copy faults checked by `design:ux-copy` (check: every fault has a frame link and a measurement or picture; the coverage list adds up to 165)
 - [ ] 7. **Stop: show the report. The user picks what to fix.**
