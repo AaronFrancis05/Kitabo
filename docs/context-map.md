@@ -19,7 +19,7 @@
 | D4 | [plans/D4-icon-system.md](../plans/D4-icon-system.md); BP §6 D4 (icon spec) | — |
 | D5 | DESIGN.md; BP §6 D5; dom §6 (proof viewer); aip §7 (confidence badge); ADR-0025 | 5, 7 |
 | D6 | done (s112): [plan](../plans/D6-screens.md) Result, incl. "For the code"; DESIGN.md Shell; Figma pages `07 Shell`, `10 Core` to `16 Landing`; data and checks in `design/d6/` | 3, 5, 6, 7, 9, 12, 14 |
-| D7 | D6 plan Result; `06 WhatsApp` parts; ADR-0025 (prototype the number → proof move too); BP §6 D7; flo §2, §3, §8; dom §14 | 12 |
+| D7 | D6 plan Result; `06 WhatsApp` parts; ADR-0025 (prototype the number → proof move too); BP §6 D7; flo §2, §3, §8; dom §14; plan Result; page [`17 Prototypes`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-42) | 12 |
 | D-review | D6 plan Result, "For D-review"; DESIGN.md; ADR-0025; rules design.md (quality bar); impeccable critique; design:accessibility-review | — |
 
 ## Stage B: backend
@@ -48,10 +48,10 @@
 | B21 | ADR-0019; flo §3, §9; dom §5, §9; SEC-07, SEC-26 | 1, 9 |
 | B22 | aip §4.3, §7.2, §11; dom §6; thr TB8; ADR-0010, 0013, 0018, 0021; V100–V107, Q19, Q36, Q47–Q49 | 1, 2, 5, 7, 8, 10, 12, 15 |
 | B23 | ADR-0023 (supersedes 0022 and B19's WhatsApp-first accounts); flo §4, §8; thr TB3; SEC-04, SEC-09, SEC-10, SEC-14, SEC-19, SEC-21, SEC-41; facts V85, V90, V112–V121, Q51, Q52 | 1, 2, 8, 11, 12, 13 |
-| B24 | dom §14; BP Context, problem 5 (24-hour window); flo §8; SEC-48 | — |
+| B24 | dom §14; BP Context, problem 5 (24-hour window); flo §8; SEC-48; **D7 prototype [`17` / 4 Monday](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-46); exact words, STOP rule and owners-only rule in design/d7/copy-review.md** | — |
 | B25 | dom §10; aip §9.1–9.2 (Batches comment); V08; SEC-15, SEC-40 | 3, 5, 14 |
 | B26 | ADR-0026, ADR-0028; dom §11; flo §6, §13; thr TB10; SEC-10 (`requireFreshSession`), SEC-37, SEC-38, SEC-39, SEC-40, SEC-49 | 1, 12 |
-| B27 | ADR-0006; dom §13; flo §5, §12; thr TB4; SEC-22, SEC-23 | 8, 9, 11 |
+| B27 | ADR-0006; dom §13; flo §5, §12; thr TB4; SEC-22, SEC-23; D7 prototype [`17` / 5 Payment](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-47); reminder words in design/d7/copy-review.md; Q68 | 8, 9, 11 |
 | B28 | ADR-0006; aip §9; thr TB11; SEC-23, SEC-41 (`requireAdmin`, `admin:grant` from B23), SEC-42, SEC-48 | 1, 13 |
 | B29 | ADR-0027, ADR-0028; thr §6; SEC-10 (`requireFreshSession`), SEC-31, SEC-49; V136, V137, V138, Q51, Q67; the privacy notice promises a person for WhatsApp requests | 12, 13 |
 | B30 | SEC-14 | 12 |
@@ -62,17 +62,17 @@
 | F01 | Figma variables from D3 + the `Motion` collection (ADR-0025); SEC-12, SEC-46; V130 (browser test: equal-length Money amounts have equal widths with `tabular-nums`) | — |
 | F02 | Figma components from D5; `figma-design-to-code` skill | — |
 | F03 | the D2 direction; ADR-0025 (one CSS scene, `inspect.mjs --allow still-page`); skill design-taste-frontend; D6 frames [`16 Landing`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=155-761); its [copy and shot list](../design/d6/landing-copy.md) | — |
-| F04 | ADR-0023; flo §4; D6 frames [`11 Account`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=103-43); SEC-09, SEC-10, SEC-21; facts V113, V115, V118, V120, Q51, Q52 (password rule: 8+ with lower, upper, digit, symbol; sign-up, sign-in, reset, Google, setup, Connect screens) | 12 |
+| F04 | ADR-0023; flo §4; D6 frames [`11 Account`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=103-43); SEC-09, SEC-10, SEC-21; facts V113, V115, V118, V120, Q51, Q52 (password rule: 8+ with lower, upper, digit, symbol; sign-up, sign-in, reset, Google, setup, Connect screens); D7 prototype [`17` / 1 Connect](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-43) | 12 |
 | F05 | dom §10; D6 frames [`10 Core` / Home](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=78-43) | 3 |
 | F06 | dom §4, §5; D6 frames [`10 Core` / Transactions](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=80-1235) | 3, 6 |
-| F07 | dom §6; flo §9; SEC-30; ADR-0025 (the signature move, own URL, Back closes at once, V132); skill vercel-react-view-transitions; D6 frames [`10 Core` / Transaction and proof](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=91-3428) | 5, 12 |
+| F07 | dom §6; flo §9; SEC-30; ADR-0025 (the signature move, own URL, Back closes at once, V132); skill vercel-react-view-transitions; D6 frames [`10 Core` / Transaction and proof](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=91-3428); D7 prototype [`17` / 6 A number opens its proof](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-48) (Figma uses one curve; the app uses two) | 5, 12 |
 | F08 | flo §3; dom §5; D6 frames [`10 Core` / Needs your help](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=94-5901) | 7, 9 |
 | F09 | dom §10; D6 frames [`12 Reports` / Reports](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=105-43) | 3 |
 | F10 | dom §12; D6 frames [`12 Reports` / Tax](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=112-1445) | 14 |
 | F11 | dom §11; flo §13; SEC-39; D6 frames [`12 Reports` / Loan pack](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=113-2174) | 12 |
 | F12 | ADR-0026; dom §2; SEC-10 (`requireFreshSession`), SEC-18; D6 frames [`13 Manage` / Team](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=123-43) | 1 |
 | F13 | ADR-0027; ADR-0023 §4 (connected number, disconnect); SEC-31 (delete my data, delete my account); D6 frames [`13 Manage` / Settings](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=124-555) | 12 |
-| F14 | dom §13; flo §12; D6 frames [`13 Manage` / Billing](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=124-1362) | 9 |
+| F14 | dom §13; flo §12; D6 frames [`13 Manage` / Billing](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=124-1362); D7 prototype [`17` / 5 Payment](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-47) (the checking page needs its own words for a late shop) | 9 |
 | F15 | thr TB11; SEC-41, SEC-42; D6 frames [`15 Admin`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=125-742) | 1, 13 |
 | F16 | flo §6, §13; thr TB10; SEC-37, SEC-38; D6 frames [`14 Lender` / Shared loan pack](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=125-43) | 12 |
 

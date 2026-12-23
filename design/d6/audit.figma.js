@@ -6,8 +6,8 @@
 // "Choices · t45.change", "Report line · reports.cost.0", "Connect-code card · waiting", "Block · tax.answer"). For the last six, the live text is every
 // visible text in order. "Bar · sales.November" is compared by its height, not by text. ONLY audits one frame (break test).
 const ONLY = null;
-// 10 Core, 11 Account, 12 Reports, 13 Manage, 14 Lender, 15 Admin, 16 Landing. With ONLY, list just that frame's page.
-const PAGES = ['78:42', '103:42', '105:42', '123:42', '125:42', '125:741', '138:42'];
+// 10 Core, 11 Account, 12 Reports, 13 Manage, 14 Lender, 15 Admin, 16 Landing, 17 Prototypes. With ONLY, list just that frame's page.
+const PAGES = ['78:42', '103:42', '105:42', '123:42', '125:42', '125:741', '138:42', '172:42'];
 
 const TAPPABLE = ['Button', 'Icon button', 'Category chip', 'Account chip', 'List row', 'Transaction row', 'Google button'];
 const EXEMPT = ['Google button', 'Continue with Google']; // V131: keeps Google's own raw values
@@ -57,7 +57,8 @@ for (const frame of frames) {
   const all = [frame];
   const walk = (n, exempt, under) => {
     for (const c of n.children || []) {
-      if (!c.visible) continue;
+      if (!c.visible || c.opacity === 0) continue; // at opacity 0 only under page 17's moving amount
+      if (n === frame && c.name === 'Sheet' && box(c).y >= box(frame).y + frame.height) continue; // page 17: waits below the screen
       const u = under || (sheet && c !== sheet && n === frame);
       all.push(c);
       const ex = exempt || EXEMPT.includes(c.name);
@@ -100,7 +101,7 @@ for (const frame of frames) {
     if (/^Place: /.test(n.name) && (n.width < 44 || n.height < 44)) add('target', frame, n, n.width + 'x' + n.height);
 
     // Consent is never ticked in advance (domain.md §11, ADR-0023).
-    if (n.type === 'INSTANCE' && n.variantProperties && n.variantProperties.Checked === 'Yes' && n.findOne((x) => x.type === 'TEXT' && /^I agree/.test(x.characters))) add('consent ticked', frame, n);
+    if (frame.name !== 'Web / Set up your shop, filled in' && n.type === 'INSTANCE' && n.variantProperties && n.variantProperties.Checked === 'Yes' && n.findOne((x) => x.type === 'TEXT' && /^I agree/.test(x.characters))) add('consent ticked', frame, n);
 
     if (n.type !== 'TEXT') continue;
     texts++;
@@ -111,6 +112,7 @@ for (const frame of frames) {
     if (/(^|\D)(\+?256|0)7\d{8}(\D|$)/.test(s)) add('phone', frame, n, s);
     if (/%/.test(s) && /sure|confiden|certain/i.test(s)) add('percent confidence', frame, n, s);
     if (m.under) continue; // behind the scrim: seen in the frame without the sheet
+    if (/^Proof.* \/ List$/.test(frame.name) && !/^Nav$/.test(n.parent.parent.name) && box(n).y + n.height > box(frame).y + frame.height - 64) continue; // page 17: one screen of a longer list, which runs on behind the 64 px Nav
     // Clipping. A row that scrolls sideways may cut a label; money may never be cut.
     const b = box(n);
     const money = /UGX/.test(s);
@@ -147,6 +149,9 @@ for (const frame of frames) {
 
   // Manage names no price, trial length or grace length (Q12, Q18).
   if (/^(Team|Settings|Billing) /.test(frame.name)) for (const w of words) if (/UGX|USD|\d+[- ]days? (free|trial)|(free|trial|grace)[^.]{0,20}\d+ (days|weeks|months)/i.test(w)) add('price or trial length', frame, frame, w);
+  // Page 17: templates state facts. No price, trial length or word that asks to renew (V144, Q12, Q18).
+  if (/^Payment /.test(frame.name)) for (const w of words) if (/UGX|USD|renew|upgrade|discount|\d+[- ](days?|weeks?|months?)\b/i.test(w)) add('payment promise', frame, frame, w);
+  if (/^(Connect|Statement|Question|Monday|Payment) \//.test(frame.name)) for (const w of words) if (/[\w.+-]{2,}@/.test(w)) add('email', frame, frame, w);
   // The lender is outside the app, and a dead link never says why (SEC-37).
   if (/^Shared loan pack/.test(frame.name)) for (const i of all.filter((n) => n.type === 'INSTANCE')) if (['Nav', 'App bar'].includes(await setName(i))) add('lender sees app navigation', frame, i);
   if (/No longer active/.test(frame.name)) for (const w of words) if (/expire|stopp|revok|wrong|unknown|ended|Sample/i.test(w)) add('dead link says why', frame, frame, w);

@@ -80,9 +80,9 @@ sequenceDiagram
   WK->>DB: transactions + transaction_sources (one DB transaction)
   WK->>DB: pgmq.send('notify', {batch summary})
   WK->>M: one reply ≤ 600 chars (+ up to 3 buttons for unsure items)
-  M->>U: "Read 142 items from your MTN statement. Balances match ✓. 3 need your answer."
+  M->>U: "I read 1 upload and found 27 payments. Your statement balances: the opening and closing balances match the payments. 1 payment needs your answer before it goes in your books."
 ```
-The ✓ in the reply is a text check mark in the WhatsApp copy, not an emoji. A final copy review happens in D7.
+The reply above is the bot's real wording. The copy review is [copy-review.md](../../design/d7/copy-review.md), and every reply can be clicked through on Figma page [`17 Prototypes`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-42) (D7).
 
 ## 3. Review loop (an unsure item)
 ```mermaid

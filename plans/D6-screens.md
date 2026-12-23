@@ -277,7 +277,7 @@ Build in fresh sessions: 1–2, 3–4, 5–7, **stop**, 8–9, 10–11, 12–13,
 ## Result
 Done 2026-12-23 (s112); the landing page was redrawn and approved in s115. 111 frames on 7 pages (`10 Core` to `16 Landing`), drawn from library parts and one dataset that adds up. The final audit is 0 on every page, and all 767 keyed figures equal the data.
 
-**Reviewed by the user:** `10 Core` approved (s106); `11 Account` and `12 Reports` "okay for now" (s109); `16 Landing` approved (s115). **Not reviewed yet:** the drawn frames of `13 Manage`, `14 Lender`, `15 Admin`, and the new email field on Loan pack / P Make (s111).
+**Reviewed by the user:** `10 Core` approved (s106); `11 Account` and `12 Reports` "okay for now" (s109); `16 Landing` approved (s115). `13 Manage`, `14 Lender` and `15 Admin` look fine to the user (2026-12-23, relayed by another session). **Not reviewed yet:** the new email field on Loan pack / P Make (s111). **To draw after D7 (user: yes):** the open shop menu, on phone and desktop; what staff see in it is still undecided.
 
 **For D-review** (found at close-out, not changed)
 - **The open shop menu is on no screen.** Its rows are drawn on `07 Shell` (73:746), but Team, Billing, Settings and Sign out are reached only through it. What staff see in it isn't decided.

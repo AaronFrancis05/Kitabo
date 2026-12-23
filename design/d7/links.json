@@ -516,6 +516,9 @@
   ],
   "Monday / More went out": [
    "Answer now"
+  ],
+  "Monday / Nothing waiting": [
+   "Answer now"
   ]
  },
  "notes": {
@@ -538,15 +541,16 @@
   ],
   "4 Monday": [
    "Three starts: Weekly message, More went out, and Nothing waiting. This shop is busier than the one in flows 1 to 3.",
-   "Only “Answer now” and “Yes” work, and “Answer now” does nothing on More went out. “No, change” and “Not mine” are shown in full in flow 3.",
+   "Only “Answer now” and “Yes” work, and “Answer now” works only on Weekly message. “No, change” and “Not mine” are shown in full in flow 3.",
    "On Nothing waiting, tap the message box to send STOP. The totals there include the three answers.",
-   "The weekly message goes to owners only, because it shows profit. It is an approved template, so its words can’t change from week to week; only the figures do."
+   "The weekly message goes to owners only, because it shows profit. It is one fixed template with one button, so only the values change from week to week. When nothing is waiting, “Answer now” gets a short reply (B24)."
   ],
   "5 Payment": [
    "Two starts: Free time ends, and Late.",
    "The price and the mobile money approval come after “Pay for Kitabo”. They aren’t drawn, because the price isn’t decided (Q12).",
    "When each reminder is sent isn’t decided either (Q18). Monday at 09:00 is only an example.",
-   "Received shows the newest message only, because both reminders lead to it."
+   "Received shows the newest message only, because both reminders lead to it.",
+   "The checking page is drawn for a shop still in its free time. After Late, its line “Kitabo is still free until 10 Jan 2027” must change (F14)."
   ],
   "6 A number opens its proof": [
    "Two starts: List, and the reduced motion List. Tap Nile Wholesalers, then the Close button.",

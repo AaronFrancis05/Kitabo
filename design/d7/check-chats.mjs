@@ -24,16 +24,19 @@ const rule = d6.rule_offer;
 
 // ---- new words (D7)
 const H = d6.home, NS = d6.new_shop;
-const week = (label, w, more) => [`Your week, ${w.range}`, label, `Money in: ${w.money_in}`, `Money out: ${w.money_out}`, ...more].join("\n");
+// One fixed template with 5 one-line values: only the values change from week to week (B24, agreed 2026-12-23).
+const WEEKLY = "Your week, {{week}}\nYou earned {{earned}}\nMoney in: {{in}}\nMoney out: {{out}}\n{{waiting}}\nThis counts only what you sent and answered.";
+const week = (earned, w, waiting) => { const v = { week: w.range, earned, in: w.money_in, out: w.money_out, waiting }; for (const [k, x] of Object.entries(v)) if (!x || /[\n\t]| {4}/.test(x)) fail(`weekly value ${k} must be one line`); return WEEKLY.replace(/\{\{(\w+)\}\}/g, (_, k) => v[k]); };
 const home = { range: H.week, money_in: H.money_in, money_out: H.money_out };
 // "Nothing waiting" is the same week after three Yes answers, so its totals include them.
 const rows3 = ["t42", "t45", "t48"].map((id) => d5.transactions.find((r) => r.id === id));
 const add = (sign) => rows3.filter((r) => r.amount.startsWith(sign)).reduce((s, r) => s + num(r.amount), 0);
 const after = { range: H.week, money_in: ugx(num(H.money_in) + add("+")), money_out: ugx(num(H.money_out) + add("-")) };
 const NEW = {
-  weekly: week(`${H.label} ${H.amount}`, home, [H.waiting.line]),
-  weekly_loss: week(`${NS.week.label}: ${NS.week.amount}`, NS.week, [NS.missing_note, NS.waiting.line]),
-  weekly_clear: week(`${H.label} ${ugx(num(after.money_in) - num(after.money_out))}`, after, ["Nothing needs your answer."]),
+  weekly_template: WEEKLY,
+  weekly: week(H.amount, home, H.waiting.line),
+  weekly_loss: week(`nothing. ${NS.week.label}: ${NS.week.amount}`, NS.week, NS.waiting.line),
+  weekly_clear: week(ugx(num(after.money_in) - num(after.money_out)), after, "Nothing needs your answer"),
   weekly_footer: "Reply STOP to end these messages",
   weekly_button: "Answer now",
   stopped: "OK, no more weekly messages. Send START to get them again.",
@@ -75,12 +78,12 @@ const frames = {
   "Question / Rule no": { items: [MON, K(rule.body, "08:20"), btn(...rule.buttons), O(rule.buttons[1], "08:21"), K(rule.no_reply, "08:21")] },
   "Monday / Weekly message": { items: [MON, K(NEW.weekly, t.weekly, NEW.weekly_footer), btn(NEW.weekly_button)] },
   "Monday / Question 1": { items: [K(NEW.weekly, t.weekly, NEW.weekly_footer), btn(NEW.weekly_button), O(NEW.weekly_button, "08:04"), K(q42.body, "08:04"), btn(...q42.buttons)] },
-  "Monday / Question 2": { items: [K(q42.body, "08:04"), btn(...q42.buttons), O("Yes", "08:05"), K(q42.yes_reply, "08:05"), K(q45.body, "08:05"), btn(...q45.buttons)] },
-  "Monday / Question 3": { items: [K(q45.body, "08:05"), btn(...q45.buttons), O("Yes", "08:05"), K(q45.yes_reply, "08:05"), K(q48.body, "08:05"), btn(...q48.buttons)] },
+  "Monday / Question 2": { items: [O("Yes", "08:05"), K(q42.yes_reply, "08:05"), K(q45.body, "08:05"), btn(...q45.buttons)] },
+  "Monday / Question 3": { items: [O("Yes", "08:05"), K(q45.yes_reply, "08:05"), K(q48.body, "08:05"), btn(...q48.buttons)] },
   "Monday / All answered": { items: [K(q48.body, "08:05"), btn(...q48.buttons), O("Yes", "08:06"), K(q48.yes_reply, "08:06")] },
   "Monday / More went out": { items: [MON, K(NEW.weekly_loss, t.weekly, NEW.weekly_footer), btn(NEW.weekly_button)] },
-  "Monday / Nothing waiting": { items: [MON, K(NEW.weekly_clear, t.weekly, NEW.weekly_footer)] },
-  "Monday / Stopped": { items: [MON, K(NEW.weekly_clear, t.weekly, NEW.weekly_footer), O("STOP", "08:06"), K(NEW.stopped, "08:06")] },
+  "Monday / Nothing waiting": { items: [MON, K(NEW.weekly_clear, t.weekly, NEW.weekly_footer), btn(NEW.weekly_button)] },
+  "Monday / Stopped": { items: [MON, K(NEW.weekly_clear, t.weekly, NEW.weekly_footer), btn(NEW.weekly_button), O("STOP", "08:06"), K(NEW.stopped, "08:06")] },
   "Payment / Free time ends": { items: [MON, K(NEW.free_ends, "09:00"), btn(NEW.billing_button)] },
   "Payment / Late": { items: [MON, K(NEW.late, "09:00"), btn(NEW.billing_button)] },
   // No reminder above it: both reminders lead here, and each owner saw only one of them.
@@ -92,7 +95,10 @@ const len = (s) => [...s].length;
 if (d5.chat.question !== q42.body) fail("D5 and the bot ask about t42 differently");
 for (const s of [H.week, `${H.label} ${H.amount}`, `Money in: ${H.money_in}`, `Money out: ${H.money_out}`, H.waiting.line]) if (!NEW.weekly.includes(s)) fail(`the weekly message lacks Home's "${s}"`);
 const deck = readFileSync(new URL("../d6/landing-copy.md", import.meta.url), "utf8").replace(/\r/g, "").match(/^> (Your week[^]+?)\n\n/m)?.[0].replace(/^> /gm, "").trim();
-if (deck?.replace(/\u00A0/g, " ") !== NEW.weekly.replace(/\u00A0/g, " ")) fail("the weekly message isn't the one approved for the landing page");
+// The landing page shows every line but the last, which says what the figures leave out.
+if (deck?.replace(/\u00A0/g, " ") !== NEW.weekly.replace(/\u00A0/g, " ").split("\n").slice(0, -1).join("\n")) fail("the weekly message isn't the one approved for the landing page");
+if (/^\{\{|\}\}$/.test(WEEKLY)) fail("the template starts or ends with a value (V124)");
+for (const [k, f] of Object.entries(frames)) if (f.items[f.items.length - 1].footer) fail(`${k}: the template always carries its button`);
 if (num(H.money_in) - num(H.money_out) !== num(H.amount)) fail("the week doesn't add up");
 let messages = 0, longest = 0;
 for (const [name, f] of Object.entries(frames)) for (const m of f.items) {

@@ -35,9 +35,10 @@ Readers: shop owners in Kampala, often reading on a small phone between customer
 
 | Message | Text |
 |---|---|
-| Weekly | Your week, 14 Dec to 20 Dec / You earned UGX 652,000 / Money in: UGX 1,120,500 / Money out: UGX 468,500 / 3 items still need your answer (UGX 143,000) |
-| Weekly, more went out | … / More went out than came in: UGX 81,000 / … / This counts MTN only. Add your cash sales to see what you really earned. / 1 item still needs your answer (UGX 80,000) |
-| Weekly, nothing waiting | … / Nothing needs your answer. |
+| Weekly, the one template | Your week, {{week}} / You earned {{earned}} / Money in: {{in}} / Money out: {{out}} / {{waiting}} / This counts only what you sent and answered. |
+| A normal week | You earned UGX 652,000 · 3 items still need your answer (UGX 143,000) |
+| More went out than came in | You earned nothing. More went out than came in: UGX 81,000 · 1 item still needs your answer (UGX 80,000) |
+| Nothing waiting | Nothing needs your answer (no full stop, because it is a value) |
 | Footer of the weekly message | Reply STOP to end these messages |
 | Button | Answer now |
 | After STOP | OK, no more weekly messages. Send START to get them again. |
@@ -51,9 +52,13 @@ Readers: shop owners in Kampala, often reading on a small phone between customer
 - It says "items", as Home does. D5's draft said "payments" and "Last week you earned"; it is replaced on `06 WhatsApp`.
 - The reminders give the date and what happens next. They never say "renew" (V144).
 
-**For B24 to settle**
-- Three shapes (earned, more went out, nothing waiting) probably mean three templates, because fixed words can't be swapped inside one.
+**One template (agreed by the user on 2026-12-23, relayed from another session).** D7's words, typed STOP only, no stop button, and one fixed template with the same lines and the same button every week. The exact text above is D7's proposal and **waits for the user's yes**, and so does the reply to STOP.
+- The last line is the same every week. It says that cash the owner never sent, and items still waiting, aren't in the figures. It also keeps the message from ending in a value, which Meta refuses.
+- The landing page (approved) shows every line except that last one.
+
+**For B24**
+- "Answer now" is always there. When nothing is waiting, it needs a short reply; B24's plan already has one.
 - STOP and START are ordinary typed words, so the bot must catch them before it tries to read them as payments.
-- What to send in a week with no records isn't decided. No frame shows it.
+- An owner with no records that week gets no message (B24's plan, D2).
 
 **For Luganda (F13):** a native speaker writes these; don't translate word by word. Allow 40% more room. Buttons stay within 20 characters.

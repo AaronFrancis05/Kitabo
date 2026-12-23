@@ -1,6 +1,6 @@
 # D7 · WhatsApp flow prototypes
 
-Status: in-progress
+Status: done
 
 <!-- review → approved → in-progress → done, or dropped. Only the user approves. -->
 
@@ -36,6 +36,17 @@ The user can click through what an owner goes through on WhatsApp: connect the n
 - **Waiting times are shortened.** The real reply takes about 34 to 40 seconds (Q44); the prototype waits under 2, and a note beside the flow says so. The bot sends no "I'm reading it" message today, so none is drawn.
 - **No Figma AI calls, and no new library parts.** The typed message in flow 1 is a text override on `Chat frame`. If a flow needs a real new part, stop and ask.
 
+**Made while building (s116)**
+- **46 frames, not 45.** A second "Set up your shop" shows the consent box ticked, so the owner is seen ticking it. The consent rule in the audit skips exactly that frame.
+- **"Check your email" is skipped** between Create account and Set up; a note says so. It is drawn on page 11.
+- **"Payment received" stands alone in its chat,** because both reminders lead to it and an owner would have seen only one.
+- **The weekly message is one fixed template** with the same lines and the same button every week. The user agreed to this for D7 and B24 (relayed by another session on 2026-12-23), so the "More went out" and "Nothing waiting" chats were redrawn. It ends with a new fixed line, "This counts only what you sent and answered.", in place of the MTN-only warning. **The exact text waits for the user's yes.**
+- **In flow 6 the whole step uses the amount's curve** (`ease/move`), because Figma allows one curve per step. The app uses two (DESIGN.md).
+- **Flow 6 uses loose layers for the amount, the sheet and the band,** with the parts' own copies hidden, so Smart Animate has one layer of each name to match.
+- **The back arrow's tap area is the whole chat header,** because the arrow alone is 24 px.
+- **The audit skips a list below the fold** in flow 6, where one phone screen shows the start of a longer list.
+- **The landing audit rule is narrower.** `customers` alone flagged the approved line "Customers come first"; it now looks for claims such as "500+ customers".
+
 ## Context
 - Invariants touched (CLAUDE.md #): 7 and 9 (questions and answers), 12 (masked phones and email), 3 (amounts as the bot writes them).
 - ADRs: 0019 (review loop), 0023 (web accounts, Connect), 0024 (look), 0025 (motion), 0013 (over-cap reply).
@@ -51,12 +62,12 @@ The user can click through what an owner goes through on WhatsApp: connect the n
 ## Design
 **Principle:** a prototype is a small state machine. Write the links down as a table first, build from the table, then read them back and compare.
 
-### Flows (45 frames on `17 Prototypes`, one section per flow)
+### Flows (46 frames on `17 Prototypes`, one section per flow)
 Web = a copy of a D6 screen. Each flow has a named starting point.
 
 | Flow | Frames | Path |
 |---|---|---|
-| **1 Connect** (10) | Web: Create account · Set up your shop · Connect, code waiting · Connect, connected. Chat: code typed · question · connected · declined · code didn't work · unknown number | Set up (tick consent) → code → Open WhatsApp → send → "Yes, connect" → connected → flow 2. "No" → "OK, not connected." Second start: an unknown number writes → sign-up link → Create account → Set up |
+| **1 Connect** (11) | Web: Create account · Set up your shop · Set up your shop, filled in · Connect, code waiting · Connect, connected. Chat: code typed · question · connected · declined · code didn't work · unknown number | Set up (tick consent) → code → Open WhatsApp → send → "Yes, connect" → connected → flow 2. "No" → "OK, not connected." Second start: an unknown number writes → sign-up link → Create account → Set up |
 | **2 Statement** (5) | statement sent · summary · statement doesn't add up · locked PDF asks for its password · password sent | sent → (short wait) → summary → (short wait) → flow 3. Second start: doesn't add up → asks for the original, no questions (ADR-0019). Third: locked → password → summary |
 | **3 One question** (11) | question · Yes · change · Sale · Loan · My own money · Not mine · old button tapped again · rule offer · rule yes · rule no | all 3 buttons and all 3 changes lead to the bot's real reply. Second start: the rule offer |
 | **4 Monday** (8) | weekly message · question 1, 2, 3 · all answered · more went out than came in · nothing waiting · STOP and its reply | message → "Answer now" → three questions, oldest first, one at a time → done. Other starts: the two variants, and STOP |
@@ -94,13 +105,13 @@ Save a named Figma version before step 1 and after step 9.
 
 - [x] 1. **Fix the sample first:** the statement times and the email mask in the D5 and D6 data; rerun the scripts; update every Figma text that shows the old values, found by text search on all pages (Landing v2 isn't in the figure check). (check: `check-sample.mjs`, `check-screens.mjs`, `check-figures.mjs` exit 0; a text search finds 0 old values; audit 0 on changed pages)
 - [x] 2. **Words:** `design/d7/check-chats.mjs` builds `design/d7/strings.json` from the bot's own functions plus the new words; write `copy-review.md`. (check: exit 0; every message under 600 characters, buttons ≤ 20, footers ≤ 60; no unmasked phone; no price, trial length or word like "renew", "upgrade" or "offer" in a template; break: one changed bot sentence and one "Renew now" → exit 1 each → restored → 0)
-- [ ] 3. **Link table:** `design/d7/links.json`: every source, trigger, destination and transition. (check: a script finds no dead end without a note, no frame that can't be reached, and 45 frames)
-- [ ] 4. Page `17 Prototypes` and flow 1. (check: 10 frames; copies equal their originals; links equal the table; screenshot)
-- [ ] 5. Flows 2 and 3. (check: 16 frames; texts equal `strings.json`; links equal the table; screenshot)
-- [ ] 6. Flow 4. (check: 8 frames; the figures equal Home's; questions oldest first; screenshot)
-- [ ] 7. Flow 5. (check: 6 frames; no price or trial length; screenshot)
-- [ ] 8. Flow 6. (check: 5 frames; durations and curves equal the `Motion` values; amount layer names match; screenshots of start and end)
-- [ ] 9. Whole-page audit and close-out: context-map rows B24, B27, F04, F07 point here; then hand the user one link per flow. (check: audit 0; 45 frames; the break test below)
+- [x] 3. **Link table:** `design/d7/check-links.mjs` writes `links.json`: every source, trigger, destination and transition. (check: it finds no dead end without a note, no frame that can't be reached, and 46 frames)
+- [x] 4. Page `17 Prototypes` and flow 1. (check: 11 frames; copies equal their originals; links equal the table; screenshot)
+- [x] 5. Flows 2 and 3. (check: 16 frames; texts equal `strings.json`; links equal the table; screenshot)
+- [x] 6. Flow 4. (check: 8 frames; the figures equal Home's; questions oldest first; screenshot)
+- [x] 7. Flow 5. (check: 6 frames; no price or trial length; screenshot)
+- [x] 8. Flow 6. (check: 5 frames; durations and curves equal the `Motion` values; amount layer names match; screenshots of start and end)
+- [x] 9. Whole-page audit and close-out: context-map rows B24, B27, F04, F07 point here; then hand the user one link per flow. (check: audit 0; 46 frames; the break test below)
 
 ## Files
 - Create: `design/d7/check-chats.mjs`, `strings.json`, `links.json`, `copy-review.md`, screenshots; Figma page `17 Prototypes`.
@@ -132,10 +143,40 @@ Save a named Figma version before step 1 and after step 9.
 
 ## Progress
 - 2026-12-23 · session 116 · planned, then approved by the user ("build all 9 steps now").
+- Step 1 (`8e371c9`): `check-sample.mjs`, `check-screens.mjs`, `check-figures.mjs` exit 0 (767 figures, 0 wrong), after `check-figures.mjs` had failed on exactly the 2 outdated frames; audit 0 on pages 11 and 15.
+- Step 2 (`a647623`): `check-chats.mjs` exit 0, 33 chat frames, longest message 228 characters; 3 breaks → exit 1 each → restored → 0.
+- Step 3 (`a75c3f3`): `check-links.mjs` exit 0: 6 flows, 46 frames, 44 links, 15 starts, 11 ends; 3 breaks (wrong reply, missing note, missing link) → exit 1 each → restored → 0.
+- Steps 4–8: page `17 Prototypes` drawn. `check-figma.mjs` compares it with `strings.json` and `links.json`: 46 frames, 33 chats word for word, 44 links, 15 starts, 13 copied screens equal to their originals, exit 0.
+- Step 9: audit of page 17: 46 frames, 3,935 layers, 926 texts, lowest text contrast 4.73. It first gave 40 hits, all on the reduced motion List (a list that runs on below the phone screen); with that case allowed, a recheck of that frame gives 0. Page 16 rerun with the narrower rule: 0. Break test on four temporary copies: the clean one passes; the wrong link, the changed amount and the unmasked phone each exit 1; copies deleted, 46 frames and 15 starts left.
 
 ## Result
+Done 2026-12-23 (s116). Six flows on page [`17 Prototypes`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-42): 46 frames, 44 links, 15 starting points.
+
+| Flow | Figma | Picture |
+|---|---|---|
+| 1 Connect | [172:43](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-43) | [png](../design/d7/flow-1-connect-s116.png) |
+| 2 Statement | [172:44](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-44) | [png](../design/d7/flow-2-statement-s116.png) |
+| 3 One question | [172:45](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-45) | [png](../design/d7/flow-3-question-s116.png) |
+| 4 Monday | [172:46](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-46) | [png](../design/d7/flow-4-monday-s116.png) |
+| 5 Payment | [172:47](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-47) | [png](../design/d7/flow-5-payment-s116.png) |
+| 6 A number opens its proof | [172:48](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-48) | [png](../design/d7/flow-6-proof-s116.png) |
+
+**Not verified:** how any flow plays. Links were read back, never clicked, and Smart Animate in flow 6 was never seen moving. The test with shop owners wasn't done.
+
+**Found, not fixed**
+- **Bot bug:** when a statement doesn't add up, the summary also says "27 payments need your answer", but Kitabo never asks about them. Change 1 in [copy-review.md](../design/d7/copy-review.md).
+- "Connected. Send a statement, a receipt photo…" invites photos the bot can't read yet (B14).
+- The checking page says "still free until 10 Jan 2027", which is wrong for a shop that is late (F14).
+
+Figma versions: before `2436145398354255646`, after `2436146780778089910`.
 
 ## What we learned
+- Write the links down first and read them back from Figma: a wrong link looks exactly like a right one on the canvas.
+- In `use_figma`, `findAll` can leave out texts inside instances, and two reads of one layer aren't `===`. Walk `children` and compare ids.
+- Copying a frame that is a starting point adds a starting point; deleting the copy removes it.
 
 ## Next session
+"Run the D-review (critique and accessibility review, Gate D2) in the worktree `.claude/worktrees/d1-research-moodboard`. D1–D7 are done. Draw the open shop menu first, after asking what staff see in it. Read .claude/rules/design.md, DESIGN.md and the Results of plans/D6-screens.md and plans/D7-whatsapp-flows.md. Plan it and stop for approval."
+
+**The prompt that started this build:**
 "Build D7 from plans/D7-whatsapp-flows.md in the worktree `.claude/worktrees/d1-research-moodboard`. Read .claude/rules/design.md and DESIGN.md (Motion) first, then start at the first unticked step."

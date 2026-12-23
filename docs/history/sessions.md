@@ -1368,3 +1368,14 @@
 - **NOT verified:** contrast over real footage; the three problems with real shop owners.
 - **Spent:** 0 USD AI, 0 WhatsApp sends, 0 Figma AI calls.
 - **Next:** plan D7.
+
+## 2026-12-23 · session 116 · D7 planned and built (worktree d1-research-moodboard)
+- **Result:** Figma page [`17 Prototypes`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-42): six clickable flows, 46 frames, 44 links, 15 starts, in the bot's exact words. [Copy review](../../design/d7/copy-review.md), scripts and pictures in `design/d7/`. Evidence and choices: [D7 plan](../../plans/D7-whatsapp-flows.md).
+- **Also changed:** the sample statement moved to Sunday 20 Dec at 19:02, and the sample email mask now matches its account (D5 and D6 data and frames); the old Monday draft on `06 WhatsApp`; `flows.md` §2 example; context-map rows D7, B24, B27, F04, F07, F14; facts V144, V145, Q68.
+- **Decided by the user:** the plan; and, relayed by another session, one fixed Monday template in D7's words, typed STOP only, D6 pages 13–15 look fine, draw the open shop menu.
+- **Verified:** `check-chats`, `check-links`, `check-figma`, `check-sample`, `check-screens`, `check-figures` exit 0; audit of page 17 at 0 after one allowed case; break test 3 of 3 caught.
+- **NOT verified:** no flow was played; Smart Animate in flow 6 never seen moving; no shop owner has seen it.
+- **Waiting:** the user's yes to the exact Monday text and STOP reply; what staff see in the shop menu.
+- **Found, not fixed:** the summary of an unbalanced statement asks for answers that Kitabo never asks for (copy review, change 1).
+- **Spent:** 0 USD AI, 0 WhatsApp sends, 0 Figma AI calls.
+- **Next:** the open shop menu, then D-review.
