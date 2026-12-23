@@ -10,7 +10,7 @@
 
 ## Numbers
 Stage D isn't on `main` yet, so each side keeps its own block. Once it is, go back to one sequence.
-- **Stage D:** ADR 0024–0049, V122–V199, Q54–Q99, sessions 104–199. Next free: ADR-0031, V144, Q68, session 116.
+- **Stage D:** ADR 0024–0049, V122–V199, Q54–Q99, sessions 104–199. Next free: ADR-0031, V146, Q69, session 117.
 - **Backend work started from `main` before that:** ADR 0050+, V200+, Q100+, sessions 200+.
 
 ## Waiting on the user
@@ -33,7 +33,7 @@ Stage D isn't on `main` yet, so each side keeps its own block. Once it is, go ba
 | D4 | Icon system | done | [plan](plans/D4-icon-system.md) | audit 0 |
 | D5 | Components | done | [plan](plans/D5-components.md) | audit 0 on 5 pages |
 | D6 | Screens | done | [plan](plans/D6-screens.md) | 111 frames, audit 0; 767 figures, 0 wrong |
-| D7 | WhatsApp flow prototypes | todo | — | — |
+| D7 | WhatsApp flow prototypes | in-progress | [plan](plans/D7-whatsapp-flows.md) | — |
 | D-review | Critique + accessibility review (Gate D2) | todo | — | — |
 
 ### Stage B: backend
