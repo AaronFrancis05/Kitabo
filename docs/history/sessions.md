@@ -1380,3 +1380,12 @@
 - **Found, not fixed:** the summary of an unbalanced statement asks for answers that Kitabo never asks for (copy review, change 1).
 - **Spent:** 0 USD AI, 0 WhatsApp sends, 0 Figma AI calls.
 - **Next:** D-review.
+
+## 2026-12-23 · session 117 · D-review planned (worktree d1-research-moodboard)
+- **Result:** [the plan](../../plans/D-review.md), 10 steps in 3 parts, approved. Nothing drawn or reviewed yet.
+- **Decided by the user:** staff and accountants see Settings and Sign out; their Settings is drawn before the review; the critique uses two sub-agents; Claude stops at the report and the user picks the fixes; the build starts in a new session.
+- **Found:** on the 2 staff shop menu frames, t45 and t42 say "Needs your help" instead of "Waiting for the owner" (Q64); the figures check doesn't compare badges. Accountants can't connect WhatsApp (ADR-0023), but their menu line says they can.
+- **Verified:** the shop menu is live in Figma; the 5 offline check scripts exit 0.
+- **NOT verified:** `check-figma.mjs` and the page audits weren't rerun.
+- **Spent:** 0 USD AI, 0 WhatsApp sends, 0 Figma AI calls.
+- **Next:** D-review step 1.

@@ -20,7 +20,7 @@
 | D5 | DESIGN.md; BP §6 D5; dom §6 (proof viewer); aip §7 (confidence badge); ADR-0025 | 5, 7 |
 | D6 | done (s112): [plan](../plans/D6-screens.md) Result, incl. "For the code"; DESIGN.md Shell; Figma pages `07 Shell`, `10 Core` (with the [shop menu](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=180-9133)) to `16 Landing`; data and checks in `design/d6/` | 3, 5, 6, 7, 9, 12, 14 |
 | D7 | D6 plan Result; `06 WhatsApp` parts; ADR-0025 (prototype the number → proof move too); BP §6 D7; flo §2, §3, §8; dom §14; plan Result; page [`17 Prototypes`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-42) | 12 |
-| D-review | D6 plan Result, "For D-review"; DESIGN.md; ADR-0025; rules design.md (quality bar); impeccable critique; design:accessibility-review | — |
+| D-review | [plan](../plans/D-review.md); D6 plan Result, "For D-review"; DESIGN.md; ADR-0025; rules design.md (quality bar); impeccable critique; design:accessibility-review | — |
 
 ## Stage B: backend
 | ID | Read | Invariants |
