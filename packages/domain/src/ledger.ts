@@ -44,6 +44,9 @@ export type LedgerRow = {
   readonly accountId: string;
 };
 
+/** What the profit rules need of a row, or of a sum of rows with one kind and direction. */
+export type PlRow = Omit<LedgerRow, "accountId">;
+
 export function isAllowed(kind: Kind, direction: Direction): boolean {
   const rule = KIND_RULES[kind];
   return rule.normal === "pair" || rule.normal === direction || rule.reversible;
@@ -60,16 +63,16 @@ function assertAllowed(kind: Kind, direction: Direction): void {
   if (!isAllowed(kind, direction)) throw new RangeError(`${kind} ${direction} is not allowed (domain.md §4)`);
 }
 
-function signed(row: LedgerRow): Money {
+function signed(row: PlRow): Money {
   assertAllowed(row.kind, row.direction);
   if (row.amount.minor <= 0n) throw new RangeError("A ledger amount must be > 0 (domain.md §16.1)");
   return money(row.direction === "in" ? row.amount.minor : -row.amount.minor, row.amount.currency);
 }
 
-const zero = (row: LedgerRow) => money(0n, row.amount.currency);
+const zero = (row: PlRow) => money(0n, row.amount.currency);
 
 /** Signed effect on profit: income +, costs −, refunds reverse; transfers and financing are 0. */
-export function plEffect(row: LedgerRow): Money {
+export function plEffect(row: PlRow): Money {
   const s = signed(row);
   return KIND_RULES[row.kind].pl === "none" ? zero(row) : s;
 }
