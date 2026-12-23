@@ -48,7 +48,7 @@
 | B21 | ADR-0019; flo §3, §9; dom §5, §9; SEC-07, SEC-26 | 1, 9 |
 | B22 | aip §4.3, §7.2, §11; dom §6; thr TB8; ADR-0010, 0013, 0018, 0021; V100–V107, Q19, Q36, Q47–Q49 | 1, 2, 5, 7, 8, 10, 12, 15 |
 | B23 | ADR-0023 (supersedes 0022 and B19's WhatsApp-first accounts); flo §4, §8; thr TB3; SEC-04, SEC-09, SEC-10, SEC-14, SEC-19, SEC-21, SEC-41; facts V85, V90, V112–V121, Q51, Q52 | 1, 2, 8, 11, 12, 13 |
-| B24 | dom §2 (roles), §10, §14; BP Context, problem 5 (24-hour window); flo §7, §8; ADR-0003, ADR-0018, ADR-0019; SEC-07, SEC-26, SEC-48; facts V122–V130, Q54 | 1, 3, 4, 5, 8, 9, 12, 13 |
+| B24 | dom §2 (roles), §10, §14; BP Context, problem 5 (24-hour window); flo §7, §8; ADR-0003, ADR-0018, ADR-0019; SEC-07, SEC-26, SEC-48; facts V200–V208, Q100 | 1, 3, 4, 5, 8, 9, 12, 13 |
 | B25 | dom §10; aip §9.1–9.2 (Batches comment); V08; SEC-15, SEC-40 | 3, 5, 14 |
 | B26 | dom §11; flo §6, §13; thr TB10; SEC-10 (`requireFreshSession`), SEC-37, SEC-38, SEC-39, SEC-40 | 1, 12 |
 | B27 | ADR-0006; dom §13; flo §5, §12; thr TB4; SEC-22, SEC-23 | 8, 9, 11 |

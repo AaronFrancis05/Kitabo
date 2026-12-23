@@ -9,44 +9,45 @@ Status: approved
 
 ## Goal
 
-Every Monday at 08:00 Kampala time, a shop owner gets one WhatsApp message with last week's income, costs and profit, and how many payments still need an answer. **Answer now** starts those questions. **STOP** ends the Monday message for good, and START brings it back. An owner with no payments last week gets nothing.
+Every Monday at 08:00 Kampala time, a shop owner gets one WhatsApp message with what the shop earned last week, money in and money out, and how many payments still need an answer. **Answer now** starts those questions. **STOP** ends the Monday message for good, and START brings it back. An owner with no payments last week gets nothing.
 
 ## Out of scope
 
 - Payment reminders (B27). They reuse this plan's template path, with their own switch.
 - Monthly profit and loss, cash flow and PDFs (B25), and any tax figure.
 - A switch on the web (F13) and the opt-in wording on the web setup screen (F04).
-- A Luganda message: Meta has no Luganda template language (V126).
+- A Luganda message: Meta has no Luganda template language (V204).
 - The admin view of cost and number quality (B28), and admin alerts through a template.
 - The raw-file purge that B20 left for "a later scheduled job".
 
 ## Decisions
 
-Answered by the user (s104):
+Answered by the user (s200):
 
 - **D1 STOP scope:** STOP ends only the Monday summary. The opt-in `wa_templates` stays, so B27 can still send payment reminders.
 - **D2 Quiet week:** a shop with no confirmed and no waiting payments that week gets no message.
 - **D3 Answer button:** "Answer now" starts the B21 review questions.
-- **D4 Figures:** income, costs and profit. No tax figure, so no "estimate" label.
+- **D4 Figures:** income, costs and profit, shown as "Money in", "Money out" and "You earned". No tax figure, so no "estimate" label.
+- **D14 Words shared with D7 (agreed after approval, s200):** D7's labels, and typing STOP is the only way to stop (no "Stop this summary" button). The line "Loans, your own money and transfers are not counted" stays, because `plEffect` leaves those kinds out and the labels would be untrue without it.
 
 Defaults, change any at approval:
 
 - **D5 Who gets it:** only the owner, and only if the owner's own number is connected and their `wa_templates` opt-in is active. Staff can connect a number too, but domain §2 doesn't let staff see reports.
-- **D6 Always the template, even inside an open 24-hour window.** A free-form message there could use the 1,000 free a month (V123), but it saves at most USD 0.004 and adds a second path to test.
+- **D6 Always the template, even inside an open 24-hour window.** A free-form message there could use the 1,000 free a month (V201), but it saves at most USD 0.004 and adds a second path to test.
 - **D7 The week** is Monday to Sunday by `business_date`, the week before the send, in the shop's `timezone`.
 - **D8 Schedule:** cron runs at 05:00 UTC on Mondays and again each hour to 09:00 UTC (08:00–12:00 Kampala). Reruns add only shops not queued yet, so one missed run repairs itself. A job that runs after 20:00 on Monday is skipped as `late`.
-- **D9 Undelivered messages expire after 12 hours** (`message_send_ttl_seconds` 43200). Meta's default is 30 days (V128), so an old week could otherwise arrive weeks later.
-- **D10 Template errors aren't retried.** 132000, 132001, 132012, 132015, 132016 and 131042 (V123, V129) mark the row `failed` with the code and write one error log. Retrying them would dead-letter every shop and send one admin alert each. Network errors, 5xx and rate limits retry as usual.
+- **D9 Undelivered messages expire after 12 hours** (`message_send_ttl_seconds` 43200). Meta's default is 30 days (V206), so an old week could otherwise arrive weeks later.
+- **D10 Template errors aren't retried.** 132000, 132001, 132012, 132015, 132016 and 131042 (V201, V207) mark the row `failed` with the code and write one error log. Retrying them would dead-letter every shop and send one admin alert each. Network errors, 5xx and rate limits retry as usual.
 - **D11 The template is data** in `packages/country-packs/ug/whatsapp-templates.json`, the home BUILD_PLAN gives it. A small command submits it and checks that Meta's copy matches ours.
 - **D12 The switch is `businesses.weekly_summary_enabled`** (default true). A shop has exactly one owner, so one switch per shop is enough, and it survives a disconnect.
-- **D13 ADR-0024** records the lasting rule: any message Kitabo starts goes through one SQL gate that checks link, role, opt-in and that message's own switch.
+- **D13 ADR-0050** records the lasting rule: any message Kitabo starts goes through one SQL gate that checks link, role, opt-in and that message's own switch.
 
 ## Context
 
 - Invariants touched: 1, 3, 4, 5, 8, 9, 12, 13.
 - ADRs: 0003 (scheduled queue), 0008 (money), 0018 (messaging tables, accepted duplicate risk), 0019 (review loop), 0023 (link).
 - Doc sections: dom §2 (roles), §10 (reports), §14; flo §7, §8; thr SEC-07, SEC-20, SEC-26, SEC-48.
-- Facts: V85, V90, V92, V122–V130; Q6 (answered), Q40, Q54.
+- Facts: V85, V90, V92, V200–V208; Q6 (answered), Q40, Q100.
 - Area rules: `api.md`, `database.md`, `domain.md` (they load with the files).
 - Code to read: `apps/api/src/system/whatsapp/{messenger,send,store}.ts`, `system/books/{ingest,review-loop,summary}.ts`, `system/jobs/registry.ts`, `system/index.ts`, `packages/domain/src/ledger.ts`; SQL `private.wa_outbound_begin` / `wa_outbound_finish` (`20261216120001`), `private.review_plan` (`20261219100003`), `private.audit_as_user` / `wa_linked_user` (`20261224100001`).
 
@@ -59,15 +60,16 @@ Defaults, change any at approval:
 ```
 Your Kitabo summary for {{shop}}, {{week}}.
 
-Income: {{income}}
-Costs: {{costs}}
-Result: {{result}}
+{{result}}
+Money in: {{in}}
+Money out: {{out}}
+Loans, your own money and transfers are not counted.
 
 Payments still waiting for your answer: {{waiting}}. They are not in these figures.
 ```
-Footer: `Reply STOP to end this Monday summary.` · Quick replies: `Answer now`, `Stop this summary`.
+Footer: `Reply STOP to end this Monday summary.` · Quick reply: `Answer now`.
 
-Example: shop "Nakato Traders", week "14 to 20 December", income "UGX 1,250,000", costs "UGX 900,000", result "UGX 350,000 profit" (or "UGX 50,000 loss"), waiting "3". The body doesn't start or end with a parameter (V124), every value is one line, and the filled text stays under 600 characters with an 80-character shop name.
+Example: shop "Nakato Traders", week "14 to 20 December", result "You earned UGX 350,000" (or, in a loss week, "More went out than came in: UGX 50,000"), in "UGX 1,250,000", out "UGX 900,000", waiting "3" ("0" when nothing waits; the button stays, because the template is fixed). The body doesn't start or end with a parameter (V202), every value is one line, and the filled text stays under 600 characters with an 80-character shop name.
 
 ### Data (migration `*_b24_weekly_summary.sql`)
 
@@ -93,8 +95,8 @@ Example: shop "Nakato Traders", week "14 to 20 December", income "UGX 1,250,000"
 2. `weekly.summary {business_id, week_start}`: read the facts → `periodPl` in `packages/domain` (built on `plEffect`) → no rows at all: close as `quiet`.
 3. `weekly_begin` [transaction], then compose from the stored figures and send the template [network call], then `weekly_finish` [transaction].
 4. Reply handling in `routeUpload`, before the password question, so STOP always works:
-   - A template tap is type `button` (V127), matched on its folded label. Typed `stop`, `stop summary`, `start` and `start summary` work too, as whole messages only.
-   - STOP: "Done. I won't send the Monday summary any more. Reply START to get it again." START: "Your Monday summary is back on."
+   - A template tap is type `button` (V205), matched on its folded label. Typed `stop`, `stop summary`, `start` and `start summary` work too, as whole messages only.
+   - STOP: "OK, no more weekly messages. Send START to get them again." START: "Your Monday summary is back on."
    - Answer now: `review_plan`, then the next question. If one is already open, Kitabo points to it. If there is none to ask, Kitabo says so and suggests resending a PDF that didn't add up.
    - From a staff number, these words stay ordinary messages.
 
@@ -123,28 +125,28 @@ Example: shop "Nakato Traders", week "14 to 20 December", income "UGX 1,250,000"
 ## Cost
 
 - AI: USD 0. No model is called.
-- One utility template: USD 0.004 (V122), about USD 0.21 a shop per year. 100 shops: about USD 1.73 a month. If Meta re-categorises it as marketing, 5.6 times that.
-- Replies after a tap are service messages: 1,000 free a month per number, then USD 0.004 each (V123).
+- One utility template: USD 0.004 (V200), about USD 0.21 a shop per year. 100 shops: about USD 1.73 a month. If Meta re-categorises it as marketing, 5.6 times that.
+- Replies after a tap are service messages: 1,000 free a month per number, then USD 0.004 each (V201).
 - **Session cap:** 3 template sends and 8 replies, at most USD 0.05. More needs your yes.
 
 ## Steps
 
-- [ ] 1. ADR-0024 written and indexed; the `weekly_summaries` state machine in flows.md; dom §14 pointer (check: links resolve, line budgets hold)
+- [ ] 1. ADR-0050 written and indexed; the `weekly_summaries` state machine in flows.md; dom §14 pointer (check: links resolve, line budgets hold)
 - [ ] 2. `periodPl` in `packages/domain` (check: worked examples from dom §4, refunds, transfers excluded, loss; total equals the sum of `plEffect` as a property test)
 - [ ] 3. `whatsapp-templates.json` and its validator (check: body, footer and label limits, no parameter at either end, an example for each parameter, worst case under 600 characters)
 - [ ] 4. `Messenger.sendTemplate` on both messengers, reusing the 131030 dev fallback (check: exact payload with `recipient`; line breaks in a value refused)
 - [ ] 5. Migration and pgTAP `120_b24_weekly_summary` (check: 4 roles × own and other tenant; Monday and timezone edges; enqueue twice → 1 job; each skip reason; cross-tenant STOP changes nothing; `pnpm db:test` PASS)
 - [ ] 6. `weekly.summary` job, registry (parkable without WhatsApp settings) and wiring (check: unit tests for quiet, late, off, D10 codes, retry; rerun sends nothing)
-- [ ] 7. STOP, START and Answer now in the upload path (check: button and typed forms; staff number; while a password question is open; replay of the same message)
+- [ ] 7. STOP, START and Answer now in the upload path (check: the Answer now button, typed STOP and START; staff number; while a password question is open; replay of the same message)
 - [ ] 8. `wa:template submit|check` command, `WHATSAPP_BUSINESS_ACCOUNT_ID` in `.env.example` (check: unit test with a stubbed Graph; prints no token)
 - [ ] 9. Privacy notice: the Monday message and how to stop it; `CONSENT_VERSION` → `2026-12-draft-4` (check: legal and env tests)
 - [ ] 10. api-db test over the production wiring: Monday → 1 template → STOP → next Monday 0; plus full checks and the breaks below
-- [ ] 11. Live, asking before each part: push to Frankfurt; submit the template and wait for approval; deploy a Preview; turn the drain on; queue one summary by hand; tap both buttons; drain off
+- [ ] 11. Live, asking before each part: push to Frankfurt; submit the template and wait for approval; deploy a Preview; turn the drain on; queue one summary by hand; tap Answer now, then type STOP and START; drain off
 - [ ] 12. Close-out: SEC-48 status, context map (B24, B27, F04, F13), memory.md, sessions.md
 
 ## Files
 
-- Create: the migration, `supabase/tests/database/120_b24_weekly_summary.test.sql`, `packages/domain/src/period.ts`, `packages/country-packs/ug/whatsapp-templates.json`, `apps/api/src/system/weekly/{job,store,compose,replies}.ts`, `apps/api/src/entry/wa-template.ts`, `docs/adr/0024-messages-kitabo-starts.md`, and tests beside each.
+- Create: the migration, `supabase/tests/database/120_b24_weekly_summary.test.sql`, `packages/domain/src/period.ts`, `packages/country-packs/ug/whatsapp-templates.json`, `apps/api/src/system/weekly/{job,store,compose,replies}.ts`, `apps/api/src/entry/wa-template.ts`, `docs/adr/0050-messages-kitabo-starts.md`, and tests beside each.
 - Change: `messenger.ts`, `registry.ts`, `system/index.ts`, `books/ingest.ts`, `books/review-loop.ts` (report an already-open question), `legal/privacy.ts`, `env.ts`, `.env.example`, both `package.json` files that gain an export or script, docs.
 - No new dependency.
 
@@ -152,7 +154,7 @@ Example: shop "Nakato Traders", week "14 to 20 December", income "UGX 1,250,000"
 
 - WHEN it is Monday 08:00 in Kampala and an opted-in owner's shop had payments last week, KITABO SHALL send exactly one summary, however often the cron or the job runs.
 - WHEN the shop had no payments last week, KITABO SHALL send nothing.
-- WHEN the owner sends STOP or taps "Stop this summary", KITABO SHALL confirm once and send no later summary until START.
+- WHEN the owner types STOP, KITABO SHALL confirm once and send no later summary until START.
 - WHEN the opt-in is revoked or the number is disconnected after queueing, KITABO SHALL not send.
 - WHEN payments are unconfirmed, KITABO SHALL leave them out of the figures and show their count.
 - WHEN the owner taps "Answer now", KITABO SHALL send the next review question or say there is none.
@@ -169,15 +171,15 @@ Example: shop "Nakato Traders", week "14 to 20 December", income "UGX 1,250,000"
 
 ## Risks and open questions
 
-- **Q54:** can the current test number send our own template, and does it need a payment method first? Meta's pages read so far don't say. If it can't, step 11 stops after approval and the live send moves to the first real number (L5). B24 then stays `in-progress`.
+- **Q100:** can the current test number send our own template, and does it need a payment method first? Meta's pages read so far don't say. **Checked 2026-12-23 (V209):** `health_status` is BLOCKED for business-initiated messages (141006 payment method error; 141010 business not verified; 131000 Legal Name, Country and Website missing). Read it again before step 11. If it can't, step 11 stops after approval and the live send moves to the first real number (L5). B24 then stays `in-progress`.
 - Meta may class the template as marketing. Step 8's `check` prints the category before any send.
 - Q40: a test number can't send to a BSUID, so the live test may need `WA_DEV_RECIPIENTS` on Preview, removed afterwards.
 - The figures cover only what the owner sent. The message says so for waiting payments, but not for records never sent.
-- Sending limit for a new portfolio: 250 people a day outside the window (V129). Enough for the pilot, not for launch (L5).
+- Sending limit for a new portfolio: 250 people a day outside the window (V207). Enough for the pilot, not for launch (L5).
 
 ## Progress
 
-- 2026-12-23 · session 104 · planned. PR #32 merged; Q6 answered (V122–V130); four scope questions answered. No code written. **Plan approved by the user, including ADR-0024 (written in step 1); build in a fresh session, from step 1.**
+- 2026-12-23 · session 200 · planned. PR #32 merged; Q6 answered (V200–V208); four scope questions answered. No code written. Message wording then agreed with D7 (D14). **Plan approved by the user, including ADR-0050 (written in step 1); build in a fresh session, from step 1.**
 
 ## Result
 

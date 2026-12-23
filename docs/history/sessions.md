@@ -1112,12 +1112,14 @@
 - **With the user's yes:** a guards line in `.claude/rules/api.md`, the B23 row in BUILD_PLAN, commit, push and PR to `main`. `TERMS_URL`/`PRIVACY_URL` stay on Vercel until the merge.
 - **Next step:** merge the PR; then B24.
 
-## Session 104 · 2026-12-23 · B24 plan (Monday summary)
+## Session 200 · 2026-12-23 · B24 plan (Monday summary)
 - **Goal:** plan B24 on a new branch; answer Q6; no code.
-- **Changed:** docs only. New `plans/B24-monday-summary.md` (status `approved`); `docs/facts.md` (V122–V130, Q6 answered, Q54 new); `docs/context-map.md` (B24 row); memory.md; this file.
+- **Changed:** docs only. New `plans/B24-monday-summary.md` (status `approved`); `docs/facts.md` (V200–V208, Q6 answered, Q100 new); `docs/context-map.md` (B24 row); memory.md; this file.
 - **Verified:** PR #32 `MERGED` (`3dcd519`), CI check, docker, db and gitleaks green; branch created from `origin/main`. Utility price for Uganda read from Meta's own USD rate files (2026-10-01 and 2027-01-01 cards, both 0.004).
-- **NOT verified:** whether the test number can send our own template, and whether it needs a payment method (Q54); whether a template parameter may hold a newline (the plan never sends one).
-- **Decisions (user):** STOP ends only the Monday summary; a quiet week sends nothing; an "Answer now" button starts the review questions; the message shows income, costs and profit. Plan approved, with ADR-0024 to be written in step 1; build in a fresh session.
-- **Notes:** Meta's hosts timed out from this machine at first and answered on a later try. Meta has charged for service messages since 2026-10-01 beyond 1,000 a month per number (V123), which affects every reply Kitabo sends, not only B24.
+- **NOT verified:** whether the test number can send our own template, and whether it needs a payment method (Q100); whether a template parameter may hold a newline (the plan never sends one).
+- **Decisions (user):** STOP ends only the Monday summary; a quiet week sends nothing; an "Answer now" button starts the review questions; the message shows income, costs and profit. Plan approved, with ADR-0050 to be written in step 1; build in a fresh session.
+- **Notes:** Meta's hosts timed out from this machine at first and answered on a later try. Meta has charged for service messages since 2026-10-01 beyond 1,000 a month per number (V201), which affects every reply Kitabo sends, not only B24.
 - **Spent:** USD 0 AI; 0 WhatsApp sends.
 - **Next step:** build steps 1–10 in a fresh session; ask before step 11 (live).
+
+**After the plan commit (same session).** `TERMS_URL` and `PRIVACY_URL` removed from Vercel `kitabo-api` (Preview only, 25 → 23 variables, listed again after); no code reads them; no redeploy. Meta account checked read-only: `health_status` BLOCKED for business-initiated messages (V209, Q100). Nothing changed on Meta, 0 sends. Renumbered from ADR-0024, V122–V131, Q54 and session 104 to the backend block, because Stage D holds those numbers. The user then approved one Monday message for B24 and D7 (plan D14): D7's labels, a line saying what isn't counted, STOP by typing only. D7 and the landing page still need that line.
