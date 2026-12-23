@@ -13,8 +13,8 @@
 ## Stage D: Figma design (rules: design.md, read by hand)
 | ID | Read | Invariants |
 |---|---|---|
-| D1 | done (s87): [plan](../plans/D1-research-moodboard.md) Result; FigJam page [`00 Research`](https://www.figma.com/board/7bbxr5Yb5pv5OzlnRWIW6n?node-id=25-1808); `design/research/manifest.json`; V112 | — |
-| D2 | done (s89), re-decided (s91): ADR-0024 (direction A; ADR-0023's C superseded); FigJam page [`01 Directions`](https://www.figma.com/board/7bbxr5Yb5pv5OzlnRWIW6n?node-id=39-1808). Was: BP §6 Stage D, incl. "What makes Kitabo stand out"; impeccable `init` → PRODUCT.md; D1 plan Result (all 31 kept; where they agree and where they pull apart); design.md | 14 |
+| D1 | done (s87): [plan](../plans/D1-research-moodboard.md) Result; FigJam page [`00 Research`](https://www.figma.com/board/7bbxr5Yb5pv5OzlnRWIW6n?node-id=25-1808); `design/research/manifest.json`; V139 | — |
+| D2 | done (s89), re-decided (s91): ADR-0024 (direction A; ADR-0029's C superseded); FigJam page [`01 Directions`](https://www.figma.com/board/7bbxr5Yb5pv5OzlnRWIW6n?node-id=39-1808). Was: BP §6 Stage D, incl. "What makes Kitabo stand out"; impeccable `init` → PRODUCT.md; D1 plan Result (all 31 kept; where they agree and where they pull apart); design.md | 14 |
 | D3 | [ADR-0024](adr/0024-visual-direction-counter-book.md); PRODUCT.md; tile A (FigJam 39-1808); `.taste-skill/quiet-instrument/direction.json` (palette, type); BP §6 D3; design.md; `figma-use` + `figma-generate-library` skills | 3 |
 | D4 | [plans/D4-icon-system.md](../plans/D4-icon-system.md); BP §6 D4 (icon spec) | — |
 | D5 | DESIGN.md; BP §6 D5; dom §6 (proof viewer); aip §7 (confidence badge); ADR-0025 | 5, 7 |

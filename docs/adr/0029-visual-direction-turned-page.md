@@ -1,9 +1,10 @@
-# ADR-0023: Visual direction C (The turned page), with design work in a Figma Design file
+# ADR-0029: Visual direction C (The turned page), with design work in a Figma Design file
 
 - **Status:** direction superseded by [ADR-0024](0024-visual-direction-counter-book.md) (2026-12-22, s91); the Design-file decision stays accepted
 - **Date:** 2026-12-22
 - **Feature(s):** D2 (Gate D1); shapes D3–D7, F01–F16
 - **Deciders:** user + Claude session 89
+- **Number:** written as ADR-0023; renumbered on 2026-12-23, because B23 uses 0023 for web accounts
 
 ## Context
 Gate D1 needs one visual direction before foundations (BUILD_PLAN §6 Stage D). The D1 board kept all 31 references (plan [D1](../../plans/D1-research-moodboard.md) Result). They agree on real traders photographed in their own world, money set large with figures that add up, proof beside the number, and expiring share links. They pull apart on three points: serif on cream versus heavy grotesk on deep green; warm rounded cards versus calm label-and-value rows; and one very large statement versus the product's own output versus a product phone in the hero.

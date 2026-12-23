@@ -26,7 +26,7 @@ A moodboard that the user and the next design sessions can point at: real refere
 - **Capture tool:** headless local Chrome (`chrome --headless=new --screenshot --window-size=…`), no new dependency (BUILD_PLAN §1). Desktop 1440×900; phone 390×844 where the reference is a phone screen.
 - **Count:** about 6 gallery references per area (~24) plus the 4 user references. Default, because more than ~30 dilutes a moodboard and costs context.
 - **Storage:** captures are third-party copyrighted images, so they stay **out of git**: `design/research/captures/` (git-ignored). A committed `design/research/manifest.json` records each one (id, area, source gallery, URL, date captured, viewport, keep/drop, note). Figma holds the uploaded copies.
-- **Capture route after the probe (V112):** most gallery grids are blocked or need a login, so each area uses real product pages plus one or two Dribbble search grids (one capture shows a dozen shots for the user to point at). Dribbble shots are downloaded as their full `og:image`.
+- **Capture route after the probe (V139):** most gallery grids are blocked or need a login, so each area uses real product pages plus one or two Dribbble search grids (one capture shows a dozen shots for the user to point at). Dribbble shots are downloaded as their full `og:image`.
 - **Sources:** free galleries only (BUILD_PLAN §1: Land-book, Lapa Ninja, One Page Love, SaaS Pages, The UI Index, Design Details, Collect UI, Refero free tier, NicelyDone previews, Dribbble, Behance). Not Mobbin. If a site blocks headless Chrome, the fallback is a screenshot from the user.
 
 ## Context
@@ -60,7 +60,7 @@ A moodboard that the user and the next design sessions can point at: real refere
 
 ## Steps
 
-- [x] 1. Probe: capture one page from each gallery with headless Chrome; record which work and which block (check: a table of gallery → ok/blocked, saved as a V-row in docs/facts.md with the date). **Done (s87):** V112, 7 work, 4 blocked.
+- [x] 1. Probe: capture one page from each gallery with headless Chrome; record which work and which block (check: a table of gallery → ok/blocked, saved as a V-row in docs/facts.md with the date). **Done (s87):** V139, 7 work, 4 blocked.
 - [x] 2. Add `design/research/captures/` to `.gitignore`; create `design/research/manifest.json`; capture the user's 4 references (check: 4 rows, files present, not empty). **Done (s87):** captures folder ignored (`git check-ignore` prints the path); manifest rows for the 7 user references (5 pasted images, 2 Dribbble `og:image` downloads).
 - [x] 3. Load `design-taste-frontend`, then pick and capture ~6 references for each of the 4 areas (check: manifest has ~28 rows, every row has a URL and date). **Done (s87):** 24 captures (5 landing, 5 dashboard, 5 review, 3 sign-in, 6 MUI); 31 manifest rows. Failed: Alethia (WebGL, blank), Meta WhatsApp docs (no response); Longbow shows a preloader only.
 - [x] 4. `create_session` on the board; add page `00 Research` with 5 labelled sections; upload the captures (check: `get_screenshot` of the page shows 5 sections, every manifest row placed). **Done (s87):** page `00 Research` (node 25:1808), 6 sections, 31/31 images placed, 0 missing (use_figma return).
@@ -117,9 +117,9 @@ They pull apart on these points, so the 3 directions can differ here:
 
 The avoid notes hold for every direction: no fake logo bars or user counts, no invented testimonials, no dark neon or 3D coins, no default Material blue, no dense multi-chart grids.
 
-**Differed from the plan:** 31 references, not about 28. The user gave 7 plus the MUI repo, so a 6th section (Components) was added. Galleries mostly blocked headless Chrome, so Dribbble search grids and product pages replaced them (V112). Longbow captured only a preloader; Alethia and Meta's WhatsApp docs failed. D1 was built in a git worktree because B23 was being built in the main folder at the same time. Verdicts were first recorded wrongly: the 27 references the user hadn't seen were marked drop and D1 was closed; this was corrected the same session, and the user then kept all 31.
+**Differed from the plan:** 31 references, not about 28. The user gave 7 plus the MUI repo, so a 6th section (Components) was added. Galleries mostly blocked headless Chrome, so Dribbble search grids and product pages replaced them (V139). Longbow captured only a preloader; Alethia and Meta's WhatsApp docs failed. D1 was built in a git worktree because B23 was being built in the main folder at the same time. Verdicts were first recorded wrongly: the 27 references the user hadn't seen were marked drop and D1 was closed; this was corrected the same session, and the user then kept all 31.
 
-**Evidence:** V112; `git check-ignore design/research/captures/user-01.png` → prints the path; use_figma count → 6 sections, 31 images, 31 notes, 0 unwritten; manifest 31 rows, 31 keep, 0 drop, 0 empty; board note 32:1828 reads "Kept (s87): all 31 references"; break: ignore rule removed → 31 captures visible to git → restored → 0.
+**Evidence:** V139; `git check-ignore design/research/captures/user-01.png` → prints the path; use_figma count → 6 sections, 31 images, 31 notes, 0 unwritten; manifest 31 rows, 31 keep, 0 drop, 0 empty; board note 32:1828 reads "Kept (s87): all 31 references"; break: ignore rule removed → 31 captures visible to git → restored → 0.
 
 **One-pass prompt:** "Build the D1 moodboard on FigJam board 7bbxr5Yb5pv5OzlnRWIW6n in a git worktree. My 7 references are attached, plus MUI as a component source. Capture product pages and Dribbble search grids with headless Chrome (most galleries block it), one section per area, with borrow/avoid notes. Then send me the direct link to the page and list every reference in chat before asking which to keep."
 

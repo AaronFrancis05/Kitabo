@@ -38,7 +38,7 @@ D6 can build every screen, and D7 every WhatsApp prototype, from instances, with
 
 ## Context
 - Invariants touched: none in code (Figma only). The parts are drawn so that later code keeps #3 (integer money, the sign from `direction`), #5 (every number has proof), #6 (transfers as pairs), #7 (words from code-checked signals) and #14 ("estimate, not tax advice" on every tax figure).
-- ADRs: [ADR-0024](../docs/adr/0024-visual-direction-counter-book.md) (direction A: achromatic ledger, one chart hue, state colours with word + icon + border); ADR-0023 *web accounts + Connect WhatsApp*, on branch `b23-auth-otp` (main checkout `docs/adr/0023-web-accounts-connect-whatsapp.md`, Decision §4: code `XXXX-XXXX` Crockford base32, valid 10 min, statuses `waiting`, `confirming`, `connected`, `declined`, `expired`; the number clashes with this worktree's ADR-0023 until merge).
+- ADRs: [ADR-0024](../docs/adr/0024-visual-direction-counter-book.md) (direction A: achromatic ledger, one chart hue, state colours with word + icon + border); ADR-0023 *web accounts + Connect WhatsApp*, on branch `b23-auth-otp` (main checkout `docs/adr/0023-web-accounts-connect-whatsapp.md`, Decision §4: code `XXXX-XXXX` Crockford base32, valid 10 min, statuses `waiting`, `confirming`, `connected`, `declined`, `expired`).
 - Doc sections: BUILD_PLAN §6 D5 (the list) and "What makes Kitabo stand out"; domain.md §5 (statuses, hard rules), §6 (sources and the `locator` kinds: `{page,line}`, `{bbox,page}`, `{start_ms,end_ms}`, `{char_start,char_end}`; raw statements deleted after N days, with locator + 1-line excerpt kept); ai-pipeline.md §7.2 (the signal names behind the proof viewer's plain-word checks); PRODUCT.md (voice, users).
 - Direction source: `.taste-skill/quiet-instrument/app/direction.json` → `style` (achromatic ledger: the `signature`, the `avoid` list, row height 44, "a chart with no y-scale" banned).
 - Facts: V36 + V37 (UGX, 0 minor units, Intl output), V90 (reply buttons: ≤ 3, title ≤ 20 chars), V130 (tabular figures not shown in Figma), Q60 (Figma AI credits), Q61 (Google button, new).
@@ -152,7 +152,7 @@ Each step ends with its check. Tick the step the moment the check passes. More t
 ## Risks and open questions
 - **Q61: answered (s98, V131).** A custom button is allowed with the standard-colour G and Google's own colours, text and font. So `Google button` keeps Google's raw values and is the one exception to "everything is bound". Google Sans isn't in Figma; Google Sans Flex Medium stands in.
 - **PRODUCT.md updated (s97, user):** sign-up, setup and Connect on the web, per ADR-0023 (b23). D5 follows the same flow.
-- **ADR numbering:** ADR-0023 means two different things in the two checkouts; the chart-hue change is an amendment to ADR-0024, not a new number, so the clash doesn't grow.
+- **ADR numbering:** ADR-0023 means two different things in the two checkouts; the chart-hue change is an amendment to ADR-0024, not a new number, so the clash doesn't grow. (Cleared on 2026-12-23: the visual-direction ADR is now 0029.)
 - Literata's tabular figures don't show in Figma (V130), so `Money` columns in rows sit a few px off; F01 proves them in a browser.
 - The receipt crop is a labelled slot until Q11's photos arrive (B14).
 - The neutral chat may read as less like WhatsApp; D7's prototypes test that.

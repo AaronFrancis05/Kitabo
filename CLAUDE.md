@@ -28,7 +28,7 @@ Each kind of knowledge has one home. Elsewhere, link to it and never copy it, be
 
 ## Gates (hard stops)
 - **Gate A:** passed 2026-12-14; ADRs 0001–0014 are accepted. Changing an accepted decision takes a new ADR that supersedes it.
-- **Gate D1:** passed 2026-12-22, direction A (The counter book, ADR-0024; C, ADR-0023, superseded).
+- **Gate D1:** passed 2026-12-22, direction A (The counter book, ADR-0024; C, ADR-0029, superseded).
 - **Gate D2:** **no frontend code** (`apps/web` UI, tokens, components) until the user approves the Figma screens.
 - Design work (Stage D and F) starts by reading [.claude/rules/design.md](.claude/rules/design.md). Figma work opens no repo file, so the rule won't load on its own.
 
