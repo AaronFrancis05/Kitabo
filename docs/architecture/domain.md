@@ -23,12 +23,13 @@
 | Send documents and capture transactions (WhatsApp/web) | ✓ | ✓ | ✓ | — |
 | See transactions and their proof | ✓ | ✓ | ✓ | — |
 | Answer the review queue and correct categories | ✓ | ✓ (own captures only) | ✓ | — |
-| See reports and the tax estimate | ✓ | — | ✓ | ✓ (only reports shared with them) |
+| See reports and the tax estimate | ✓ | — | ✓ | — |
 | Generate the loan pack and create or revoke share links | ✓ | — | — | — |
 | Manage the team, billing, deletion and consents | ✓ | — | — | — |
 
-- `sacco_viewer` is for a lender with an ongoing relationship. One-off lenders use share links (§11) and get no membership.
+- **A lender is never a member** ([ADR-0026](../adr/0026-lenders-by-link-only.md)). Every lender gets a share link (§11). `sacco_viewer` stays in the database enum but is never given to anyone: no invitation may offer or accept it.
 - Exactly one `owner` per business. Transferring ownership is an audited admin action, out of scope for v1.
+- **Deleting** ([ADR-0027](../adr/0027-delete-data-and-delete-account.md)): "Delete my data" removes the shop and keeps the owner's sign-in account; "Delete my account" removes both. A staff member or accountant who deletes their account leaves the shop's books in place, without their name.
 
 ## 3. Accounts (wallets)
 `accounts(id, business_id, kind, provider, display_name, msisdn_hash, msisdn_masked, currency, opening_balance_minor, opening_balance_date, archived_at)`
@@ -152,7 +153,7 @@ Outcome:
 - A loan pack is a report bundle: 6 or 12 months of P&L and cash flow, the reconciliation status per month, and the tax estimate, generated as a PDF snapshot.
 - `share_links`:
   - `token_hash` (sha256 of a 32-byte random token; only the hash is stored);
-  - `report_id`, `recipient_label`, `expires_at` (default 14 days, max 90), `revoked_at`, `max_views` (nullable), `created_by`, `consent_id`.
+  - `report_id`, `recipient_label`, `recipient_email` (nullable; used only for the deletion notice, SEC-49), `expires_at` (default 14 days, max 90), `revoked_at`, `max_views` (nullable), `created_by`, `consent_id`.
 - `share_link_access(share_link_id, at, ip_hash, user_agent_family, outcome)`, where `outcome` is `ok | expired | revoked | not_found | rate_limited`.
 - The PDF watermark carries the recipient label, the date and the link ID. The page is `noindex` and never cached.
 - A revoked or expired link returns **410 Gone** with a neutral page.

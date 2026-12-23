@@ -174,7 +174,7 @@ sequenceDiagram
   participant S as Storage
   participant L as Lender browser
   participant WEB as apps/web /s/[token]
-  O->>API: create share (report or loan pack, recipient label, expiry)
+  O->>API: create share (report or loan pack, recipient label, email if known, expiry)
   API->>DB: consents(kind=share_lender, version) + reports snapshot
   API->>S: render watermarked PDF (recipient, date, link id)
   API->>API: token = 32 random bytes; store sha256(token) only
@@ -230,8 +230,9 @@ stateDiagram-v2
   wallets --> first_upload: wallets chosen (MTN / Airtel / bank) + cash created
   first_upload --> active: first document processed
   active --> active: documents, questions, commands
-  active --> deleting: "delete my data" + confirmation
-  deleting --> [*]: done within 7 days, audit entry kept
+  active --> deleting: "delete my data" or "delete my account" + confirmation
+  deleting --> active: owner cancels within 3 days (ADR-0027)
+  deleting --> [*]: done within 7 days, lenders told (SEC-49), audit entry kept
   note right of consent_pending
     Nothing is processed before consent.
     A document sent early is kept unread for 24 h, then dropped.

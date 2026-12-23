@@ -883,3 +883,236 @@
 - **Decisions (user):** note 3 was 48,000 (Sunbird wrote 480,000), the rest as heard; keep the 20 s timeout and record (Q48); *nguze* → later `voice_message@2` behind the eval gate (Q49); 200 ms locator recorded only.
 - **Spent:** 0 model calls (65 of 80 used); 0 WhatsApp sends.
 - **Next step:** commit + PR for B22 when the user asks; restore Vault `kitabo_drain_url` if wanted; then plan B23.
+
+## 2026-12-22 · session 87 · D1 research moodboard, steps 1–5
+- **Goal:** the user asked to start the frontend. Gate D2 blocks frontend code, so Stage D began with D1 ([plan](../../plans/D1-research-moodboard.md)).
+- **Setup:** another session was building B23 in the main folder, so D1 runs in the git worktree `.claude/worktrees/d1-research-moodboard` (branch `d1-research-moodboard`, from `main`). `.claude/worktrees/` was added to `.git/info/exclude` (local only).
+- **Changed:** `.gitignore` (captures folder), `design/research/manifest.json` (31 rows), `docs/facts.md` (V112), `memory.md`, this plan. Figma: new page `00 Research` on board `7bbxr5Yb5pv5OzlnRWIW6n` (node 25:1808), 6 sections, 31 images, 31 notes, 6 takeaways. `Page 1` untouched.
+- **Verified:** `git check-ignore` prints the capture path; manifest 31 rows = 31 images on the page, 31 notes, 0 unwritten (use_figma count); break: ignore rule removed → 31 captures visible to git → restored → 0.
+- **NOT verified:** Longbow shows a preloader only (2 retries); Alethia (WebGL) and Meta's WhatsApp docs never captured. The user's keep/drop (step 6) is still open.
+- **Decisions (user):** references = 5 pasted images, 2 Dribbble shots, the MUI repo; MUI → "MUI behaviour, Kitabo look" (ADR at D5, bundle budget); Penpot = visual reference only; Figma home = the existing FigJam board (D3+ needs a design file, raised at D2).
+- **Spent:** 0 USD AI, 0 WhatsApp sends.
+- **Next:** the user marks keep/drop; then step 7 (context map, registry `done`), then plan D2.
+- **Close-out (same session):** the user kept `user-05`, `user-03`, `user-07`, `a3-docsend`; manifest 4 keep / 27 drop / 0 empty; green Keep stickies on the board; plan `done` with Result; context map rows D1 (done) and D2 (read the D1 Result) updated; memory.md D1 `done`. **Next:** D2 in the same worktree.
+- **Correction (same session):** the user hadn't seen the other 27 references (they're on page `00 Research`; the board opens on Page 1), so recording them as drop and closing D1 was wrong. Manifest → 4 keep / 27 not reviewed (null); plan → `in-progress`, steps 6–7 unticked; memory.md D1 → `in-progress`; context map D1 row reopened; board note 32:1828 corrected. **Next:** the user reviews the 27, then steps 6–7, then D2.
+- **Close-out after the correction (same session):** the user kept all 31 references ("keep all of references and come up with the best design"). Manifest 31 keep / 0 drop / 0 empty; plan `done`, Result rewritten (where the references agree, where they pull apart); board note 32:1828 updated; memory.md D1 `done`; context map D1 and D2 rows. **Next:** D2 in a fresh session (one feature ID per session).
+
+## 2026-12-22 · session 89 · D2 product brief and 3 directions (Gate D1 pending)
+- **Goal:** PRODUCT.md through impeccable `init`, then 3 directions through design-taste-frontend that share the D1 board's common ground and differ along its tensions; recommend one; ask where the D3+ Figma file lives.
+- **Changed:** `PRODUCT.md` (new, repo root; user confirmed: web user = owner on their phone; lead claim "real profit, no typing"; English first with a Luganda toggle). FigJam board `7bbxr5Yb5pv5OzlnRWIW6n`: new page `01 Directions` (39:1808) with tiles A 40:1808, B 40:1924, C 40:2041 (type specimen, palette with roles and hex, hero at 0.81 of 1440, a 390 px Home fragment, notes). Sheets in `.taste-skill/<direction>/` (git-ignored).
+- **Directions:** A The counter book = quiet-instrument (seed 1356505791), Literata, three stones + grey-green, app style achromatic-ledger. B Lit exhibits = dark-room (seed 1398075284), type redrawn 3× (one reason: the dealt Imbue serif duplicated A and left the board's heavy-grotesk pole empty; the loop ran 3 times, the last, Unbounded/Onest, kept), palette re-coloured from warm black + gold to deep green from the board, app style pastel-consumer (light). C The turned page = one-motif (seed 867320558), Bricolage Grotesque, cobalt on sand, motif = folded page corner, app style pastel-consumer. **Recommended: C.**
+- **Verified:** draw.mjs dealt all 3 sheets; WCAG contrast computed with `node` (all text pairs used ≥ 4.5; soft inks kept off the darker fields where they drop to 3.2 / 3.9); use_figma build returned 3 tiles (1280 × 2466 / 2579 / 2529); screenshots of all 3 read; fixed the clipped "See the receipt" link; fonts render as dealt. FigJam probe: `editorType` figjam, `figma.createComponent` absent, variables API present, all four faces available.
+- **NOT verified:** tabular figures in the dealt faces (D3); the landing pages themselves (not built; Gate D2 blocks code); taste-skill `inspect.mjs`/critique (no page exists yet).
+- **Decisions:** the user chose the existing FigJam board for the design file; this conflicts with D5 (no components in FigJam), raised with the user.
+- **Spent:** 0 USD AI, 0 WhatsApp sends, 0 Figma AI credits.
+- **Next:** the user picks A, B or C (Gate D1) and confirms where D3+ lives; then D2 close-out and D3 foundations.
+- **Close-out (same session):** the user chose **C · The turned page** (Gate D1 passed 2026-12-22) and a **new Figma Design file** in their drafts for D3+, keeping the FigJam board for research, directions and flows. Tile 40:2041 renamed "chosen at Gate D1". D2 `done`.
+- **Instruction edits (same session, approved by the user):** CLAUDE.md Gate D1 line → passed, direction C; design.md + a Direction C line; context map D2 → done, D3 row names ADR-0023 + tile C; [ADR-0023](../adr/0023-visual-direction-turned-page.md) written and indexed (accepted). Merge note: ADR-0022 exists only in the main checkout (B23), so the README index rows 0022 and 0023 must be joined when the branches merge.
+
+## 2026-12-22 · session 90 · D3 foundations (worktree `d1-research-moodboard`)
+- **Goal:** start D3: create the Figma Design file, then variables for direction C (colour with state signals not relying on colour alone, Bricolage type scale with tabular figures checked, 4 pt spacing, radii, elevation), every text pair checked against WCAG AA.
+- **Changed:** Figma file **Kitabo — Design** `NzSyyzAwgFzot9Ou5fzCCA` (drafts, student team): collections Primitives 17, Color 24, Signal 12, Dimension 21, Typography 29; 14 text styles bound to variables; Elevation/1–3 with bound shadow colours; page `00 Foundations` (frame 4:3). FigJam sticky 42:1808 beside tile C links the file. Repo: memory.md, docs/facts.md (V113, V114), plans/D3-foundations.md (new), this entry.
+- **Verified:** live contrast audit 17 pairs, min 4.78:1, 0 fail; break `text/secondary` on `bg/field` 3.93 FAIL → restored 7.33 PASS; 103 variables, 0 `ALL_SCOPES`, 0 missing web code syntax; specimen screenshot, no clipping; font feature table read from the Google Fonts file: `tnum` present (V113).
+- **NOT verified:** tabular figures rendering in the Money styles. Figma's Plugin API can't set OpenType features (V114), so the specimen column still shows proportional digits until the user turns `tnum` on by hand.
+- **Decisions:** state colours = muted earth hues (ochre, brick, graphite, moss), app only (user); each state also has a word, an icon slot (D4) and its own border; one `Light` mode; no companion figures face (V113).
+- **Spent:** 0 USD AI, 0 WhatsApp sends.
+- **Next:** the user turns on tabular figures in Money/XL, L, M, S; then screenshot the column, close out D3, start D4.
+
+## 2026-12-22 · session 91 · D3 tabular check, D4 plan, switch to direction A (worktree `d1-research-moodboard`)
+- **Goal:** finish D3 (the user reported tabular figures on in the Money styles): screenshot the column on `00 Foundations`, confirm the digits line up, close D3, then start D4.
+- **Changed:** docs/facts.md: V120 (Lucide: ISC + MIT for Feather-derived icons, 2 px stroke, 24 grid), V121 (Phosphor: MIT, regular = viewBox 256 / stroke 16 / round = 1.5 px at 24, computed), Q52 (Figma AI credits per `generate_vector_illustration`). New `plans/D4-icon-system.md` (review, on hold). New ADR-0024 (direction A), ADR-0023 status → direction superseded, docs/adr/README.md (index row, 2 open conflicts). `plans/D3-foundations.md` rewritten for direction A (7 steps, review). memory.md. Figma: version "Direction C foundations (s90)" saved, id `2435769872698211997`; no canvas edits.
+- **Verified:** tabular check **FAILED**: screenshot of node 4:139 shows proportional digits; read-only probe: `openTypeFeatures` `{}` on all 9 Money nodes (column 4:142–4:146 linked to Money/L, specimens to their own styles); widths unchanged from s90 ("UGX 111,111" 134 px, "UGX 652,000" 193 px, "UGX 300,000" 194 px); re-probe after the user's reply: same. A's contrast (node, WCAG formula): ink on page/panel/band 10.86 / 9.82 / 7.36, white on grey-green 5.70, grey-green on page 4.83, muted 4.76 / 4.30 / 3.22. Colour variable scopes read: `text/*` and `action/on-primary` are `TEXT_FILL` only.
+- **NOT verified:** why the tabular setting didn't stick (the user's change isn't in the file; the cause wasn't found). Tile A against the dealt values (D3-A step 2). Literata `tnum` (D3-A step 1). Phosphor glyph names (D4 step 1).
+- **Decisions:** D4 base set Phosphor regular; 1.5 px stroke at 16/20/24 (user). Direction A in full, not a hybrid with Bricolage money figures (user) → ADR-0024. Work stays in the Design file the FigJam sticky 42:1808 links to; C saved as a version first (user). New Stage D fact IDs start at V120/Q52 to avoid the clash with `b23-auth-otp` (ADR-0023 and V112–V114 already clash; renumber at merge). CLAUDE.md line 31, design.md line 30 and context-map rows D2/D3 rewritten for direction A (user's yes); D3-A plan approved, build in a fresh session (user).
+- **Spent:** 0 USD AI, 0 WhatsApp sends. One web-fetch subagent (Lucide/Phosphor pages).
+- **Next:** build D3-A in a fresh session (plan approved); then the user approves D4.
+
+## 2026-12-22 · session 92 · D3 built for direction A, steps 1–6 (worktree `d1-research-moodboard`)
+- **Goal:** build D3 for direction A from the approved plan, starting at step 1.
+- **Changed:** docs/facts.md: V122 (Literata GSUB features, axes, figure style; 16 Figma styles). plans/D3-foundations.md: steps 1–6 ticked, decisions (user: panel `#E4E1DD`, add `bg/card`; defaults: radii lg 8 / xl 12, cards flat), progress with evidence. design/d3/foundations-a-s92.png (new, specimen screenshot). memory.md. Figma file `NzSyyzAwgFzot9Ou5fzCCA`: primitives renamed + re-valued in place (stone/50–300, charcoal/900 + 600, new sage/700, white; shadows charcoal), Color re-pointed + `bg/card` (12:4), all descriptions rewritten; Typography → Literata, new scale; 14 styles re-weighted; radius 2/4/8/12; `fold/*` deleted; Elevation descriptions; specimen 4:3 rewritten (+2 `bg/card` tiles 13:2, 13:6; 54 frames no longer clip); version "Direction A foundations (s92)" `2435782096201881303`.
+- **Verified:** Literata `tnum` + `lnum` in both files (Node FeatureList read; digits proportional 407–578 units, lining: all reach cap height 700); tile A read (40:1808, 116 nodes) against direction.json; contrast audit from live values 39 pairs (27 text ≥ 4.5, 12 non-text ≥ 3) 0 fail, min text 4.73 (muted on panel); break: muted → `#6B6763` → FAIL 4.30 → restored → PASS; 103 variables (19/25/12/18/29), 0 `ALL_SCOPES`, 0 missing WEB syntax, 0 sand/cobalt/fold names; 14 text styles all Literata with 3 bindings; 100/100 specimen texts styled + Literata; C-wording sweep 0 hits; specimen screenshot no clipped text.
+- **NOT verified:** tabular figures (step 7, by hand, V114). Optical sizing in Figma (static instances listed). Muted ink and ink side by side was judged on the specimen only, not by the user yet.
+- **Decisions:** panel `#E4E1DD` over the tile's `#E2DFDB` (user); `bg/card` `#F7F6F4` added (user); muted ink `#64615D` (2nd-lightest passing, margin over 4.5); muted and state text barred from `bg/field`; focus ring = ink; radii sm 2 / md 4 from tile A, lg 8 / xl 12 default; Money/XL 48 (fits 390 px); primitives renamed in place rather than deleted (aliases keep IDs).
+- **Spent:** 0 USD AI, 0 WhatsApp sends. One OFL font download (Literata, google/fonts).
+- **Next:** user switches Tabular on in the 4 Money styles; then step 7 probe and D3 close-out; then the user approves D4.
+
+## 2026-12-22 · session 93 · D3 step 7, tabular probe (worktree `d1-research-moodboard`)
+- **Goal:** run step 7 of plans/D3-foundations.md after the user switched Tabular on in the 4 Money styles, then close out D3.
+- **Changed:** plans/D3-foundations.md (progress line s93); design/d3/tabular-column-s93.png (new, column 4:139); memory.md. Figma: nothing (read-only).
+- **Verified:** ❌ probe: `openTypeFeatures` `{}` on 4:142–4:146 and 4:129/132/135/138 (all linked to `Money/XL·L·M·S`, Literata SemiBold `wght` 600); "UGX 652,000" 184 px, "UGX 111,111" 156 px, "UGX 300,000" 189 px; screenshot shows digits not lined up.
+- **NOT verified:** why Tabular is not in effect (not saved on the style, set on a node or another file, or Figma's Literata build not offering Tabular). The Plugin API can't read `openTypeFeatures` on a text style (error), so the style itself can't be probed.
+- **Decisions:** D3 stays in-progress; no close-out on a failed check.
+- **Spent:** 0 USD AI, 0 WhatsApp sends.
+- **Next:** user re-checks Tabular in Figma (or picks a fallback), then re-run step 7 and close out.
+
+## 2026-12-22 · session 94 · D3 step 7 re-probe and close-out (worktree `d1-research-moodboard`)
+- **Goal:** re-run step 7 of plans/D3-foundations.md after the user reported Tabular on in the 4 Money styles (or not offered for Literata), then close out D3.
+- **Changed:** plans/D3-foundations.md (progress line s94); design/d3/tabular-column-s94.png (new, column 4:139); memory.md. Figma: nothing (read-only).
+- **Verified:** ❌ probe: `openTypeFeatures` `{}` on 4:142–4:146 and 4:129/132/135/138, styled segments `{}` too (all linked to `Money/XL·L·M·S`, Literata SemiBold `wght` 600); "UGX 652,000" 184 px, "UGX 111,111" 156 px, "UGX 300,000" 189 px, identical to s93; screenshot shows digits not lined up.
+- **NOT verified:** whether Figma offers Tabular for Literata at all; the Plugin API can't list a font's features or read them on a style.
+- **Decisions:** user chose to verify tabular figures on the web: D3 closes with the check moved to an F01 browser test (V130). Then: Figma label 4:140 rewritten and wrapped at 1168 (column 1168 × 264, screenshot read, nothing clipped); the 4 `Money/*` style descriptions now say tabular in code and proportional in Figma; fact V130 (V130+ because `b23-auth-otp` took V120–V121); ADR-0024 Validation line amended, design.md line 28 and context-map F01 row updated (user yes, conflict cleared); plan set to done with Result and What we learned.
+- **Spent:** 0 USD AI, 0 WhatsApp sends.
+- **Next:** D4 plan review (plans/D4-icon-system.md).
+
+## 2026-12-22 · session 95 · D4 plan review (worktree d1-research-moodboard)
+- **Goal:** review plans/D4-icon-system.md for direction A and the live D3 variables; stop for approval.
+- **Changed:** plans/D4-icon-system.md (status; 156 variants; padding scales 1.5 / 1.25 / 1.0 px; audit allows stroke-less filled dots; Signal `state/*/icon` strings + slot names set to D4 icon names in step 7, slots at `Size=20`; base glyphs named in step 1; Literata pairing row in step 3; Q60); docs/facts.md (Q52 → Q60); docs/adr/README.md (clash note: Stage D questions use Q60+); memory.md.
+- **Verified:** read-only use_figma: Color 25 variables, `text/*` and `action/on-primary` `TEXT_FILL` only, `state/*/fg` `SHAPE_FILL, TEXT_FILL, STROKE_COLOR`; Signal icon strings `question`, `alert`, `no-signal`, `check`; slots 4:83/86/89/92 are 20 × 20, 0 children; one page (`00 Foundations`).
+- **NOT verified:** Phosphor names (step 1 does it); the pairing of Phosphor with Literata (step 3 screenshot).
+- **Decisions:** user: the 4 Signal icon strings become the D4 names; plan approved, build in a fresh session.
+- **Spent:** 0 USD AI, 0 WhatsApp sends, 0 Figma AI credits.
+- **Next:** D4 build from step 1 in a fresh session.
+
+## 2026-12-22 · session 96 · D4 icon system built, steps 1–9 (worktree d1-research-moodboard)
+- **Goal:** build plans/D4-icon-system.md (approved s95) from step 1.
+- **Changed:** Figma `NzSyyzAwgFzot9Ou5fzCCA`: `text/primary`, `text/secondary`, `text/on-inverse`, `action/on-primary` + `STROKE_COLOR`, `SHAPE_FILL`; new page `01 Icons` (22:2) with spec 22:3, `UI glyphs` 24:2 (32 sets), `Domain icons` 30:133 (20 sets), pairing 25:2, 16 px reviews 26:307, 31:369; `00 Foundations` slots 4:83/86/89/92 filled + renamed, placeholder stroke removed; Signal `state/*/icon` strings → `review`, `warning-circle`, `wifi-slash`, `balances-match`. Repo: plans/D4-icon-system.md (steps, Progress, Design rules for wide glyphs and 16 px dots, Result, What we learned), memory.md, design/d4/ (6 PNGs + 3 SVGs).
+- **Verified:** step 1 check script 57 files, 0 failures; scopes read back, 0 `ALL_SCOPES`; audit 52 sets / 156 variants / 496 vectors / 0 violations; break (2 px stroke + unbound colour) → 2 → restore → 0; 4:79 holds 4 instances whose set names equal the Signal strings; SVG export of 3 variants: stroke-width 1.5, round caps/joins, no image, viewBox per size.
+- **NOT verified:** 1.5 px on whole pixels at 1× (plan risk, by eye only); Luganda/plain-English review of icon meaning; F01 export pipeline; Q60 (no `generate_vector_illustration` call made).
+- **Decisions:** user: wide Phosphor glyphs are scaled to fit the live area (eye, eye-slash 92.8 %, users 88.2 %), rule unchanged; Literata pairing weight approved. Defaults: 16 px dots 2.25 px; 16 px simplifications (eye-slash, wifi-slash, users, momo-statement, access-log); sacco = users-three without coin; fee = coin with minus on its face; transfer = arrows-left-right; slot placeholder strokes removed.
+- **Spent:** 0 USD AI, 0 WhatsApp sends, 0 Figma AI calls.
+- **Next:** plan D5 (components).
+
+## 2026-12-22 · session 97 · D5 plan (components)
+- **Goal:** plan D5 in worktree `d1-research-moodboard` and stop for approval.
+- **Changed:** plans/D5-components.md (new, status `review`, 13 steps); docs/facts.md (Q61, Google sign-in branding); memory.md (D5 row, Now, Last session). Figma: read only (session opened, 2 reads, no edits).
+- **Verified:** live Figma read: 2 pages (`00 Foundations`, `01 Icons`), variables 19/25/12/18/29, 14 text styles, 3 effect styles, 0 components on `00 Foundations`; Intl `en-UG` + `currencyDisplay:'code'` → `"UGX 652,000"`, `"-UGX 1,250"`, `"+UGX 30,000"` (local `node -e`).
+- **NOT verified:** new colour values and their contrast (step 2 computes them); Q61; that a fresh session can build from the plan alone.
+- **Decisions:** user: chart hue = grey-green (an ADR-0024 amendment in step 2); confidence badge in words only; neutral WhatsApp chat (no Meta trade dress); money `UGX 652,000`. Defaults: OTP field → Connect-code card + 6-cell TOTP field (ADR-0023 on b23); one 44 px control height; change shown as words + a small coloured figure; direction by sign, not colour; one page per family (`02`–`06`); no Figma AI calls.
+- **Spent:** 0 USD AI, 0 WhatsApp sends, 0 Figma AI calls.
+- **Also (user):** PRODUCT.md rewritten for ADR-0023 (b23): Users, Operating Context (account on the web, Connect WhatsApp, unknown numbers), Capabilities (B18–B22 built, B23 being built, replacing B19 onboarding and ADR-0022), Principle 2.
+- **Next:** plan approved by the user (s97); build steps 1–5 in a fresh session.
+
+## 2026-12-22 · session 98 · D5 steps 1–5 built (worktree d1-research-moodboard)
+- **Goal:** build plans/D5-components.md steps 1–5 (approved s97).
+- **Changed:** design/d5/ (`sample-data.json`, `check-sample.mjs`, `strings.json`, 3 PNGs); Figma `NzSyyzAwgFzot9Ou5fzCCA`: 14 variables, pages `02 Controls` … `06 WhatsApp`, `State badge`, `Button`, `Icon button`, `Text field`, `Code field`, `Checkbox`, `Radio`, `Segment`, `Segmented control`, `Google button`, `Connect-code card`, the `00 Foundations` chips are instances (version `2435807766145881383`); ADR-0024 (chart-hue amendment); design.md (Direction A line); docs/facts.md (Q61 → V131); plan; memory.md.
+- **Verified:** `node design/d5/check-sample.mjs` exit 0, one amount broken → 6 faults, exit 1 → restored, same hash; variables 23/34/12/19/29, 0 `ALL_SCOPES`, 0 missing WEB; contrast 10 pairs 0 fail, `chart/comparison` → stone/300 → 3 FAIL → 0; variant counts per the plan; audit of `02 Controls` 0 unbound, 0 under 44 px; 42 of 52 icons fully recoloured after a swap; Connect copy matches ADR-0023 §4 by script; Google G compared with the official PNG by eye.
+- **NOT verified:** the audit's own break test (step 13); swapped icons with solid dots stay ink (8 icons); Google Sans itself (not in Figma); any of it in a browser.
+- **Decisions:** defaults: Google button keeps Google's raw colours and font (bound-values exception); Focus and Pressed on it are ours, because Google states none; selection controls use ink, so grey-green stays on the button and the chart; sample charges are invented, not tariffs.
+- **Spent:** 0 USD AI, 0 WhatsApp sends, 0 Figma AI calls.
+- **Next:** D5 steps 6–9.
+
+## 2026-12-22 · session 99 · Frontend design audit before D5 steps 6–9 (worktree d1-research-moodboard)
+- **Goal:** find which design skills, patterns, workflow and motion would improve the frontend, and build them into the project before D5 continues.
+- **Changed:** new DESIGN.md, docs/adr/0025-motion-native-one-signature.md, design/audit-s99.md; design.md (skills by step, Motion, tests); plans/D5-components.md (step 5a done; steps 6, 8, 9, 11, 13 changed); context-map rows D5–D7, D-review, F01, F03, F07; facts V132–V135; ADR index; memory.md. Figma: Money/XL 48/52 → 36/44, Money/L 30/36 → 24/32, `action/disabled-bg` stone/300 → stone/200, 4 disabled boxes outlined, `Motion` collection (7), labels 4:128, 4:131 and header 4:6.
+- **Verified:** Figma read-back: styles 36/44 and 24/32; 124 variables, 0 `ALL_SCOPES`, 0 missing WEB; disabled text contrast 3.54 → 4.73 (`node`); screenshots foundations-a-s99, controls-review-s99, checkbox-disabled-s99; React 19.3.1 exports `ViewTransition` (`node`).
+- **NOT verified:** any motion (no prototype, no browser); the new parts in steps 6–13 (planned, not built); tabular widths in a browser.
+- **Decisions:** user: native motion with one signature move; Money XL 36 and L 24. Defaults: change coloured by good or bad; no chips in rows; stat tiles in one group; GSAP and production-frontend-design not used. Open for D6: bottom bar or menu on the phone.
+- **Spent:** 0 USD AI, 0 WhatsApp sends, 0 Figma AI calls.
+- **Next:** D5 steps 6–9.
+
+## 2026-12-22 · session 100 · D5 steps 6–9 built (worktree d1-research-moodboard)
+- **Goal:** build plans/D5-components.md steps 6–9.
+- **Changed:** Figma `NzSyyzAwgFzot9Ou5fzCCA` page `03 Data`: 13 parts and the review frame (IDs in the plan's Progress; version `2435827325965194252`); design/d5/check-sample.mjs (`stress` strings), strings.json, data-review-s100.png; plan; memory.md.
+- **Verified:** variant counts 20/3/4/2/1, 3/4, 4/1/1/8, 2/7; page audit 1,647 nodes, 0 unbound, 0 unstyled text; 26 money strings all in `strings.json` (`node`); break (one fill, one amount) → 4 unbound + 1 unknown → 0; "UGX 150,000,000" at XL 290 px of 296; Loading proof as high as the loaded one (446); `node design/d5/check-sample.mjs` OK, 48 rows, 161 money strings; contrast: grey 5.70 on card, 4.73 on hover, 3.54 on the band (so ink only there, 7.36).
+- **NOT verified:** motion (D7, F07); a browser; real receipt photos (Q11); Luganda label lengths on the badge.
+- **Decisions:** defaults: phone stat tiles stack, because Money/L doesn't fit half a phone; Bank uses `wallet`; no icon for text messages until the user decides; the proof keeps the amount and the checks while the source loads or fails.
+- **Spent:** 0 USD AI, 0 WhatsApp sends, 0 Figma AI calls.
+- **Next:** D5 steps 10–13.
+
+## 2026-12-22 · session 101 · D5 steps 10–13: charts, states, WhatsApp parts, audit
+- **Goal:** finish D5 in the worktree `d1-research-moodboard`.
+- **Changed:** Figma pages `04 Charts` (6 parts), `05 States` (6), `06 WhatsApp` (5); motion notes on the `02 Controls` parts and `Account chip`; focus rings on `Checkbox` and `Radio`; corners of the `State badge` set. On disk: `design/d5/sample-data.json`, `check-sample.mjs` and `strings.json` (chart scale, bar heights, chat copy), 5 screenshots `*-review-s101.png`, DESIGN.md (control radius 4, `body-l`, hollow comparison bars), the plan, memory.md.
+- **Verified:** `node design/d5/check-sample.mjs` exit 0, the same 161 money strings; chat copy equals `summaryText`, `questionMessage` and `answerReply` (run once from the main checkout); bar heights equal the data; audit 0 on 5 pages; 29 money strings in Figma, 0 unknown; DESIGN.md 98 values, 0 differences; break (one Button fill) → 6 → 0. Figma versions `2435836096797251891` (before), `2435829412769723655` (after).
+- **NOT verified:** tabular figures (F01); accessibility in use (D-review); the Monday summary's wording (B24). Gridlines are 1.61:1 on purpose (decoration).
+- **Decisions:** comparison bars are hollow, because grey and grey-green measure ΔE 10.0 (floor 15). DESIGN.md's radius for controls follows Figma (4, not 2).
+- **Spent:** 0 USD, 0 WhatsApp sends, 0 Figma AI calls.
+- **Next step:** plan D6 (screens).
+
+## 2026-12-22 · session 102 · D6 plan (screens)
+- **Goal:** plan D6 in the worktree `d1-research-moodboard` and stop for approval.
+- **Changed:** plans/D6-screens.md (new, status `review`, 15 steps, 110 frames); docs/facts.md (Q62, Q63); docs/context-map.md (D6, F04); memory.md. Figma: read only.
+- **Verified:** live Figma read (7 pages, variables 23/34/12/19/29/7, component IDs and counts on `02`, `03`, `05`; 52 icons, none for reports or text messages); `node design/d5/check-sample.mjs` exit 0; a probe with `packages/domain`: one MTN statement gives `too_early` (28 days) and a last week of in 375,000, out 456,000; December so far in 3,266,000, out 1,528,500.
+- **NOT verified:** that the bottom bar's labels fit at 360 px (step 2); that a fresh session can build from the plan alone; any layout.
+- **Decisions:** user: bottom bar with 4 places; landing top = headline + WhatsApp summary, no photo; check-in after the 4 core screens. Defaults are listed in the plan.
+- **Spent:** 0 USD AI, 0 WhatsApp sends, 0 Figma AI calls.
+- **Next:** the user approves; then steps 1–2 in a fresh session.
+
+## 2026-12-23 · session 103 · D6 steps 1–2: data and shell parts (worktree d1-research-moodboard)
+- **Goal:** build D6 steps 1–2 and stop.
+- **Changed:** created `design/d6/` (`sample-screens.json`, `check-screens.mjs`, `load-bot.mjs`, `strings.json`, `shell-review-s103.png`); the D6 plan, memory.md, this file. Figma: `Icon/chart-bar`, `Icon/chat-text`; page `07 Shell` (`Nav`, `App bar`, `Question card`, `List row`, `Report line`, review frame); `chat-text` on the Text proof and a text-message row on `03 Data`. Versions: before `2436030331344266722`, after `2436029936197210949`.
+- **Verified:** `node design/d6/check-screens.mjs` exit 0, break → 6 faults, exit 1 → 0; `node design/d5/check-sample.mjs` exit 0, same hash; icon audit 54 / 162 / 517, 0 faults; `07 Shell` audit 0 on 1,182 nodes, break → 5 → 0; `03 Data` 0 unbound, 0 unstyled; the bot's sentences and all money strings equal the generated files.
+- **NOT verified:** the parts inside a full screen (steps 3 on); Luganda label lengths (F13); tabular figures (F01); that `load-bot.mjs` runs in a checkout with its own `node_modules`.
+- **Decisions:** none new from the user beyond approving the plan. Small build choices are in the plan's Progress.
+- **Spent:** 0 USD AI, 0 WhatsApp sends, 0 Figma AI calls.
+- **Next:** steps 3–4 (Home, Transactions) in a fresh session.
+
+## 2026-12-23 · session 104 · D6 steps 3–4: Home and Transactions (worktree d1-research-moodboard)
+- **Goal:** build D6 steps 3–4 and stop.
+- **Changed:** Figma page `10 Core` 78:42 with sections Home (8 frames) and Transactions (11). On disk: `design/d6/audit.figma.js`, `check-figures.mjs`, `figures.json`, `home-s104.png`, `transactions-s104.png`; the D6 plan, docs/facts.md (Q64), memory.md, this file. Versions: before `2436045394837720094`, after `2436036778069664375`.
+- **Verified:** audit 0 faults on 19 frames, lowest text contrast 4.73; `node design/d6/check-figures.mjs` exit 0 (118 figures, 29 money strings); break on a temporary copy → 7 faults and 2 wrong figures, exit 1 → copy deleted; `check-sample.mjs` and `check-screens.mjs` ran clean; every frame looked at.
+- **NOT verified:** the user's view of the screens (step 7); the app-screens.md comparison (step 7); Luganda lengths (F13); tabular figures (F01). The keyed check skips the stress frames, whose money strings are checked against the dataset. On Home Offline the first payment is below the first screen.
+- **Decisions:** none from the user. Build choices are in the plan's Progress.
+- **Spent:** 0 USD AI, 0 WhatsApp sends, 0 Figma AI calls.
+- **Next:** steps 5–7, after the user answers Q64.
+
+## 2026-12-23 · session 105 · D6 steps 5–6: proof and Needs your help (worktree d1-research-moodboard)
+- **Goal:** build D6 steps 5–6, then stop for the user's review (step 7).
+- **Changed:** Figma `10 Core`: sections Transaction and proof 91:3428 (7 frames) and Needs your help 94:5901 (11); Transactions / P Staff; `State badge` variant Waiting and variable `state/waiting/label`; one line in the `Proof viewer` description. On disk: `design/d6/` (`sample-screens.json`, `check-screens.mjs`, `load-bot.mjs`, `strings.json`, `audit.figma.js`, `check-figures.mjs`, `figures.json`, 3 screenshots); the D6 plan, docs/facts.md (Q64), memory.md, this file. Versions: before `2436043164703140416`, after `2436039234780473140`.
+- **Verified:** audit 0 faults on 37 frames (7,450 nodes), lowest text contrast 4.73; `node design/d6/check-figures.mjs` exit 0 (250 figures, 33 money strings); break on a temporary copy → 2 wrong, exit 1 → 0; `check-screens.mjs` and `check-sample.mjs` exit 0.
+- **NOT verified:** the user's view of the screens; two small edits made after the full audit were checked on their own only; Luganda lengths (F13); tabular figures (F01); a real receipt photo (Q11).
+- **Decisions:** user: Q64, staff see "Waiting for the owner". Build choices are in the plan's Progress.
+- **Spent:** 0 USD AI, 0 WhatsApp sends, 0 Figma AI calls.
+- **Next:** the user's review (step 7), then steps 8–9.
+
+## 2026-12-23 · session 106 · D6 steps 7–9: review applied, Account and Reports (worktree d1-research-moodboard)
+- **Goal:** apply the user's step 7 review, then build D6 steps 8–9 and stop.
+- **Changed:** Figma: `Table header` 50:145, `Transaction row` 50:267, a payment count on Transactions and behind the proof; new pages `11 Account` 103:42 (15 frames) and `12 Reports` 105:42 (8). On disk: `design/d6/` (`sample-screens.json`, `check-screens.mjs`, `strings.json`, `audit.figma.js`, `check-figures.mjs`, `figures.json`, `figures-11.json`, `figures-12.json`, 3 screenshots); the D6 plan, memory.md, this file. Versions: before `2436038809598718946`, after `2436040570553309012`.
+- **Verified:** audit 0 faults on 60 frames (9,968 nodes), lowest text contrast 4.73; `node design/d6/check-figures.mjs` exit 0 (465 figures, 61 money strings), break on a temporary copy → 2 wrong, exit 1 → 0; `check-screens.mjs` exit 0, break → 1 fault, exit 1 → 0; `check-sample.mjs` exit 0.
+- **NOT verified:** the user's view of the new pages; the setup and Connect copy against B23 once it is merged; Luganda lengths (F13); tabular figures (F01). The keyed check skips the stress frames, whose money strings are checked against the dataset. Reports / P Loading is 12 px shorter above the fold than the loaded page.
+- **Decisions:** user: Home, Transaction and proof, Needs your help approved as drawn; Transactions approved with 4 fixes. Build choices are in the plan's Progress.
+- **Spent:** 0 USD AI, 0 WhatsApp sends, 0 Figma AI calls.
+- **Next:** D6 steps 10–11 (Tax, Loan pack).
+
+## 2026-12-23 · session 107 · D6 steps 10–11: Tax and Loan pack (worktree d1-research-moodboard)
+- **Goal:** build D6 steps 10–11 and stop.
+- **Changed:** Figma page `12 Reports` 105:42: new sections Tax 112:1445 (8 frames) and Loan pack 113:2174 (11); no shared part changed. On disk: `design/d6/` (`sample-screens.json`, `check-screens.mjs`, `strings.json`, `audit.figma.js`, `check-figures.mjs`, `figures-12.json`, 2 screenshots); the D6 plan, memory.md, this file. Versions: before `2436052468148891225`, after `2436051879708214742`.
+- **Verified:** audit 0 faults on 27 frames (4,062 nodes), lowest text contrast 4.73; `node design/d6/check-figures.mjs` exit 0 (587 figures, 75 money strings); break on temporary copies → 2 audit faults, 1 wrong figure, 1 unknown amount, exit 1 → 0; `check-screens.mjs` exit 0, break (link life 30 days) → 2 failures, exit 1 → 0; `check-sample.mjs` exit 0.
+- **NOT verified:** the user's view of Tax and Loan pack; the tax rates (Q1–Q3); pages 10 and 11 were not audited again; Luganda lengths (F13); tabular figures (F01). The audit's `tax label` rule wants only one label per frame; the keyed blocks guard the rest.
+- **Decisions:** none new for an ADR. Build choices are in the plan's Progress.
+- **Spent:** 0 USD AI, 0 WhatsApp sends, 0 Figma AI calls.
+- **Next:** D6 steps 12–13 (Manage, Lender, Admin).
+
+## 2026-12-23 · session 108 · D6 steps 12–13: Manage, Lender and Admin (worktree d1-research-moodboard)
+- **Goal:** build D6 steps 12–13 and stop.
+- **Changed:** new Figma pages `13 Manage` 123:42 (18 frames), `14 Lender` 125:42 (5), `15 Admin` 125:741 (5); no shared part changed. On disk: `design/d6/` (`sample-screens.json`, `check-screens.mjs`, `strings.json`, `audit.figma.js`, `check-figures.mjs`, `figures-13` to `-15.json`, 5 screenshots); the D6 plan, docs/facts.md (Q65, Q66), memory.md, this file. Versions: before `2436067367901015162`, after `2436050445723219772`.
+- **Verified:** audit 0 faults on 28 frames (2,169 nodes), lowest text contrast 4.73; `node design/d6/check-figures.mjs` exit 0 (698 figures, 87 money strings); `check-screens.mjs` and `check-sample.mjs` exit 0; 4 breaks in Figma and 7 in the data caught, then restored → 0. The unmasked phone and email were tested with their two rules alone. The role check missed one break at first and was fixed.
+- **NOT verified:** the user's view of these screens; pages 10–12 were not audited again; Luganda lengths (F13); tabular figures (F01).
+- **Decisions:** none new for an ADR. Build choices are in the plan's Progress; Q65 and Q66 are open.
+- **Spent:** 0 USD AI, 0 WhatsApp sends, 0 Figma AI calls.
+- **Next:** D6 step 14 (Landing, copy deck first).
+
+## 2026-12-23 · session 109 · Q65 and Q66 answered: lenders by link, two kinds of deletion (worktree d1-research-moodboard)
+- **Goal:** record the user's answers and bring the docs and screens into line.
+- **Changed:** ADR-0026, ADR-0027 and the ADR index; domain.md §2; flows.md (onboarding states); threat-model SEC-31 and §6; BUILD_PLAN B29; facts V136, V137, Q9, Q65–Q67; context map; PRODUCT.md; the D6 plan; `design/d6/` (dataset, both checks, strings, `figures-13.json`, `settings-s109.png`). Figma page 13, Settings: 5 frames changed, P Delete account 134:1514 added. Versions: before `2436109702867877999`, after `2436108771393022469`.
+- **Verified:** page 13 audit 0 faults (19 frames); `check-figures.mjs` (704 figures), `check-screens.mjs` and `check-sample.mjs` exit 0; 3 breaks → exit 1 → restored → 0. The Act and the Regulations were read page by page from scans.
+- **NOT verified:** a lawyer's view; the 2023 numbering of the Act; how long a shop must keep tax records (Q67); the user's view of pages 13–15.
+- **Decisions:** ADR-0026, ADR-0027 (user, in chat and the question panel).
+- **Spent:** 0 USD AI, 0 WhatsApp sends, 0 Figma AI calls; a few Firecrawl search credits.
+- **Next:** D6 step 14 (Landing, copy deck first).
+
+## 2026-12-23 · session 110 · D6 step 14: the landing page (worktree d1-research-moodboard)
+- **Goal:** write the landing copy, get it approved, then draw the three frames.
+- **Changed:** new Figma page `16 Landing` 138:42 (3 frames); no shared part changed. On disk: `design/d6/` (`landing-copy.md`, `figures-16.json`, `landing-s110.png`, `audit.figma.js`, `check-figures.mjs`); ADR-0024 (hero amendment); the D6 plan, memory.md, this file. Versions: before `2436117536335137034`, after `2436115045825111717`.
+- **Verified:** audit of page 16: 0 faults (1,150 nodes), lowest text contrast 4.73; `check-figures.mjs` (749 figures), `check-screens.mjs` and `check-sample.mjs` exit 0; break on a temporary copy: 6 of 6 and 3 of 3 caught, copy deleted. Headlines measured in real Literata in Chrome at 360 px.
+- **NOT verified:** the user's view of the drawn page; pages 10–15 were not audited again; the top bar's words aren't in the figure check; the shortlisted photos were not opened; the page in a browser (F03).
+- **Decisions:** user: weekly message at the top, tax estimate without the saving, no price. ADR-0024 amended.
+- **Spent:** 0 USD AI, 0 WhatsApp sends, 0 Figma AI calls.
+- **Next:** D6 step 15 (whole-file audit and close-out).
+
+## 2026-12-23 · session 111 · telling lenders, and how long records stay (worktree d1-research-moodboard)
+- **Goal:** record the user's answers to the legal questions from session 109 and bring the screens in line.
+- **Changed:** ADR-0028; SEC-31, SEC-49; domain.md §11; flows.md; facts V138, Q9, Q67; BUILD_PLAN B29, L5; context map; four Figma frames; the D6 data and checks.
+- **Verified:** audit of pages 12 and 13, 0 faults (46 frames); `check-figures.mjs` (752 figures), `check-screens.mjs` and `check-sample.mjs` exit 0; 4 breaks → exit 1 → restored → 0.
+- **NOT verified:** a lawyer's view; the text of the National Payment Systems Act s.63 (not found); the Tax Procedures Code Act beyond the excerpt of s.15.
+- **Decisions (user, question panel):** email the lender; 5 years for both records; officer before the first real shop. In chat: lenders must be told; Germany is acceptable; no officer for now.
+- **Spent:** 0 USD AI, 0 WhatsApp sends, 0 Figma AI calls; about 9 Firecrawl credits.
+- **Next:** D6 step 15.
+
+## 2026-12-23 · session 112 · D6 step 15: whole-file audit and close-out (worktree d1-research-moodboard)
+- **Goal:** audit every D6 frame in one run, prove the audit works, and close D6.
+- **Changed:** no Figma frame. On disk: DESIGN.md (Shell); context map (D6, D7, D-review, F03–F16); `design/d6/audit.figma.js` (takes a list of pages), the 7 `figures*.json` (same content, new note), `home-s112.png`, `proof-s112.png`; the D6 plan (Result, What we learned), memory.md, this file. Versions: before `2436121591859353159`, after `2436120272251992981`.
+- **Verified:** audit of pages 10–16: 111 frames, 15,620 nodes, 4,248 texts, 0 faults, lowest text contrast 4.73; `check-figures.mjs` (752 figures), `check-screens.mjs` and `check-sample.mjs` exit 0; break on a temporary copy → 1 detached, 1 wrong figure, exit 1 → deleted → 0. Renders of all 14 sections compared with the saved ones; the two that changed (Home, proof) were looked at.
+- **NOT verified:** the user's view of pages 13–16; contrast of borders and icons; anything in a browser. The 12 unchanged sections were compared by script, not looked at again.
+- **Found, not changed:** the open shop menu is on no screen; the title is larger than the answer on Loan pack and Team on desktop. Named stand-ins for the missing state frames (proof offline, lender, admin) in DESIGN.md.
+- **Spent:** 0 USD AI, 0 WhatsApp sends, 0 Figma AI calls.
+- **Next:** plan D7.

@@ -13,14 +13,14 @@
 ## Stage D: Figma design (rules: design.md, read by hand)
 | ID | Read | Invariants |
 |---|---|---|
-| D1 | BP §1 (references), BP §6 Stage D; skills design-taste-frontend, impeccable | — |
-| D2 | BP §6 Stage D, incl. "What makes Kitabo stand out"; impeccable `init` → PRODUCT.md | 14 |
-| D3 | BP §6 D3; `figma-use` skill | 3 |
-| D4 | BP §6 D4 (icon spec) | — |
-| D5 | BP §6 D5; dom §6 (proof viewer); aip §7 (confidence badge) | 5, 7 |
-| D6 | BP §6 D6; flo §4 (sign-in), §6 (share link); dom §10–13 | 3, 12, 14 |
-| D7 | BP §6 D7; flo §2, §3, §8; dom §14 | 12 |
-| D-review | rules design.md (quality bar); impeccable critique; design:accessibility-review | — |
+| D1 | done (s87): [plan](../plans/D1-research-moodboard.md) Result; FigJam page [`00 Research`](https://www.figma.com/board/7bbxr5Yb5pv5OzlnRWIW6n?node-id=25-1808); `design/research/manifest.json`; V112 | — |
+| D2 | done (s89), re-decided (s91): ADR-0024 (direction A; ADR-0023's C superseded); FigJam page [`01 Directions`](https://www.figma.com/board/7bbxr5Yb5pv5OzlnRWIW6n?node-id=39-1808). Was: BP §6 Stage D, incl. "What makes Kitabo stand out"; impeccable `init` → PRODUCT.md; D1 plan Result (all 31 kept; where they agree and where they pull apart); design.md | 14 |
+| D3 | [ADR-0024](adr/0024-visual-direction-counter-book.md); PRODUCT.md; tile A (FigJam 39-1808); `.taste-skill/quiet-instrument/direction.json` (palette, type); BP §6 D3; design.md; `figma-use` + `figma-generate-library` skills | 3 |
+| D4 | [plans/D4-icon-system.md](../plans/D4-icon-system.md); BP §6 D4 (icon spec) | — |
+| D5 | DESIGN.md; BP §6 D5; dom §6 (proof viewer); aip §7 (confidence badge); ADR-0025 | 5, 7 |
+| D6 | done (s112): [plan](../plans/D6-screens.md) Result, incl. "For the code"; DESIGN.md Shell; Figma pages `07 Shell`, `10 Core` to `16 Landing`; data and checks in `design/d6/` | 3, 5, 6, 7, 9, 12, 14 |
+| D7 | D6 plan Result; `06 WhatsApp` parts; ADR-0025 (prototype the number → proof move too); BP §6 D7; flo §2, §3, §8; dom §14 | 12 |
+| D-review | D6 plan Result, "For D-review"; DESIGN.md; ADR-0025; rules design.md (quality bar); impeccable critique; design:accessibility-review | — |
 
 ## Stage B: backend
 | ID | Read | Invariants |
@@ -50,31 +50,31 @@
 | B23 | ADR-0005; flo §4; thr TB3; SEC-09, SEC-10, SEC-19, SEC-21, SEC-41 | 11, 12 |
 | B24 | dom §14; BP Context, problem 5 (24-hour window); flo §8; SEC-48 | — |
 | B25 | dom §10; aip §9.1–9.2 (Batches comment); V08; SEC-15, SEC-40 | 3, 5, 14 |
-| B26 | dom §11; flo §6, §13; thr TB10; SEC-37, SEC-38, SEC-39, SEC-40 | 1, 12 |
+| B26 | ADR-0026, ADR-0028; dom §11; flo §6, §13; thr TB10; SEC-37, SEC-38, SEC-39, SEC-40, SEC-49 | 1, 12 |
 | B27 | ADR-0006; dom §13; flo §5, §12; thr TB4; SEC-22, SEC-23 | 8, 9, 11 |
 | B28 | ADR-0006; aip §9; thr TB11; SEC-23, SEC-41, SEC-42, SEC-48 | 1, 13 |
-| B29 | thr §6; SEC-31 | 12, 13 |
+| B29 | ADR-0027, ADR-0028; thr §6; SEC-31, SEC-49; V136, V137, V138, Q51, Q67 | 12, 13 |
 | B30 | SEC-14 | 12 |
 
 ## Stage F: frontend (after Gate D2; rules: design.md)
 | ID | Read | Invariants |
 |---|---|---|
-| F01 | Figma variables from D3; SEC-12, SEC-46 | — |
+| F01 | Figma variables from D3 + the `Motion` collection (ADR-0025); SEC-12, SEC-46; V130 (browser test: equal-length Money amounts have equal widths with `tabular-nums`) | — |
 | F02 | Figma components from D5; `figma-design-to-code` skill | — |
-| F03 | the D2 direction; skill design-taste-frontend | — |
-| F04 | flo §4; SEC-09 | 12 |
-| F05 | dom §10; the D6 home frame | 3 |
-| F06 | dom §4, §5; the D6 frame | 3, 6 |
-| F07 | dom §6; flo §9; SEC-30 | 5, 12 |
-| F08 | flo §3; dom §5 | 7, 9 |
-| F09 | dom §10 | 3 |
-| F10 | dom §12 | 14 |
-| F11 | dom §11; flo §13; SEC-39 | 12 |
-| F12 | dom §2; SEC-18 | 1 |
-| F13 | SEC-31 (delete my data) | 12 |
-| F14 | dom §13; flo §12 | 9 |
-| F15 | thr TB11; SEC-41, SEC-42 | 1, 13 |
-| F16 | flo §6, §13; thr TB10; SEC-37, SEC-38 | 12 |
+| F03 | the D2 direction; ADR-0025 (one CSS scene, `inspect.mjs --allow still-page`); skill design-taste-frontend; D6 frames [`16 Landing`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=138-43) | — |
+| F04 | ADR-0023 *web accounts* (branch `b23-auth-otp`; replaces flo §4); D6 frames [`11 Account`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=103-43); SEC-09 | 12 |
+| F05 | dom §10; D6 frames [`10 Core` / Home](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=78-43) | 3 |
+| F06 | dom §4, §5; D6 frames [`10 Core` / Transactions](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=80-1235) | 3, 6 |
+| F07 | dom §6; flo §9; SEC-30; ADR-0025 (the signature move, own URL, Back closes at once, V132); skill vercel-react-view-transitions; D6 frames [`10 Core` / Transaction and proof](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=91-3428) | 5, 12 |
+| F08 | flo §3; dom §5; D6 frames [`10 Core` / Needs your help](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=94-5901) | 7, 9 |
+| F09 | dom §10; D6 frames [`12 Reports` / Reports](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=105-43) | 3 |
+| F10 | dom §12; D6 frames [`12 Reports` / Tax](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=112-1445) | 14 |
+| F11 | dom §11; flo §13; SEC-39; D6 frames [`12 Reports` / Loan pack](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=113-2174) | 12 |
+| F12 | ADR-0026; dom §2; SEC-18; D6 frames [`13 Manage` / Team](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=123-43) | 1 |
+| F13 | ADR-0027; SEC-31 (delete my data, delete my account); D6 frames [`13 Manage` / Settings](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=124-555) | 12 |
+| F14 | dom §13; flo §12; D6 frames [`13 Manage` / Billing](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=124-1362) | 9 |
+| F15 | thr TB11; SEC-41, SEC-42; D6 frames [`15 Admin`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=125-742) | 1, 13 |
+| F16 | flo §6, §13; thr TB10; SEC-37, SEC-38; D6 frames [`14 Lender` / Shared loan pack](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=125-43) | 12 |
 
 ## Stage L: launch hardening
 | ID | Read | Invariants |
@@ -82,6 +82,6 @@
 | L1 | thr (re-walk all of §4, §5, §7) | all |
 | L2 | BP §6 L2; aip §9 | 15 |
 | L3 | SEC-28 | — |
-| L4 | thr §6; SEC-35 | 12 |
-| L5 | BP §8 | all |
+| L4 | thr §6; SEC-35; ADR-0027, ADR-0028; V136, V137, V138, Q9, Q67 | 12 |
+| L5 | BP §8, L5; ADR-0028 | all |
 | L6 | ADR-0002; BP §2 (How it runs) | — |

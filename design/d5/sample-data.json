@@ -1,0 +1,820 @@
+{
+  "_note": "Invented sample data for Figma mock-ups. Not a real shop, person or tariff: the charges are sample figures. Checked by check-sample.mjs, which writes strings.json. Reused by D6.",
+  "shop": {
+    "name": "Sample Shop",
+    "place": "Kampala",
+    "currency": "UGX",
+    "time_zone": "Africa/Kampala",
+    "owner_email_masked": "a•••@gmail.com"
+  },
+  "as_of": "2026-12-20",
+  "saved_at_local": "2026-12-21T14:05",
+  "period": {
+    "from": "2026-11-23",
+    "to": "2026-12-20"
+  },
+  "accounts": [
+    {
+      "id": "mtn",
+      "name": "MTN",
+      "kind": "mobile_money",
+      "opening_minor": "760000",
+      "closing_minor": "311500"
+    },
+    {
+      "id": "airtel",
+      "name": "Airtel",
+      "kind": "mobile_money",
+      "opening_minor": "135000",
+      "closing_minor": "465000"
+    },
+    {
+      "id": "cash",
+      "name": "Cash",
+      "kind": "cash",
+      "opening_minor": "260000",
+      "closing_minor": "2794000"
+    }
+  ],
+  "transactions": [
+    {
+      "id": "t01",
+      "occurred_at_local": "2026-11-23T09:12",
+      "account": "mtn",
+      "kind": "sale",
+      "direction": "in",
+      "amount_minor": "95000",
+      "balance_after_minor": "855000",
+      "counterparty": "Kato Stores",
+      "category": "sales",
+      "status": "confirmed",
+      "source": "momo_statement",
+      "locator": { "page": 1, "line": 1 }
+    },
+    {
+      "id": "t02",
+      "occurred_at_local": "2026-11-24T11:40",
+      "account": "airtel",
+      "kind": "sale",
+      "direction": "in",
+      "amount_minor": "62000",
+      "balance_after_minor": "197000",
+      "counterparty": "Nabirye Grace",
+      "category": "sales",
+      "status": "confirmed",
+      "source": "airtel_statement",
+      "locator": { "page": 1, "line": 1 }
+    },
+    {
+      "id": "t03",
+      "occurred_at_local": "2026-11-24T18:30",
+      "account": "cash",
+      "kind": "sale",
+      "direction": "in",
+      "amount_minor": "318000",
+      "balance_after_minor": "578000",
+      "counterparty": "Shop sales",
+      "category": "sales",
+      "status": "confirmed",
+      "source": "voice_note",
+      "locator": {
+        "start_ms": 4000,
+        "end_ms": 9000
+      }
+    },
+    {
+      "id": "t04",
+      "occurred_at_local": "2026-11-25T10:05",
+      "account": "mtn",
+      "kind": "stock_purchase",
+      "direction": "out",
+      "amount_minor": "240000",
+      "balance_after_minor": "615000",
+      "counterparty": "Mukasa Traders",
+      "category": "stock",
+      "status": "confirmed",
+      "source": "momo_statement",
+      "locator": { "page": 1, "line": 2 }
+    },
+    {
+      "id": "t05",
+      "occurred_at_local": "2026-11-25T10:05",
+      "account": "mtn",
+      "kind": "fee",
+      "direction": "out",
+      "amount_minor": "1250",
+      "balance_after_minor": "613750",
+      "counterparty": "Sending charge",
+      "category": "mobile_money_charges",
+      "status": "confirmed",
+      "source": "momo_statement",
+      "locator": { "page": 1, "line": 3 }
+    },
+    {
+      "id": "t06",
+      "occurred_at_local": "2026-11-26T15:22",
+      "account": "mtn",
+      "kind": "sale",
+      "direction": "in",
+      "amount_minor": "140000",
+      "balance_after_minor": "753750",
+      "counterparty": "Okello Restaurant",
+      "category": "sales",
+      "status": "confirmed",
+      "source": "momo_statement",
+      "locator": { "page": 1, "line": 4 }
+    },
+    {
+      "id": "t07",
+      "occurred_at_local": "2026-11-27T08:15",
+      "account": "cash",
+      "kind": "expense",
+      "direction": "out",
+      "amount_minor": "15000",
+      "balance_after_minor": "563000",
+      "counterparty": "Boda delivery",
+      "category": "transport",
+      "status": "confirmed",
+      "source": "text_message",
+      "locator": {
+        "char_start": 0,
+        "char_end": 21
+      }
+    },
+    {
+      "id": "t08",
+      "occurred_at_local": "2026-11-28T12:48",
+      "account": "mtn",
+      "kind": "stock_purchase",
+      "direction": "out",
+      "amount_minor": "160000",
+      "balance_after_minor": "593750",
+      "counterparty": "Mukasa Traders",
+      "category": "stock",
+      "status": "confirmed",
+      "source": "momo_statement",
+      "locator": { "page": 1, "line": 5 }
+    },
+    {
+      "id": "t09",
+      "occurred_at_local": "2026-11-28T12:48",
+      "account": "mtn",
+      "kind": "fee",
+      "direction": "out",
+      "amount_minor": "1250",
+      "balance_after_minor": "592500",
+      "counterparty": "Sending charge",
+      "category": "mobile_money_charges",
+      "status": "confirmed",
+      "source": "momo_statement",
+      "locator": { "page": 1, "line": 6 }
+    },
+    {
+      "id": "t10",
+      "occurred_at_local": "2026-11-28T19:10",
+      "account": "cash",
+      "kind": "sale",
+      "direction": "in",
+      "amount_minor": "343500",
+      "balance_after_minor": "906500",
+      "counterparty": "Shop sales",
+      "category": "sales",
+      "status": "confirmed",
+      "source": "voice_note",
+      "locator": {
+        "start_ms": 4000,
+        "end_ms": 9000
+      }
+    },
+    {
+      "id": "t11",
+      "occurred_at_local": "2026-11-30T09:30",
+      "account": "mtn",
+      "kind": "sale",
+      "direction": "in",
+      "amount_minor": "120000",
+      "balance_after_minor": "712500",
+      "counterparty": "Kato Stores",
+      "category": "sales",
+      "status": "confirmed",
+      "source": "momo_statement",
+      "locator": { "page": 1, "line": 7 }
+    },
+    {
+      "id": "t12",
+      "occurred_at_local": "2026-12-01T08:40",
+      "account": "cash",
+      "kind": "expense",
+      "direction": "out",
+      "amount_minor": "250000",
+      "balance_after_minor": "656500",
+      "counterparty": "Shop rent, December",
+      "category": "rent",
+      "status": "confirmed",
+      "source": "receipt_image",
+      "locator": {
+        "page": 1,
+        "bbox": [
+          0.12,
+          0.71,
+          0.76,
+          0.08
+        ]
+      }
+    },
+    {
+      "id": "t13",
+      "occurred_at_local": "2026-12-01T13:15",
+      "account": "airtel",
+      "kind": "sale",
+      "direction": "in",
+      "amount_minor": "88000",
+      "balance_after_minor": "285000",
+      "counterparty": "Nabirye Grace",
+      "category": "sales",
+      "status": "confirmed",
+      "source": "airtel_statement",
+      "locator": { "page": 1, "line": 2 }
+    },
+    {
+      "id": "t14",
+      "occurred_at_local": "2026-12-02T18:45",
+      "account": "cash",
+      "kind": "sale",
+      "direction": "in",
+      "amount_minor": "402000",
+      "balance_after_minor": "1058500",
+      "counterparty": "Shop sales",
+      "category": "sales",
+      "status": "confirmed",
+      "source": "voice_note",
+      "locator": {
+        "start_ms": 4000,
+        "end_ms": 9000
+      }
+    },
+    {
+      "id": "t15",
+      "occurred_at_local": "2026-12-03T10:20",
+      "account": "mtn",
+      "kind": "stock_purchase",
+      "direction": "out",
+      "amount_minor": "180000",
+      "balance_after_minor": "532500",
+      "counterparty": "Mukasa Traders",
+      "category": "stock",
+      "status": "confirmed",
+      "source": "momo_statement",
+      "locator": { "page": 1, "line": 8 }
+    },
+    {
+      "id": "t16",
+      "occurred_at_local": "2026-12-03T10:20",
+      "account": "mtn",
+      "kind": "fee",
+      "direction": "out",
+      "amount_minor": "1250",
+      "balance_after_minor": "531250",
+      "counterparty": "Sending charge",
+      "category": "mobile_money_charges",
+      "status": "confirmed",
+      "source": "momo_statement",
+      "locator": { "page": 1, "line": 9 }
+    },
+    {
+      "id": "t17",
+      "occurred_at_local": "2026-12-04T16:02",
+      "account": "mtn",
+      "kind": "sale",
+      "direction": "in",
+      "amount_minor": "210000",
+      "balance_after_minor": "741250",
+      "counterparty": "Okello Restaurant",
+      "category": "sales",
+      "status": "confirmed",
+      "source": "momo_statement",
+      "locator": { "page": 1, "line": 10 }
+    },
+    {
+      "id": "t18",
+      "occurred_at_local": "2026-12-05T09:50",
+      "account": "airtel",
+      "kind": "expense",
+      "direction": "out",
+      "amount_minor": "20000",
+      "balance_after_minor": "265000",
+      "counterparty": "Airtime for the shop phone",
+      "category": "communication",
+      "status": "confirmed",
+      "source": "airtel_statement",
+      "locator": { "page": 1, "line": 3 }
+    },
+    {
+      "id": "t19",
+      "occurred_at_local": "2026-12-05T11:35",
+      "account": "mtn",
+      "kind": "stock_purchase",
+      "direction": "out",
+      "amount_minor": "150000",
+      "balance_after_minor": "591250",
+      "counterparty": "Nile Wholesalers",
+      "category": "stock",
+      "status": "confirmed",
+      "source": "momo_statement",
+      "locator": { "page": 1, "line": 11 }
+    },
+    {
+      "id": "t20",
+      "occurred_at_local": "2026-12-05T11:35",
+      "account": "mtn",
+      "kind": "fee",
+      "direction": "out",
+      "amount_minor": "1250",
+      "balance_after_minor": "590000",
+      "counterparty": "Sending charge",
+      "category": "mobile_money_charges",
+      "status": "confirmed",
+      "source": "momo_statement",
+      "locator": { "page": 1, "line": 12 }
+    },
+    {
+      "id": "t21",
+      "occurred_at_local": "2026-12-05T19:20",
+      "account": "cash",
+      "kind": "sale",
+      "direction": "in",
+      "amount_minor": "366000",
+      "balance_after_minor": "1424500",
+      "counterparty": "Shop sales",
+      "category": "sales",
+      "status": "confirmed",
+      "source": "voice_note",
+      "locator": {
+        "start_ms": 4000,
+        "end_ms": 9000
+      }
+    },
+    {
+      "id": "t22",
+      "occurred_at_local": "2026-12-07T09:18",
+      "account": "mtn",
+      "kind": "sale",
+      "direction": "in",
+      "amount_minor": "135000",
+      "balance_after_minor": "725000",
+      "counterparty": "Kato Stores",
+      "category": "sales",
+      "status": "confirmed",
+      "source": "momo_statement",
+      "locator": { "page": 1, "line": 13 }
+    },
+    {
+      "id": "t23",
+      "occurred_at_local": "2026-12-08T12:05",
+      "account": "airtel",
+      "kind": "sale",
+      "direction": "in",
+      "amount_minor": "74000",
+      "balance_after_minor": "339000",
+      "counterparty": "Nabirye Grace",
+      "category": "sales",
+      "status": "confirmed",
+      "source": "airtel_statement",
+      "locator": { "page": 1, "line": 4 }
+    },
+    {
+      "id": "t24",
+      "occurred_at_local": "2026-12-08T17:55",
+      "account": "cash",
+      "kind": "sale",
+      "direction": "in",
+      "amount_minor": "365000",
+      "balance_after_minor": "1789500",
+      "counterparty": "Shop sales",
+      "category": "sales",
+      "status": "confirmed",
+      "source": "voice_note",
+      "locator": {
+        "start_ms": 4000,
+        "end_ms": 9000
+      }
+    },
+    {
+      "id": "t25",
+      "occurred_at_local": "2026-12-09T10:42",
+      "account": "mtn",
+      "kind": "stock_purchase",
+      "direction": "out",
+      "amount_minor": "220000",
+      "balance_after_minor": "505000",
+      "counterparty": "Mukasa Traders",
+      "category": "stock",
+      "status": "confirmed",
+      "source": "momo_statement",
+      "locator": { "page": 1, "line": 14 }
+    },
+    {
+      "id": "t26",
+      "occurred_at_local": "2026-12-09T10:42",
+      "account": "mtn",
+      "kind": "fee",
+      "direction": "out",
+      "amount_minor": "1250",
+      "balance_after_minor": "503750",
+      "counterparty": "Sending charge",
+      "category": "mobile_money_charges",
+      "status": "confirmed",
+      "source": "momo_statement",
+      "locator": { "page": 1, "line": 15 }
+    },
+    {
+      "id": "t27",
+      "occurred_at_local": "2026-12-10T14:28",
+      "account": "mtn",
+      "kind": "sale",
+      "direction": "in",
+      "amount_minor": "185000",
+      "balance_after_minor": "688750",
+      "counterparty": "Okello Restaurant",
+      "category": "sales",
+      "status": "confirmed",
+      "source": "momo_statement",
+      "locator": { "page": 1, "line": 16 }
+    },
+    {
+      "id": "t28",
+      "occurred_at_local": "2026-12-11T08:10",
+      "account": "cash",
+      "kind": "expense",
+      "direction": "out",
+      "amount_minor": "60000",
+      "balance_after_minor": "1729500",
+      "counterparty": "Electricity",
+      "category": "utilities",
+      "status": "confirmed",
+      "source": "receipt_image",
+      "locator": {
+        "page": 1,
+        "bbox": [
+          0.12,
+          0.71,
+          0.76,
+          0.08
+        ]
+      }
+    },
+    {
+      "id": "t29",
+      "occurred_at_local": "2026-12-12T11:12",
+      "account": "mtn",
+      "kind": "stock_purchase",
+      "direction": "out",
+      "amount_minor": "175000",
+      "balance_after_minor": "513750",
+      "counterparty": "Nile Wholesalers",
+      "category": "stock",
+      "status": "confirmed",
+      "source": "momo_statement",
+      "locator": { "page": 1, "line": 17 }
+    },
+    {
+      "id": "t30",
+      "occurred_at_local": "2026-12-12T11:12",
+      "account": "mtn",
+      "kind": "fee",
+      "direction": "out",
+      "amount_minor": "1250",
+      "balance_after_minor": "512500",
+      "counterparty": "Sending charge",
+      "category": "mobile_money_charges",
+      "status": "confirmed",
+      "source": "momo_statement",
+      "locator": { "page": 1, "line": 18 }
+    },
+    {
+      "id": "t31",
+      "occurred_at_local": "2026-12-12T19:05",
+      "account": "cash",
+      "kind": "sale",
+      "direction": "in",
+      "amount_minor": "320500",
+      "balance_after_minor": "2050000",
+      "counterparty": "Shop sales",
+      "category": "sales",
+      "status": "confirmed",
+      "source": "voice_note",
+      "locator": {
+        "start_ms": 4000,
+        "end_ms": 9000
+      }
+    },
+    {
+      "id": "t32",
+      "occurred_at_local": "2026-12-14T09:24",
+      "account": "mtn",
+      "kind": "sale",
+      "direction": "in",
+      "amount_minor": "150000",
+      "balance_after_minor": "662500",
+      "counterparty": "Kato Stores",
+      "category": "sales",
+      "status": "confirmed",
+      "source": "momo_statement",
+      "locator": { "page": 2, "line": 1 }
+    },
+    {
+      "id": "t33",
+      "occurred_at_local": "2026-12-15T10:16",
+      "account": "mtn",
+      "kind": "stock_purchase",
+      "direction": "out",
+      "amount_minor": "260000",
+      "balance_after_minor": "402500",
+      "counterparty": "Mukasa Traders",
+      "category": "stock",
+      "status": "confirmed",
+      "source": "momo_statement",
+      "locator": { "page": 2, "line": 2 }
+    },
+    {
+      "id": "t34",
+      "occurred_at_local": "2026-12-15T10:16",
+      "account": "mtn",
+      "kind": "fee",
+      "direction": "out",
+      "amount_minor": "1250",
+      "balance_after_minor": "401250",
+      "counterparty": "Sending charge",
+      "category": "mobile_money_charges",
+      "status": "confirmed",
+      "source": "momo_statement",
+      "locator": { "page": 2, "line": 3 }
+    },
+    {
+      "id": "t35",
+      "occurred_at_local": "2026-12-15T13:38",
+      "account": "airtel",
+      "kind": "sale",
+      "direction": "in",
+      "amount_minor": "96000",
+      "balance_after_minor": "435000",
+      "counterparty": "Nabirye Grace",
+      "category": "sales",
+      "status": "confirmed",
+      "source": "airtel_statement",
+      "locator": { "page": 1, "line": 5 }
+    },
+    {
+      "id": "t36",
+      "occurred_at_local": "2026-12-16T08:20",
+      "account": "cash",
+      "kind": "expense",
+      "direction": "out",
+      "amount_minor": "12500",
+      "balance_after_minor": "2037500",
+      "counterparty": "Boda delivery",
+      "category": "transport",
+      "status": "confirmed",
+      "source": "text_message",
+      "locator": {
+        "char_start": 0,
+        "char_end": 21
+      }
+    },
+    {
+      "id": "t37",
+      "occurred_at_local": "2026-12-16T18:35",
+      "account": "cash",
+      "kind": "sale",
+      "direction": "in",
+      "amount_minor": "430000",
+      "balance_after_minor": "2467500",
+      "counterparty": "Shop sales",
+      "category": "sales",
+      "status": "confirmed",
+      "source": "voice_note",
+      "locator": {
+        "start_ms": 4000,
+        "end_ms": 9000
+      }
+    },
+    {
+      "id": "t38",
+      "occurred_at_local": "2026-12-17T11:02",
+      "account": "mtn",
+      "kind": "transfer",
+      "direction": "out",
+      "amount_minor": "200000",
+      "balance_after_minor": "201250",
+      "counterparty": "MTN to Cash",
+      "category": "own_transfer",
+      "status": "confirmed",
+      "source": "momo_statement",
+      "transfer_group": "g1",
+      "locator": { "page": 2, "line": 4 }
+    },
+    {
+      "id": "t39",
+      "occurred_at_local": "2026-12-17T11:02",
+      "account": "cash",
+      "kind": "transfer",
+      "direction": "in",
+      "amount_minor": "200000",
+      "balance_after_minor": "2667500",
+      "counterparty": "MTN to Cash",
+      "category": "own_transfer",
+      "status": "confirmed",
+      "source": "momo_statement",
+      "transfer_group": "g1",
+      "implied_leg": true
+    },
+    {
+      "id": "t40",
+      "occurred_at_local": "2026-12-17T11:02",
+      "account": "mtn",
+      "kind": "fee",
+      "direction": "out",
+      "amount_minor": "3500",
+      "balance_after_minor": "197750",
+      "counterparty": "Withdrawal charge",
+      "category": "mobile_money_charges",
+      "status": "confirmed",
+      "source": "momo_statement",
+      "fee_of": "g1",
+      "locator": { "page": 2, "line": 5 }
+    },
+    {
+      "id": "t41",
+      "occurred_at_local": "2026-12-18T15:47",
+      "account": "mtn",
+      "kind": "sale",
+      "direction": "in",
+      "amount_minor": "225000",
+      "balance_after_minor": "422750",
+      "counterparty": "Okello Restaurant",
+      "category": "sales",
+      "status": "confirmed",
+      "source": "momo_statement",
+      "locator": { "page": 2, "line": 6 }
+    },
+    {
+      "id": "t42",
+      "occurred_at_local": "2026-12-18T16:20",
+      "account": "mtn",
+      "kind": "sale",
+      "direction": "in",
+      "amount_minor": "80000",
+      "balance_after_minor": "502750",
+      "counterparty": "2567XXXXX418",
+      "category": "sales",
+      "status": "needs_review",
+      "source": "momo_statement",
+      "locator": { "page": 2, "line": 7 },
+      "question": "Was this a sale, a loan or your own money?"
+    },
+    {
+      "id": "t43",
+      "occurred_at_local": "2026-12-19T10:55",
+      "account": "mtn",
+      "kind": "stock_purchase",
+      "direction": "out",
+      "amount_minor": "190000",
+      "balance_after_minor": "312750",
+      "counterparty": "Nile Wholesalers",
+      "category": "stock",
+      "status": "confirmed",
+      "source": "momo_statement",
+      "locator": { "page": 2, "line": 8 }
+    },
+    {
+      "id": "t44",
+      "occurred_at_local": "2026-12-19T10:55",
+      "account": "mtn",
+      "kind": "fee",
+      "direction": "out",
+      "amount_minor": "1250",
+      "balance_after_minor": "311500",
+      "counterparty": "Sending charge",
+      "category": "mobile_money_charges",
+      "status": "confirmed",
+      "source": "momo_statement",
+      "locator": { "page": 2, "line": 9 }
+    },
+    {
+      "id": "t45",
+      "occurred_at_local": "2026-12-19T12:10",
+      "account": "cash",
+      "kind": "expense",
+      "direction": "out",
+      "amount_minor": "45000",
+      "balance_after_minor": "2622500",
+      "counterparty": "Kikuubo Packaging Supplies and Hardware",
+      "category": "shop_supplies",
+      "status": "needs_review",
+      "source": "receipt_image",
+      "locator": {
+        "page": 1,
+        "bbox": [
+          0.12,
+          0.71,
+          0.76,
+          0.08
+        ]
+      },
+      "question": "Is the total on this receipt right?"
+    },
+    {
+      "id": "t46",
+      "occurred_at_local": "2026-12-19T14:33",
+      "account": "airtel",
+      "kind": "sale",
+      "direction": "in",
+      "amount_minor": "30000",
+      "balance_after_minor": "465000",
+      "counterparty": "Achan Mary",
+      "category": "sales",
+      "status": "confirmed",
+      "source": "airtel_statement",
+      "locator": { "page": 1, "line": 6 }
+    },
+    {
+      "id": "t47",
+      "occurred_at_local": "2026-12-19T19:15",
+      "account": "cash",
+      "kind": "sale",
+      "direction": "in",
+      "amount_minor": "189500",
+      "balance_after_minor": "2812000",
+      "counterparty": "Shop sales",
+      "category": "sales",
+      "status": "confirmed",
+      "source": "voice_note",
+      "locator": {
+        "start_ms": 4000,
+        "end_ms": 9000
+      }
+    },
+    {
+      "id": "t48",
+      "occurred_at_local": "2026-12-20T09:05",
+      "account": "cash",
+      "kind": "expense",
+      "direction": "out",
+      "amount_minor": "18000",
+      "balance_after_minor": "2794000",
+      "counterparty": "Milk for the shop",
+      "category": "stock",
+      "status": "needs_review",
+      "source": "voice_note",
+      "locator": {
+        "start_ms": 4000,
+        "end_ms": 9000
+      },
+      "question": "Was this stock or your own use?"
+    }
+  ],
+  "weeks": [
+    {
+      "from": "2026-11-23",
+      "money_in_minor": "958500",
+      "money_out_minor": "417500",
+      "profit_minor": "541000"
+    },
+    {
+      "from": "2026-11-30",
+      "money_in_minor": "1186000",
+      "money_out_minor": "602500",
+      "profit_minor": "583500"
+    },
+    {
+      "from": "2026-12-07",
+      "money_in_minor": "1079500",
+      "money_out_minor": "457500",
+      "profit_minor": "622000"
+    },
+    {
+      "from": "2026-12-14",
+      "money_in_minor": "1120500",
+      "money_out_minor": "468500",
+      "profit_minor": "652000"
+    }
+  ],
+  "totals": {
+    "money_in_minor": "4344500",
+    "money_out_minor": "1946000",
+    "profit_minor": "2398500"
+  },
+  "chart": { "max_minor": "1200000", "step_minor": "400000", "plot_px": 192 },
+  "chat": {
+    "_note": "The owner sends the MTN statement above. Bot texts are apps/api's own (summaryText, questionMessage, answerReply).",
+    "statement_file": "MTN statement.pdf",
+    "statement_pages": 2,
+    "question_about": "t42",
+    "times_local": { "statement": "2026-12-21T08:02", "summary": "2026-12-21T08:03", "answer": "2026-12-21T08:05" }
+  },
+  "tax": {
+    "first_tx_date": "2026-07-01",
+    "turnover_before_period_minor": "28460000",
+    "note": "Net sales from 1 July to 22 November 2026, before the four weeks above. The estimate is computed from packages/country-packs/ug/tax.json, whose figures are unverified (Q1, Q2, Q3, Q15)."
+  }
+}

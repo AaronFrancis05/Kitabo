@@ -207,7 +207,7 @@ Rules for every feature:
 | B26 | Loan pack + share links (hashed token, expiry, revoke, watermark, access log) | revoked link returns 410; access is logged |
 | B27 | Billing: trial, subscription states, manual mark-paid during the pilot, `PaymentProvider` (gateway or MTN sandbox) | callback spoof test fails safely |
 | B28 | Admin API: costs per customer, review queue, failed-job retry, WhatsApp alerts | tests |
-| B29 | Delete my data (WhatsApp command + API, finished within 7 days) | rows and files gone; audit entry kept |
+| B29 | Delete my data, delete my account (WhatsApp command + API, 3 days to cancel, finished within 7 days, ADR-0027; lenders told by email, ADR-0028) | rows and files gone; the sign-in account stays or goes as asked; audit entry kept; SEC-49 test passes |
 | B30 | Sentry + PostHog (no personal data) + uptime check | events visible |
 
 ### Stage F: frontend (only after Gate D2)
@@ -235,7 +235,7 @@ Every screen gets an impeccable audit and polish, a WCAG AA check, and a 3G budg
 - **L2** Load test: 200 fake businesses, each sending a statement and 20 photos.
 - **L3** Backups and a restore drill.
 - **L4** Draft privacy policy and terms for a lawyer.
-- **L5** Launch checklist.
+- **L5** Launch checklist. Before the first real shop: a data protection officer named and trained, and Kitabo registered with the Personal Data Protection Office (ADR-0028, V137).
 - **L6** The Docker compose stack tested on a VPS (when you're ready).
 
 ## 7. `memory.md` (repo root) and the session protocol in `CLAUDE.md`
