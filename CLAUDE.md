@@ -45,7 +45,7 @@ Context is the scarcest resource. A long session loses early instructions and mi
 
 ## Who owns what
 Each responsibility has one owner. Ask before moving one.
-- **Identity:** Supabase Auth sessions; web sign-in starts in WhatsApp (code → single-use link bound to the starting browser → `generate_link` token_hash → `verifyOtp`, ADR-0022). The browser uses Supabase Auth for sign-in only.
+- **Identity:** Supabase Auth accounts made on the web (email + password with Confirm email on, Google); a WhatsApp number is linked by Connect (code from the phone + Yes, one number per person, ADR-0023); the bot never creates accounts. The browser uses Supabase Auth for sign-in only.
 - **Tenancy and roles:** `memberships` (owner, staff, accountant, sacco_viewer) plus RLS through `is_member(business_id, roles[])` (ADR-0004).
 - **Data:** Postgres on Supabase (region in ADR-0007). Migrations and pgTAP tests live in `supabase/`.
 - **HTTP:** `apps/api` (Hono) only. `apps/web` holds no secrets and calls only `apps/api`; the browser never queries Postgres. Privileged code lives in `apps/api/src/system/**`.

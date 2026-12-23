@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EnvError } from "../../src/env.ts";
-import { loadSigninEnv, loadSpeechEnv, loadSystemEnv } from "../../src/system/env.ts";
+import { loadBotEnv, loadSpeechEnv, loadSystemEnv } from "../../src/system/env.ts";
 
 // Built from pieces so the SEC-24 grep guard stays quiet (it covers test files too).
 const SECRET_NAME = ["SUPABASE", "SECRET", "KEY"].join("_");
@@ -78,23 +78,23 @@ describe("loadSpeechEnv (B22: both or neither)", () => {
   });
 });
 
-describe("loadSigninEnv (B23, ADR-0022)", () => {
+describe("loadBotEnv (B23, ADR-0022)", () => {
   it("accepts digits with a country code", () => {
-    expect(loadSigninEnv({ WA_SIGNIN_NUMBER: " 256700000123 " })).toEqual({ WA_SIGNIN_NUMBER: "256700000123" });
+    expect(loadBotEnv({ WA_BOT_NUMBER: " 256700000123 " })).toEqual({ WA_BOT_NUMBER: "256700000123" });
   });
   it.each([undefined, "", "+256700000123", "0700000123x", "256 700 000 123", "1234567", "1234567890123456"])(
     "refuses %s and names only the key",
     (v) => {
       const err = (() => {
         try {
-          loadSigninEnv({ WA_SIGNIN_NUMBER: v });
+          loadBotEnv({ WA_BOT_NUMBER: v });
         } catch (e) {
           return e;
         }
         return null;
       })();
       expect(err).toBeInstanceOf(EnvError);
-      expect((err as EnvError).keys).toEqual(["WA_SIGNIN_NUMBER"]);
+      expect((err as EnvError).keys).toEqual(["WA_BOT_NUMBER"]);
       if (v) expect((err as EnvError).message).not.toContain(v.trim());
     },
   );

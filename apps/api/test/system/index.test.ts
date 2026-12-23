@@ -36,7 +36,6 @@ describe("buildInternalRoutes (the system facade, D17)", () => {
       [k("WHATSAPP", "ACCESS", "TOKEN")]: "t".repeat(40), [k("WHATSAPP", "APP", "SECRET")]: "a".repeat(32),
       [k("WHATSAPP", "VERIFY", "TOKEN")]: "v".repeat(32), WHATSAPP_PHONE_NUMBER_ID: "1".repeat(15),
       WHATSAPP_GRAPH_VERSION: "v23.0", [k("PHONE", "HASH", "PEPPER")]: "p".repeat(43),
-      TERMS_URL: "https://example.com/terms", PRIVACY_URL: "https://example.com/privacy",
     };
     const warned = (extra: Record<string, string>) => {
       buildInternalRoutes({ env: testEnv(), source: { ...source, ...extra }, runtime: testRuntime, log });

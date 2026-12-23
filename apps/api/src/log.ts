@@ -1,5 +1,5 @@
 // JSON-lines logger with redaction (invariant 12, SEC-14). Every value passes through scrub():
-// sensitive keys are dropped, phones masked to 2567XXXXX123, tokens and keys replaced.
+// sensitive keys are dropped, phones masked to 2567XXXXX123, email addresses, tokens and keys replaced.
 // Callers log an allowlist of fields; scrub is the backstop for anything that slips in.
 
 export type LogLevel = "info" | "warn" | "error";
@@ -32,6 +32,10 @@ const SUPABASE_KEY = /\bsb_(?:publishable|secret)_[A-Za-z0-9_-]+/g;
 const WA_ME_TEXT = /(wa\.me\/\d+)\?text=[^\s"'<>]*/gi;
 const LINK_FRAGMENT = /#t=[A-Za-z0-9_-]+/g;
 const SIGNIN_CODE = /(?<![A-Za-z0-9-])[0-9A-HJKMNP-TV-Z]{4}-?[0-9A-HJKMNP-TV-Z]{4}(?![A-Za-z0-9-])/g;
+// B23: an email address, also URL-encoded, in our masked form (a•••@…), or cut off after the @. Wider than
+// real addresses on purpose: hiding `root@localhost` costs a log line nothing. The lookbehind starts a
+// match only where a run of name characters starts, so a long run stays linear.
+const EMAIL = /(?<![\p{L}\p{M}\p{N}._%+'•~-])[\p{L}\p{M}\p{N}._%+'•~-]+(?:@|%40)(?:[\p{L}\p{M}\p{N}-]+(?:\.[\p{L}\p{M}\p{N}-]+)*)?/gu;
 const MAX_DEPTH = 6;
 const MAX_STRING = 2000;
 
@@ -42,7 +46,8 @@ export function maskPhone(text: string): string {
 
 function scrubString(s: string): string {
   const cut = s.length > MAX_STRING ? `${s.slice(0, MAX_STRING)}…` : s;
-  const out = cut.replace(JWT, "[jwt]").replace(BEARER, "Bearer [redacted]").replace(SUPABASE_KEY, "[key]")
+  // Emails first: a phone or code inside an address would otherwise be replaced and leave the rest of it.
+  const out = cut.replace(EMAIL, "[email]").replace(JWT, "[jwt]").replace(BEARER, "Bearer [redacted]").replace(SUPABASE_KEY, "[key]")
     .replace(WA_ME_TEXT, "$1?text=[redacted]").replace(LINK_FRAGMENT, "#t=[redacted]").replace(SIGNIN_CODE, signinCode);
   return maskPhone(out);
 }

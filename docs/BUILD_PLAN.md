@@ -70,7 +70,7 @@ kitabo/
 4. Retries use backoff. A job that fails 3 times goes to a dead-letter queue, shows in the admin view, and sends you a WhatsApp alert.
 
 ### How frontend and backend connect
-- The browser **never** queries Postgres. It uses Supabase Auth only for phone-OTP sign-in (session held in cookies through `@supabase/ssr`).
+- The browser **never** queries Postgres. It uses Supabase Auth only for sign-up and sign-in (email + password, Google; session held in cookies through `@supabase/ssr`).
 - Web calls api with the user's access token. The API verifies the JWT against Supabase's signing keys, then queries the database **as that user**, so RLS still enforces tenant isolation even if API code has a bug.
 - The service-role key is used only in `apps/api/src/system/**` (webhooks, worker), and a lint rule blocks importing it anywhere else.
 
@@ -95,7 +95,7 @@ kitabo/
   - pgTAP tests prove that cross-tenant reads and writes fail for each of the 4 roles (owner, staff, accountant, sacco_viewer).
   - Supabase security advisors must be clean.
 - **Identity**
-  - Login starts in WhatsApp: the web shows a code, the owner sends it to the bot, and the bot replies with a single-use link that signs in only that browser (ADR-0022). The web never asks for a phone number.
+  - Accounts start on the web (email + password or Google); WhatsApp is connected afterwards with a code sent from the phone and a Yes in the chat (ADR-0023).
   - The admin area needs TOTP two-factor login and an admin role claim.
   - Sessions use HttpOnly, Secure, SameSite=Lax cookies.
 - **Inbound endpoints**
@@ -201,7 +201,7 @@ Rules for every feature:
 | B20 | Media pipeline → extraction job → batched summary reply | end-to-end on the WhatsApp test number |
 | B21 | Review loop with buttons; corrections become rules | tests |
 | B22 | Voice notes through Sunbird (check OGG/Opus support; convert the format if needed) | a sample Luganda note is transcribed |
-| B23 | Auth: OTP via the SMS hook → WhatsApp template; admin TOTP | login end to end |
+| B23 | Auth: web accounts (email + password, Google), web setup, Connect WhatsApp; admin TOTP (ADR-0023) | login end to end |
 | B24 | Monday summary job (08:00 EAT) using an approved template | job test plus a real send |
 | B25 | Monthly P&L and cash-flow PDF; Sonnet comment via Batches | figures match the domain tests |
 | B26 | Loan pack + share links (hashed token, expiry, revoke, watermark, access log) | revoked link returns 410; access is logged |

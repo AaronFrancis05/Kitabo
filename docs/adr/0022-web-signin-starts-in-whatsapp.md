@@ -1,6 +1,6 @@
 # ADR-0022: Web sign-in starts in WhatsApp: code from the browser, single-use link back, bound to that browser
 
-- **Status:** accepted 2026-12-22 (design approved by the user in session 86); supersedes [ADR-0005](0005-otp-via-send-sms-hook-whatsapp.md)
+- **Status:** superseded by [ADR-0023](0023-web-accounts-connect-whatsapp.md) on 2026-12-22 (user, sessions 89–90: accounts start on the web). Was: accepted 2026-12-22 (session 86); supersedes [ADR-0005](0005-otp-via-send-sms-hook-whatsapp.md)
 - **Date:** 2026-12-22
 - **Feature(s):** B23 (built); F04 (sign-in screen and `/auth/wa` route); later B26, B29, F12 attach the fresh-session guard
 - **Deciders:** user + Claude sessions 85 (probe, direction), 86 (probe, design)

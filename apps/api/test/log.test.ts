@@ -85,7 +85,29 @@ describe("logger redaction (SEC-14)", () => {
     const reqIds = new Set(events.map((e) => e.request_id));
     expect(reqIds.size).toBe(2);
   });
-it("drops B23 sign-in secrets by key and by shape (ADR-0022)", () => {
+  it.each([
+    ["a plain address", "for ann.smith+shop@example.co.ug now", "for [email] now"],
+    ["the end of a sentence", "Sent to Ann_1@Example.com.", "Sent to [email]."],
+    ["URL-encoded", "GET /verify?email=ann.smith%40example.com&type=signup", "GET /verify?email=[email]&type=signup"],
+    ["our own masked form", "account a•••@example.com", "account [email]"],
+    ["an apostrophe and non-Latin letters", "o'brien@example.com, žofia@příklad.cz", "[email], [email]"],
+    ["quotes and brackets around it", 'user <ann@example.com> "ben@example.com"', 'user <[email]> "[email]"'],
+    ["a phone number as the name", "0772123456@example.com", "[email]"],
+    ["a host without a dot", "root@localhost", "[email]"],
+    ["cut off after the @", "ann.smith@", "[email]"],
+  ])("redacts an email address: %s (B23, invariant 12)", (_what, said, logged) => {
+    expect(scrub({ note: said, list: [{ said }] })).toEqual({ note: logged, list: [{ said: logged }] });
+  });
+
+  it("leaves text that only holds an @ alone, and stays fast on a long run of letters", () => {
+    for (const s of ["@kitabo/contracts", "2 @ 5000", "total 50,000"]) expect(scrub(s)).toBe(s);
+    const started = performance.now();
+    scrub("a".repeat(100_000));
+    scrub(`${"a.".repeat(900)}@${"b.".repeat(100)}`);
+    expect(performance.now() - started).toBeLessThan(200);
+  });
+
+  it("drops B23 sign-in secrets by key and by shape (ADR-0022)", () => {
     const secret = "A".repeat(21) + "b_-".repeat(7) + "z";
     expect(secret).toHaveLength(43);
     const out = scrub({

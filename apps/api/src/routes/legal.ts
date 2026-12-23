@@ -1,4 +1,4 @@
-// B19 D5: the public terms and privacy pages the consent message links to. Plain text, no sign-in,
+// B19 D5: the public terms and privacy pages, which web setup asks people to agree to. Plain text, no sign-in,
 // outside /v1. Plain text is not web UI, so Gate D2 holds. The global secure headers still apply.
 import { Hono } from "hono";
 import type { AppEnv } from "../context.ts";

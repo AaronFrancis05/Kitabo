@@ -9,7 +9,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { loadEnv } from "../../../src/env.ts";
 import { localStack } from "../../db/helpers.ts";
 import { memoryLog } from "../../helpers.ts";
-import { createAuthAdmin } from "../../../src/system/auth/admin.ts";
 import { UPLOAD_COPY, uploadReplyKey, type UploadDeps } from "../../../src/system/books/ingest.ts";
 import { opusNote } from "../files/opus-fixture.ts";
 import { createBooksStore } from "../../../src/system/books/store.ts";
@@ -28,7 +27,6 @@ const ROOT = join(import.meta.dirname, "..", "..", "..", "..", "..");
 const DB_CONTAINER = process.env.KITABO_DB_CONTAINER ?? "supabase_db_kitabo";
 const KEY_NAME = ["SUPABASE", "SECRET", "KEY"].join("_"); // pieces: the SEC-24 guard scans tests
 const RUN = randomBytes(4).toString("hex");
-const COPY = { termsUrl: "https://kitabo.test/legal/terms", privacyUrl: "https://kitabo.test/legal/privacy" };
 const SMS = "SENT UGX 25,000 to JANE DOE on 256772123456. Fee UGX 500.0 Bal UGX 12,345. TID 111122223333";
 
 function sql(query: string): string {
@@ -117,7 +115,7 @@ beforeAll(() => {
     WEB_ORIGIN: "http://localhost:3001", RATE_LIMIT_KEY_SECRET: `it-${randomUUID()}`,
   });
   const db = createSystemDb(env, loadSystemEnv({ [KEY_NAME]: secretKey(), INTERNAL_DRAIN_SECRET: "d".repeat(32) }));
-  base = { store: createOnboardingStore(db), auth: createAuthAdmin(db), copy: COPY, consentVersion: "2026-12-draft" };
+  base = { store: createOnboardingStore(db), signupUrl: "https://kitabo.test/signup" };
   waStore = createWaStore(db);
   books = createBooksStore(db);
 }, 120_000);
@@ -199,7 +197,7 @@ describe("wa.ingest → books upload (local stack)", { timeout: 30_000 }, () => 
     expect(one(`select count(*) from private.outbound_messages where idempotency_key = '${uploadReplyKey(again)}'`)).toBe("1");
   });
 
-  it("parked rows: taken once the contact can upload, left parked while setup is still running (D10)", async () => {
+  it("parked rows: taken once the contact can upload, dropped from a number that isn't connected (B23)", async () => {
     const w = world();
     const { log } = memoryLog();
     const ready = onboarded("park", "first_upload");
@@ -211,32 +209,9 @@ describe("wa.ingest → books upload (local stack)", { timeout: 30_000 }, () => 
 
     const midway = onboarded("mid", "wallets");
     const held = receive(midway.bsuid, { media: "document", id: "m-park" }, "parked");
-    expect(await handleIngest(w.deps, held, log)).toEqual({ outcome: "done_before", status: "parked" });
-    expect(inbound(held)).toBe("parked");
+    expect(await handleIngest(w.deps, held, log)).toMatchObject({ outcome: "unknown" });
+    expect(inbound(held)).toBe("processed");
     expect(sources(midway.biz)).toEqual([]);
-  });
-
-  it("a file held mid-setup goes back on the queue when the bank answer ends setup, then is booked (s58)", async () => {
-    const w = world();
-    const { log } = memoryLog();
-    const { bsuid, biz } = onboarded("held", "wallets");
-    sql(`update private.wa_onboarding set state = 'wallets_bank', prev_state = 'wallets', wallets_pending = 'airtel' where wa_user_id = '${bsuid}'`);
-    w.media.files.set("m-held", { bytes: pdf("held"), mime: "application/pdf" });
-    const held = receive(bsuid, { media: "document", id: "m-held" });
-    expect(await handleIngest(w.deps, held, log)).toMatchObject({ outcome: "handled", step: "reask", inbound: "parked" });
-    expect(w.queue.messages.filter((m) => m.queue === "ingest")).toHaveLength(0);
-
-    const answer = receive(bsuid, { text: "no" });
-    expect(await handleIngest(w.deps, answer, log)).toMatchObject({ outcome: "handled", step: "bank", result: "ok" });
-    const requeued = w.queue.messages.filter((m) => m.queue === "ingest");
-    expect(requeued.map((m) => [m.type, m.payload])).toEqual([["wa.ingest", { inbound_id: held }]]);
-
-    expect(await handleIngest(w.deps, held, log)).toEqual({ outcome: "upload", upload: "queued", inbound: "processed" });
-    expect(sources(biz)).toEqual(["momo_statement:stored"]);
-    // A retry of the bank answer (replay) finds nothing parked any more.
-    sql(`update private.inbound_messages set status = 'received' where id = '${answer}'`);
-    expect(await handleIngest(w.deps, answer, log)).toMatchObject({ outcome: "handled", step: "bank", result: "replay" });
-    expect(w.queue.messages.filter((m) => m.queue === "ingest")).toHaveLength(1);
   });
 
   it("text: a typed line → text_message, a pack SMS → sms_forward, the same words twice are two sources (D7)", async () => {
@@ -255,18 +230,6 @@ describe("wa.ingest → books upload (local stack)", { timeout: 30_000 }, () => 
     expect(stored.body).toBe(SMS);
     expect(stored.received_at).toBe("2026-12-15T09:00:00.000Z");
     expect(extractJobs(w.queue)).toHaveLength(3);
-  });
-
-  it("the message that finished setup is replayed by onboarding on a retry, never booked", async () => {
-    const w = world();
-    const { log } = memoryLog();
-    const { bsuid, biz } = onboarded("bank", "first_upload");
-    const answer = receive(bsuid, { text: "yes" });
-    sql(`update private.wa_onboarding set prev_state = 'wallets_bank', last_inbound_id = '${answer}', wallets_pending = 'airtel'
-          where wa_user_id = '${bsuid}'`);
-    const out = await handleIngest(w.deps, answer, log);
-    expect(out).toMatchObject({ outcome: "handled", step: "bank" });
-    expect(sources(biz)).toEqual([]);
   });
 
   it("refuses a file whose bytes aren't what Meta declared: one reply, inbound failed, no source", async () => {

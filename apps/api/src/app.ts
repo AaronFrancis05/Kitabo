@@ -39,14 +39,19 @@ export interface AppDeps {
    */
   webhooks?: Hono<AppEnv>;
   /**
-   * /v1/auth/wa (B23, ADR-0022), built by system/index.ts: the WhatsApp-started web sign-in. It
-   * needs no session (it makes one), so it is mounted before the /v1 JWT check.
+   * /v1/account (B23 web setup, ADR-0023), built by system/index.ts: its database call needs the
+   * system client. Mounted after the /v1 JWT check; it takes the person from the token only.
    */
-  authWa?: Hono<AppEnv>;
+  account?: Hono<AppEnv>;
+  /**
+   * /v1/whatsapp (B23 Connect WhatsApp: start, status, disconnect), built by system/index.ts for the
+   * same reason and mounted the same way. Not /webhooks, which is Meta's side.
+   */
+  whatsapp?: Hono<AppEnv>;
 }
 
 /** Builds the API. Reads no env and no platform globals: the entries inject both. */
-export function createApp({ env, log, jwks, userDb, internal, webhooks, authWa }: AppDeps): Hono<AppEnv> {
+export function createApp({ env, log, jwks, userDb, internal, webhooks, account, whatsapp }: AppDeps): Hono<AppEnv> {
   const app = new Hono<AppEnv>();
 
   app.use("*", requestId());
@@ -89,12 +94,11 @@ export function createApp({ env, log, jwks, userDb, internal, webhooks, authWa }
   // B19 D5: public draft terms and privacy text, linked from the WhatsApp consent message.
   app.route("/legal", legalRoutes(env.CONSENT_VERSION));
 
-  // B23: registered first, so its handlers answer before the JWT middleware below would run.
-  if (authWa) app.route("/v1/auth/wa", authWa);
-
   // Everything else under /v1 needs a verified user, before params are read or a query runs.
   app.use("/v1/*", auth(env.SUPABASE_URL, jwks));
   app.route("/v1", transactionRoutes(env, userDb));
+  if (account) app.route("/v1/account", account);
+  if (whatsapp) app.route("/v1/whatsapp", whatsapp);
 
   if (internal) app.route("/internal", internal);
   if (webhooks) app.route("/webhooks", webhooks);

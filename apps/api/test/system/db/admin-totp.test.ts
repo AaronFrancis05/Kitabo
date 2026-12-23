@@ -1,5 +1,5 @@
-// B23 step 9: the admin guard on REAL local GoTrue sessions. A WhatsApp member signs in (mintSigninHash →
-// supabase-js verifyOtp), `adminGrant` (the facade behind `pnpm admin:grant`) sets the role and writes one
+// B23 step 9: the admin guard on REAL local GoTrue sessions. A member signs in (admin generate_link →
+// supabase-js verifyOtp, signInClient), `adminGrant` (the facade behind `pnpm admin:grant`) sets the role and writes one
 // audit row per business, then a real TOTP factor is enrolled and verified (RFC 6238 codes from test/totp.ts).
 // Checks: aal1 admin → 403; aal2 non-admin → 403; aal2 admin → 200; TOTP older than 8 h → 401.
 // Run with `pnpm test:api-db` after `pnpm db:start`.
@@ -7,18 +7,15 @@ import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { randomBytes, randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createApp } from "../../../src/app.ts";
 import { supabaseUserDb } from "../../../src/db.ts";
 import { loadEnv } from "../../../src/env.ts";
 import { remoteJwks } from "../../../src/middleware/auth.ts";
 import { ADMIN_TOTP_MAX_AGE_S, requireAdmin } from "../../../src/middleware/require-admin.ts";
 import type { Runtime } from "../../../src/runtime.ts";
-import { createAuthAdmin, type AuthAdmin } from "../../../src/system/auth/admin.ts";
-import { createSystemDb } from "../../../src/system/db.ts";
-import { loadSystemEnv } from "../../../src/system/env.ts";
 import { adminGrant } from "../../../src/system/index.ts";
-import { localStack, seed, signUp } from "../../db/helpers.ts";
+import { authUser, localStack, seed, signInClient, signUp } from "../../db/helpers.ts";
 import { memoryLog } from "../../helpers.ts";
 import { base32Decode, totp } from "../../totp.ts";
 
@@ -44,13 +41,12 @@ let clockAheadMs = 0;
 
 interface Ctx {
   app: ReturnType<typeof createApp>;
-  url: string;
-  publishableKey: string;
-  auth: AuthAdmin;
+  stack: ReturnType<typeof localStack>;
   grant: (userId: string) => Promise<"granted" | "already_admin">;
-  admin: string; // WhatsApp member, owner of biz_a; gets the role
-  member: string; // WhatsApp member, owner of biz_b; never granted
-  lonely: string; // WhatsApp user with no membership
+  admin: string; // owner of biz_a; gets the role
+  member: string; // owner of biz_b; never granted
+  lonely: string; // a user with no membership
+  emails: Record<string, string>;
 }
 let t: Ctx;
 
@@ -65,13 +61,10 @@ beforeAll(async () => {
     WHATSAPP_ACCESS_TOKEN: "t".repeat(40),
     WHATSAPP_PHONE_NUMBER_ID: "100000000000001",
     PHONE_HASH_PEPPER: randomBytes(32).toString("hex"),
-    TERMS_URL: "https://kitabo.test/legal/terms",
-    PRIVACY_URL: "https://kitabo.test/legal/privacy",
-    WA_SIGNIN_NUMBER: "256700000123",
+    WA_BOT_NUMBER: "256700000123",
   };
-  const auth = createAuthAdmin(createSystemDb(env, loadSystemEnv(source)));
-  const [admin, member, lonely] = [randomUUID(), randomUUID(), randomUUID()];
-  for (const id of [admin, member, lonely]) await auth.ensureWaUser(id);
+  const users = await Promise.all(["admin", "member", "lonely"].map((l) => authUser(stack, `admin-totp-${l}`)));
+  const [admin, member, lonely] = users.map((u) => u.id) as [string, string, string];
   const viewer = await signUp(stack, "admin-viewer");
   const ids = {
     biz_a: randomUUID(), biz_b: randomUUID(), acc_a: randomUUID(), acc_b: randomUUID(),
@@ -83,18 +76,14 @@ beforeAll(async () => {
   // A test-only admin route (B28 mounts the real ones); added before any request (Hono's router).
   app.get("/v1/test/admin", requireAdmin(ADMIN_TOTP_MAX_AGE_S, () => Date.now() + clockAheadMs), (c) => c.json({ ok: true }));
   t = {
-    app, url: stack.url, publishableKey: stack.publishableKey, auth,
+    app, stack,
     grant: (userId) => adminGrant({ env, source, userId }),
     admin, member, lonely,
+    emails: Object.fromEntries(users.map((u) => [u.id, u.email])),
   };
 }, 120_000);
 
-async function signIn(id: string): Promise<SupabaseClient> {
-  const web = createClient(t.url, t.publishableKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
-  const { error } = await web.auth.verifyOtp({ token_hash: await t.auth.mintSigninHash(id), type: "magiclink" });
-  expect(error).toBeNull();
-  return web;
-}
+const signIn = (id: string): Promise<SupabaseClient> => signInClient(t.stack, t.emails[id]!);
 
 async function token(web: SupabaseClient): Promise<string> {
   return (await web.auth.getSession()).data.session!.access_token;

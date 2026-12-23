@@ -7,15 +7,15 @@
 |---|---|---|
 | Ledger (transactions, reports, tax estimates) | It is the business's financial record, and lenders rely on it | Postgres |
 | Raw statements, receipt images, voice notes | They hold counterparties' names and phone numbers, and spending patterns | Storage (private), deleted after N days |
-| Owner and staff phone numbers | They are identity and sign-in factors | HMAC hash plus a masked form, never raw in the database or logs |
-| Sessions, OTP codes, share tokens | Each one grants access | Supabase Auth, WhatsApp template (OTP), hash only (share) |
+| Owner and staff phone numbers | They tie a WhatsApp chat to a person and a shop (Connect, ADR-0023) | HMAC hash plus a masked form, never raw in the database or logs |
+| Sessions, passwords, Connect codes, share tokens | Each one grants access, or links a number to an account | Supabase Auth (sessions, passwords); hash only (Connect codes, share tokens) |
 | API keys (Anthropic, Meta, payment, Sunbird, Supabase service role) | They give spend and full data access | Env vars, Supabase Vault |
 | Kitabo's WhatsApp number quality rating | If spam or blocks lower it, Meta restricts or bans the number, and the product stops working | Meta |
 | AI and messaging budget | Abuse turns straight into cost ("denial of wallet") | Anthropic, Meta billing |
 | Subscription revenue | A spoofed payment gives free service | `payments`, `subscriptions` |
 
 ## 2. Who might attack
-- **External attacker or bot.** Spams the WhatsApp number, probes the API, brute-forces OTPs and share tokens.
+- **External attacker or bot.** Spams the WhatsApp number, probes the API, guesses passwords, Connect codes and share tokens.
 - **Another tenant.** Tries to read or change a different business's data (IDOR, RLS gaps).
 - **Insider at a business:**
   - a staff member trying to reach owner-only functions;
@@ -31,7 +31,7 @@
 |---|---|---|
 | TB1 | Meta → `api /webhooks/whatsapp` | inbound messages, button replies, status updates |
 | TB2 | Browser → `apps/web` → `apps/api` | owner, accountant and admin sessions |
-| TB3 | Browser ↔ `api /v1/auth/wa/*` ↔ owner's WhatsApp (ADR-0022) | web sign-in |
+| TB3 | Browser ↔ Supabase Auth (sign-up, sign-in, reset); browser → `api /v1/account/setup`, `/v1/whatsapp/connect*` ↔ the number's WhatsApp (ADR-0023) | web accounts, Connect WhatsApp |
 | TB4 | Payment provider ↔ api/worker | request-to-pay, callbacks, status checks |
 | TB5 | api/worker → Postgres | the RLS boundary (user-scoped vs service role) |
 | TB6 | api/worker → Storage | raw files and proof crops |
@@ -61,7 +61,7 @@
 | STRIDE | Threat | Control |
 |---|---|---|
 | S | Stolen session cookie | SEC-09 |
-| S | SIM swap, or WhatsApp re-registered on a new phone, takes over a login | SEC-10 |
+| S | SIM swap, or WhatsApp re-registered on a new phone, acts as the owner in the chat (the web needs the email or Google account, ADR-0023) | SEC-10 (sensitive web actions need a fresh sign-in); a lost number is disconnected from the web |
 | T | CSRF on endpoints that change data | SEC-11 |
 | T | Stored XSS through attacker-controlled text: counterparty names on a statement, receipt text, business names | SEC-12 |
 | R | Edits with no trail | SEC-20 |
@@ -72,15 +72,17 @@
 | E | Staff reach owner-only actions (share, delete, billing, team) | SEC-13, SEC-17 |
 | E | A removed member keeps access | SEC-18 |
 
-### TB3: WhatsApp-started web sign-in (ADR-0022)
+### TB3: web accounts and Connect WhatsApp (ADR-0023)
 | STRIDE | Threat | Control |
 |---|---|---|
-| S | Phishing: an attacker shows the owner a code, the owner sends it, and the attacker's browser gets signed in | SEC-19 (the link works only in the browser holding the start secret) |
-| I | Account enumeration ("this number has no account") | SEC-21 (the web takes no phone number; Auth phone and email sign-in and signup are off, V108, V111) |
-| D | Start-endpoint flooding, or link spam to an owner's chat | SEC-04: per IP on `/v1/auth/wa/start`, 5 links per account per 15 min |
-| S | Guessing a pending code (login CSRF) or a link token | Code about 40 bits, 10 min; link token 32 bytes, 5 min, single use; redeem also needs the browser secret |
-| I | Link token leaks through logs, Referer or a link-preview fetch | Token in the URL fragment; `preview_url: false`; a GET never redeems; logger redaction (SEC-14) |
-| E | `generate_link` used to create or reach the wrong account | System code mints only for an email read from `getUserById` of the claimed user (V111) |
+| S | Connect phishing: a stranger gets an owner to send the stranger's code, so the owner's statements flow into the stranger's books | SEC-19 (a Yes/No message naming the masked account email and shop; only a tap from the number that sent the code counts) |
+| I | Account enumeration through sign-up, password sign-in, reset or Connect | SEC-21 (the same answer for sign-in and reset; the bot never says "no account"). **Open:** sign-up on an existing email still leaks, through empty `identities` on hosted Auth (Q52, F04/L1) |
+| S | Credential stuffing or password guessing | SEC-04: Supabase per-IP limits (V114); at least 8 characters with lowercase, uppercase, digits and symbols (s102); the leaked-password check needs Pro (V116); CAPTCHA before public launch |
+| D | Sign-up bots burn the email quota; flooding of connect codes | SEC-04: Supabase email limits (V113); CAPTCHA before public launch; 5 connect codes per person per 15 min; 5 failed codes per number per hour |
+| S | Pre-account takeover: register a victim's email first, then wait for their Google sign-in | Confirm email on; Auth removes unconfirmed identities when it links (V115) |
+| S | Guessing a pending Connect code | About 40 bits, 10 min, bound to the first number that sends it, then a Yes from that number |
+| I | Codes, email addresses or passwords in logs | SEC-14 (redaction by shape); codes stored only as hashes; passwords only in Auth (bcrypt) |
+| E | Setup or Connect acting for another person or shop | The user id comes only from the verified JWT; the shop must be one where the person is owner or staff; the claim takes the person from the code row, never from the message (invariant 1) |
 
 ### TB4: payments
 | STRIDE | Threat | Control |
@@ -162,25 +164,25 @@ Each control is done only when its test exists and passes. Its status is tracked
 |---|---|---|---|---|
 | SEC-01 | Check WhatsApp `X-Hub-Signature-256` with HMAC-SHA256 over the **raw** body using the app secret and a constant-time compare. Reject before parsing JSON | B18 | unit: valid, invalid, missing, body-modified | done (B18: `signature.ts` + route tests: valid, invalid, missing, body modified, wrong length; 401 before parse, 0 rows (local integration); break `return true` → 10 FAIL → PASS, s43) |
 | SEC-02 | `inbound_messages.wa_message_id` is unique, and inserts are idempotent | B18 | test: the same event posted twice → 1 row, 1 job | done (B18: `inbound_messages_wa_message_id_key`; same batch twice → 1 row, 1 job in pgTAP `070` and local integration; break drop unique → pgTAP FAIL → PASS, s43) |
-| SEC-03 | Unknown numbers get the consent flow only. No media is processed before consent, and stored media is dropped after 24 h unread | B19 | conversation test | todo |
-| SEC-04 | Postgres rate limits per phone, IP, business and share token, with limits set in config. Exceeding one returns a friendly message, or 429 | B06 | tests at limit, limit+1, and window reset | in-progress (B06: per user and per business, `private.rate_limits` + pgTAP; limit/limit+1/next window unit-tested; request 121 → 429 on local Supabase, s18. Per phone, IP and share token come with B23/B26) |
+| SEC-03 | A number that isn't connected gets only the signup link, at most once per 24 h (ADR-0023). Its text is dropped at once and its media never fetched; the 24 h sweep drops anything a failed job left; everything about it is purged after 7 days | B19, B23 | conversation test | done (B23 step 9, s97: `onboarding-flow` api-db: link once per 24 h, every body dropped, 0 media calls for 5 media types, purge at 7 days and not at 6 d 23 h; pgTAP `114` for the reply limit and the purge) |
+| SEC-04 | Postgres rate limits per phone, IP, business and share token, with limits set in config. Exceeding one returns a friendly message, or 429 | B06 | tests at limit, limit+1, and window reset | in-progress (B06: per user and per business, `private.rate_limits` + pgTAP; limit/limit+1/next window unit-tested; request 121 → 429 on local Supabase, s18. B23: 5 connect codes per person per 15 min, 6th → 429; 5 failed codes per number per hour, 6th gets no reply; `connect-routes` and `connect-claim` api-db. Per IP: Supabase Auth's own limits (V114); our `rateLimitIp` is unit-tested but mounted nowhere yet. Open: share token B26, CAPTCHA before public launch) |
 | SEC-05 | AI spend caps: per business per day, and global per day (alert at 80%; at 100% new AI jobs wait until 00:00 Kampala and are never dropped, ADR-0013). Plus a monthly spend limit set on the Anthropic key in the Console | B08 | test: the cap stops calls; the alert fires (B08: `caps.test.ts`, `run.test.ts`, `ai-usage.test.ts`; break: cap check removed → 3 tests fail) | done |
 | SEC-06 | The webhook does only verify → store → enqueue → 200. All slow work runs in the worker | B18 | p95 webhook latency < 1 s (log metric) | in-progress (B18: route does verify → store → kick → 200 only; `wa_webhook` logs `ms`, < 1 s in local integration, s43. Live p95 needs Meta keys, B18 step 12) |
 | SEC-07 | Every button or list reply is resolved by checking the referenced row belongs to the sender's business, and the expected state | B21 | test: a cross-tenant reply ID is rejected | done (B21, s67–s68: `review_answer`/`review_rule` resolve the question through `review_open_question` (contact + business + state), never the button payload; pgTAP `102_b21` cross-tenant, answered, stale and foreign-contact cases + api-db books-review "foreign question id → no change"; breaks (a) contact moved to B taps A's question, (a2) ownership check dropped → FAIL → PASS; live s68: 20 taps from the owner's phone, each answered once, 0 job failures) |
 | SEC-08 | Media is fetched only through the Graph API by media ID, with a host allowlist. A URL in the payload is never followed | B20 | test: an unknown host is refused | done (B20: `whatsapp/media.test.ts` refuses 8 host shapes incl. look-alike, http, port, user info, 169.254.169.254, `file:`, and redirects; break 12a FAIL → PASS (s62); live host `lookaside.fbsbx.com` on `WA_MEDIA_HOSTS`, V96 (s63)) |
-| SEC-09 | Session cookies are HttpOnly, Secure and SameSite=Lax, with refresh rotation (Supabase defaults confirmed). Sign-out revokes the refresh token | B23/F04 | header check in e2e | todo |
-| SEC-10 | Sign-in happens in the owner's WhatsApp: the bot's link message ("This signs in the browser showing XXXX-XXXX. Never share this link. Not you? Ignore it.") is the notice, so there is no separate one (ADR-0022). Sensitive actions (create a share link, export, delete, team changes) need a sign-in under 15 minutes old (JWT `amr` `otp`), or the WhatsApp flow again | B23 | e2e | todo |
+| SEC-09 | Session cookies are HttpOnly, Secure and SameSite=Lax, with refresh rotation (Supabase defaults confirmed). Sign-out revokes the refresh token | F04 | header check in e2e | todo (B23 is backend only and sets no cookie, so all of it is F04's) |
+| SEC-10 | Sensitive actions (connect WhatsApp, create a share link, export, delete, team changes) need a sign-in under 15 minutes old (the newest JWT `amr` entry `password`, `oauth`, `otp` or `magiclink`), else the person signs in again. Connecting a number shows that number a Yes/No message naming the account (ADR-0023) | B23; B26, B29, F12 | e2e | in-progress (B23: `requireFreshSession` on Connect start: 15 min passes, 15 min + 1 s → 401 `reauth_required`; a refresh doesn't make a sign-in fresh, on real GoTrue sessions; break (d) FAIL → PASS, s101. Share links B26, delete B29, team F12 must mount it) |
 | SEC-11 | The web calls the API with a bearer token. Endpoints that change data also check `Origin`/`Sec-Fetch-Site` and reject cross-site requests. Cookies are SameSite=Lax | B06 | test: a cross-origin POST is rejected | done (B06 API half: `originGuard`; foreign Origin and cross-site writes → 403, broken → 3 FAIL → PASS, s18. Cookies: none yet) |
 | SEC-12 | Strict CSP with nonces (`default-src 'self'`, no `unsafe-inline` scripts, `frame-ancestors 'none'`). React escaping only, no `dangerouslySetInnerHTML`. Extracted text is shown as plain text | F01/B06 | CSP header test; XSS payload in counterparty name renders inert (e2e) | todo |
 | SEC-13 | RLS on every table using `is_member(business_id, roles[])`. The API queries with the user's JWT | B03/B04 | pgTAP: 4 roles × read, insert, update and delete × own and other tenant | in-progress (B03: 5 tables; B04: 7 tables + `sources` bucket, matrix + cross-tenant composite FKs; `pnpm db:test` 18 files / 592 PASS, s14; B06 API half: user-scoped client, cross-tenant 404 still holds with `requireRole` removed, s18) → done |
-| SEC-14 | Redacting logger: phone numbers become `2567XXXXX123`, and message bodies, tokens, auth headers and share paths are dropped. Sentry `beforeSend` scrubs the same way. PostHog never gets personal data | B06/B30 | unit: log snapshot contains no raw values | in-progress (B06 logger done: snapshot plants 5 phone forms, JWT, auth header, body, share path, sb keys; break → FAIL → PASS, s18. Sentry/PostHog: B30) |
+| SEC-14 | Redacting logger: phone numbers become `2567XXXXX123`, email addresses become `[email]`, and message bodies, tokens, auth headers and share paths are dropped. Sentry `beforeSend` scrubs the same way. PostHog never gets personal data | B06/B30 | unit: log snapshot contains no raw values | in-progress (B06 logger done: snapshot plants 5 phone forms, JWT, auth header, body, share path, sb keys; break → FAIL → PASS, s18; B23 email addresses by shape, break 9 FAIL → PASS, s99; `job_failures.error_detail` uses the same scrub. Sentry/PostHog: B30) |
 | SEC-15 | CSV/XLSX export escapes cells starting with `= + - @ \t \r` by prefixing `'` | B25 | unit | todo |
 | SEC-16 | Errors return `{code, message, request_id}`. No stack traces or SQL reach clients | B06 | test | done (B06: `errors.test.ts`, 500 hides SQL, request_id = header, s18) |
 | SEC-17 | Role checks in API handlers (`requireRole`), as well as RLS. The UI hides actions but never relies on hiding | B06 | contract tests per role | done (B06: `requireRole` non-member 404 / wrong role 403 unit + local integration, s18) |
 | SEC-18 | Removing a member deletes the membership row, so RLS denies them at once. Their active sessions see empty data, and the refresh token is revoked | B03/F12 | test | in-progress (DB half done in B03: `012_memberships` SEC-18 tests PASS; refresh-token revoke is B23/F12) |
-| SEC-19 | The sign-in link redeems only with the browser secret issued at start (hash compare, constant time); single use, 5 min; a GET never redeems (ADR-0022) | B23 | unit + api-db | todo |
+| SEC-19 | Connect WhatsApp links a number only after a "Yes, connect" tap from the same number that sent the code, on a message naming the masked account email and the shop; codes are SHA-256 hashed, valid 10 min, single use, and a newer code cancels older ones (ADR-0023) | B23 | unit + api-db | done (B23: `connect-claim` + `connect-routes` api-db, pgTAP `114`; break (a), another number's Yes, FAIL → PASS, s101; live on the Preview, s102) |
 | SEC-20 | `audit_log` gets append-only entries for every change to a transaction, category, rule, member, share link, payment, admin action or deletion: actor, action, before and after (redacted) | B03+ | test: every mutating endpoint writes an entry | in-progress (B03: `private.audit_write()` + `014` tests; endpoints from B06) |
-| SEC-21 | No account enumeration on web sign-in: the web takes no phone number, Auth phone and email sign-in and signup are off, and the bot never says "no account" (ADR-0022, V108, V111) | B23 | test | todo |
+| SEC-21 | No account enumeration: sign-up on an existing email returns an obfuscated user (V115); password sign-in and reset answer the same either way (timing measured in B23); an unknown number gets only the signup link, never "no account" (ADR-0023) | B23, F04/L1 | test | in-progress (B23: the bot's half done, uniform code reply and signup link, `connect-claim` + e2e; reset answers 200 for an unknown email, V120. **Not met:** hosted sign-up on a known email shows empty `identities`, and sign-in was ~70 ms slower for a known email locally; the fix is decided in F04/L1, Q52) |
 | SEC-22 | A payment callback only queues a verify job, and its body is ignored. A payment is paid only after **our authenticated GET status call** matches amount, currency and payer. Polling at +1, +5, +15 and +60 min. `provider_ref` is unique | B27 | spoofed-callback test fails safely; mismatch test | todo |
 | SEC-23 | Admin "mark paid" needs a reason and an external reference, writes `verified_by=admin` plus an audit entry, and shows up in a daily admin digest | B27/B28 | test | todo |
 | SEC-24 | The service-role key is loaded only in `apps/api/src/system/**`, enforced by an ESLint `no-restricted-imports` rule and a CI grep. The key is never in `apps/web` | B01/B06 | lint fails on a violating fixture | in-progress (B01 guard built: lint fixture + `scripts/check-service-role.mjs`, both proved by breaking them; B06 adds the secret-key name and `sb_secret_` to lint + grep, planted key → exit 1 both, s18) → done |
@@ -200,7 +202,7 @@ Each control is done only when its test exists and passes. Its status is tracked
 | SEC-38 | Share page: `Referrer-Policy: no-referrer`, `Cache-Control: no-store`, `X-Robots-Tag: noindex`, and the token path is redacted from logs | B26/F16 | header test | todo |
 | SEC-39 | Watermark (recipient, date, link ID) on every PDF page. Default expiry 14 days (max 90), optional view limit, one-tap revoke, and an access log the owner can see | B26/F11 | test: revoke → 410; access row written | todo |
 | SEC-40 | **Provenance labels in loan packs:** the share of turnover backed by reconciled statements, by receipts and by manual entry; "uploaded by owner, not verified with MTN"; manual items marked. PDF metadata anomalies (edited after issue) are flagged | B25/B26 | test on the figures; flagged fixture | todo |
-| SEC-41 | Admin needs TOTP (aal2) plus an `admin` claim set server-side only. Admin sessions last ≤ 8 h | B23/B28 | e2e | todo |
+| SEC-41 | Admin needs TOTP (aal2) plus an `admin` claim set server-side only. Admin sessions last ≤ 8 h | B23/B28 | e2e | in-progress (B23: `requireAdmin` and `admin:grant` on real GoTrue sessions: aal1 → 403, aal2 non-admin → 403, TOTP older than 8 h → 401, admin → 200; one audit row per business; `admin-totp` api-db. B28 must mount it on every admin route; none exist yet) |
 | SEC-42 | Viewing a tenant's documents as admin needs a typed reason, is audited, and is listed in that owner's data-access log | B28 | test | todo |
 | SEC-43 | pnpm with a committed lockfile and `allowBuilds` (install scripts blocked by default, V44), Dependabot, `pnpm audit --prod` in CI (fails on high), and few dependencies | B01 | CI log | in-progress (B01 local: `allowBuilds` denies esbuild, audit clean; CI log at B01 step 10) |
 | SEC-44 | GitHub Actions pinned to full commit SHAs, `permissions: read` by default, no secrets in PR workflows from forks | B01 | workflow lint | in-progress (B01: SHAs pinned, `permissions: contents: read`, `scripts/check-actions-pinned.mjs` green; first CI run at step 10) |
@@ -226,4 +228,4 @@ Each control is done only when its test exists and passes. Its status is tracked
 
 ## 8. Open questions raised here
 - **Q19:** the Anthropic commercial API's data retention and training terms, and whether zero data retention is needed. Also Sunbird's retention terms. Record them in Verified facts.
-- **Q20:** Supabase's OTP expiry and attempt-limit settings for phone auth (what can be configured).
+- **Q20:** moot since ADR-0023: Kitabo uses no phone OTP.

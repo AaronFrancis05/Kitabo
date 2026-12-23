@@ -1,9 +1,10 @@
 // Integration-test plumbing against the LOCAL Supabase stack (pnpm db:start). Real GoTrue
-// tokens, real PostgREST, real RLS. Users are made through the local Auth admin API (signup is
-// off since B23), and tenants are seeded through psql inside the local db container.
+// tokens, real PostgREST, real RLS. Users are made through the local Auth admin API (confirmed at
+// once, so no mail), and tenants are seeded through psql inside the local db container.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { createApp } from "../../src/app.ts";
 import { supabaseUserDb } from "../../src/db.ts";
 import { loadEnv } from "../../src/env.ts";
@@ -44,24 +45,56 @@ function localAdminKey(): string {
 }
 let adminKey: string | undefined;
 
-/**
- * Makes a fresh user and a real session on local GoTrue, the way B23 does in production (ADR-0022,
- * V111): public signup and the email provider are off, so admin createUser → generate_link →
- * public verify(token_hash).
- */
-export async function signUp(stack: LocalStack, label: string): Promise<{ id: string; token: string }> {
+const adminHeaders = () => {
   adminKey ??= localAdminKey();
-  const admin = { apikey: adminKey, Authorization: `Bearer ${adminKey}`, "Content-Type": "application/json" };
+  return { apikey: adminKey, Authorization: `Bearer ${adminKey}`, "Content-Type": "application/json" };
+};
+
+/** A confirmed Auth user with a random `@example.test` address, made through the admin API (no mail sent). */
+export async function authUser(stack: LocalStack, label: string, password?: string): Promise<{ id: string; email: string }> {
   const email = `${label}-${crypto.randomUUID()}@example.test`;
-  const made = await fetch(`${stack.url}/auth/v1/admin/users`, { method: "POST", headers: admin, body: JSON.stringify({ email, email_confirm: true }) });
-  if (!made.ok) throw new Error(`signUp createUser failed: ${made.status}`);
-  const link = await fetch(`${stack.url}/auth/v1/admin/generate_link`, { method: "POST", headers: admin, body: JSON.stringify({ type: "magiclink", email }) });
+  const made = await fetch(`${stack.url}/auth/v1/admin/users`, { method: "POST", headers: adminHeaders(), body: JSON.stringify({ email, email_confirm: true, password }) });
+  const user = (await made.json()) as { id?: string };
+  if (!made.ok || !user.id) throw new Error(`authUser createUser failed: ${made.status}`);
+  return { id: user.id, email };
+}
+
+/** A magic-link `token_hash` for an existing user's email; verifying it signs in with `amr` `otp`. */
+async function magicHash(stack: LocalStack, email: string): Promise<string> {
+  const link = await fetch(`${stack.url}/auth/v1/admin/generate_link`, { method: "POST", headers: adminHeaders(), body: JSON.stringify({ type: "magiclink", email }) });
   const hashed = ((await link.json()) as { hashed_token?: string }).hashed_token;
-  if (!link.ok || !hashed) throw new Error(`signUp generate_link failed: ${link.status}`);
+  if (!link.ok || !hashed) throw new Error(`generate_link failed: ${link.status}`);
+  return hashed;
+}
+
+/**
+ * A supabase-js client holding a real GoTrue session for `email` (magic link, `amr` `otp`), so a
+ * test can refresh it or enrol MFA. Each call is a new sign-in.
+ */
+export async function signInClient(stack: LocalStack, email: string): Promise<SupabaseClient> {
+  const web = createClient(stack.url, stack.publishableKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+  const { error } = await web.auth.verifyOtp({ token_hash: await magicHash(stack, email), type: "magiclink" });
+  if (error) throw new Error(`signInClient verifyOtp failed: ${error.code ?? error.status ?? "-"}`);
+  return web;
+}
+
+/** A new user and a supabase-js client signed in with email + password, as the web does it (`amr` `password`). */
+export async function passwordClient(stack: LocalStack, label: string): Promise<SupabaseClient> {
+  const password = `Aa1-${crypto.randomUUID()}`;
+  const { email } = await authUser(stack, label, password);
+  const web = createClient(stack.url, stack.publishableKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+  const { error } = await web.auth.signInWithPassword({ email, password });
+  if (error) throw new Error(`passwordClient sign-in failed: ${error.code ?? error.status ?? "-"}`);
+  return web;
+}
+
+/** A fresh user and a real access token on local GoTrue: admin createUser → generate_link → public verify(token_hash). */
+export async function signUp(stack: LocalStack, label: string): Promise<{ id: string; token: string }> {
+  const { email } = await authUser(stack, label);
   const res = await fetch(`${stack.url}/auth/v1/verify`, {
     method: "POST",
     headers: { apikey: stack.publishableKey, "Content-Type": "application/json" },
-    body: JSON.stringify({ type: "magiclink", token_hash: hashed }),
+    body: JSON.stringify({ type: "magiclink", token_hash: await magicHash(stack, email) }),
   });
   const body = (await res.json()) as { access_token?: string; user?: { id?: string } };
   if (!res.ok || !body.access_token || !body.user?.id) throw new Error(`signUp verify failed: ${res.status}`);

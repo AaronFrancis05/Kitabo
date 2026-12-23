@@ -1,26 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { WaSigninCode, WaSigninSecret } from "@kitabo/contracts";
-import {
-  REPLY_MAX,
-  failReply,
-  formatCode,
-  linkReply,
-  linkUrl,
-  newCode,
-  newSecret,
-  parseCode,
-  sha256,
-  waMeUrl,
-} from "../../../src/system/auth/wa-signin.ts";
+import { formatCode, newCode, parseCode, sha256, waMeUrl } from "../../../../src/system/whatsapp/connect/code.ts";
+
+/** XXXX-XXXX in the Crockford alphabet, as the browser shows a code. */
+const SHOWN = /^[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/;
 
 describe("newCode", () => {
-  it("makes 8 Crockford characters with a digit and a letter, matching the contract once formatted", () => {
+  it("makes 8 Crockford characters with a digit and a letter, shown as XXXX-XXXX", () => {
     for (let i = 0; i < 2000; i++) {
       const c = newCode();
       expect(c).toMatch(/^[0-9A-HJKMNP-TV-Z]{8}$/);
       expect(c).toMatch(/[0-9]/);
       expect(c).toMatch(/[A-Z]/);
-      expect(WaSigninCode.safeParse(formatCode(c)).success).toBe(true);
+      expect(formatCode(c)).toMatch(SHOWN);
     }
   });
 
@@ -51,9 +42,10 @@ describe("parseCode", () => {
     "7kq2-m9xa",
     " 7KQ2 M9XA ",
     "7KQ2 - M9XA",
-    "Kitabo sign-in code 7KQ2-M9XA",
-    "kitabo sign in code: 7kq2m9xa",
-    "KITABO SIGNIN 7KQ2 M9XA",
+    "Connect 7KQ2-M9XA",
+    "connect: 7kq2m9xa",
+    "Kitabo connect code 7KQ2 M9XA",
+    "CONNECT7KQ2-M9XA",
   ])("reads %j", (text) => {
     expect(parseCode(text)).toBe(code);
   });
@@ -82,51 +74,26 @@ describe("parseCode", () => {
     "7KQ2-M9XAB",
     "7KQ2-M9XU", // U is not in the alphabet
     "",
-    "Kitabo sign-in code",
+    "Connect",
+    "Kitabo sign-in code 7KQ2-M9XA", // the ADR-0022 wording is gone
     "x".repeat(65),
   ])("ignores %j", (text) => {
     expect(parseCode(text)).toBeNull();
   });
 });
 
-describe("secrets and hashes", () => {
-  it("makes 43-character base64url secrets that the contract accepts", () => {
-    const s = newSecret();
-    expect(WaSigninSecret.safeParse(s).success).toBe(true);
-    expect(newSecret()).not.toBe(s);
-  });
-
-  it("hashes to 32 bytes, separated by purpose", () => {
-    expect(sha256("code", "x")).toHaveLength(32);
-    expect(sha256("code", "x").equals(sha256("code", "x"))).toBe(true);
-    expect(sha256("code", "x").equals(sha256("secret", "x"))).toBe(false);
-    expect(sha256("link", "x").equals(sha256("secret", "x"))).toBe(false);
+describe("sha256", () => {
+  it("hashes to 32 bytes, the same for the same code and different for another", () => {
+    expect(sha256("code", "7KQ2M9XA")).toHaveLength(32);
+    expect(sha256("code", "7KQ2M9XA").equals(sha256("code", "7KQ2M9XA"))).toBe(true);
+    expect(sha256("code", "7KQ2M9XA").equals(sha256("code", "7KQ2M9XB"))).toBe(false);
   });
 });
 
-describe("URLs and replies", () => {
-  it("puts the link token in the fragment, which servers never see", () => {
-    const u = new URL(linkUrl("https://app.kitabo.example", "tok_en-123"));
-    expect(u.origin).toBe("https://app.kitabo.example");
-    expect(u.pathname).toBe("/auth/wa");
-    expect(u.search).toBe("");
-    expect(u.hash).toBe("#t=tok_en-123");
-  });
-
-  it("builds a wa.me link to the bot's number", () => {
+describe("waMeUrl", () => {
+  it("opens the bot's number with Connect XXXX-XXXX typed in (ADR-0023 §2)", () => {
     const u = new URL(waMeUrl("256700000123", "7KQ2M9XA"));
     expect(u.origin + u.pathname).toBe("https://wa.me/256700000123");
-    expect(u.searchParams.get("text")).toBe("Kitabo sign-in code 7KQ2-M9XA");
-  });
-
-  it(`keeps both replies under ${REPLY_MAX} characters, even with a long origin`, () => {
-    const long = linkReply(linkUrl(`https://${"a".repeat(200)}.example`, newSecret()));
-    expect([...long].length).toBeLessThan(REPLY_MAX);
-    expect([...failReply].length).toBeLessThan(REPLY_MAX);
-    expect(long).toContain("5 minutes");
-  });
-
-  it("gives one failure text that names no reason", () => {
-    expect(failReply).not.toMatch(/member|account|number|unknown|not found/i);
+    expect(u.searchParams.get("text")).toBe("Connect 7KQ2-M9XA");
   });
 });

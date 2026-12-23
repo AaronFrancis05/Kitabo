@@ -6,13 +6,14 @@ paths:
 
 # API rules (apps/api, packages/contracts)
 
-Specs: flows.md §1–7 and threat-model TB1–TB4 and TB9. Decisions: ADR-0002, ADR-0003, ADR-0004, ADR-0022, ADR-0006.
+Specs: flows.md §1–7 and threat-model TB1–TB4 and TB9. Decisions: ADR-0002, ADR-0003, ADR-0004, ADR-0023, ADR-0006.
 
 ## Every user-facing handler
 1. Verify the Supabase JWT (`jose` `createRemoteJWKSet` + `jwtVerify`, V24).
 2. Validate the input with the Zod schema from `packages/contracts`.
 3. Query with a client that carries the caller's token, so RLS applies (ADR-0004, V25). Also check the role with `requireRole`, because the UI hiding a button proves nothing (SEC-17).
 - Chain (B06): `auth` on `/v1/*` → params → `userDb` → `rateLimitUser` → `requireRole` → `rateLimitBusiness` (after the role check, so strangers can't spend a business's budget). Rate limits live in Postgres (SEC-04, ADR-0015).
+- Sensitive actions (Connect, share links, delete, team changes) mount `requireFreshSession()` (SEC-10); admin routes mount `requireAdmin()` (SEC-41). Both go after `auth`.
 - `originGuard` on writes (SEC-11): a present `Origin` must equal `WEB_ORIGIN`; `Sec-Fetch-Site` decides only when `Origin` is absent, because the web app is cross-site to the API.
 - Errors are `{code, message, request_id}`, with no stack traces or SQL (SEC-16).
 
@@ -39,7 +40,7 @@ Specs: flows.md §1–7 and threat-model TB1–TB4 and TB9. Decisions: ADR-0002,
 
 ## Gotchas
 - `waitUntil` promises share the function's timeout and are cancelled with it. Use `getDeadline()` to stop the drain in time (V32).
-- `generate_link` creates a user for an unknown email even with signup off: mint only for `waAuthEmail(id)` of a user read by id (V111, ADR-0022).
+- Connect links a number only on a Yes from the number that sent the code; the person comes from the code row, never from the message (ADR-0023, SEC-19).
 - Vercel runs a Hono app exported as the default export (V31). On Node: `@hono/node-server` (V35).
 - Tests: only `apps/api/test/system/` may import system code. The SEC-24 grep scans tests too, so build key names, `sb_secret_` and the role name from pieces. `pnpm test:api-db` runs integration tests against the local stack (kept out of `pnpm test`).
 - Imports use `.ts` extensions; tsconfig's `rewriteRelativeImportExtensions` makes Vercel's per-file compile work (V50). Don't remove it.

@@ -1,6 +1,7 @@
 // B19 D5: the draft privacy notice, served as plain text at GET /legal/privacy. L4 writes the real
 // text and bumps CONSENT_VERSION. It must stay true to what the code does: ADR-0018 (identity),
-// ADR-0007 (region), ADR-0021 (Sunbird), invariant 12 (personal data).
+// ADR-0023 (accounts, Connect, the 7-day purge), ADR-0007 (region), ADR-0021 (Sunbird), invariant 12
+// (personal data).
 
 export function privacyText(version: string): string {
   return `KITABO PRIVACY NOTICE
@@ -9,23 +10,43 @@ Draft, version ${version}
 This is a draft. It will be replaced before Kitabo opens to the public, and the new version will
 have a new version number.
 
-1. What Kitabo keeps
+1. Your account
+- You sign up on the web with an email address and a password, or with Google. Your email address is
+  kept with your sign-in account, not in your books. Kitabo keeps only a scrambled form of your
+  password (a hash), never the password itself.
+- If you use Google, Google tells Kitabo your email address, your name and your profile picture, and
+  these are kept with your sign-in account. Kitabo does not get your Google password.
+- For each sign-in, the time, the internet (IP) address and the type of browser or device are kept.
+- Your answers during setup: your shop's name, the wallets you use, and that you agreed, with the
+  version you agreed to.
+
+2. Your WhatsApp number
+You can connect one WhatsApp number to your account. When you do, Kitabo sends a question to that
+number that shows your shop's name and your email address with the first part hidden, such as
+a•••@example.com. If you disconnect the number on the web, it is removed from your account. What you
+already sent stays, with the details below, and the record of changes to your shop still shows the
+number in masked form.
+
+For a connected number, Kitabo keeps:
 - Your WhatsApp user ID, which WhatsApp gives each business separately.
 - Your phone number in two forms only: a one-way code (a keyed hash) used to recognise you, and a
   masked form such as 2567XXXXX123. Kitabo does not store your full phone number.
 - The messages, statements, photos and voice notes you send, and the books Kitabo makes from them.
-- Your answers during sign-up: your shop's name, the wallets you use, and that you agreed.
 - The language you speak in your voice notes (Luganda or English), once you tell Kitabo.
 - For a voice note, Kitabo keeps the recording and a short masked extract of what was said, not
   the full written text.
 
-2. If you choose "No thanks"
-Kitabo keeps only the one-way code of your phone number and the fact that you declined, and deletes
-what you had sent.
+3. If you write to Kitabo without connecting
+Kitabo checks your message only for a connect code, then deletes what it says. It does not download any
+photo, file or voice note. It may reply with a link to sign up. It keeps your WhatsApp user ID, the two
+forms of your phone number, and the times and types of your messages. If you never connect, these are
+deleted 7 days after your first message, in a clean-up that runs once a night.
 
-3. Who processes your data
+4. Who processes your data
 - Meta (WhatsApp) carries the messages between you and Kitabo.
-- Supabase stores Kitabo's data, in Frankfurt, Germany.
+- Supabase runs the sign-in accounts, sends the emails that confirm your address or reset your
+  password, and stores Kitabo's data, in Frankfurt, Germany.
+- Google, only if you choose to sign in with Google, confirms who you are.
 - Vercel runs Kitabo's servers.
 - An AI provider (Anthropic or Groq) reads documents to pull out the figures. It gets only what it
   needs for that document, and its output is checked by Kitabo's own code.
@@ -35,14 +56,14 @@ what you had sent.
   whether it uses them to train its models. Kitabo will not send real customers' voice notes to
   Sunbird until Sunbird confirms these terms in writing.
 
-4. Who can see your books
+5. Who can see your books
 You, and the people you add to your business in Kitabo. A lender sees them only if you share them.
 
-5. Deleting your data
+6. Deleting your data
 Ask Kitabo on WhatsApp to delete your data. A self-service "delete my data" option is being built;
 until it is ready, a person handles the request.
 
-6. Changes
+7. Changes
 When this notice changes, the version number above changes.
 `;
 }

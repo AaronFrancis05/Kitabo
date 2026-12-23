@@ -7,13 +7,12 @@ export const ErrorCode = z.enum([
   "reauth_required", // 401: a guarded action needs a sign-in from the last 15 minutes (B23)
   "forbidden", // 403: a member without the role, or a cross-site write
   "not_found", // 404: also for a business the caller is not a member of
-  "link_other_device", // 409: a sign-in link opened in a browser other than the one that started it (B23, ADR-0022)
-  "link_invalid", // 410: a sign-in link that is unknown, used or expired (B23)
+  "already_set_up", // 409: the person already owns a shop (B23 setup); nothing was written
+  "already_connected", // 409: the person already has a WhatsApp number (B23 Connect); disconnect it first
   "payload_too_large", // 413
   "rate_limited", // 429, with Retry-After
   "internal", // 500
   "misconfigured", // 500: the API booted with a bad env (SEC-47)
-  "signin_unavailable", // 502: the sign-in token could not be made; start again (B23)
   "auth_unavailable", // 503: the JWKS could not be fetched
   "rate_limit_unavailable", // 503: the rate-limit store failed (fail-closed)
 ]);

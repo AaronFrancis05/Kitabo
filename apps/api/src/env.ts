@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** B19 D5: the consent version until L4 writes the real terms. */
-export const DEFAULT_CONSENT_VERSION = "2026-12-draft-2";
+export const DEFAULT_CONSENT_VERSION = "2026-12-draft-3";
 
 const ApiEnv = z.object({
   KITABO_ENV: z.enum(["development", "test", "preview", "production"]),
