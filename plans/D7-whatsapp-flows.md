@@ -29,7 +29,7 @@ The user can click through what an owner goes through on WhatsApp: connect the n
 - **The sample email mask is fixed too.** The account is `nakato@example.com`, but the Connect question shows `a•••@gmail.com`. It becomes `n•••@example.com`, made by the bot's own `maskEmail`.
 - **Two sample shops, labelled.** Flows 1 to 3 are the new shop (one MTN statement, one question). Flow 4 is the busy shop, with 3 questions waiting.
 - **The weekly message uses the landing page's words** (approved s110), not D5's draft. Its button is "Answer now" instead of "Show me", because it starts the questions.
-- **Stopping the weekly message is a line in the footer,** "Reply STOP to end these messages". SEC-48 asks for an easy STOP; a button in every message would invite accidental taps. Only typed words, so B24 must handle STOP and START.
+- **Stopping the weekly message is a line in the footer,** "Reply STOP to end this Monday summary." SEC-48 asks for an easy STOP; a button in every message would invite accidental taps. Only typed words, so B24 must handle STOP and START.
 - **Weekly message goes to owners only.** It shows profit, and staff see no profit (domain.md §2).
 - **Two reminders: free time ending, and payment late.** Neither shows a price, a grace period or a trial length (Q12, Q18). Both have one button that opens Billing on the web, because the owner must see the price before paying.
 - **Reminders state facts and never ask anyone to renew.** Meta counts attempts "to renew subscriptions" as marketing, even if the user asked for them (V144). The late-payment message fits Meta's utility examples; the free-time message may still be filed as marketing (Q68).
@@ -40,7 +40,8 @@ The user can click through what an owner goes through on WhatsApp: connect the n
 - **46 frames, not 45.** A second "Set up your shop" shows the consent box ticked, so the owner is seen ticking it. The consent rule in the audit skips exactly that frame.
 - **"Check your email" is skipped** between Create account and Set up; a note says so. It is drawn on page 11.
 - **"Payment received" stands alone in its chat,** because both reminders lead to it and an owner would have seen only one.
-- **The weekly message is one fixed template** with the same lines and the same button every week. The user agreed to this for D7 and B24 (relayed by another session on 2026-12-23), so the "More went out" and "Nothing waiting" chats were redrawn. It ends with a new fixed line, "This counts only what you sent and answered.", in place of the MTN-only warning. **The exact text waits for the user's yes.**
+- **The weekly message is one fixed template** with the same lines and the same button every week. The user agreed to this for D7 and B24 (relayed by another session on 2026-12-23), so the "More went out" and "Nothing waiting" chats were redrawn. It ends with a fixed line in place of the MTN-only warning.
+- **The Monday text is final** (chosen by the user on 2026-12-23, relayed by the B24 session, which uses the same). The result line is one value, the last line also says that loans, own money and transfers are left out, and the footer and STOP reply name the Monday summary. Words: [copy-review.md](../design/d7/copy-review.md). With the longer text, Question 1 starts at the owner's "Answer now".
 - **In flow 6 the whole step uses the amount's curve** (`ease/move`), because Figma allows one curve per step. The app uses two (DESIGN.md).
 - **Flow 6 uses loose layers for the amount, the sheet and the band,** with the parts' own copies hidden, so Smart Animate has one layer of each name to match.
 - **The back arrow's tap area is the whole chat header,** because the arrow alone is 24 px.
@@ -78,7 +79,7 @@ Web = a copy of a D6 screen. Each flow has a named starting point.
 - Transitions use the `Motion` values. Chat steps change at once, as a real chat does.
 - In flow 6 the moving amount is one `Money` layer with the same name on both frames, so Smart Animate matches it.
 
-### New words (drafts; step 2 finalises them)
+### New words (the drafts as planned; the final words are in [copy-review.md](../design/d7/copy-review.md))
 | Message | Kind | Text | Button |
 |---|---|---|---|
 | Weekly | template | Your week, 14 Dec to 20 Dec / You earned UGX 652,000 / Money in: UGX 1,120,500 / Money out: UGX 468,500 / 3 items still need your answer (UGX 143,000) | Answer now |
@@ -148,6 +149,7 @@ Save a named Figma version before step 1 and after step 9.
 - Step 3 (`a75c3f3`): `check-links.mjs` exit 0: 6 flows, 46 frames, 44 links, 15 starts, 11 ends; 3 breaks (wrong reply, missing note, missing link) → exit 1 each → restored → 0.
 - Steps 4–8: page `17 Prototypes` drawn. `check-figma.mjs` compares it with `strings.json` and `links.json`: 46 frames, 33 chats word for word, 44 links, 15 starts, 13 copied screens equal to their originals, exit 0.
 - Step 9: audit of page 17: 46 frames, 3,935 layers, 926 texts, lowest text contrast 4.73. It first gave 40 hits, all on the reduced motion List (a list that runs on below the phone screen); with that case allowed, a recheck of that frame gives 0. Page 16 rerun with the narrower rule: 0. Break test on four temporary copies: the clean one passes; the wrong link, the changed amount and the unmasked phone each exit 1; copies deleted, 46 frames and 15 starts left.
+- After the close-out: final Monday text in 5 chats and in the chat on `06 WhatsApp`; `check-chats.mjs` (52 Kitabo messages, longest 250 characters), `check-links.mjs` and `check-figma.mjs` exit 0; every Monday chat fits its frame (least room left 146 px); no old wording left on pages 06 and 17.
 
 ## Result
 Done 2026-12-23 (s116). Six flows on page [`17 Prototypes`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-42): 46 frames, 44 links, 15 starting points.

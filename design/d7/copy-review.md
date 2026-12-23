@@ -35,13 +35,13 @@ Readers: shop owners in Kampala, often reading on a small phone between customer
 
 | Message | Text |
 |---|---|
-| Weekly, the one template | Your week, {{week}} / You earned {{earned}} / Money in: {{in}} / Money out: {{out}} / {{waiting}} / This counts only what you sent and answered. |
+| Weekly, the one template | Your week, {{week}} / {{result}} / Money in: {{in}} / Money out: {{out}} / {{waiting}} / This counts only what you sent and answered. Loans, your own money and transfers are left out. |
 | A normal week | You earned UGX 652,000 · 3 items still need your answer (UGX 143,000) |
-| More went out than came in | You earned nothing. More went out than came in: UGX 81,000 · 1 item still needs your answer (UGX 80,000) |
+| More went out than came in | More went out than came in: UGX 81,000 · 1 item still needs your answer (UGX 80,000) |
 | Nothing waiting | Nothing needs your answer (no full stop, because it is a value) |
-| Footer of the weekly message | Reply STOP to end these messages |
+| Footer of the weekly message | Reply STOP to end this Monday summary. |
 | Button | Answer now |
-| After STOP | OK, no more weekly messages. Send START to get them again. |
+| After STOP | Done. I won't send the Monday summary any more. Reply START to get it again. |
 | Free time ends | Kitabo is free for your shop until 10 Jan 2027. After that, Kitabo stops reading new documents. Your books stay open. |
 | Payment late | Your Kitabo payment was due on 18 Dec 2026. Kitabo still reads what you send, but it stops if you don't pay. |
 | Button of both | Open billing |
@@ -52,8 +52,10 @@ Readers: shop owners in Kampala, often reading on a small phone between customer
 - It says "items", as Home does. D5's draft said "payments" and "Last week you earned"; it is replaced on `06 WhatsApp`.
 - The reminders give the date and what happens next. They never say "renew" (V144).
 
-**One template (agreed by the user on 2026-12-23, relayed from another session).** D7's words, typed STOP only, no stop button, and one fixed template with the same lines and the same button every week. The exact text above is D7's proposal and **waits for the user's yes**, and so does the reply to STOP.
-- The last line is the same every week. It says that cash the owner never sent, and items still waiting, aren't in the figures. It also keeps the message from ending in a value, which Meta refuses.
+**One template, final text (chosen by the user on 2026-12-23, relayed from the B24 session; B24 uses the same).** One fixed template with the same lines and the same button every week, and typed STOP only, with no stop button.
+- The whole result line is one value, so a week with a loss says "More went out than came in" and never "You earned nothing".
+- The last line is the same every week. It says that cash the owner never sent, and items still waiting, aren't in the figures, and that loans, the owner's own money and transfers never count as earnings. It also keeps the message from ending in a value, which Meta refuses.
+- The footer and the reply name the Monday summary, because STOP doesn't end payment reminders.
 - The landing page (approved) shows every line except that last one.
 
 **For B24**
