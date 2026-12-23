@@ -39,7 +39,7 @@ Defaults, change any at approval:
 - **D7 The week** is Monday to Sunday by `business_date`, the week before the send, in the shop's `timezone`.
 - **D8 Schedule:** cron runs at 05:00 UTC on Mondays and again each hour to 09:00 UTC (08:00–12:00 Kampala). Reruns add only shops not queued yet, so one missed run repairs itself. A job that runs after 20:00 on Monday is skipped as `late`.
 - **D9 Undelivered messages expire after 12 hours** (`message_send_ttl_seconds` 43200). Meta's default is 30 days (V206), so an old week could otherwise arrive weeks later.
-- **D10 Template errors aren't retried.** 132000, 132001, 132012, 132015, 132016 and 131042 (V201, V207) mark the row `failed` with the code and write one error log. Retrying them would dead-letter every shop and send one admin alert each. Network errors, 5xx and rate limits retry as usual.
+- **D10 Template errors aren't retried.** 132000, 132001, 132012, 132015, 132016, 132018 and 131042 (V201, V207, V211; 132018 added in s201) mark the row `failed` with the code and write one error log. Retrying them would dead-letter every shop and send one admin alert each. Network errors, 5xx and rate limits retry as usual.
 - **D11 The template is data** in `packages/country-packs/ug/whatsapp-templates.json`, the home BUILD_PLAN gives it. A small command submits it and checks that Meta's copy matches ours.
 - **D12 The switch is `businesses.weekly_summary_enabled`** (default true). A shop has exactly one owner, so one switch per shop is enough, and it survives a disconnect.
 - **D13 ADR-0050** records the lasting rule: any message Kitabo starts goes through one SQL gate that checks link, role, opt-in and that message's own switch.
@@ -142,7 +142,7 @@ Footer: `Reply STOP to end this Monday summary.` · Quick reply: `Answer now`.
 - [x] 7. STOP, START and Answer now in the upload path (check: the Answer now button, typed STOP and START; staff number; while a password question is open; replay of the same message)
 - [x] 8. `wa:template submit|check` command, `WHATSAPP_BUSINESS_ACCOUNT_ID` in `.env.example` (check: unit test with a stubbed Graph; prints no token)
 - [x] 9. Privacy notice: the Monday message and how to stop it; `CONSENT_VERSION` → `2026-12-draft-4` (check: legal and env tests)
-- [ ] 10. api-db test over the production wiring: Monday → 1 template → STOP → next Monday 0; plus full checks and the breaks below
+- [x] 10. api-db test over the production wiring: Monday → 1 template → STOP → next Monday 0; plus full checks and the breaks below
 - [ ] 11. Live, asking before each part: push to Frankfurt; submit the template and wait for approval; deploy a Preview; turn the drain on; queue one summary by hand; tap Answer now, then type STOP and START; drain off
 - [ ] 12. Close-out: SEC-48 status, context map (B24, B27, F04, F13), memory.md, sessions.md
 
@@ -165,7 +165,7 @@ Footer: `Reply STOP to end this Monday summary.` · Quick reply: `Answer now`.
 
 - `pnpm lint`, `pnpm typecheck`, api build → exit 0. `pnpm test` in two shards, `pnpm db:test`, and `pnpm test:api-db` in two halves → all pass. Docker `/health` → 200. `pnpm evals` isn't needed: no AI code or prompt changes.
 - **Proves an invariant by breaking it,** then restore:
-  - (a) drop the opt-in check in `weekly_begin` → pgTAP fails (SEC-48);
+  - (a) drop the opt-in check in the gate (`wa_start_recipient`) → pgTAP fails (SEC-48);
   - (b) drop `on conflict` on the weekly row → the enqueue-twice test fails (invariant 8);
   - (c) take the shop from the message, not the link, in `weekly_set` → the cross-tenant test fails (invariant 1);
   - (d) drop the RLS policy on `weekly_summaries` → the matrix fails (SEC-13).
@@ -182,11 +182,16 @@ Footer: `Reply STOP to end this Monday summary.` · Quick reply: `Answer now`.
 ## Progress
 
 - 2026-12-23 · session 200 · planned. PR #32 merged; Q6 answered (V200–V208); four scope questions answered. No code written. Message wording then agreed with D7 (D14). **Plan approved by the user, including ADR-0050 (written in step 1); build in a fresh session, from step 1.**
+- 2026-12-23 · session 201 · steps 1–10 done, nothing live. Lint, typecheck, api build 0; unit 122 files / 1,900 (885 + 1,015); `pnpm db:test` 38 / 1,370 PASS; `test:api-db` 19 / 79; docker `/health` 200. Breaks: (a) 3 tests FAIL, (b) duplicate key ERROR, (c) SEC-26 test FAIL, (d) matrix + SEC-25 FAIL, then restored → PASS. The migration file had been corrupted by an editing script; it was rebuilt and replayed whole in a rolled-back transaction: 62 objects before and after, no difference. A clean `db:reset` was not run. **Next: step 11, with the user's yes.**
 
 ## Result
 
 ## What we learned
 
+- JavaScript's `replace(text, string)` expands `$'` and `$&` in the replacement. A SQL regex ending in `$'` pasted the rest of the file into itself. Use a function as the replacement.
+- Patching the local database by hand hides a broken migration file, because pgTAP then tests the database and not the file. Replay the file before calling a migration done.
+- Postgres allows at most 255 repetitions in a regex, so B18's `{1,512}` check on `template_name` failed for every value.
+
 ## Next session
 
-"Build B24 from plans/B24-monday-summary.md on branch `b24-monday-summary`: steps 1–10, ticking each as its check passes. Ask before step 11 (live)."
+"B24 step 11 (live) from plans/B24-monday-summary.md on branch `b24-monday-summary`: first read `health_status` again (V209), then ask before each part."

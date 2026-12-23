@@ -223,6 +223,8 @@ select pg_temp.inb('UG.ao', 'stop1') as stop1 \gset
 select pg_temp.inb('UG.ao', 'start1') as start1 \gset
 select pg_temp.inb('UG.as', 'staff1') as staff1 \gset
 select pg_temp.inb('UG.bo', 'bstop1') as bstop1 \gset
+-- The message names A's shop; only the sender's own link may decide (SEC-26).
+update private.inbound_messages set payload_redacted = jsonb_build_object('business_id', tests.id('biz_a')) where id = :'bstop1';
 select is(public.weekly_set('UG.as', :'staff1', false), 'not_owner', 'a staff number cannot stop it');
 select is(pg_temp.sw('a'), true, 'nothing changed');
 select is(public.weekly_set('UG.bo', :'bstop1', false), 'ok', 'B''s owner stops B''s summary');
