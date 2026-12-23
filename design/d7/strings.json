@@ -824,16 +824,6 @@
     },
     {
      "from": "Kitabo",
-     "text": "Kitabo is free for your shop until 10 Jan 2027. After that, Kitabo stops reading new documents. Your books stay open.",
-     "time": "09:00"
-    },
-    {
-     "buttons": [
-      "Open billing"
-     ]
-    },
-    {
-     "from": "Kitabo",
      "text": "Payment received. Kitabo is on until 31 Jan 2027.",
      "time": "14:05"
     }

@@ -83,7 +83,8 @@ const frames = {
   "Monday / Stopped": { items: [MON, K(NEW.weekly_clear, t.weekly, NEW.weekly_footer), O("STOP", "08:06"), K(NEW.stopped, "08:06")] },
   "Payment / Free time ends": { items: [MON, K(NEW.free_ends, "09:00"), btn(NEW.billing_button)] },
   "Payment / Late": { items: [MON, K(NEW.late, "09:00"), btn(NEW.billing_button)] },
-  "Payment / Received": { items: [MON, K(NEW.free_ends, "09:00"), btn(NEW.billing_button), K(NEW.paid, "14:05")] },
+  // No reminder above it: both reminders lead here, and each owner saw only one of them.
+  "Payment / Received": { items: [MON, K(NEW.paid, "14:05")] },
 };
 
 // ---- checks
