@@ -116,6 +116,12 @@ Object.assign(group, {
   "admin.documents": [AP.documents.title, AP.documents.body, AP.documents.label, AP.documents.value, AP.documents.hint, AP.documents.button, AP.documents.cancel],
   "admin.job": [...AP.health.job, AP.health.retry], "admin.queue": AP.health.rows.flat(),
 });
+// Settings for staff and accountants, and the staff "Delete my account" page.
+for (const [r, m] of Object.entries(ST.members)) {
+  if (m.number) group[`settings.${r}.number`] = m.number;
+  Object.assign(group, { [`settings.${r}.language`]: [...m.languages, m.language_note], [`settings.${r}.terms`]: m.terms, [`settings.${r}.delete`]: [...m.delete_rows.flat(), m.delete_note], [`acc.${r}.goes`]: m.account.goes, [`acc.${r}.stays`]: m.account.stays, [`acc.${r}.actions`]: [m.account.confirm, m.account.cancel] });
+  Object.assign(lines, { [`acc.${r}.lead`]: m.account.lead, [`acc.${r}.by`]: m.account.by });
+}
 AP.shops.groups.forEach(([, rows], i) => (group[`admin.shops.${i}`] = rows.flat()));
 Object.assign(lines, { "team.count": TM.count, "team.lender_note": TM.lender_note, "team.form.note": TM.form.note, "del.lead": ST.del.lead, "del.by": ST.del.by, "del.lenders": ST.del.lenders, "acc.lenders": ST.account.lenders, "acc.lead": ST.account.lead, "acc.by": ST.account.by, "lender.title": LE.title, "lender.sub": LE.sub, "lender.sources.period": LE.sources.period, "lender.sources.note": LE.sources.note, "lender.error.heading": LE.error.heading, "admin.shops.count": AP.shops.count, "admin.shop.title": AP.shop.title, "admin.health.count": AP.health.count });
 const stat3 = (r) => [[r.label, r.amount, ""], ["Money in", r.money_in, ""], ["Money out", r.money_out, ""]];

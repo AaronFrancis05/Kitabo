@@ -67,6 +67,11 @@
     "_note": "Dates only. No price, trial length or grace length is decided (Q12, Q18).",
     "trial_until": "2027-01-10", "paid_until": "2027-01-31", "late_since": "2026-12-18", "ended_on": "2026-12-15", "payment_started_local": "2026-12-21T14:02"
   },
+  "member_settings": {
+    "_note": "Settings for a member who isn't the owner. 'whatsapp' says whether the page has a WhatsApp section; the checker compares it with CONNECT_ROLES in the built connect route (ADR-0023 §4).",
+    "staff": { "whatsapp": true },
+    "accountant": { "whatsapp": false }
+  },
   "deletion": { "requested": "2026-12-21", "days": 7, "cancel_days": 3, "record_years": 5 },
   "account": {
     "_note": "Copy for 11 Account. Setup must match AccountSetupRequest; Connect must match ADR-0023 (web accounts) §4 and the bot's code. No line may say whether an account exists.",

@@ -1,6 +1,6 @@
 # D-review · Critique and accessibility review (Gate D2)
 
-Status: approved
+Status: in-progress
 
 <!-- review → approved → in-progress → done, or dropped. Only the user approves. -->
 
@@ -100,7 +100,7 @@ USD 0 of Kitabo's AI budget, 0 WhatsApp sends, 0 Figma AI calls. Two sub-agents,
 ## Steps
 
 **Part 1: finish the screens**
-- [ ] 1. Data and checks for staff and accountant Settings, their "Delete my account", and the accountant's menu line; Q69 in facts.md; the WCAG success criteria used, recorded in facts.md with w3.org links (check: `check-screens.mjs` exit 0; give the accountant a WhatsApp row → exit 1 → restore → 0)
+- [x] 1. Data and checks for staff and accountant Settings, their "Delete my account", and the accountant's menu line; Q69 in facts.md; the WCAG success criteria used, recorded in facts.md with w3.org links (check: `check-screens.mjs` exit 0; give the accountant a WhatsApp row → exit 1 → restore → 0)
 - [ ] 2. Save a Figma version. Correct the 4 wrong rows. Draw the 4 frames from existing parts (check: `audit.figma.js` on pages 10 and 13 → 0; new rule "staff badge": a staff frame shows "Needs your help" only on items staff sent → fails on today's frames, 0 after)
 - [ ] 3. Figures and pictures: `figures.json` and `figures-13.json` updated, screenshots saved, DESIGN.md (Shell) and context-map row F13 corrected (check: `check-figures.mjs` exit 0)
 

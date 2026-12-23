@@ -317,11 +317,15 @@ const TP = data.team_page;
   }
   if (role !== "owner" && !/^They (don’t|can’t) /.test(TP.roles[role].cannot ?? "")) fail(`${role}: the page must say what they can't do`);
 });
+// Who may connect a WhatsApp number: read from the built route, so the screens can't promise more than the API allows (ADR-0023 §4).
+const connects = JSON.parse(/const CONNECT_ROLES[^=]*= (\[[^\]]*\]);/.exec(readFileSync(new URL("../../apps/api/src/system/whatsapp/connect/routes.ts", import.meta.url), "utf8"))?.[1] ?? "[]");
+const MS = data.member_settings, MEMBERS = ["staff", "accountant"];
+for (const r of MEMBERS) if (MS[r].whatsapp !== connects.includes(r)) fail(`${r}: Settings ${MS[r].whatsapp ? "has" : "has no"} WhatsApp section, but the API ${connects.includes(r) ? "lets" : "doesn't let"} them connect a number (ADR-0023 §4)`);
 // The shop menu: what a role may not manage isn't in its menu. Everyone has Settings, because anyone can delete their own account (ADR-0027).
-const manages = caps.find((c) => c[1] === "Manage the team"), menuFor = (i) => (manages[2 + i].trim() === "✓"
+const manages = caps.find((c) => c[1] === "Manage the team"), menuFor = (i, role) => (manages[2 + i].trim() === "✓"
   ? [["Team", "Who can see your books"], ["Billing", "Until when Kitabo is on"], ["Settings", "Shop, WhatsApp, language, your data"], ["Sign out"]]
-  : [["Settings", "WhatsApp, language, your account"], ["Sign out"]]);
-const menus = { owner: menuFor(0), staff: menuFor(1), accountant: menuFor(2) };
+  : [["Settings", MS[role].whatsapp ? "WhatsApp, language, your account" : "Language, your account"], ["Sign out"]]);
+const menus = { owner: menuFor(0), staff: menuFor(1, "staff"), accountant: menuFor(2, "accountant") };
 if (menus.owner.length !== 4 || menus.staff.length !== 2 || menus.accountant.length !== 2) fail("the shop menu: owners have 4 rows, staff and accountants 2 (domain.md §2)");
 const act = data.team.filter((p) => p.status === "active"), inv = data.team.find((p) => p.status === "invited"), gone = data.team.find((p) => p.name === TP.remove);
 if (!gone || gone.role === "owner") fail("the person being removed must be on the team, and never the owner");
@@ -385,6 +389,35 @@ const settingsCopy = {
       message: `${d5.shop.name} has asked Kitabo to delete its books. They will be gone by ${whole(doneOn)}. The link you had no longer works.`, copy: "Copy message",
     } },
 };
+// Settings for staff and accountants: their own number, language, terms and account. Everything about the shop is the owner's (domain.md §2).
+const memberSettings = (role) => {
+  const p = act.find((x) => x.role === role), wa = MS[role].whatsapp;
+  if (wa && !p.phone_masked) fail(`${role}: the sample person has no connected number to show`);
+  return {
+    title: settingsCopy.title,
+    ...(wa ? { whatsapp_title: settingsCopy.whatsapp_title, number: ["Connected number", p.phone_masked ?? ""] } : {}),
+    language_title: settingsCopy.language_title, languages: settingsCopy.languages, language_note: wa ? settingsCopy.language_note : "Kitabo writes to you in this language.",
+    // Not "What you agreed to": consent is recorded only when a shop is created, and what an invited person agrees to is open (Q69).
+    terms_title: "Terms and privacy", terms: ["Terms", "Privacy notice"],
+    delete_title: settingsCopy.delete_title, delete_rows: [["Delete my account", `Your sign-in account goes. ${d5.shop.name}’s books stay, without your name.`]], delete_note: settingsCopy.delete_note,
+    account: {
+      title: "Delete my account", lead: "Delete your account?", by: change,
+      goes_title: "What goes", goes: ["Your name, email and way to sign in", ...(wa ? [WA_GOES] : []), `Your access to ${d5.shop.name}`],
+      stays_title: "What stays", stays: [`${d5.shop.name}’s books, with what you sent, but without your name`, STAYS[1], STAYS[2]],
+      confirm: "Delete my account", cancel: "Keep my account",
+    },
+  };
+};
+settingsCopy.members = Object.fromEntries(MEMBERS.map((r) => [r, memberSettings(r)]));
+if (!/leaves the shop's books in place, without their name/.test(doc("architecture/domain.md"))) fail("domain.md §2 no longer says what happens to the books when staff delete their account");
+for (const r of MEMBERS) {
+  const m = settingsCopy.members[r], words = JSON.stringify(m);
+  if (/WhatsApp/.test(words) !== connects.includes(r)) fail(`${r}: the Settings words and the API disagree about WhatsApp`);
+  if (/WhatsApp/.test(JSON.stringify(menus[r])) !== connects.includes(r)) fail(`${r}: the menu line and the API disagree about WhatsApp`);
+  const owners = /Delete my data|Download|Wallets|Shop name|agreed|opens your files|loan pack|paid Kitabo|Team|Billing|profit|tax/i.exec(words);
+  if (owners) fail(`${r}: Settings shows "${owners[0]}", which is the owner's (domain.md §2)`);
+  if (!/sign in/.test(m.account.goes.join()) || !/books/.test(m.account.stays.join()) || /books/.test(m.account.goes.join())) fail(`${r}: deleting the account must remove the sign-in and keep the shop's books (ADR-0027)`);
+}
 const B = data.billing, until10 = dayYear(B.trial_until);
 if (!(B.trial_until > viewed && B.paid_until > viewed && B.late_since < viewed && B.ended_on < viewed)) fail("billing dates don't fit their states");
 if (businessDate(at(B.payment_started_local), tz) !== viewed) fail("the sample payment starts today");
@@ -555,5 +588,5 @@ console.log(`  Cash flow: ${plain(cashTotal.opening)} ${signed(cashTotal.operati
 console.log(`  New shop: ${strings.new_shop.week.label}, ${strings.new_shop.week.amount}; tax ${nTax.kind}, ${nTax.daysElapsed} days`);
 console.log(`  Tax ${tax.fiscalYear}: ${strings.tax.with_records} (${strings.tax.label}); sales from statements ${share.stmt}%, voice notes ${share.voice}%`);
 console.log(`  Proofs ${Object.keys(proofs).join(", ")}; ${badAccount} aside: ${aside.length} payments, ${stillAsked.length} still asked; other choices: ${waiting.map((r) => `${r.id} ${moreChoices(r).length}`).join(", ")}`);
-console.log(`  Team roles equal domain.md §2; deletion within ${dueDays} days (SEC-31); lender: ${lenderCopy.stats.map((r) => r.join(" ")).join(", ")}`);
+console.log(`  Team roles equal domain.md §2; Settings for ${MEMBERS.join(" and ")} (WhatsApp: ${connects.join(", ")} only); deletion within ${dueDays} days (SEC-31); lender: ${lenderCopy.stats.map((r) => r.join(" ")).join(", ")}`);
 console.log(`  ${questions.length} questions and 1 rule offer in the bot's words; strings.json: ${strings.money_strings.length} money strings`);

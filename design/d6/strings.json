@@ -1110,6 +1110,94 @@
           "message": "Sample Shop has asked Kitabo to delete its books. They will be gone by 28 Dec 2026. The link you had no longer works.",
           "copy": "Copy message"
         }
+      },
+      "members": {
+        "staff": {
+          "title": "Settings",
+          "whatsapp_title": "WhatsApp",
+          "number": [
+            "Connected number",
+            "2567XXXXX560"
+          ],
+          "language_title": "Language",
+          "languages": [
+            "English",
+            "Luganda"
+          ],
+          "language_note": "Kitabo writes to you in this language, here and on WhatsApp.",
+          "terms_title": "Terms and privacy",
+          "terms": [
+            "Terms",
+            "Privacy notice"
+          ],
+          "delete_title": "Delete",
+          "delete_rows": [
+            [
+              "Delete my account",
+              "Your sign-in account goes. Sample Shop’s books stay, without your name."
+            ]
+          ],
+          "delete_note": "You have 3 days to change your mind.",
+          "account": {
+            "title": "Delete my account",
+            "lead": "Delete your account?",
+            "by": "You can change your mind until 24 Dec 2026. Kitabo finishes by 28 Dec 2026.",
+            "goes_title": "What goes",
+            "goes": [
+              "Your name, email and way to sign in",
+              "Your WhatsApp connection",
+              "Your access to Sample Shop"
+            ],
+            "stays_title": "What stays",
+            "stays": [
+              "Sample Shop’s books, with what you sent, but without your name",
+              "A record that you asked and when it was done, for 5 years",
+              "Backup copies, until newer backups replace them"
+            ],
+            "confirm": "Delete my account",
+            "cancel": "Keep my account"
+          }
+        },
+        "accountant": {
+          "title": "Settings",
+          "language_title": "Language",
+          "languages": [
+            "English",
+            "Luganda"
+          ],
+          "language_note": "Kitabo writes to you in this language.",
+          "terms_title": "Terms and privacy",
+          "terms": [
+            "Terms",
+            "Privacy notice"
+          ],
+          "delete_title": "Delete",
+          "delete_rows": [
+            [
+              "Delete my account",
+              "Your sign-in account goes. Sample Shop’s books stay, without your name."
+            ]
+          ],
+          "delete_note": "You have 3 days to change your mind.",
+          "account": {
+            "title": "Delete my account",
+            "lead": "Delete your account?",
+            "by": "You can change your mind until 24 Dec 2026. Kitabo finishes by 28 Dec 2026.",
+            "goes_title": "What goes",
+            "goes": [
+              "Your name, email and way to sign in",
+              "Your access to Sample Shop"
+            ],
+            "stays_title": "What stays",
+            "stays": [
+              "Sample Shop’s books, with what you sent, but without your name",
+              "A record that you asked and when it was done, for 5 years",
+              "Backup copies, until newer backups replace them"
+            ],
+            "confirm": "Delete my account",
+            "cancel": "Keep my account"
+          }
+        }
       }
     },
     "billing": {
@@ -1460,7 +1548,7 @@
       "accountant": [
         [
           "Settings",
-          "WhatsApp, language, your account"
+          "Language, your account"
         ],
         [
           "Sign out"
