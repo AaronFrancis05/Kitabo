@@ -1,0 +1,757 @@
+{
+ "full_month": {
+  "shop": "Sample Shop",
+  "title": "November 2026",
+  "range": "1 to 30 November 2026",
+  "made": "Made on 1 December 2026",
+  "lead_label": "You earned",
+  "lead": "UGX 2,771,500",
+  "note": null,
+  "waiting": null,
+  "all_answered": "Nothing is waiting for your answer.",
+  "comment": {
+   "label": "Written by AI from the figures on this page",
+   "text": "You earned UGX 107,000 less than October. Sales were UGX 581,000 less than October. Stock was your biggest cost, at UGX 2,385,000."
+  },
+  "profit": {
+   "title": "Profit",
+   "head": [
+    "UGX",
+    "November",
+    "October"
+   ],
+   "rows": [
+    {
+     "kind": "line",
+     "cells": [
+      "Sales",
+      "5,546,500",
+      "6,127,500"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Stock",
+      "2,385,000",
+      "2,842,500"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Rent",
+      "250,000",
+      "250,000"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Electricity and water",
+      "55,000",
+      "62,000"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Transport and delivery",
+      "50,000",
+      "52,500"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Airtime and data",
+      "20,000",
+      "25,000"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Mobile money charges",
+      "15,000",
+      "17,000"
+     ]
+    },
+    {
+     "kind": "total",
+     "cells": [
+      "Total costs",
+      "2,775,000",
+      "3,249,000"
+     ]
+    },
+    {
+     "kind": "total",
+     "cells": [
+      "You earned",
+      "2,771,500",
+      "2,878,500"
+     ]
+    }
+   ]
+  },
+  "wallets": {
+   "title": "Money in your wallets",
+   "head": [
+    "UGX",
+    "All wallets",
+    "MTN",
+    "Airtel",
+    "Cash"
+   ],
+   "rows": [
+    {
+     "kind": "line",
+     "cells": [
+      "Money on 1 Nov",
+      "Not known",
+      "637,000",
+      "145,000",
+      "Not known"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "From the shop",
+      "+2,771,500",
+      "+175,500",
+      "+352,000",
+      "+2,244,000"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Your own money and loans",
+      "-2,100,000",
+      "0",
+      "0",
+      "-2,100,000"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Moved between your wallets",
+      "0",
+      "-100,000",
+      "-300,000",
+      "+400,000"
+     ]
+    },
+    {
+     "kind": "total",
+     "cells": [
+      "Money on 30 Nov",
+      "Not known",
+      "712,500",
+      "197,000",
+      "Not known"
+     ]
+    }
+   ],
+   "notes": [
+    "Kitabo doesn’t know how much cash you started with, so it can’t show a total for all wallets."
+   ]
+  },
+  "sources": {
+   "title": "Where your sales come from",
+   "rows": [
+    [
+     "Statements that balance, 39%",
+     "2,142,500"
+    ],
+    [
+     "Your voice notes and messages, 61%",
+     "3,404,000"
+    ]
+   ]
+  },
+  "footer": [
+   "Stock is counted when you pay for it. Made by Kitabo from records the shop sent.",
+   "Not checked by MTN, Airtel or an accountant."
+  ]
+ },
+ "so_far": {
+  "shop": "Sample Shop",
+  "title": "December 2026, up to the 20th",
+  "range": "1 to 20 December 2026",
+  "made": "Made on 20 December 2026",
+  "lead_label": "You earned",
+  "lead": "UGX 1,737,500",
+  "note": null,
+  "waiting": [
+   "3 items still need your answer (UGX 143,000)",
+   "They aren’t in the profit below."
+  ],
+  "all_answered": null,
+  "comment": null,
+  "profit": {
+   "title": "Profit",
+   "head": [
+    "UGX",
+    "December"
+   ],
+   "rows": [
+    {
+     "kind": "line",
+     "cells": [
+      "Sales",
+      "3,266,000"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Stock",
+      "1,175,000"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Rent",
+      "250,000"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Electricity and water",
+      "60,000"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Airtime and data",
+      "20,000"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Transport and delivery",
+      "12,500"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Mobile money charges",
+      "11,000"
+     ]
+    },
+    {
+     "kind": "total",
+     "cells": [
+      "Total costs",
+      "1,528,500"
+     ]
+    },
+    {
+     "kind": "total",
+     "cells": [
+      "You earned",
+      "1,737,500"
+     ]
+    }
+   ]
+  },
+  "wallets": {
+   "title": "Money in your wallets",
+   "head": [
+    "UGX",
+    "All wallets",
+    "MTN",
+    "Airtel",
+    "Cash"
+   ],
+   "rows": [
+    {
+     "kind": "line",
+     "cells": [
+      "Money on 1 Dec",
+      "Not known",
+      "712,500",
+      "197,000",
+      "Not known"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "From the shop",
+      "+1,737,500",
+      "-281,000",
+      "+268,000",
+      "+1,750,500"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Moved between your wallets",
+      "0",
+      "-200,000",
+      "0",
+      "+200,000"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Waiting, money in",
+      "+80,000",
+      "+80,000",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Waiting, money out",
+      "-63,000",
+      "0",
+      "0",
+      "-63,000"
+     ]
+    },
+    {
+     "kind": "total",
+     "cells": [
+      "Money on 20 Dec",
+      "Not known",
+      "311,500",
+      "465,000",
+      "Not known"
+     ]
+    }
+   ],
+   "notes": [
+    "Kitabo doesn’t know how much cash you started with, so it can’t show a total for all wallets.",
+    "Waiting items change what is in a wallet, so they are counted here but not in the profit."
+   ]
+  },
+  "sources": {
+   "title": "Where your sales come from",
+   "rows": [
+    [
+     "Statements that balance, 37%",
+     "1,193,000"
+    ],
+    [
+     "Your voice notes and messages, 63%",
+     "2,073,000"
+    ]
+   ]
+  },
+  "footer": [
+   "Stock is counted when you pay for it. Made by Kitabo from records the shop sent.",
+   "Not checked by MTN, Airtel or an accountant."
+  ]
+ },
+ "first_month": {
+  "shop": "Sample Shop",
+  "title": "November 2026",
+  "range": "1 to 30 November 2026",
+  "made": "Made on 1 December 2026",
+  "lead_label": "More went out than came in",
+  "lead": "UGX 47,500",
+  "note": "This counts MTN only. Add your cash sales to see what you really earned.",
+  "waiting": null,
+  "all_answered": "Nothing is waiting for your answer.",
+  "comment": null,
+  "profit": {
+   "title": "Profit",
+   "head": [
+    "UGX",
+    "November"
+   ],
+   "rows": [
+    {
+     "kind": "line",
+     "cells": [
+      "Sales",
+      "355,000"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Stock",
+      "400,000"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Mobile money charges",
+      "2,500"
+     ]
+    },
+    {
+     "kind": "total",
+     "cells": [
+      "Total costs",
+      "402,500"
+     ]
+    },
+    {
+     "kind": "total",
+     "cells": [
+      "Profit or loss",
+      "-47,500"
+     ]
+    }
+   ]
+  },
+  "wallets": {
+   "title": "Money in your wallets",
+   "head": [
+    "UGX",
+    "All wallets",
+    "MTN",
+    "Cash"
+   ],
+   "rows": [
+    {
+     "kind": "line",
+     "cells": [
+      "Money on 1 Nov",
+      "Not known",
+      "Not known",
+      "Not known"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "From the shop",
+      "-47,500",
+      "-47,500",
+      "0"
+     ]
+    },
+    {
+     "kind": "total",
+     "cells": [
+      "Money on 30 Nov",
+      "Not known",
+      "712,500",
+      "Not known"
+     ]
+    }
+   ],
+   "notes": [
+    "Your MTN statement starts on 23 November, with UGX 760,000. Kitabo doesn’t know what you had before.",
+    "Kitabo doesn’t know how much cash you started with, so it can’t show a total for all wallets."
+   ]
+  },
+  "sources": {
+   "title": "Where your sales come from",
+   "rows": [
+    [
+     "Statements that balance, 100%",
+     "355,000"
+    ]
+   ]
+  },
+  "footer": [
+   "Stock is counted when you pay for it. Made by Kitabo from records the shop sent.",
+   "Not checked by MTN, Airtel or an accountant."
+  ]
+ },
+ "loss": {
+  "shop": "Kikuubo Packaging Supplies and Hardware",
+  "title": "March 2027",
+  "range": "1 to 31 March 2027",
+  "made": "Made on 1 April 2027",
+  "lead_label": "More went out than came in",
+  "lead": "UGX 11,250,000",
+  "note": null,
+  "waiting": [
+   "24 items still need your answer (UGX 4,990,000)",
+   "They aren’t in the profit below."
+  ],
+  "all_answered": null,
+  "comment": null,
+  "profit": {
+   "title": "Profit",
+   "head": [
+    "UGX",
+    "March",
+    "February"
+   ],
+   "rows": [
+    {
+     "kind": "line",
+     "cells": [
+      "Sales",
+      "148,250,000",
+      "171,300,000"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Other income",
+      "1,750,000",
+      "900,000"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Stock",
+      "96,400,000",
+      "104,200,000"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Wages and salaries",
+      "18,750,000",
+      "18,750,000"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Rent",
+      "12,500,000",
+      "12,500,000"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Licences, taxes and fees to government",
+      "7,250,000",
+      "0"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Transport and delivery",
+      "6,320,000",
+      "5,940,000"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Loan interest",
+      "4,375,000",
+      "4,510,000"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Repairs and maintenance",
+      "3,400,000",
+      "0"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Electricity and water",
+      "2,860,000",
+      "2,715,000"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Marketing",
+      "2,200,000",
+      "1,500,000"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Shop supplies",
+      "1,985,000",
+      "2,240,000"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Mobile money charges",
+      "1,912,500",
+      "2,036,500"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Airtime and data",
+      "1,145,000",
+      "1,090,000"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Uncategorised",
+      "1,127,500",
+      "0"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Software and subscriptions",
+      "640,000",
+      "640,000"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Bank charges",
+      "385,000",
+      "385,000"
+     ]
+    },
+    {
+     "kind": "total",
+     "cells": [
+      "Total costs",
+      "161,250,000",
+      "156,506,500"
+     ]
+    },
+    {
+     "kind": "total",
+     "cells": [
+      "Profit or loss",
+      "-11,250,000",
+      "15,693,500"
+     ]
+    }
+   ]
+  },
+  "wallets": {
+   "title": "Money in your wallets",
+   "head": [
+    "UGX",
+    "All wallets",
+    "MTN",
+    "Airtel",
+    "Cash"
+   ],
+   "rows": [
+    {
+     "kind": "line",
+     "cells": [
+      "Money on 1 Mar",
+      "Not known",
+      "9,875,000",
+      "Not shown",
+      "Not known"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "From the shop",
+      "-11,250,000",
+      "-102,400,000",
+      "+31,650,000",
+      "+59,500,000"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Your own money and loans",
+      "+115,500,000",
+      "+120,000,000",
+      "0",
+      "-4,500,000"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Moved between your wallets",
+      "0",
+      "+52,000,000",
+      "0",
+      "-52,000,000"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Waiting, money in",
+      "+3,150,000",
+      "+3,150,000",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "kind": "line",
+     "cells": [
+      "Waiting, money out",
+      "-1,840,000",
+      "0",
+      "0",
+      "-1,840,000"
+     ]
+    },
+    {
+     "kind": "total",
+     "cells": [
+      "Money on 31 Mar",
+      "Not known",
+      "82,625,000",
+      "Not shown",
+      "Not known"
+     ]
+    }
+   ],
+   "notes": [
+    "Airtel’s balance doesn’t match its last statement, so one statement may be missing. Send it and ask for this report again.",
+    "Kitabo doesn’t know how much cash you started with, so it can’t show a total for all wallets.",
+    "Waiting items change what is in a wallet, so they are counted here but not in the profit."
+   ]
+  },
+  "sources": {
+   "title": "Where your sales come from",
+   "rows": [
+    [
+     "Statements that balance, 76%",
+     "112,670,000"
+    ],
+    [
+     "Receipts, 4%",
+     "5,930,000"
+    ],
+    [
+     "Your voice notes and messages, 20%",
+     "29,650,000"
+    ]
+   ]
+  },
+  "footer": [
+   "Stock is counted when you pay for it. Made by Kitabo from records the shop sent.",
+   "Not checked by MTN, Airtel or an accountant."
+  ]
+ }
+}

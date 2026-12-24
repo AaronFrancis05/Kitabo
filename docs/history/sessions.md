@@ -1213,4 +1213,11 @@
 - **How the six conflicts were settled:** facts, ADR index and this file keep both sides. `CLAUDE.md` keeps Stage D's rules, with the IDs up to B40. The context map keeps B24's rows for B24 and B25, plus the D7 link, and Stage D's rows for B26 and B27. `memory.md` keeps Stage D's short board with the backend's current status.
 - **Numbers:** one sequence again, going on from B24's higher block.
 - **NOT verified:** B24's live send (on hold).
-- **Next:** B25 session 1 once both PRs are merged.
+- **Merged on the user's yes:** #33 (`b802ee3`) and #34 (`55e464b`), CI green on both and on `main`; both production deploys READY. #34's first CI run failed on two unused names in `design/review/a11y.figma.js`; fixed.
+
+## 2026-12-24 · session 203, continued · B25 steps 1–2 (design)
+
+- **Done:** ADR-0051, flows §15, domain §3, §10 and the ERD, a note in aip §5.1. Figma page `18 Report PDF` with four frames, and `design/b25/` with their data and checker.
+- **Found:** under plan decision D9 no report can show a cash balance or a total for all wallets, while the approved Reports screens show both. F09 needs the same answer.
+- **NOT verified:** the frames as a printed page or on a real phone (Q109). Figma can't show the lined-up digits (V130).
+- **Next:** the user approves the frames, then step 3 in a fresh session.

@@ -224,6 +224,11 @@ No phone number, customer name or tax figure appears.
 - 2026-12-24 · planned on `b24-monday-summary`, in the worktree `.claude/worktrees/b25-plan`; no code written. Waiting for the user's review.
 - 2026-12-24 · session 203 · The start check failed: nothing was on `main`. The user chose to merge B24 (#33) and Stage D (#34) and to start without B31, whose code is first needed at step 4. `b25-monthly-pdf` starts from `55e464b`. **B31 must be on `main` before step 4.**
 - Step 1 done: ADR-0051 and its index row; flows §15 (report and comment); domain §3, §10 and the ERD; a note in aip §5.1. Links: 436 checked, 1 broken, the eval baseline B17 deferred.
+- Step 2 drawn, **waiting for the user's approval, so not ticked:** Figma page [`18 Report PDF`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=218-541), four frames on five sheets (the loss runs over two). [Screenshot](../design/b25/report-s203.png). Versions: before `2436466348343204043`, after `2436462362614373964`.
+  - `node design/b25/check-report.mjs` exit 0: the figures add up and equal D5 and D6; 333 texts on the frames equal the data. Breaks: UGX 500 in October's costs, UGX 1,000 moved between wallets, one changed word: each fails, then restored. Audit in Figma: 0 faults, lowest contrast 6.16.
+  - **Layout for step 8:** A4 is 794 × 1123 px, so 1 px = 0.75 pt. Side margins 64, top and bottom 48. Rows are 14 px (10.5 pt), 24 high. White page, because it is printed. The notice and the comment sit beside the answer. Amounts carry no "UGX"; the column name says it. A line that is 0 in every wallet, or a cost that is 0 in both months, is left out. A section is never split: if it doesn't fit, it moves whole to the next sheet, which repeats the shop and the month.
+  - **Choices for the user to confirm:** (1) D9 means cash, and so "All wallets", never shows a balance, unlike the approved Reports screens (`12 Reports`), which show both; (2) a month so far has no column for the month before, because 20 days beside 30 would look like a fall; (3) "More went out than came in" is D6's phrase for a loss, but it reads wrongly in a month with a large loan.
+  - With the comment on **and** items waiting, a busy month can run onto a second sheet.
 
 ## Result
 
