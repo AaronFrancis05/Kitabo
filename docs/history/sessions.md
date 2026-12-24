@@ -1212,5 +1212,6 @@
 - **Decisions:** D18–D27 in the plan. The ones screens will meet: payment rows are a list, not a table; its columns depend on the list's own width; a speed score counts only on mains power.
 - **Not met:** a crashed page is blank with JavaScript off, because Next sends an empty body (D25, V241).
 - **NOT verified:** a real phone, sunlight, a screen reader, Safari and Firefox.
-- **Spent:** USD 0 AI; 0 WhatsApp sends. Nothing pushed.
-- **Next step:** PR for F02, then plan F04 (F03 waits for the photos).
+- **Spent:** USD 0 AI; 0 WhatsApp sends.
+- **Merged** by the user's request in PR #37.
+- **Next step:** plan F04 (F03 waits for the photos).

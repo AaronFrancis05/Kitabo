@@ -178,7 +178,7 @@ AI: USD 0. WhatsApp sends: 0. Figma: read-only. New runtime dependencies: none. 
 ## Progress
 
 2026-12-24 · session 206 · F01 confirmed on `main`; library read live from Figma; budget measured; plan written. Approved by the user, to be built in a fresh session; no code written.
-2026-12-24 · session 207 · steps 1–12 built, one commit each; nothing pushed.
+2026-12-24 · session 207 · steps 1–12 built, one commit each; merged in PR #37.
 
 ## Result
 
