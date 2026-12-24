@@ -1,6 +1,6 @@
 # ADR-0014: Agent context layout: a small always-loaded core, path-scoped rules, and everything else read on demand
 
-- **Status:** accepted (Gate A, 2026-12-14)
+- **Status:** accepted (Gate A, 2026-12-14); session length, status board budget, questions and the ask-before list amended by [ADR-0030](0030-whole-feature-sessions-fewer-stops.md) (2026-12-23)
 - **Date:** 2026-12-14
 - **Feature(s):** A7. It changes how every later feature session starts, saves and ends.
 - **Deciders:** user (at Gate A) + Claude session 5

@@ -1,100 +1,84 @@
 # Kitabo: status board
 
-> Imported into every session by [CLAUDE.md](CLAUDE.md). **Status only, under 100 lines.** Facts and open questions: [docs/facts.md](docs/facts.md). Decisions: [docs/adr/](docs/adr/README.md). Full session entries: [docs/history/sessions.md](docs/history/sessions.md). A feature is `done` only when its Evidence cell shows proof. Status values: `todo` · `in-progress` · `done` · `blocked`. Plan column: `plans/<ID>-<slug>.md` once written; branch `<id>-<slug>`.
+> Imported into every session by [CLAUDE.md](CLAUDE.md). **Current status only, under 8 KB.** A finished item leaves "Now". The Evidence cell is one short line; the full evidence is in the plan's Result. Status: `todo` · `in-progress` · `done` · `blocked`. Branch: `<id>-<slug>`.
 
 ## Now
-- **Gate A: passed 2026-12-14.** ADRs 0001–0016 accepted (0016 = Groq provider switch, s22); no open conflicts (s23). Application code may start. Gates D1 and D2 not started.
-- **Now: Q44 reply latency, done (s74)** ([Q44-reply-latency.md](plans/Q44-reply-latency.md), [ADR-0020](docs/adr/0020-fast-guarded-drain-tick.md)): 33.5 s live (one PDF; its 5 payments were missed, Q46), idle 0 requests. Migration on Frankfurt (26). [PR #25](https://github.com/AaronFrancis05/Kitabo/pull/25) CI green, merged on the user's word (s74). **B22 done (s83):** live on Preview + Frankfurt 28; commit `2e86b92`, [PR #31](https://github.com/AaronFrancis05/Kitabo/pull/31) CI green except `evals` (Groq, Q33; safety 0/0), merged `0d0f915` (s84); Sunbird Preview only until Q19. Open follow-ups: Q48 Luganda first-call timeouts, Q49 *nguze* direction (`voice_message@2`, needs the eval gate). Vault `kitabo_drain_url` = `''` (drain off, s84). **B23 done (s103)** ([plan](plans/B23-auth-otp.md), [ADR-0023](docs/adr/0023-web-accounts-connect-whatsapp.md)): web accounts, web setup, Connect WhatsApp, admin guard; live on Preview + Frankfurt 31; no web screens yet (F04). [PR #32](https://github.com/AaronFrancis05/Kitabo/pull/32) merged `3dcd519`, required checks green (s200). Follow-ups: cleanup migration for 10 unused B19 function pairs; Q51 (domain, SMTP), Q52 (sign-up still shows known emails) and CAPTCHA before outside sign-ups; a "delete my data" contact address (L4). **Numbers until Stage D merges:** backend work uses ADR 0050+, V200+, Q100+, sessions 200+; Stage D holds the blocks below (its `memory.md`). **B24 on hold (user, 2026-12-24)** (Monday summary), [plan](plans/B24-monday-summary.md): steps 1–10 done (s201), step 11 stopped before the live send; its Monday cron can queue from 28 Dec, so check it before turning the drain on. **New cost fact:** since 2026-10-01 Meta charges for replies too, beyond 1,000 a month per number, and stops them with no payment method (V201). **Meta status 2026-12-24:** LIMITED, no longer blocked: card and profile are in place, only business verification is open (V212). **Open: Q46**, non-statement PDFs with payments are dropped (again s102, in USD; PDF rows carry no currency, so fix that first); needs its own plan, wanted once a paid Anthropic key exists, with document types declared at registration (Q53). Meta's alias → B24 preview (`kitabo-q3o6qt7rc`). B17 baseline still deferred until a paid key.
-- **Waiting on the user:** when B24 resumes, step 11: `weekly_summary_v1` is PENDING at Meta, which moved it to MARKETING (V213; the user decides: review, reword or accept); migration on Frankfurt (32), its Monday cron is live from 28 Dec, drain still off; B24 Preview `kitabo-q3o6qt7rc` behind Meta's alias; next the live send, a yes for each part. Later: Meta business verification, which needs a registration document (V212, L5). B23: a Kitabo domain (also needed to publish the Google app) for custom SMTP before outside sign-ups (Q51). B22: check the Luganda number-word list (Q36); accounts before B01 ([BUILD_PLAN §9](docs/BUILD_PLAN.md)); 5 MTN + 5 Airtel statements (Q10) for B09–B11; 20 receipt photos (Q11) for B14; a paid Anthropic or Groq key for the B17 eval baseline.
+- **Stage D done** (D1–D7, D-review; [PR #34](https://github.com/AaronFrancis05/Kitabo/pull/34)). Direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)); **Gate D2 passed 2026-12-24.** Screens are in the [Figma Design file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA), pages `10`–`17`. **Next: F01.** Faults left open are listed [by feature](design/review/report.md#still-open-by-feature).
+- **Backend:** B23 is live on Preview and Frankfurt; its screens are F04 and F13. **B24 on hold** (user, 2026-12-24; [PR #33](https://github.com/AaronFrancis05/Kitabo/pull/33)): built, on Frankfurt (32 migrations), no live send yet. Its Monday cron queues from 28 Dec: check the queue before turning the drain on.
+- **B31** (owner questions) is being built on its branch, not pushed; B25 needs it from step 4. **B25** ([plan](plans/B25-monthly-pdf.md)): session 1 starts once #33 and #34 are merged.
+- **Meta** (V201, V212): replies cost money beyond 1,000 a month per number; LIMITED until business verification.
+- **B23 follow-ups, now due:** remove `TERMS_URL`/`PRIVACY_URL` from Vercel; a migration to drop 10 unused B19 function pairs (ask first). Before outside sign-ups: Q51, Q52, a CAPTCHA and a contact address for "delete my data" (L4).
+- **Bot bug found in D7:** an unbalanced statement's summary asks for answers Kitabo never asks for ([change 1](design/d7/copy-review.md)); not fixed.
+- **Open:** Q46 (payments in non-statement PDFs are dropped; PDF rows carry no currency, so fix that first; plan it with Q53), Q48, Q49 (needs the eval gate). Sunbird is on Preview only until Q19. The Vault drain URL is empty (drain off). Meta's alias points at the B24 preview (`kitabo-q3o6qt7rc`). B17's baseline waits for a paid key.
+
+## Numbers
+One sequence again. Next free: **ADR-0052, V231, Q110, session 204**. ADR-0051 is B25's.
+
+## Waiting on the user
+- **B24, when it resumes:** `weekly_summary_v1` is pending at Meta, which moved it to marketing (V213): ask for a review, reword or accept. Then the live send, a yes for each part. Meta business verification needs a registration document (L5).
+- Report faults 10 (payment: Q12, Q18), 11 (help contact), 12 (hidden numbers, "I'm not sure"), before F14, F02 and F08.
+- D6: photos and film for the landing page, from its [shot list](design/d6/landing-copy.md).
+- D7: click through [the six flows](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-42), above all flow 6.
+- A domain for email and for publishing the Google app (Q51); a lawyer for Q9 and Q67 (L4); a paid Anthropic or Groq key (B17).
+- 5 MTN + 5 Airtel statements (Q10), 20 receipt photos (Q11), a check of the Luganda number words (Q36).
 
 ## Last session
-**2026-12-23 · session 201 · B24 steps 1–10 built, nothing live.** Local commits on `b24-monday-summary`, not pushed. The user confirmed D7's shorter wording and plain waiting amounts (plan D15). The weekly migration is on the local database only. An editing script had corrupted the migration file; it was rebuilt and replayed whole. **Not run:** clean `db:reset`, evals (no AI change), anything against Meta. USD 0, 0 sends. **2026-12-24 · session 202 · Prototype 2 researched and planned, no code:** 16 features on the roadmap, [B31's plan](plans/B31-owner-questions.md) approved. **B24 put on hold.** **Next:** B31, once the user says which branch it starts from (it needs B24's code).
+**2026-12-24 · session 203 · B24 and Stage D joined.** A PR for each (#33, #34), after B25's start check failed; six documents merged by hand. **Next:** B25 session 1.
+
 ## Feature registry
 
-### Stage A: design the logic (Gate A)
+### Stage A and D: logic and design
 | ID | Feature | Status | Plan | Evidence |
 |---|---|---|---|---|
-| A1 | Bootstrap docs (git, CLAUDE.md, memory.md, BUILD_PLAN.md, ADR template) | done | — | files on disk, not committed (s1); approved at Gate A 2026-12-14 (s6) |
-| A2 | Domain and ledger + ERD | done | — | [domain.md](docs/architecture/domain.md) draft, 405 lines (s2); approved at Gate A 2026-12-14 (s6) |
-| A3 | Flows and state machines (FigJam + mermaid) | done | — | [flows.md](docs/architecture/flows.md) draft + board, diagrams 01–15; no board screenshot saved (s2); approved at Gate A 2026-12-14 (s6) |
-| A4 | Threat model | done | — | [threat-model.md](docs/security/threat-model.md) draft, SEC-01…48 (s2); approved at Gate A 2026-12-14 (s6) |
-| A5 | AI pipeline spec | done | — | [ai-pipeline.md](docs/architecture/ai-pipeline.md) draft; cost and confidence recomputed with `node -e` (s3); approved at Gate A 2026-12-14 (s6) |
-| A6 | ADRs 0001–0013 | done | — | 13 ADRs + index; headings and 63 links checked (s4); approved at Gate A 2026-12-14 (s6) |
-| A7 | Agent context layout (this board, facts, rules, context map, plans) | done | — | [ADR-0014](docs/adr/0014-agent-context-layout.md); line budgets and link check in s5; approved at Gate A 2026-12-14 (s6) |
-
-### Stage D: Figma design (Gate D1 = direction, Gate D2 = screens)
-| ID | Feature | Status | Plan | Evidence |
-|---|---|---|---|---|
-| D1 | Research moodboard | in-progress | — | Stage D is built in worktree `d1-research-moodboard`; its own memory.md holds the current D1–D6 status until it merges |
-| D2 | PRODUCT.md + 3 directions (Gate D1) | todo | — | — |
-| D3 | Foundations (Figma variables) | todo | — | — |
-| D4 | Icon system | todo | — | — |
-| D5 | Components | todo | — | — |
-| D6 | Screens | todo | — | — |
-| D7 | WhatsApp flow prototypes | todo | — | — |
-| D-review | impeccable critique + accessibility review (Gate D2) | todo | — | — |
+| A1–A7 | Design the logic (docs, ADRs, context layout) | done | — | Gate A passed 2026-12-14 (s6) |
+| D1 | Research moodboard | done | [plan](plans/D1-research-moodboard.md) | 31 references kept |
+| D2 | PRODUCT.md + 3 directions (Gate D1) | done | — | [PRODUCT.md](PRODUCT.md), ADR-0024 |
+| D3 | Foundations | done | [plan](plans/D3-foundations.md) | contrast 39 pairs, 0 fail; tabular check moved to F01 |
+| D4 | Icon system | done | [plan](plans/D4-icon-system.md) | audit 0 |
+| D5 | Components | done | [plan](plans/D5-components.md) | audit 0 on 5 pages |
+| D6 | Screens | done | [plan](plans/D6-screens.md) | 115 frames, audit 0; 835 figures, 0 wrong |
+| D7 | WhatsApp flow prototypes | done | [plan](plans/D7-whatsapp-flows.md) | 46 frames, 44 links read back, audit 0; not yet played by a person |
+| D-review | Critique + accessibility review (Gate D2) | done | [plan](plans/D-review.md) | [report](design/review/report.md); 8 page audits 0; 959 figures, 0 wrong; approved by the user 2026-12-24 |
 
 ### Stage B: backend
 | ID | Feature | Status | Plan | Evidence |
 |---|---|---|---|---|
-| B01 | Monorepo skeleton, env validation, /health, CI | done | [B01-monorepo-skeleton.md](plans/B01-monorepo-skeleton.md) | steps 1–9 local green (s8); PR #1 CI green, run 49240461894 (s9); api preview `/health` 200 `region: fra1` (kitabo-15yfz39bq), web preview 200 (kitabo-n6dgr4l6x); CI run 49244974088 green on `7b22677` (s10) |
-| B02 | Local Supabase + pgTAP harness | done | [B02-local-supabase-pgtap.md](plans/B02-local-supabase-pgtap.md) | Q24 measured, V52; Supabase `bqmskqgomarrtlgrxjmi` region `eu-central-1` (MCP, s11); `pnpm db:test` PASS 2 files / 6 tests, guard break → FAIL → PASS, Q26 → V53 (s12); PR #3 CI `db` PASS 2 files / 6 tests ([job](https://github.com/AaronFrancis05/Kitabo/actions/runs/49259230040/job/151549711137)) |
-| B03 | Schema 1 (businesses, memberships, consents, audit_log) + RLS | done | [B03-schema-1-rls.md](plans/B03-schema-1-rls.md) | `pnpm db:test` PASS 8 files / 223 tests; breaks FAIL→PASS; remote push + security advisors `[]` (s13); PR #4 CI `db` PASS 223 ([job](https://github.com/AaronFrancis05/Kitabo/actions/runs/49265472355/job/151569967983)) |
-| B04 | Schema 2 (accounts, sources, transactions, …) + RLS | done | [B04-schema-2-rls.md](plans/B04-schema-2-rls.md) | `pnpm db:test` PASS 18 files / 592 tests; 3 breaks FAIL→PASS; Frankfurt push (7 migrations) + security advisors `[]` (s14); PR #5 CI `db` PASS 592 ([job](https://github.com/AaronFrancis05/Kitabo/actions/runs/49280081557/job/151620329327)) |
-| B05 | packages/domain: money, dates, tax calculator | done | [B05-domain-money-dates-tax.md](plans/B05-domain-money-dates-tax.md) | `pnpm test` 15 files / 238 passed, lint + typecheck exit 0; 3 breaks FAIL→PASS (s16); tax figures unverified (Q1–Q3, Q15); not pushed |
-| B06 | API foundation (Hono, JWT, scoped DB, logging, limits) | done | [B06-api-foundation.md](plans/B06-api-foundation.md) | lint + typecheck 0; `pnpm test` 24 files / 312; `pnpm db:test` 19 files / 612 PASS; `pnpm test:api-db` 8/8; 4 breaks FAIL→PASS (RLS backstop holds); docker `/health` 200; Vercel preview kitabo-b1oco3hax `/health` 200 fra1, `/v1` 401 (s18); not pushed, migration not on Frankfurt |
-| B07 | Job system (pgmq, pg_cron drain, DLQ) | done | [B07-job-system.md](plans/B07-job-system.md) | lint + typecheck 0; `pnpm test` 29 files / 367; `pnpm db:test` 21 files / 676 PASS; `pnpm test:api-db` 11/11; 4 breaks FAIL→PASS; bundle builds; docker `/health` 200 (s20); PR #9 CI green, run 49310620559 (s21); migrations on Frankfurt (s24) |
-| B08 | packages/ai client (structured output, cost log, caching) | done | [B08-ai-client.md](plans/B08-ai-client.md) | steps 1–10 (s23): lint + typecheck 0; `pnpm test` 36 files / 502; `pnpm db:test` 22 files / 736 PASS; `pnpm test:api-db` 14/14; bundle builds; 4 breaks FAIL→PASS; step 11 (s24): `pnpm test:ai-live` Groq 1 passed, 2 `ok`, cached_tokens 1024 (V71); step 12 (Anthropic) open; migration on Frankfurt, advisors INFO only; PR #10 CI green, run 49483767322, merged `0b6ecfa` (s24) |
-| B09 | MTN MoMo CSV parser + reconciliation | blocked | — | needs 5 anonymised MTN statements (Q10) |
-| B10 | MTN MoMo PDF parser | blocked | — | needs samples (Q10) |
-| B11 | Airtel Money CSV + PDF parsers | in-progress | [B11-airtel-pdf-parser.md](plans/B11-airtel-pdf-parser.md) | **PDF part done (s27):** lint + typecheck 0; `pnpm test` 47 files / 614; airtel-01 sample 57/57 rows + totals (local); breaks (a) 4 FAIL, (b) 6 FAIL → PASS; api bundle 0 pdfjs; docker `/health` 200; PR #13 CI green (run 49496037184), merged `9c7e992`. CSV part needs a sample (Q10); **Q45 fix (s71):** `@1.0.1`, `pnpm test` 102 / 1,469, break 2 FAIL → PASS, stored source 57/57 reconciled (local), not committed |
-| B12 | Fallback line extractor (Haiku) | done | [B12-fallback-line-extractor.md](plans/B12-fallback-line-extractor.md) | lint + typecheck 0; `pnpm test` 44 files / 582; `pnpm db:test` 22 files / 736 PASS; `pnpm test:api-db` 14/14; bundle builds; docker `/health` 200; breaks (a) 5 FAIL, (b) 3 FAIL → PASS; live Groq 1 passed, reconciled, USD 0 (s26); step 14 (Anthropic) open; PR #12 CI green, merged `ab54ec6` (s27) |
-| B13 | Text/SMS extractors (English + Luganda amounts) | done | [B13-text-sms-extractors.md](plans/B13-text-sms-extractors.md) | lint + typecheck 0; `pnpm test` 56 files / 768; `pnpm db:test` 22 files / 736 PASS; `pnpm test:api-db` 14/14; bundle builds; docker `/health` 200; breaks (a) 2 FAIL, (b) 1 FAIL → PASS; live Groq 10/10 cases, 10 calls, USD 0 (s29); PR #14 CI green (run 49527532350), merged `9a6577d`; **SMS-patterns follow-up** ([plan](plans/B13-sms-patterns.md), s31): lint + typecheck 0; `pnpm test` 58 files / 857; samples 38/38 (local); `pnpm db:test` 736 PASS; `pnpm test:api-db` 14/14; docker `/health` 200; breaks (a) 6, (b) 2 FAIL → PASS; live Groq 20/20, USD 0; commit `7d8ce35`, [PR #15](https://github.com/AaronFrancis05/Kitabo/pull/15) open (s32), merged `9476581` (s36); **money-in follow-up** (V76, s32): `pnpm test` 59 files / 885; samples 71/71 (local); breaks (a) 1, (b) 1 FAIL → PASS; api bundle builds; commit `457b4c9` (s32) |
-| B14 | Image extractor (receipts, EFRIS FDN, bbox) | blocked | — | needs 20 receipt photos (Q11) |
-| B15 | Categoriser + confidence formula | done | [B15-categoriser-confidence.md](plans/B15-categoriser-confidence.md) | plan approved (s32); steps 1–2 done: categorise-pack, confidence, ug-categories tests 6 files / 90 passed, lint + typecheck 0 (s33); step 3 labels corrected by the user, commit `719d4c8`; step 4 local labels 48/48, `pnpm test` 64 files / 944 (s33); step 4 commit `5a98744`; steps 5–6 (rule stages; prompt + schema `categorise@1`) commit `8e1141f`; step 7 (model stage, `categoriseRows`) commit `de31b5a`; step 8 safety tests, `pnpm test` 67 files / 1,007, lint + typecheck 0 (s34); step 9 e2e 12 passed; step 10: lint + typecheck 0, `pnpm test` 68 / 1,019, `pnpm db:test` 736 PASS, `pnpm test:api-db` 14/14, bundle 0, docker `/health` 200 (s35); step 11 breaks (a) 9, (b) 5 FAIL → PASS; step 12 live Groq 1 passed, 2 calls, 15/17 agreement, USD 0 (s36); PR #16 CI green (run 49721044024), merged `08ef9e7` (s36) |
-| B16 | De-duplication and linking | done | [B16-dedup-linking.md](plans/B16-dedup-linking.md) | [ADR-0017](docs/adr/0017-dedup-key-provider-ref-movement.md) accepted (s37); steps 1–11 (s38): `pnpm db:test` 24 files / 776 PASS (local); `pnpm test` 70 / 1,056; lint + typecheck 0; `pnpm test:api-db` 14/14; bundle 0; docker `/health` 200; local samples 4/4 + 3/3; breaks (a) 1, (b) 2 FAIL → PASS; Frankfurt push, local = remote (14), advisors INFO only (s38); commit `f4f0418`, PR #17 CI green (run 49726706818), merged `29dcbb9` (s39) |
-| B17 | Eval harness + CI gate | done | [B17-eval-harness.md](plans/B17-eval-harness.md) | plan approved (s39); steps 1–10, 12 (s40): eval tests 6 / 50, `pnpm test` 76 / 1,106, `pnpm db:test` 776 PASS, lint + typecheck 0, breaks (a) exit 1, (b) 6/7 → PASS; live Groq incomplete (429 at call 102), injection 0 confirmed, USD 0.029; retry s41 incomplete again (102 calls, ~100 RPD), USD 0.030; baseline **deferred** by the user until a paid key (s41) |
-| B18 | WhatsApp webhook + Messenger adapter | done | [B18-whatsapp-webhook.md](plans/B18-whatsapp-webhook.md) | plan approved (s42); Meta facts V78–V85; steps 1–10 (s43): ADR-0018; lint + typecheck 0; `pnpm test` 83 / 1,173; `pnpm db:test` 25 / 810 PASS (local); `pnpm test:api-db` 19/19; breaks (a) 10, (b) FAIL → PASS; bundle 0; docker `/health` 200; SEC-01, SEC-02 done; Frankfurt push (15), advisors INFO only; PR #19 CI green (run 49764962437), merged `bd25e74` (s43); step 12 live (s44): Meta POSTs 200, inbound 1 (`text`), reply sent (to phone, V89) → `read` via 3 applied statuses, rerun `already_sent` |
-| B19 | Onboarding state machine + consent | done | [B19-onboarding-consent.md](plans/B19-onboarding-consent.md) | plan approved (s46); step 1: Q41 probe (V91); steps 2–6 (s46): lint + typecheck 0, `pnpm test` 85 / 1,217, `pnpm db:test` 26 / 866 PASS (local); step 7 (s47): onboarding tests 68, `pnpm test` 87 / 1,285, lint + typecheck 0; step 8 (s48): `pnpm test:api-db` 28 (9 new); step 9 (s49): conversation test 6, `pnpm test:api-db` 6 / 34, `pnpm test` 87 / 1,286; steps 10–11 (s50): full checks green, `pnpm db:test` 26 / 866, docker `/health` 200; breaks (a) pgTAP + api-db, (b) 3, (c) 1 FAIL → PASS; step 12 (s51): Frankfurt push (18), advisors INFO only; prod `/legal/*` 200 no login; live onboarding from the user's phone → `first_upload`, 4 consents, 3 accounts, 7 replies `read`, 0 job failures; V92 (131030); `WA_DEV_RECIPIENTS` cleared; follow-up s52: fallback warn `details`; commit `9f7da94`, PR #21 merged `bb269e0` |
-| B20 | Media pipeline → extraction → summary reply | done | [B20-media-pipeline.md](plans/B20-media-pipeline.md) | plan approved (s53); steps 1–3 (s53): facts V93–V95, Q42; `pnpm db:test` 27 / 916 PASS (local); `pnpm test` 89 / 1,313, lint + typecheck 0; step 4 (s54): media tests 47, `pnpm test` 90 / 1,360; step 5 (s55): `pnpm test` 92 / 1,375, break 1 FAIL → PASS; step 6 (s56): books tests 19 (airtel-01 local 57 rows, rerun 0 inserts), `pnpm test` 94 / 1,401, break 1 FAIL → PASS; step 7 (s57): `pnpm test:api-db` 7 / 41 (airtel-01 local 57 txns + 57 proofs, resend 0 new), break 2 FAIL → PASS; step 8 (s58): books-ingest api-db 9, `pnpm test:api-db` 8 / 50, `pnpm db:test` 28 / 927, `pnpm test` 94 / 1,403, breaks 2 FAIL → PASS; step 9 (s59): `pnpm db:test` 29 / 934, books-password api-db 4 (leak check: logs, pg_dump, pgmq), `pnpm test:api-db` 9 / 54, `pnpm test` 94 / 1,404, break 1 FAIL → PASS; step 10 (s60): summary unit 10 + api-db 1 (3 uploads → 1 reply), `pnpm test` 95 / 1,414, `pnpm test:api-db` 10 / 55, break 1 FAIL → PASS; step 11 (s61): wiring, `pnpm test` 96 / 1,419, `pnpm db:test` 29 / 934, `pnpm test:api-db` 10 / 55, bundle (pdfjs external), docker `/health` 200; step 12 (s62): breaks (a) 5, (b) SEC-26 api-db, (c) leak, (d) pgTAP inv. 5 FAIL → PASS, `pnpm test:api-db` 10 / 56; step 13 live (s63): Frankfurt push (22), advisors INFO + Auth WARN; phone test airtel-01 71 rows reconciled, duplicate reply `read`, photo waiting, one summary `read`, 24 Groq calls USD 0.010; 3 live bugs fixed with tests + breaks, `pnpm test` 98 / 1,425; step 13a (s64): last-read give-up, api-db (drain ×3 → `failed`, 1 summary, `job_failures`), break FAIL → PASS, `pnpm test` 98 / 1,425, `pnpm test:api-db` 10 / 58, `pnpm db:test` 29 / 934, lint + typecheck 0; close-out written; step 13 (s64): no `WA_DEV_RECIPIENTS` on Preview, preview `dpl_2mCBh7AgxEkHTXPvp35mGr9yrYzd` fra1 behind Meta's alias, `/health` 200, handshake 200, wrong token 403, unsigned POST 401; api build 0; SEC-32 page cap (s65): `pnpm test` 98 / 1,427, breaks (a) 2, (b) 1 FAIL → PASS; commits `5191222`, `dfda80a`, `7395fe1`, PR #22 CI green except `evals` (Groq 429, Q33, not required), merged `edf8872` (s65) |
-| B21 | Review loop + learned rules | done | [B21-review-loop.md](plans/B21-review-loop.md) | plan approved (s66); steps 1–12 (s67): ADR-0019; `pnpm db:test` 32 / 1,080 PASS (local); 4 breaks FAIL → PASS; `pnpm test` 102 / 1,463; `pnpm test:api-db` 11 / 60; docker `/health` 200; step 13 (s67): Frankfurt push (25), advisors INFO + Auth WARN; preview checks green; phone test blocked by Meta (V98); s68: Q43 cleared, phone test 20 questions → 20 taps → 20 corrections + audit, 42 sends `read`, 0 job failures, USD 0.0014; rule offer not verified live (PDF unreconciled, Q45); SEC-07 done; commits `f28a2fe`, `ec29896`, PR #23 CI green (run 50197776895), merged `5e4d448` (s69); **rule offer verified live (s71):** reconciled Airtel PDF → 10 answers → offer `ry` → 1 rule from a correction, 0 job failures |
-| B22 | Voice notes via Sunbird | done | [B22-voice-notes.md](plans/B22-voice-notes.md) | plan approved (s76); step 1 run (V102): 10/10 transcribed, 4/12 amounts right in digits; step 1a number-word reader, native corrections added, break FAIL → PASS (s76); steps 2–3 (s77): ADR-0021, `pnpm db:test` 34 / 1,126 PASS (local), 2 breaks FAIL → PASS, `pnpm test` 104 / 1,541; steps 4–5 (s78): lint + typecheck 0, `pnpm test` 106 / 1,618, api build 0, 4 breaks FAIL → PASS; live Groq Luganda 0/6 amounts (V104); steps 6–7 (s79): `pnpm test` 106 / 1,650, 4 breaks FAIL → PASS, api build 0; 5a live, partly run: Luganda 3/5 amounts, 0 wrong (V105); s80: 5a done (V106, 17 calls); step 8: lint + typecheck 0, `pnpm test` 108 / 1,676, `pnpm test:api-db` 11 / 61, `pnpm db:test` 34 / 1,126, api build 0, 5 breaks FAIL → PASS; step 9 (s81): `pnpm test` 108 / 1,681, `pnpm test:api-db` 12 / 64, api build 0, 2 breaks FAIL → PASS; step 10 (s82): `pnpm test` 108 / 1,682, `pnpm db:test` 34 / 1,126, `pnpm test:api-db` 12 / 64, docker `/health` 200, breaks (a) 3, (b) 3, (c) 5 FAIL → PASS; evals not run; step 11 live (s82): Frankfurt 28, 3 voice rows `needs_review` with locators, replies `read`, job failures 3 → 3; step 11a pin: `pnpm db:test` 35 / 1,151, `pnpm test` 108 / 1,683, `test:api-db` 12 / 65, 2 breaks FAIL → PASS, live Luganda re-run pinned `lug`; step 12 (s83): V107, Q48, Q49, SEC-32/35, line budgets in limit; not committed |
-| B23 | Auth: web accounts (email + password, Google), web setup, Connect WhatsApp (ADR-0023); admin TOTP | done | [B23-auth-otp.md](plans/B23-auth-otp.md) | plan approved (s84); Q23 leak (V108, s85); re-planned after link probe V111 + ADR-0022, approved (s86); steps 1–6 (s87): V112, `pnpm db:test` 36 / 1,197 PASS (clean local reset), `test:api-db` 14 / 88, `pnpm test` 110 / 1,724, lint + typecheck 0; steps 7–11 (s88): e2e 3 passed (with log capture), admin TOTP api-db 2 passed, `pnpm test` 112 / 1,749, `pnpm db:test` 37 / 1,206, `test:api-db` 16 / 93, api build 0, docker `/health` 200, breaks (a)–(f) FAIL → PASS; Frankfurt push 100001–2 (s89); re-planned for ADR-0023, approved (s90); steps 1–3 (s91): V120–V121, local Auth signup + email + Google on, `pnpm db:test` 37 / 1,206 PASS, `test:api-db` 16 / 93, lint + typecheck 0; step 4 (s92): clean `db:reset` from zero, `pnpm db:test` 37 / 1,256 PASS (`114` new, 93); step 5 (s93): lint + typecheck 0, `pnpm test` 111 / 1,748, `test:api-db` 14 / 68, removed-names grep 0; step 6 (s94): unit 113 / 1,774, `test:api-db` 15 / 72, api build 0, break FAIL → PASS; step 7 (s95): unit 115 / 1,797, `test:api-db` 16 / 78, lint + typecheck + api build 0, 2 breaks FAIL → PASS; step 8 (s96): unit 116 / 1,813, `test:api-db` 17 / 83, lint + typecheck + api build 0, 4 breaks FAIL → PASS; step 9 (s97): unit 117 / 1,765, `test:api-db` 17 / 76, lint + typecheck + api build 0, 3 breaks FAIL → PASS; step 10 (s98): unit 117 / 1,778, `test:api-db` 17 / 77, lint + typecheck + api build 0, 3 breaks FAIL → PASS; step 11 (s99): unit 117 / 1,789, lint + typecheck + api build 0, 1 break FAIL → PASS, `test:api-db` 17 / 77; step 12 (s100): e2e 1 passed, disconnect fix FAIL → PASS, unit 117 / 1,790, `pnpm db:test` 37 / 1,260, `test:api-db` 18 / 78, lint + typecheck + api build 0; step 13 (s101): lint, typecheck, api build 0; unit 117 / 1,790; clean `db:reset` 0 (31 migrations from zero), `pnpm db:test` 37 / 1,260, `test:api-db` 18 / 78, docker `/health` 200; breaks (a)–(f) FAIL → restore → PASS; step 14 part 1 (s102): Frankfurt push, local = remote (31), advisors INFO + the known Auth WARN; part 2: hosted Auth settings, Google redirect and URL allowlist checked from outside; part 3: account migrated; part 4: Preview `dpl_8WQzW8gTYEoaheFo6mGYzYZEEfBn` READY, guards 401/403; stricter password rule: `test:api-db` 18 / 78; part 5: password and Google sign-in `/v1` 200, same user, 1 mail; part 6: live disconnect → signup link → code + Yes → connected, SMS → 1 transaction in the right shop, 0 new job failures, 15 sends; step 15 (s103): checks rerun green, unit 1,790, `pnpm db:test` 1,260, `test:api-db` 78; PR #32 merged `3dcd519` (s200) |
-| B24 | Monday summary job | blocked (on hold, user) | [B24-monday-summary.md](plans/B24-monday-summary.md) | plan approved (s200); steps 1–10 (s201): ADR-0050; lint, typecheck, api build 0; unit 122 / 1,900; `pnpm db:test` 38 / 1,370 PASS; `test:api-db` 19 / 79; docker `/health` 200; breaks (a)–(d) FAIL → restore → PASS; migration replayed whole, 62 objects identical; step 11 (2026-12-24): template with Meta, Frankfurt 32, advisors INFO + the known Auth WARN; branch not pushed |
-| B25 | Monthly P&L + cash-flow PDF | todo | [B25-monthly-pdf.md](plans/B25-monthly-pdf.md) (`approved`) | plan approved 2026-12-24, not started; build after B24, B31 and Stage D merge |
+| B01 | Monorepo skeleton, env, /health, CI | done | [plan](plans/B01-monorepo-skeleton.md) | PR #1 |
+| B02 | Local Supabase + pgTAP | done | [plan](plans/B02-local-supabase-pgtap.md) | PR #3 |
+| B03 | Schema 1 + RLS | done | [plan](plans/B03-schema-1-rls.md) | PR #4 |
+| B04 | Schema 2 + RLS | done | [plan](plans/B04-schema-2-rls.md) | PR #5 |
+| B05 | Money, dates, tax calculator | done | [plan](plans/B05-domain-money-dates-tax.md) | PR #8; tax figures unverified (Q1–Q3, Q15) |
+| B06 | API foundation | done | [plan](plans/B06-api-foundation.md) | PR #7 |
+| B07 | Job system | done | [plan](plans/B07-job-system.md) | PR #9 |
+| B08 | packages/ai client | done | [plan](plans/B08-ai-client.md) | PR #10; Anthropic live check open |
+| B09 | MTN CSV parser + reconciliation | blocked | — | needs samples (Q10) |
+| B10 | MTN PDF parser | blocked | — | needs samples (Q10) |
+| B11 | Airtel CSV + PDF parsers | in-progress | [plan](plans/B11-airtel-pdf-parser.md) | PDF: PR #13, #24; CSV needs a sample (Q10) |
+| B12 | Fallback line extractor | done | [plan](plans/B12-fallback-line-extractor.md) | PR #12; Anthropic live check open |
+| B13 | Text/SMS extractors | done | [plan](plans/B13-text-sms-extractors.md) | PR #14, #15 ([SMS plan](plans/B13-sms-patterns.md)) |
+| B14 | Image extractor (receipts) | blocked | — | needs 20 photos (Q11) |
+| B15 | Categoriser + confidence | done | [plan](plans/B15-categoriser-confidence.md) | PR #16 |
+| B16 | De-duplication and linking | done | [plan](plans/B16-dedup-linking.md) | PR #17 |
+| B17 | Eval harness + CI gate | done | [plan](plans/B17-eval-harness.md) | PR #18; baseline deferred |
+| B18 | WhatsApp webhook + Messenger | done | [plan](plans/B18-whatsapp-webhook.md) | PR #19, #20; live |
+| B19 | Onboarding + consent | done | [plan](plans/B19-onboarding-consent.md) | PR #21; live; chat setup retired by B23 |
+| B20 | Media pipeline → summary reply | done | [plan](plans/B20-media-pipeline.md) | PR #22; live |
+| B21 | Review loop + learned rules | done | [plan](plans/B21-review-loop.md) | PR #23; live |
+| Q44 | Reply latency | done | [plan](plans/Q44-reply-latency.md) | PR #25; 33.5 s live |
+| B22 | Voice notes via Sunbird | done | [plan](plans/B22-voice-notes.md) | PR #31; live |
+| B23 | Web accounts, Connect WhatsApp, admin TOTP | done | [plan](plans/B23-auth-otp.md) | PR #32; live; no web screens yet (F04, F13) |
+| B24 | Monday summary job | blocked | [plan](plans/B24-monday-summary.md) | PR #33; steps 1–10 done; on hold before the live send |
+| B25 | Monthly P&L + cash-flow PDF | todo | [plan](plans/B25-monthly-pdf.md) | plan approved |
 | B26 | Loan pack + share links | todo | — | — |
 | B27 | Billing + PaymentProvider | todo | — | — |
 | B28 | Admin API | todo | — | — |
 | B29 | Delete my data | todo | — | — |
 | B30 | Sentry + PostHog + uptime | todo | — | — |
-| B31–B40 | **Prototype 2** ([list and order](docs/BUILD_PLAN.md), [why](docs/research/prototype-2-features.md)): B31 owner questions, B32 credit book, B33 any PDF + currency, B34 accountant export, B35 staff capture, B36 invoices, B37 tax watch, B38 stock counts, B39 daily cash close, B40 full till (after B39) | todo | [B31](plans/B31-owner-questions.md) (`approved`) | plan approved s202, build after B24 merges; B32–B40 have no plan yet |
+| B31 | Owner questions | in-progress | [plan](plans/B31-owner-questions.md) | steps 1–2 committed on its branch |
+| B32–B40 | Prototype 2 ([list and order](docs/BUILD_PLAN.md), [why](docs/research/prototype-2-features.md)) | todo | — | no plans yet |
 
-### Stage F: frontend (only after Gate D2)
-| ID | Feature | Status | Plan | Evidence |
-|---|---|---|---|---|
-| F01 | Tokens, fonts, icons package | todo | — | — |
-| F02 | UI primitives + preview route | todo | — | — |
-| F03 | Landing page | todo | — | — |
-| F04 | Sign-in | todo | — | — |
-| F05 | Home | todo | — | — |
-| F06 | Transactions | todo | — | — |
-| F07 | Transaction detail + proof viewer | todo | — | — |
-| F08 | Needs-your-help queue | todo | — | — |
-| F09 | Reports | todo | — | — |
-| F10 | Tax | todo | — | — |
-| F11 | Loan pack + sharing | todo | — | — |
-| F12 | Team | todo | — | — |
-| F13 | Settings, language, delete data | todo | — | — |
-| F14 | Billing | todo | — | — |
-| F15 | Admin | todo | — | — |
-| F16 | Lender share page | todo | — | — |
+### Stage F: frontend (all `todo`; add a table row when one starts)
+F01 tokens, fonts, icons · F02 UI primitives + preview route · F03 landing · F04 sign-in · F05 home · F06 transactions · F07 transaction detail + proof viewer · F08 needs-your-help queue · F09 reports · F10 tax · F11 loan pack + sharing · F12 team · F13 settings, language, delete data · F14 billing · F15 admin · F16 lender share page
 
-### Stage L: launch hardening
-| ID | Feature | Status | Plan | Evidence |
-|---|---|---|---|---|
-| L1 | Security review | todo | — | — |
-| L2 | Load test | todo | — | — |
-| L3 | Backups + restore drill | todo | — | — |
-| L4 | Privacy policy + terms draft | todo | — | — |
-| L5 | Launch checklist | todo | — | — |
-| L6 | Docker compose on VPS | todo | — | — |
+### Stage L: launch hardening (all `todo`)
+L1 security review · L2 load test · L3 backups + restore drill · L4 privacy policy + terms draft · L5 launch checklist · L6 Docker compose on VPS

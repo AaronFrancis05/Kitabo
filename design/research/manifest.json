@@ -1,0 +1,287 @@
+{
+  "about": "D1 research moodboard (plans/D1-research-moodboard.md). One row per reference. Image files live in design/research/captures/ and are git-ignored (third-party copyright); the Figma board page '00 Research' holds the uploaded copies.",
+  "figma": "https://www.figma.com/board/7bbxr5Yb5pv5OzlnRWIW6n?node-id=25-1808",
+  "captured": "2026-12-22",
+  "rows": [
+    {
+      "id": "user-01",
+      "area": "user",
+      "source": "pasted by the user (s87)",
+      "url": null,
+      "file": "user-01.png",
+      "what": "Generic bookkeeping landing page",
+      "verdict": "keep"
+    },
+    {
+      "id": "user-02",
+      "area": "user",
+      "source": "pasted by the user (s87), Mobbin capture of Mercury",
+      "url": null,
+      "file": "user-02.png",
+      "what": "Mercury: Books Details settings",
+      "verdict": "keep"
+    },
+    {
+      "id": "user-03",
+      "area": "user",
+      "source": "pasted by the user (s87), Mobbin capture of Bonsai",
+      "url": null,
+      "file": "user-03.png",
+      "what": "Bonsai: Bookkeeping P&L dashboard",
+      "verdict": "keep"
+    },
+    {
+      "id": "user-04",
+      "area": "user",
+      "source": "pasted by the user (s87), browser screenshot",
+      "url": "https://penpot.app",
+      "file": "user-04.png",
+      "what": "Penpot landing page (visual reference only)",
+      "verdict": "keep"
+    },
+    {
+      "id": "user-05",
+      "area": "user",
+      "source": "pasted by the user (s87)",
+      "url": null,
+      "file": "user-05.png",
+      "what": "Kitabo landing mock-up (AI-generated)",
+      "verdict": "keep"
+    },
+    {
+      "id": "user-06",
+      "area": "user",
+      "source": "Dribbble (Luna Bela), og:image",
+      "url": "https://dribbble.com/shots/27989822-KROMA-Sustainable-Ceramics-Botanical-Homeware-Website-Design",
+      "file": "user-06-kroma.jpg",
+      "what": "KROMA ceramics website",
+      "verdict": "keep"
+    },
+    {
+      "id": "user-07",
+      "area": "user",
+      "source": "Dribbble (Nixtio), og:image",
+      "url": "https://dribbble.com/shots/27715773-Real-Estate-Sales-Dashboard-UI",
+      "file": "user-07-realestate.png",
+      "what": "Real estate sales dashboard",
+      "verdict": "keep"
+    },
+    {
+      "id": "a1-poetry-camera",
+      "area": "landing-brand",
+      "source": "product page (headless Chrome)",
+      "url": "https://poetry.camera/",
+      "file": "a1-poetry-camera.png",
+      "viewport": "1440x1800",
+      "verdict": "keep"
+    },
+    {
+      "id": "a1-longbow",
+      "area": "landing-brand",
+      "source": "product page (headless Chrome)",
+      "url": "https://db-longbow.webflow.io/",
+      "file": "a1-longbow.png",
+      "viewport": "1440x1800",
+      "verdict": "keep"
+    },
+    {
+      "id": "a1-mkopa",
+      "area": "landing-brand",
+      "source": "product page (headless Chrome)",
+      "url": "https://m-kopa.com/",
+      "file": "a1-mkopa.png",
+      "viewport": "1440x1800",
+      "verdict": "keep"
+    },
+    {
+      "id": "a1-wave",
+      "area": "landing-brand",
+      "source": "product page (headless Chrome)",
+      "url": "https://www.wave.com/en/",
+      "file": "a1-wave.png",
+      "viewport": "1440x1800",
+      "verdict": "keep"
+    },
+    {
+      "id": "a1-moniepoint",
+      "area": "landing-brand",
+      "source": "product page (headless Chrome)",
+      "url": "https://moniepoint.com/",
+      "file": "a1-moniepoint.png",
+      "viewport": "1440x1800",
+      "verdict": "keep"
+    },
+    {
+      "id": "a2-dribbble-fintech-mobile",
+      "area": "dashboard-transactions",
+      "source": "Dribbble search grid (headless Chrome)",
+      "url": "https://dribbble.com/search/fintech-mobile-app",
+      "file": "a2-dribbble-fintech-mobile.png",
+      "viewport": "1440x1800",
+      "verdict": "keep"
+    },
+    {
+      "id": "a2-dribbble-bookkeeping",
+      "area": "dashboard-transactions",
+      "source": "Dribbble search grid (headless Chrome)",
+      "url": "https://dribbble.com/search/bookkeeping-dashboard",
+      "file": "a2-dribbble-bookkeeping.png",
+      "viewport": "1440x1800",
+      "verdict": "keep"
+    },
+    {
+      "id": "a2-dribbble-transactions",
+      "area": "dashboard-transactions",
+      "source": "Dribbble search grid (headless Chrome)",
+      "url": "https://dribbble.com/search/transaction-history-mobile",
+      "file": "a2-dribbble-transactions.png",
+      "viewport": "1440x1800",
+      "verdict": "keep"
+    },
+    {
+      "id": "a2-monzo-business",
+      "area": "dashboard-transactions",
+      "source": "product page (headless Chrome)",
+      "url": "https://monzo.com/business",
+      "file": "a2-monzo-business.png",
+      "viewport": "1440x1800",
+      "verdict": "keep"
+    },
+    {
+      "id": "a2-mui-dashboard-template",
+      "area": "dashboard-transactions",
+      "source": "product page (headless Chrome)",
+      "url": "https://mui.com/material-ui/getting-started/templates/dashboard/",
+      "file": "a2-mui-dashboard-template.png",
+      "viewport": "1440x1000",
+      "verdict": "keep"
+    },
+    {
+      "id": "a3-dribbble-receipt-scan",
+      "area": "review-proof-sharing",
+      "source": "Dribbble search grid (headless Chrome)",
+      "url": "https://dribbble.com/search/receipt-scanner-app",
+      "file": "a3-dribbble-receipt-scan.png",
+      "viewport": "1440x1800",
+      "verdict": "keep"
+    },
+    {
+      "id": "a3-dribbble-review-queue",
+      "area": "review-proof-sharing",
+      "source": "Dribbble search grid (headless Chrome)",
+      "url": "https://dribbble.com/search/document-review",
+      "file": "a3-dribbble-review-queue.png",
+      "viewport": "1440x1800",
+      "verdict": "keep"
+    },
+    {
+      "id": "a3-dext",
+      "area": "review-proof-sharing",
+      "source": "product page (headless Chrome)",
+      "url": "https://dext.com/",
+      "file": "a3-dext.png",
+      "viewport": "1440x1800",
+      "verdict": "keep"
+    },
+    {
+      "id": "a3-docsend",
+      "area": "review-proof-sharing",
+      "source": "product page (headless Chrome)",
+      "url": "https://www.docsend.com/",
+      "file": "a3-docsend.png",
+      "viewport": "1440x1800",
+      "verdict": "keep"
+    },
+    {
+      "id": "a3-dribbble-share-link",
+      "area": "review-proof-sharing",
+      "source": "Dribbble search grid (headless Chrome)",
+      "url": "https://dribbble.com/search/share-link-permissions",
+      "file": "a3-dribbble-share-link.png",
+      "viewport": "1440x1800",
+      "verdict": "keep"
+    },
+    {
+      "id": "a4-dribbble-otp",
+      "area": "signin-whatsapp",
+      "source": "Dribbble search grid (headless Chrome)",
+      "url": "https://dribbble.com/search/otp-verification-mobile",
+      "file": "a4-dribbble-otp.png",
+      "viewport": "1440x1800",
+      "verdict": "keep"
+    },
+    {
+      "id": "a4-dribbble-whatsapp-business",
+      "area": "signin-whatsapp",
+      "source": "Dribbble search grid (headless Chrome)",
+      "url": "https://dribbble.com/search/whatsapp-business",
+      "file": "a4-dribbble-whatsapp-business.png",
+      "viewport": "1440x1800",
+      "verdict": "keep"
+    },
+    {
+      "id": "a4-dribbble-magic-link",
+      "area": "signin-whatsapp",
+      "source": "Dribbble search grid (headless Chrome)",
+      "url": "https://dribbble.com/search/magic-link-login",
+      "file": "a4-dribbble-magic-link.png",
+      "viewport": "1440x1800",
+      "verdict": "keep"
+    },
+    {
+      "id": "a5-mui-all-components",
+      "area": "components-mui",
+      "source": "product page (headless Chrome)",
+      "url": "https://mui.com/material-ui/all-components/",
+      "file": "a5-mui-all-components.png",
+      "viewport": "1440x1800",
+      "verdict": "keep"
+    },
+    {
+      "id": "a5-mui-data-grid",
+      "area": "components-mui",
+      "source": "product page (headless Chrome)",
+      "url": "https://mui.com/x/react-data-grid/",
+      "file": "a5-mui-data-grid.png",
+      "viewport": "1440x1400",
+      "verdict": "keep"
+    },
+    {
+      "id": "a5-mui-date-pickers",
+      "area": "components-mui",
+      "source": "product page (headless Chrome)",
+      "url": "https://mui.com/x/react-date-pickers/",
+      "file": "a5-mui-date-pickers.png",
+      "viewport": "1440x1400",
+      "verdict": "keep"
+    },
+    {
+      "id": "a5-mui-stepper",
+      "area": "components-mui",
+      "source": "product page (headless Chrome)",
+      "url": "https://mui.com/material-ui/react-stepper/",
+      "file": "a5-mui-stepper.png",
+      "viewport": "1440x1400",
+      "verdict": "keep"
+    },
+    {
+      "id": "a5-mui-chip",
+      "area": "components-mui",
+      "source": "product page (headless Chrome)",
+      "url": "https://mui.com/material-ui/react-chip/",
+      "file": "a5-mui-chip.png",
+      "viewport": "1440x1400",
+      "verdict": "keep"
+    },
+    {
+      "id": "a5-base-ui",
+      "area": "components-mui",
+      "source": "product page (headless Chrome)",
+      "url": "https://base-ui.com/",
+      "file": "a5-base-ui.png",
+      "viewport": "1440x1400",
+      "verdict": "keep"
+    }
+  ],
+  "verdicts": "s87: the user kept all 31 (first user-05, user-03, user-07, a3-docsend; then every other row once they had the full list)."
+}

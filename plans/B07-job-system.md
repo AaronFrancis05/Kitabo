@@ -239,3 +239,9 @@ Done locally on 2026-12-14 (session 20). Nothing is committed, pushed or deploye
 ```
 Start B08 (packages/ai client: structured output, cost log, caching). Load its context-map row, write plans/B08-…md, and stop for approval before writing code.
 ```
+
+## Evidence from the status board
+
+Moved word for word from memory.md on 2026-12-23 (ADR-0030).
+
+lint + typecheck 0; `pnpm test` 29 files / 367; `pnpm db:test` 21 files / 676 PASS; `pnpm test:api-db` 11/11; 4 breaks FAIL→PASS; bundle builds; docker `/health` 200 (s20); PR #9 CI green, run 49310620559 (s21); migrations on Frankfurt (s24)

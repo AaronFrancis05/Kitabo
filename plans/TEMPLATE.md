@@ -17,13 +17,13 @@ What this plan deliberately doesn't do, and which feature does it instead.
 
 ## Decisions
 
-Each answered question and each default picked, with its reason. A decision that outlives this feature also becomes an ADR (approved first).
+Each answered question and each default picked, with its reason. Choices made while building go here too, with the step number. A decision that outlives this feature also becomes an ADR (approved first).
 
 - Decision: … because …
 
 ## Context
 
-**The reading budget.** This is everything a fresh session needs on top of CLAUDE.md and memory.md, and nothing more. Start from this feature's row in docs/context-map.md.
+**The reading list.** Everything a fresh session needs on top of CLAUDE.md and memory.md. Start from this feature's row in docs/context-map.md.
 
 - Invariants touched (CLAUDE.md #): …
 - ADRs: …
@@ -49,7 +49,7 @@ AI calls per user action (model, tokens in/out, USD, from docs/facts.md prices),
 
 ## Steps
 
-Each step fits in one sitting and has its own check. Tick a step the moment its check passes, before starting the next one.
+A step is a unit of checking, not a session: one session builds every approved step. Each step has its own check. Tick and commit a step the moment its check passes, before starting the next one.
 
 - [ ] 1. … (check: …)
 - [ ] 2. … (check: …)
@@ -65,9 +65,9 @@ Each step fits in one sitting and has its own check. Tick a step the moment its 
 
 ## Verification
 
-- The commands to run (`pnpm lint && pnpm typecheck && pnpm test`, `pnpm dlx supabase test db`, `pnpm evals`), each with its expected result.
+- The commands to run (`pnpm lint && pnpm typecheck && pnpm test`, `pnpm db:test`, `pnpm test:api-db`, `pnpm evals`), each with its expected result.
 - Screens: 390, 768 and 1440 px (landing) or 390 and 1280 px (dashboard), compared with the approved Figma frames.
-- **Proves an invariant by breaking it:** one check that fails when the guard is removed (for example, drop the RLS policy and pgTAP fails, or swap the constant-time compare and the signature test fails). Then restore the guard.
+- **Proves each touched invariant by breaking it:** once per invariant, at this step, a check that fails when the guard is removed (for example, drop the RLS policy and pgTAP fails, or swap the constant-time compare and the signature test fails). Then restore the guard.
 
 ## Risks and open questions
 

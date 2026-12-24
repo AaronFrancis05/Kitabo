@@ -203,3 +203,9 @@ RLS correctness here rests on one small definer function, so the useful tests at
 ## Next session
 
 If CI is green on the B03 PR: "Close B03 (tick step 11 with the CI job link, set the plan to done), then start B04 (schema 2: accounts, sources, transactions + RLS). Load its context-map row, write plans/B04-…md, and stop for approval before writing code."
+
+## Evidence from the status board
+
+Moved word for word from memory.md on 2026-12-23 (ADR-0030).
+
+`pnpm db:test` PASS 8 files / 223 tests; breaks FAIL→PASS; remote push + security advisors `[]` (s13); PR #4 CI `db` PASS 223 ([job](https://github.com/AaronFrancis05/Kitabo/actions/runs/49265472355/job/151569967983))

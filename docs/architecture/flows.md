@@ -80,9 +80,9 @@ sequenceDiagram
   WK->>DB: transactions + transaction_sources (one DB transaction)
   WK->>DB: pgmq.send('notify', {batch summary})
   WK->>M: one reply ≤ 600 chars (+ up to 3 buttons for unsure items)
-  M->>U: "Read 142 items from your MTN statement. Balances match ✓. 3 need your answer."
+  M->>U: "I read 1 upload and found 27 payments. Your statement balances: the opening and closing balances match the payments. 1 payment needs your answer before it goes in your books."
 ```
-The ✓ in the reply is a text check mark in the WhatsApp copy, not an emoji. A final copy review happens in D7.
+The reply above is the bot's real wording. The copy review is [copy-review.md](../../design/d7/copy-review.md), and every reply can be clicked through on Figma page [`17 Prototypes`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-42) (D7).
 
 ## 3. Review loop (an unsure item)
 ```mermaid
@@ -181,7 +181,7 @@ sequenceDiagram
   participant S as Storage
   participant L as Lender browser
   participant WEB as apps/web /s/[token]
-  O->>API: create share (report or loan pack, recipient label, expiry)
+  O->>API: create share (report or loan pack, recipient label, email if known, expiry)
   API->>DB: consents(kind=share_lender, version) + reports snapshot
   API->>S: render watermarked PDF (recipient, date, link id)
   API->>API: token = 32 random bytes; store sha256(token) only
@@ -236,8 +236,9 @@ stateDiagram-v2
   confirming --> unknown: "No", or the code expires (10 min)
   connected --> connected: documents, questions, commands (uploads go to the linked shop)
   connected --> unknown: disconnected from the web
-  connected --> deleting: "delete my data" + confirmation (B29)
-  deleting --> [*]: done within 7 days, audit entry kept
+  connected --> deleting: "delete my data" or "delete my account" + confirmation (B29)
+  deleting --> connected: owner cancels within 3 days (ADR-0027)
+  deleting --> [*]: done within 7 days, lenders told (SEC-49), audit entry kept
   note right of unknown
     Consent, shop name and wallets are set on the web (ADR-0023),
     so nothing from a number is processed before it is connected.

@@ -192,3 +192,9 @@ Deferred constraint triggers turn "a statement import is all or nothing" into a 
 ## Next session
 
 "Start B05 (packages/domain: money, dates, tax calculator). Load its context-map row, write plans/B05-…md, and stop for approval before writing code."
+
+## Evidence from the status board
+
+Moved word for word from memory.md on 2026-12-23 (ADR-0030).
+
+`pnpm db:test` PASS 18 files / 592 tests; 3 breaks FAIL→PASS; Frankfurt push (7 migrations) + security advisors `[]` (s14); PR #5 CI `db` PASS 592 ([job](https://github.com/AaronFrancis05/Kitabo/actions/runs/49280081557/job/151620329327))

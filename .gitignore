@@ -44,3 +44,6 @@ Thumbs.db
 
 # apps/api Vercel bundle (built by its build script; the .d.ts is committed)
 apps/api/bundle/*.js
+
+# D1 research captures: third-party screenshots, never committed (plans/D1-research-moodboard.md)
+design/research/captures/

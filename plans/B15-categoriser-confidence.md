@@ -205,3 +205,9 @@ The categoriser and confidence formula v1 are built as pure code in `packages/ai
 ## Next session
 
 B16 de-duplication and linking (ADR first: provider + ID + message type, V76).
+
+## Evidence from the status board
+
+Moved word for word from memory.md on 2026-12-23 (ADR-0030).
+
+plan approved (s32); steps 1–2 done: categorise-pack, confidence, ug-categories tests 6 files / 90 passed, lint + typecheck 0 (s33); step 3 labels corrected by the user, commit `719d4c8`; step 4 local labels 48/48, `pnpm test` 64 files / 944 (s33); step 4 commit `5a98744`; steps 5–6 (rule stages; prompt + schema `categorise@1`) commit `8e1141f`; step 7 (model stage, `categoriseRows`) commit `de31b5a`; step 8 safety tests, `pnpm test` 67 files / 1,007, lint + typecheck 0 (s34); step 9 e2e 12 passed; step 10: lint + typecheck 0, `pnpm test` 68 / 1,019, `pnpm db:test` 736 PASS, `pnpm test:api-db` 14/14, bundle 0, docker `/health` 200 (s35); step 11 breaks (a) 9, (b) 5 FAIL → PASS; step 12 live Groq 1 passed, 2 calls, 15/17 agreement, USD 0 (s36); PR #16 CI green (run 49721044024), merged `08ef9e7` (s36)

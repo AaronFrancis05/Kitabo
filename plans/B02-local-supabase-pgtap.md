@@ -122,3 +122,9 @@ Files: `supabase/config.jsonc` (generated; `project_id` set to `kitabo`; one com
 ## Next session
 
 B03 (schema 1 + RLS). If the CI `db` job hits the port 54322 clash again, move the local ports below 32768 in config.jsonc.
+
+## Evidence from the status board
+
+Moved word for word from memory.md on 2026-12-23 (ADR-0030).
+
+Q24 measured, V52; Supabase `bqmskqgomarrtlgrxjmi` region `eu-central-1` (MCP, s11); `pnpm db:test` PASS 2 files / 6 tests, guard break → FAIL → PASS, Q26 → V53 (s12); PR #3 CI `db` PASS 2 files / 6 tests ([job](https://github.com/AaronFrancis05/Kitabo/actions/runs/49259230040/job/151549711137))
