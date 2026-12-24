@@ -150,6 +150,20 @@ export function loadSpeechEnv(source: Readonly<Record<string, string | undefined
   return result.data;
 }
 
+// B24 step 8: what the wa:template command needs. The API itself never reads the business account id.
+const TemplateAdminEnv = WhatsAppEnv.pick({ WHATSAPP_ACCESS_TOKEN: true, WHATSAPP_GRAPH_VERSION: true }).extend({
+  WHATSAPP_BUSINESS_ACCOUNT_ID: z.string().regex(/^[0-9]{1,32}$/),
+});
+export type TemplateAdminEnv = z.infer<typeof TemplateAdminEnv>;
+
+/** Validates the wa:template settings. Throws EnvError naming the bad keys, never their values (SEC-47). */
+export function loadTemplateAdminEnv(source: Readonly<Record<string, string | undefined>>): TemplateAdminEnv {
+  const keys = Object.keys(TemplateAdminEnv.shape) as (keyof TemplateAdminEnv)[];
+  const result = TemplateAdminEnv.safeParse(Object.fromEntries(keys.map((k) => [k, source[k]?.trim() || undefined])));
+  if (!result.success) throw new EnvError([...new Set(result.error.issues.map((i) => String(i.path[0])))]);
+  return result.data;
+}
+
 /** Validates the WhatsApp settings. Throws EnvError naming the bad keys, never their values (SEC-47). */
 export function loadWhatsAppEnv(source: Readonly<Record<string, string | undefined>>): WhatsAppEnv {
   const empty = (v: string | undefined) => (v === undefined || v.trim() === "" ? undefined : v);

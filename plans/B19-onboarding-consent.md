@@ -162,3 +162,9 @@ B19 done. A new WhatsApp sender is walked from "hi" to `first_upload` by a compa
 ## Next session
 
 "Commit B19 on branch b19-onboarding-consent and open the PR (the user asks first). Then start B20 (media pipeline → extraction → summary reply): grep its context-map row, write plans/B20-….md, stop for approval. Carry over: add `details` to the `wa_dev_fallback` warn (small change), and Q40's second half (BSUID sends from a production number) waits for a real number."
+
+## Evidence from the status board
+
+Moved word for word from memory.md on 2026-12-23 (ADR-0030).
+
+plan approved (s46); step 1: Q41 probe (V91); steps 2–6 (s46): lint + typecheck 0, `pnpm test` 85 / 1,217, `pnpm db:test` 26 / 866 PASS (local); step 7 (s47): onboarding tests 68, `pnpm test` 87 / 1,285, lint + typecheck 0; step 8 (s48): `pnpm test:api-db` 28 (9 new); step 9 (s49): conversation test 6, `pnpm test:api-db` 6 / 34, `pnpm test` 87 / 1,286; steps 10–11 (s50): full checks green, `pnpm db:test` 26 / 866, docker `/health` 200; breaks (a) pgTAP + api-db, (b) 3, (c) 1 FAIL → PASS; step 12 (s51): Frankfurt push (18), advisors INFO only; prod `/legal/*` 200 no login; live onboarding from the user's phone → `first_upload`, 4 consents, 3 accounts, 7 replies `read`, 0 job failures; V92 (131030); `WA_DEV_RECIPIENTS` cleared; follow-up s52: fallback warn `details`; commit `9f7da94`, PR #21 merged `bb269e0`

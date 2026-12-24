@@ -147,3 +147,9 @@ Both extractors exist and pass, with step 14 (Anthropic live) open, which doesn'
 ## Next session
 
 Step 14 when an Anthropic key exists. Otherwise the next feature on the board (B13 text/SMS extractors, or B09–B11 when Q10 samples arrive).
+
+## Evidence from the status board
+
+Moved word for word from memory.md on 2026-12-23 (ADR-0030).
+
+lint + typecheck 0; `pnpm test` 44 files / 582; `pnpm db:test` 22 files / 736 PASS; `pnpm test:api-db` 14/14; bundle builds; docker `/health` 200; breaks (a) 5 FAIL, (b) 3 FAIL → PASS; live Groq 1 passed, reconciled, USD 0 (s26); step 14 (Anthropic) open; PR #12 CI green, merged `ab54ec6` (s27)

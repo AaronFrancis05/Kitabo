@@ -230,3 +230,9 @@ Done. A WhatsApp voice note in Luganda or English becomes a `needs_review` row w
 ## Next session
 
 "Plan B23 (Auth: OTP via the SMS hook → WhatsApp; admin TOTP) on a new branch `b23-auth-otp` from `main`. First check B22 is committed and merged (PR from `b22-voice-notes`), and whether Vault `kitabo_drain_url` was restored to the placeholder."
+
+## Evidence from the status board
+
+Moved word for word from memory.md on 2026-12-23 (ADR-0030).
+
+plan approved (s76); step 1 run (V102): 10/10 transcribed, 4/12 amounts right in digits; step 1a number-word reader, native corrections added, break FAIL → PASS (s76); steps 2–3 (s77): ADR-0021, `pnpm db:test` 34 / 1,126 PASS (local), 2 breaks FAIL → PASS, `pnpm test` 104 / 1,541; steps 4–5 (s78): lint + typecheck 0, `pnpm test` 106 / 1,618, api build 0, 4 breaks FAIL → PASS; live Groq Luganda 0/6 amounts (V104); steps 6–7 (s79): `pnpm test` 106 / 1,650, 4 breaks FAIL → PASS, api build 0; 5a live, partly run: Luganda 3/5 amounts, 0 wrong (V105); s80: 5a done (V106, 17 calls); step 8: lint + typecheck 0, `pnpm test` 108 / 1,676, `pnpm test:api-db` 11 / 61, `pnpm db:test` 34 / 1,126, api build 0, 5 breaks FAIL → PASS; step 9 (s81): `pnpm test` 108 / 1,681, `pnpm test:api-db` 12 / 64, api build 0, 2 breaks FAIL → PASS; step 10 (s82): `pnpm test` 108 / 1,682, `pnpm db:test` 34 / 1,126, `pnpm test:api-db` 12 / 64, docker `/health` 200, breaks (a) 3, (b) 3, (c) 5 FAIL → PASS; evals not run; step 11 live (s82): Frankfurt 28, 3 voice rows `needs_review` with locators, replies `read`, job failures 3 → 3; step 11a pin: `pnpm db:test` 35 / 1,151, `pnpm test` 108 / 1,683, `test:api-db` 12 / 65, 2 breaks FAIL → PASS, live Luganda re-run pinned `lug`; step 12 (s83): V107, Q48, Q49, SEC-32/35, line budgets in limit; not committed

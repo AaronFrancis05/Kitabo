@@ -19,6 +19,7 @@ import { MediaError, type DownloadedMedia } from "../whatsapp/media.ts";
 import { sendText, type SendDeps } from "../whatsapp/send.ts";
 import { MEDIA_TYPES } from "../whatsapp/onboarding/input.ts";
 import type { InboundRow } from "../whatsapp/onboarding/store.ts";
+import { answerWeekly, type WeeklyReplyDeps, type WeeklyReplyOutcome } from "../weekly/replies.ts";
 import type { JobRef } from "./jobs.ts";
 import { answerPassword, type PasswordDeps, type PasswordOutcome } from "./password.ts";
 import { answerReview, type ReviewDeps, type ReviewOutcome } from "./review-loop.ts";
@@ -55,6 +56,8 @@ export interface UploadDeps {
   review?: ReviewDeps;
   /** B31: answers to typed questions about the books. Without it, they are read like any other text. */
   questions?: QuestionDeps;
+  /** B24: STOP, START and the Monday summary's button. Without it, they are ordinary messages. */
+  weekly?: WeeklyReplyDeps;
   /** B22 D7: Sunbird is set, so audio must be an OGG/Opus voice note under 2 minutes, and language answers are read (step 9). Off: audio is kept as before. */
   voice?: boolean;
 }
@@ -65,6 +68,7 @@ export type UploadOutcome =
   | { upload: "refused"; reason: string }
   | { upload: "password"; result: PasswordOutcome }
   | { upload: "review"; result: ReviewOutcome }
+  | { upload: "weekly"; result: WeeklyReplyOutcome }
   | { upload: "voice_language"; language: VoiceLanguage; queued: number }
   | { upload: "question"; result: AnswerOutcome }
   | { upload: "ignored" };
@@ -199,6 +203,11 @@ export async function routeUpload(
   deps: UploadDeps, msg: InboundRow, businessId: string, log: Logger, job: JobRef = { queue: "ingest", msgId: 0 },
 ): Promise<UploadOutcome> {
   const l = log.child({ inbound_id: msg.id });
+  // B24: first, so STOP works even while a question is open (SEC-48).
+  if (deps.weekly) {
+    const answered = await answerWeekly(deps.weekly, msg, businessId, l);
+    if (answered !== null) return { upload: "weekly", result: answered };
+  }
   // D2: while a password question is pending, the contact's next text is the answer, never a book line.
   if (msg.type === "text" && deps.password) {
     const pending = await deps.password.books.store.passwordGet(msg.wa_user_id);

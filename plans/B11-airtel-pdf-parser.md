@@ -143,3 +143,9 @@ Parse by structure and check by arithmetic. Text objects plus token order surviv
 ## Next session
 
 `Commit B11 (PDF part) and open its PR on the user's say. Then B13 (text/SMS extractors): load its context-map row and plan first. B11 CSV part waits for an Airtel CSV sample (Q10).`
+
+## Evidence from the status board
+
+Moved word for word from memory.md on 2026-12-23 (ADR-0030).
+
+**PDF part done (s27):** lint + typecheck 0; `pnpm test` 47 files / 614; airtel-01 sample 57/57 rows + totals (local); breaks (a) 4 FAIL, (b) 6 FAIL → PASS; api bundle 0 pdfjs; docker `/health` 200; PR #13 CI green (run 49496037184), merged `9c7e992`. CSV part needs a sample (Q10); **Q45 fix (s71):** `@1.0.1`, `pnpm test` 102 / 1,469, break 2 FAIL → PASS, stored source 57/57 reconciled (local), not committed

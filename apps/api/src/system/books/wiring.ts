@@ -23,6 +23,7 @@ import { makeWaSummaryJob } from "./summary.ts";
 import type { QuestionDeps } from "../questions/answer.ts";
 import { validateQuestionPack } from "../questions/match.ts";
 import { createQuestionStore } from "../questions/store.ts";
+import { createWeeklyStore } from "../weekly/store.ts";
 
 /** D11: sent once per business per Kampala day when the spend cap delays reading. */
 export const CAP_DELAYED_COPY = "Got it. I'll finish reading these tomorrow morning.";
@@ -109,6 +110,7 @@ export function buildBooksWiring(x: BooksWiringInput): BooksWiring {
   const uploads: UploadDeps | undefined = x.media
     ? {
         store, files, queue, send: x.send, password, review, questions,
+        weekly: { store: createWeeklyStore(x.db), review, send: x.send },
         voice: speech !== undefined, // D7: without Sunbird, voice notes are kept as before
         media: new MediaFetcher({ accessToken: x.wa.WHATSAPP_ACCESS_TOKEN, graphVersion: x.wa.WHATSAPP_GRAPH_VERSION, allowedHosts: x.media.WA_MEDIA_HOSTS }),
       }

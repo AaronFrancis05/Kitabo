@@ -8,6 +8,7 @@
     "build": "node scripts/bundle-vercel.mjs",
     "start": "node src/entry/node.ts",
     "admin:grant": "node --env-file-if-exists=../../.env.local src/entry/admin-grant.ts",
+    "wa:template": "node --env-file-if-exists=../../.env.local src/entry/wa-template.ts",
     "test": "vitest run --root ../.. apps/api"
   },
   "dependencies": {

@@ -84,11 +84,11 @@ sequenceDiagram
   WK->>DB: transactions + transaction_sources (one DB transaction)
   WK->>DB: pgmq.send('notify', {batch summary})
   WK->>M: one reply ≤ 600 chars (+ up to 3 buttons for unsure items)
-  M->>U: "Read 142 items from your MTN statement. Balances match ✓. 3 need your answer."
+  M->>U: "I read 1 upload and found 27 payments. Your statement balances: the opening and closing balances match the payments. 1 payment needs your answer before it goes in your books."
 ```
 **Questions (B31):** a typed question is matched in code before anything is stored. A voice note is matched on its transcript, before the model. When the model labels a message `question_about_books` or `other`, the owner gets the help reply, and `correction` gets its own reply; the label only picks fixed words (invariant 10). A message with an amount or any unknown word is never a question, so it is booked as usual. Staff and accountants get a refusal with no figure.
 
-The ✓ in the reply is a text check mark in the WhatsApp copy, not an emoji. A final copy review happens in D7.
+The reply above is the bot's real wording. The copy review is [copy-review.md](../../design/d7/copy-review.md), and every reply can be clicked through on Figma page [`17 Prototypes`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-42) (D7).
 
 ## 3. Review loop (an unsure item)
 ```mermaid
@@ -187,7 +187,7 @@ sequenceDiagram
   participant S as Storage
   participant L as Lender browser
   participant WEB as apps/web /s/[token]
-  O->>API: create share (report or loan pack, recipient label, expiry)
+  O->>API: create share (report or loan pack, recipient label, email if known, expiry)
   API->>DB: consents(kind=share_lender, version) + reports snapshot
   API->>S: render watermarked PDF (recipient, date, link id)
   API->>API: token = 32 random bytes; store sha256(token) only
@@ -242,8 +242,9 @@ stateDiagram-v2
   confirming --> unknown: "No", or the code expires (10 min)
   connected --> connected: documents, questions, commands (uploads go to the linked shop)
   connected --> unknown: disconnected from the web
-  connected --> deleting: "delete my data" + confirmation (B29)
-  deleting --> [*]: done within 7 days, audit entry kept
+  connected --> deleting: "delete my data" or "delete my account" + confirmation (B29)
+  deleting --> connected: owner cancels within 3 days (ADR-0027)
+  deleting --> [*]: done within 7 days, lenders told (SEC-49), audit entry kept
   note right of unknown
     Consent, shop name and wallets are set on the web (ADR-0023),
     so nothing from a number is processed before it is connected.
@@ -334,6 +335,21 @@ stateDiagram-v2
   exhausted --> [*]
   revoked --> [*]
 ```
+
+## 14. Monday summary state machine (B24, ADR-0050)
+```mermaid
+stateDiagram-v2
+  [*] --> queued: Monday 08:00–12:00 shop time, weekly_enqueue (one row per shop and week)
+  queued --> sent: Meta accepted the template (weekly_finish)
+  queued --> skipped: quiet, off, no_opt_in, no_link or late (after 20:00 Monday)
+  queued --> failed: a template or payment error, never retried
+  sent --> [*]
+  skipped --> [*]
+  failed --> [*]
+```
+- `weekly_summaries(business_id, week_start)` holds the row, and only the `private.weekly_*` functions move it. The figures are stored before the first send, so a retry sends the same numbers.
+- The job is `weekly.summary {business_id, week_start}` on the `scheduled` queue. Delivery after `sent` is tracked on `outbound_messages`, as for every message.
+- **STOP** and **START**, typed by the owner, set `businesses.weekly_summary_enabled` (audited). The **Answer now** button starts the review loop (§3).
 
 ## Open questions raised here
 - **Q17:** the function time budget for `/internal/jobs/drain` on Vercel (max duration on the current plan), which sets the drain batch size.

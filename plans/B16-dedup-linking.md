@@ -134,3 +134,9 @@ B16 is built. A provider ID is the same event only on the same account, directio
 ## Next session
 
 `Commit B16 on b16-dedup-linking and open the PR; then start B17 (eval harness + CI gate).`
+
+## Evidence from the status board
+
+Moved word for word from memory.md on 2026-12-23 (ADR-0030).
+
+[ADR-0017](../docs/adr/0017-dedup-key-provider-ref-movement.md) accepted (s37); steps 1–11 (s38): `pnpm db:test` 24 files / 776 PASS (local); `pnpm test` 70 / 1,056; lint + typecheck 0; `pnpm test:api-db` 14/14; bundle 0; docker `/health` 200; local samples 4/4 + 3/3; breaks (a) 1, (b) 2 FAIL → PASS; Frankfurt push, local = remote (14), advisors INFO only (s38); commit `f4f0418`, PR #17 CI green (run 49726706818), merged `29dcbb9` (s39)

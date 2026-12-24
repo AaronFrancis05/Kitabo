@@ -255,3 +255,9 @@ Evidence (2026-12-15): `pnpm lint` exit 0; `pnpm typecheck` exit 0; `pnpm test` 
 ## Next session
 
 Step 12 (Anthropic live smoke) waits for a key and the user's yes. Next: `Start B12 (fallback line extractor). Load its context-map row; plan first.`
+
+## Evidence from the status board
+
+Moved word for word from memory.md on 2026-12-23 (ADR-0030).
+
+steps 1–10 (s23): lint + typecheck 0; `pnpm test` 36 files / 502; `pnpm db:test` 22 files / 736 PASS; `pnpm test:api-db` 14/14; bundle builds; 4 breaks FAIL→PASS; step 11 (s24): `pnpm test:ai-live` Groq 1 passed, 2 `ok`, cached_tokens 1024 (V71); step 12 (Anthropic) open; migration on Frankfurt, advisors INFO only; PR #10 CI green, run 49483767322, merged `0b6ecfa` (s24)

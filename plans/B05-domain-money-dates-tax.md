@@ -139,3 +139,9 @@ Every later feature gets one exact, pure source of truth for money, business dat
 ## Next session
 
 `Start B06 (API foundation: Hono, JWT, scoped DB, logging, limits). Load its context-map row, write plans/B06-…md, and stop for approval before writing code.` Optional first: a second URA run on the two ULII leads (needs the user's yes).
+
+## Evidence from the status board
+
+Moved word for word from memory.md on 2026-12-23 (ADR-0030).
+
+`pnpm test` 15 files / 238 passed, lint + typecheck exit 0; 3 breaks FAIL→PASS (s16); tax figures unverified (Q1–Q3, Q15); not pushed

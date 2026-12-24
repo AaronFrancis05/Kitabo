@@ -1,0 +1,108 @@
+{
+  "_note": "Invented sample data for the D6 screens. No real shop, person or lender. It adds to design/d5/sample-data.json and never changes it. Checked by check-screens.mjs, which writes strings.json.",
+  "viewed_at_local": "2026-12-21T14:05",
+  "months": {
+    "_note": "Before the four weeks of rows in D5. November stops on the 22nd; the checker adds the rows from the 23rd. Drawings are the owner's personal use: not a cost. Voice sales are the part of the sales that came from the owner's voice notes; the rest came from statements (D-review fault 3).",
+    "opening_money_minor": "845000",
+    "opening_date": "2026-07-01",
+    "list": [
+      { "from": "2026-07-01", "to": "2026-07-31", "sales_minor": "5912000", "voice_sales_minor": "3541000", "costs_minor": "3104000", "drawings_minor": "2700000", "statements": { "mtn": "balances", "airtel": "balances" } },
+      { "from": "2026-08-01", "to": "2026-08-31", "sales_minor": "6184500", "voice_sales_minor": "3726500", "costs_minor": "3268500", "drawings_minor": "2750000", "statements": { "mtn": "balances", "airtel": "balances" } },
+      { "from": "2026-09-01", "to": "2026-09-30", "sales_minor": "5768000", "voice_sales_minor": "3897000", "costs_minor": "3121000", "drawings_minor": "2600000", "statements": { "mtn": "balances", "airtel": "missing" } },
+      { "from": "2026-10-01", "to": "2026-10-31", "sales_minor": "6127500", "voice_sales_minor": "3688000", "costs_minor": "3249000", "drawings_minor": "2900000", "statements": { "mtn": "balances", "airtel": "balances" } },
+      { "from": "2026-11-01", "to": "2026-11-22", "sales_minor": "4468000", "voice_sales_minor": "2742500", "costs_minor": "2357500", "drawings_minor": "2100000", "statements": { "mtn": "balances", "airtel": "balances" } }
+    ]
+  },
+  "months_chart": { "max_minor": "8000000", "step_minor": "2000000", "plot_px": 192 },
+  "december": { "from": "2026-12-01", "to": "2026-12-20", "money_in_minor": "3266000", "money_out_minor": "1528500", "profit_minor": "1737500", "waiting_minor": "17000" },
+  "rule_offer": { "_note": "A counterparty with at least two identical sales in D5.", "counterparty": "Okello Restaurant", "category": "sales" },
+  "new_shop": {
+    "_note": "One MTN statement and nothing else: D5's MTN rows, so cash and Airtel sales are missing.",
+    "account": "mtn",
+    "last_week": { "money_in_minor": "375000", "money_out_minor": "456000", "profit_minor": "-81000" },
+    "tax_kind": "too_early",
+    "tax_days": 28
+  },
+  "above_limit": { "_note": "Layout case for the Tax screen, not the sample shop.", "turnover_to_date_minor": "82000000" },
+  "team": [
+    { "name": "Nakato Sarah", "role": "owner", "status": "active", "phone_masked": "2567XXXXX123", "you": true },
+    { "name": "Ssali Brian", "role": "staff", "status": "active", "phone_masked": "2567XXXXX560", "email": "ssali@example.com" },
+    { "name": "Achieng Joan", "role": "accountant", "status": "active", "phone_masked": null, "email": "achieng@example.com" },
+    { "name": "Mugisha Peter", "role": "staff", "status": "invited", "phone_masked": null, "invited": "2026-12-20", "email": "mugisha@example.com" }
+  ],
+  "team_page": {
+    "_note": "What each role may do, in the owner's words. The checker reads the ticks in domain.md §2: a ticked capability must be in 'can', an unticked one must not be. A lender is never a member (ADR-0026).",
+    "remove": "Ssali Brian",
+    "roles": {
+      "owner": { "can": "Everything: documents, payments, answers and reports. Only you can share a loan pack, pay for Kitabo, change the team or delete the data." },
+      "staff": { "can": "Send documents, see payments, and answer questions about what they sent.", "cannot": "They don’t see profit, reports or tax." },
+      "accountant": { "can": "Send documents, see payments, answer questions, and see reports and the tax estimate.", "cannot": "They can’t share your books or change the team." }
+    }
+  },
+  "share_links": {
+    "origin": "https://kitabo.example/s/",
+    "list": [
+      { "id": "s3", "recipient": "Sample SACCO", "email": "loans@sample-sacco.example", "created": "2026-12-21", "expires": "2027-01-04", "revoked": null, "sample_path": "SAMPLE-LINK", "period_from": "2026-07-01", "period_to": "2026-12-20" },
+      { "id": "s2", "recipient": "Sample Microfinance", "email": null, "created": "2026-12-10", "expires": "2026-12-24", "revoked": null, "period_from": "2026-07-01", "period_to": "2026-12-09" },
+      { "id": "s1", "recipient": "Sample Bank", "email": "loans@sample-bank.example", "created": "2026-11-16", "expires": "2026-11-30", "revoked": "2026-11-20", "period_from": "2026-07-01", "period_to": "2026-11-15" }
+    ],
+    "access_log": [
+      { "link": "s1", "at_local": "2026-11-17T10:12", "device": "Chrome on Windows", "outcome": "ok" },
+      { "link": "s1", "at_local": "2026-11-21T09:03", "device": "Chrome on Windows", "outcome": "revoked" },
+      { "link": "s2", "at_local": "2026-12-10T16:41", "device": "Chrome on Android", "outcome": "ok" },
+      { "link": "s2", "at_local": "2026-12-14T11:20", "device": "Edge on Windows", "outcome": "ok" },
+      { "link": "s2", "at_local": "2026-12-15T08:55", "device": "Edge on Windows", "outcome": "ok" }
+    ]
+  },
+  "share_form": {
+    "_note": "The Make a loan pack page. domain.md §11: 6 or 12 months, 14 days by default, 90 at most. The link is s3, the newest one.",
+    "link": "s3", "months": [6, 12], "months_picked": 6, "life_days": [14, 30, 90], "life_picked": 14, "agree_ticked": false, "stop": "s2"
+  },
+  "proofs": {
+    "_note": "Which rows the proof frames open. A second source is a receipt photo merged onto the statement line (receipt_matched, ai-pipeline.md §7.2).",
+    "statement": "t43", "review": "t45", "two_sources": "t33"
+  },
+  "unbalanced": { "_note": "The frame 'Statement doesn't add up': this wallet's statement goes to review whole, so its rows are never asked one by one (ADR-0019).", "account": "mtn" },
+  "billing": {
+    "_note": "Dates only. No price, trial length or grace length is decided (Q12, Q18).",
+    "trial_until": "2027-01-10", "paid_until": "2027-01-31", "late_since": "2026-12-18", "ended_on": "2026-12-15", "payment_started_local": "2026-12-21T14:02"
+  },
+  "member_settings": {
+    "_note": "Settings for a member who isn't the owner. 'whatsapp' says whether the page has a WhatsApp section; the checker compares it with CONNECT_ROLES in the built connect route (ADR-0023 §4).",
+    "staff": { "whatsapp": true },
+    "accountant": { "whatsapp": false }
+  },
+  "deletion": { "requested": "2026-12-21", "days": 7, "cancel_days": 3, "record_years": 5 },
+  "account": {
+    "_note": "Copy for 11 Account. Setup must match AccountSetupRequest; Connect must match ADR-0023 (web accounts) §4 and the bot's code. No line may say whether an account exists.",
+    "email": "nakato@example.com",
+    "link_hours": 1,
+    "password_min": 8,
+    "sign_in": { "title": "Sign in to Kitabo", "wrong": "That email or password isn’t right. Try again, or reset your password." },
+    "create": { "title": "Create your account", "body": "Send your statements, receipts and voice notes on WhatsApp. Kitabo keeps the books.", "password_hint": "At least 8 characters, with letters and numbers" },
+    "check_email": { "title": "Check your email", "body": "Look for a link in nakato@example.com. It works for 1 hour. No email? You may already have an account. If so, sign in." },
+    "reset": { "title": "Reset your password", "body": "If this email has an account, Kitabo sends it a link. The link works for 1 hour." },
+    "new_password": { "title": "Choose a new password" },
+    "setup": {
+      "title": "Set up your shop", "fields": ["shop_name", "wallets", "agree"],
+      "wallets_label": "What does your shop use besides cash?", "wallets": { "mtn": "MTN MoMo", "airtel": "Airtel Money", "bank": "Bank" },
+      "agree": "I agree to the terms and the privacy notice. Kitabo may use AI to read what I send, and may message me on WhatsApp.",
+      "name_error": "Enter your shop’s name", "agree_error": "Tick this box to go on"
+    },
+    "connect": { "code": "K7QM-4XRD", "code_minutes": 10, "masked_email": "n•••@example.com" },
+    "again": { "title": "Sign in again to connect", "body": "You last signed in more than 15 minutes ago. Kitabo asks again before it connects a WhatsApp number.", "minutes": 15 }
+  },
+  "admin": {
+    "shops": [
+      { "name": "Sample Shop", "owner_masked": "n•••@example.com", "status": "trialing", "last_upload": "2026-12-21" },
+      { "name": "Sample Salon", "owner_masked": "g•••@gmail.com", "status": "active", "last_upload": "2026-12-20" },
+      { "name": "Sample Hardware", "owner_masked": "m•••@yahoo.com", "status": "past_due", "last_upload": "2026-12-12" },
+      { "name": "Sample Drug Shop", "owner_masked": "r•••@gmail.com", "status": "grace", "last_upload": "2026-12-05" },
+      { "name": "Sample Boutique", "owner_masked": "j•••@outlook.com", "status": "expired", "last_upload": "2026-11-02" }
+    ],
+    "health": { "queued": 4, "failed_today": 1, "oldest_wait_minutes": 2, "last_job_at_local": "2026-12-21T14:03" },
+    "failed_job": { "what": "Reading a statement", "shop": "Sample Salon", "tries": 3, "at_local": "2026-12-21T09:12" },
+    "open_shop": "Sample Hardware",
+    "document_reason": "The owner asked for help with a statement"
+  }
+}

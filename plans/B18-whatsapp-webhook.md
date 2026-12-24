@@ -186,3 +186,9 @@ Steps 1–11 done; step 12 (live Meta) is open.
 ## Next session
 
 > Plan B19 (onboarding state machine + consent) from the B19 row of docs/context-map.md. B18 is done; its optional step 12 (live Meta test) waits for the user's Meta keys.
+
+## Evidence from the status board
+
+Moved word for word from memory.md on 2026-12-23 (ADR-0030).
+
+plan approved (s42); Meta facts V78–V85; steps 1–10 (s43): ADR-0018; lint + typecheck 0; `pnpm test` 83 / 1,173; `pnpm db:test` 25 / 810 PASS (local); `pnpm test:api-db` 19/19; breaks (a) 10, (b) FAIL → PASS; bundle 0; docker `/health` 200; SEC-01, SEC-02 done; Frankfurt push (15), advisors INFO only; PR #19 CI green (run 49764962437), merged `bd25e74` (s43); step 12 live (s44): Meta POSTs 200, inbound 1 (`text`), reply sent (to phone, V89) → `read` via 3 applied statuses, rerun `already_sent`

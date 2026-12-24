@@ -1,6 +1,6 @@
 # Kitabo: session history
 
-> Append-only. **Not read by default**; open it only to answer "why did we…?" or to recover a lost session. Each session appends its full entry here at the end, and memory.md keeps only the latest one under "Last session". Sessions 1–4 were moved here from memory.md on 2026-12-14 (A7, ADR-0014) with only link paths adjusted, so their text still says "memory.md" for facts and questions that now live in [docs/facts.md](../facts.md).
+> Append-only. **Not read by default**; open it only to answer "why did we…?" or to recover a lost session. Each session appends one short entry here at the end (result, decisions, NOT verified, next step); the evidence is in the plan (ADR-0030). Sessions 87–103 exist twice, once for Stage D and once for B23, which ran side by side. Sessions 1–4 were moved here from memory.md on 2026-12-14 (A7, ADR-0014) with only link paths adjusted, so their text still says "memory.md" for facts and questions that now live in [docs/facts.md](../facts.md).
 
 ### 2026-12-12 · session 1 · planning + A1
 - **Goal:** turn the "AI bookkeeping assistant: launch and build plan" PDF into an approved build plan, then start Stage A.
@@ -1149,10 +1149,29 @@
 - **B24 put on hold (user),** before its live send. B31's approved plan starts from `main` after B24 merges, so its starting branch is now open.
 - **Next step:** settle B31's starting branch, then build it in a fresh session.
 
-## Session 203 · 2026-12-24 · B31 build: steps 1–9 (owner questions in chat)
+## Planning session · 2026-12-24 · B25: monthly PDF (plan only)
+- **Goal:** plan B25 for review. It ran next to the B31 session, so it takes no session number.
+- **Changed:** docs only: `plans/B25-monthly-pdf.md` (`review`), facts V227–V230 and Q108–Q109, the B25 rows in the context map and memory.md. Written in the worktree `.claude/worktrees/b25-plan`, because another session had moved the main folder to `b31-owner-questions`.
+- **Decisions (user):** PDFKit; build the Sonnet comment now but keep it off until a paid key; draw the PDF in Figma first; deliver on WhatsApp when asked, plus an API download.
+- **Found:** no code sets a wallet's starting balance, though domain §3 says the first statement does. The plan adds it.
+- **NOT verified:** PDFKit with Literata (`tnum`, ŋ), the Vercel bundle size, and anything against Meta or Anthropic. No tests were run, because no code changed.
+- **Spent:** USD 0 AI through Kitabo; 0 WhatsApp sends.
+- **Approved:** 2026-12-24, by the user, as written, to be built in fresh sessions.
+- **Next step:** B25 session 1, once B24, B31 and Stage D are on `main` (none was on 2026-12-24). B24 step 11 is still open.
+
+## 2026-12-24 · session 203 · B24 and Stage D joined
+
+- **Why:** B25 session 1 starts only when B24, B31 and Stage D are on `main`; none was. The user chose a PR for B24 (#33) and one for Stage D (#34). B31 is still being built, and B25 first needs its code at step 4.
+- **Done:** both branches scanned before the push, because the repo is public: no secrets, real phone numbers or email addresses. B24 merged into the Stage D branch.
+- **How the six conflicts were settled:** facts, ADR index and this file keep both sides. `CLAUDE.md` keeps Stage D's rules, with the IDs up to B40. The context map keeps B24's rows for B24 and B25, plus the D7 link, and Stage D's rows for B26 and B27. `memory.md` keeps Stage D's short board with the backend's current status.
+- **Numbers:** one sequence again, going on from B24's higher block.
+- **NOT verified:** B24's live send (on hold).
+- **Next:** B25 session 1 once both PRs are merged.
+
+## Session 204 · 2026-12-24 · B31 build: steps 1–9 (owner questions in chat)
 - **Goal:** build B31 steps 1–9 on a branch independent of the paused B24 (user); stop before step 10 (live).
 - **Changed:** `packages/domain/src/{period,dates}.ts` (`periodTotals`, `resolvePeriod`); `packages/country-packs/ug/questions.json` (English only, Q102); `apps/api/src/system/questions/` (match, store, compose, answer); `books/{ingest,plan,jobs,wiring}.ts`; migration `20261224130001_b31_owner_questions.sql` and pgTAP `130`; unit tests and `questions-e2e`; flows §2, context map, the B31 and B24 plans, memory.md; this file.
-- **Verified:** lint, typecheck, api build 0; unit 123 files / 1,997; `pnpm db:test` 38 / 1,300 PASS on a clean database and on the shared local one; `test:api-db` 19 / 79; docker `/health` still to run (image build slowed by the package registry); breaks (a) 2, (b) 2, (c) 2, (d) 5, (e) 21 tests FAIL → restore → PASS.
+- **Verified:** lint, typecheck, api build 0; unit 123 files / 1,997; `pnpm db:test` 38 / 1,300 PASS on a clean database and on the shared local one; `test:api-db` 19 / 79; docker `/health` 200; breaks (a) 2, (b) 2, (c) 2, (d) 5, (e) 21 tests FAIL → restore → PASS.
 - **On the way:**
   - A STABLE SQL function can't see a row inserted by the statement that calls it, so a pgTAP helper must insert the message in its own statement.
   - `pnpm db:test` first failed B23's `114` test 92 on the shared local database: 30 expired connect codes from the 23 Dec test runs. `test:api-db` runs the purge itself (`onboarding-flow`), and after it the suite passes. If `114` fails there again, run `test:api-db` first.
@@ -1161,5 +1180,7 @@
 - **NOT verified:** anything live (step 10); how owners really word questions; `pnpm evals` not run (no prompt or AI code changed).
 - **Behaviour change (approved D9):** a voice note the model labels "other" now gets the help reply, not "I couldn't hear…".
 - **Decisions (user):** the branch starts from `main`, not from B24. **Mine:** cherry-pick only `periodPl`; `weekly_facts` reading `period_facts` moves to when B24 resumes.
+- **Merged `main` in (user):** 13 conflicts, both sides' code kept. Merged code: lint, typecheck, api build 0; unit 127 / 2,092; `pnpm db:test` 39 / 1,410 PASS; `test:api-db` 20 / 80; docker `/health` 200. An exact second copy of sessions 200–202 in this file was removed.
+- **Two sessions on one folder:** another session was started on step 10 at the same time; the user kept this one.
 - **Spent:** USD 0 AI; 0 WhatsApp sends.
 - **Next step:** step 10 (live), asking before each part.

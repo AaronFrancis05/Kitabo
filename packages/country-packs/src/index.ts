@@ -12,6 +12,7 @@ import ugRetentionJson from "../ug/retention.json" with { type: "json" };
 import ugReviewPolicyJson from "../ug/review-policy.json" with { type: "json" };
 import ugSmsPatternsJson from "../ug/sms-patterns.json" with { type: "json" };
 import ugTaxJson from "../ug/tax.json" with { type: "json" };
+import ugWhatsAppTemplatesJson from "../ug/whatsapp-templates.json" with { type: "json" };
 
 export type CurrencyEntry = { code: string; exponent: number; source: string; checked: string };
 
@@ -85,3 +86,5 @@ export const ugRetention: RetentionPolicy = ugRetentionJson;
 export const ugNumberWords: NumberWords = ugNumberWordsJson;
 /** Phrases owners use to ask about their books (B31, Q102). Unvalidated: use validateQuestionPack in apps/api (system/questions/match.ts). */
 export const ugQuestions: unknown = ugQuestionsJson;
+/** WhatsApp message templates (B24 D11, ADR-0050). Unvalidated: use validateTemplates in apps/api (system/whatsapp/templates.ts). */
+export const ugWhatsAppTemplates: unknown = ugWhatsAppTemplatesJson;
