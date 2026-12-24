@@ -185,7 +185,7 @@ No phone number, customer name or tax figure appears.
 - [x] 8. `reports/pdf.ts` from the approved frames (check: pdfjs reads the PDF back and every amount equals the stored figures; the four sample PDFs are shown to the user next to the frames) → `pdf.test.ts` 11 of 11; [frames and PDFs side by side](../design/b25/pdf-s206.png)
 
 **Session 3: delivery and comment**
-- [ ] 9. API route and contract (check: owner and accountant get a URL; staff 403; another shop 404; the URL is refused after 60 s)
+- [x] 9. API route and contract (check: owner and accountant get a URL; staff 403; another shop 404; the URL is refused after 60 s) → `routes.test.ts` 6 of 6; `reports-route.test.ts` 1 of 1 on the local stack with real Storage: the link opens the PDF, and is refused after 61.5 s
 - [ ] 10. `sendDocument` and "report …" in `routeUpload` (check: a replay sends nothing; "report of sales 300k" is still read as a record; staff refused; `test:api-db` from an SMS to a PDF with the same figure)
 - [ ] 11. Comment: batch calls, prompt, checks, jobs, all with a fake client (check: ready, refused, expired, a digit, an unknown placeholder, over the cap, and a crash at each point; with the switch off no job exists and no call is made; 6 eval cases written, not run)
 - [ ] 12. Full checks and the breaks below; privacy notice, threat model (SEC-15 → B34, SEC-40 in part) and context map

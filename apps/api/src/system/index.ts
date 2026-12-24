@@ -12,6 +12,7 @@ import { accountRoutes, createAccountSetupStore } from "./account/setup-routes.t
 import { createSystemDb } from "./db.ts";
 import { createAiRunner } from "./ai.ts";
 import { buildBooksWiring } from "./books/wiring.ts";
+import { createBooksStore } from "./books/store.ts";
 import type { UploadDeps } from "./books/ingest.ts";
 import { type AiEnv, loadAiEnv, loadBotEnv, loadMediaEnv, loadSpeechEnv, loadSystemEnv, loadTemplateAdminEnv, loadWhatsAppEnv, type MediaEnv, type SpeechEnv, type WhatsAppEnv } from "./env.ts";
 import { internalRoutes } from "./internal-routes.ts";
@@ -26,6 +27,8 @@ import { connectRoutes, createConnectStore } from "./whatsapp/connect/routes.ts"
 import { MetaCloudMessenger } from "./whatsapp/messenger.ts";
 import { makeWaIngestJob } from "./whatsapp/onboarding/handler.ts";
 import { createOnboardingStore } from "./whatsapp/onboarding/store.ts";
+import { reportRoutes } from "./reports/routes.ts";
+import { reportMaker } from "./reports/wiring.ts";
 import { makeWeeklySummaryJob } from "./weekly/job.ts";
 import { createWeeklyStore } from "./weekly/store.ts";
 import { whatsappRoutes } from "./whatsapp/routes.ts";
@@ -259,6 +262,32 @@ export function buildConnectRoutes({ env, source, log, userDb, now = () => Date.
   }
   const store = createConnectStore(createSystemDb(env, system));
   return connectRoutes({ store, userDb, rateLimitKeySecret: env.RATE_LIMIT_KEY_SECRET, botNumber: bot.WA_BOT_NUMBER, now });
+}
+
+/**
+ * Builds /v1/businesses/:businessId/reports (B25, ADR-0051). Mounted after the /v1 JWT check. Missing or bad
+ * system secrets make it fail closed, as above (SEC-47).
+ */
+export function buildReportRoutes({ env, source, log, userDb, now = () => Date.now() }: {
+  env: Pick<ApiEnv, "SUPABASE_URL" | "RATE_LIMIT_KEY_SECRET">;
+  source: SystemDeps["source"];
+  log: Logger;
+  userDb: UserDbFactory;
+  /** Tests only: picks today. */
+  now?: () => number;
+}): Hono<AppEnv> {
+  let system;
+  try {
+    system = loadSystemEnv(source);
+  } catch (err) {
+    log.error("reports_env_invalid", { keys: err instanceof EnvError ? [...err.keys] : [] });
+    const broken = new Hono<AppEnv>();
+    broken.all("*", (c) => errorResponse(c, "misconfigured"));
+    return broken;
+  }
+  const db = createSystemDb(env, system);
+  const books = createBooksStore(db);
+  return reportRoutes({ make: reportMaker(db), business: (id) => books.business(id), userDb, rateLimitKeySecret: env.RATE_LIMIT_KEY_SECRET, now });
 }
 
 /**

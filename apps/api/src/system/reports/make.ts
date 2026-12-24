@@ -14,6 +14,8 @@ export interface MakeDeps {
   files: FileStore;
   /** `made`: when the row was made, so a retry draws the same page. */
   render(figures: ReportFigures, made: Date): Promise<Uint8Array>;
+  /** Runs before a new PDF is drawn, never for one that exists. Throws to refuse it (the API's hourly limit). */
+  beforeNew?(businessId: string): Promise<void>;
 }
 
 export type MadeReport =
@@ -33,6 +35,7 @@ export async function makeReport(deps: MakeDeps, businessId: string, range: Date
   let row = await deps.store.begin(businessId, range, inputsHash(figures, LAYOUT_VERSION), figures, LAYOUT_VERSION);
   const reused = row.status === "ready";
   if (!reused) {
+    await deps.beforeNew?.(businessId);
     const path = sourcePath(businessId, "pdf", row.id);
     // Drawn from the stored figures, never from the ones just worked out.
     const bytes = await deps.render(row.figures, row.created_at);

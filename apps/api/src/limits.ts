@@ -11,6 +11,8 @@ export const LIMITS = {
   connectStart: { limit: 5, windowS: 15 * 60 },
   /** Codes that did not work, per WhatsApp number; past it the bot stays quiet (B23, ADR-0023). */
   connectFail: { limit: 5, windowS: 60 * 60 },
+  /** New report PDFs per shop; one that already exists costs nothing (B25). */
+  reportNew: { limit: 10, windowS: 60 * 60 },
   business: { limit: 600, windowS: 60 },
 } as const satisfies Record<string, Limit>;
 

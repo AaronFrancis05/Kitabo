@@ -1,8 +1,8 @@
 // B31 step 8: an owner's question on the LOCAL stack, through the production wiring.
 // A forwarded SMS over Meta's signed webhook → booked by a pattern and the shop's own rule → "how much did I
 // sell today" → the same figure, read back from the books. A staff number asks the same and hears no figure.
-// Replaced at the HTTP edge only: Meta's Graph API (records sends) and Supabase Storage, which `pnpm db:start`
-// leaves out (kept in memory). Any other outside address is refused and
+// Replaced at the HTTP edge only: Meta's Graph API (records sends) and Supabase Storage
+// (kept in memory). Any other outside address is refused and
 // recorded, so no run can reach a model or a real phone. Run with `pnpm test:api-db` after `pnpm db:start`.
 // Tenant rows and the profiles stay behind (audit_log is append-only).
 import { execFileSync } from "node:child_process";

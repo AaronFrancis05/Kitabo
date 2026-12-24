@@ -32,6 +32,8 @@ export interface UserDb {
   myRole(businessId: string): Promise<MemberRole | null>;
   rateLimitHit(keyHash: string, limit: number, windowS: number): Promise<RateLimitResult>;
   transaction(businessId: string, id: string): Promise<TransactionRow | null>;
+  /** A short-lived link to one report PDF, signed as the user, so the bucket's own policy decides too (SEC-30). */
+  reportUrl(path: string, expiresInS: number): Promise<string>;
 }
 
 export type UserDbFactory = (user: AuthUser) => UserDb;
@@ -79,6 +81,11 @@ export function supabaseUserDb(env: Pick<ApiEnv, "SUPABASE_URL" | "SUPABASE_PUBL
           .maybeSingle();
         if (error) throw new DbError(`transactions: ${error.code}`);
         return (data as TransactionRow | null) ?? null;
+      },
+      async reportUrl(path, expiresInS) {
+        const { data, error } = await client.storage.from("reports").createSignedUrl(path, expiresInS);
+        if (error) throw new DbError(`reports url: ${error.name}`);
+        return data.signedUrl;
       },
     };
   };

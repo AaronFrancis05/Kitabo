@@ -48,10 +48,12 @@ export interface AppDeps {
    * same reason and mounted the same way. Not /webhooks, which is Meta's side.
    */
   whatsapp?: Hono<AppEnv>;
+  /** /v1/businesses/:businessId/reports (B25), built by system/index.ts and mounted the same way. */
+  reports?: Hono<AppEnv>;
 }
 
 /** Builds the API. Reads no env and no platform globals: the entries inject both. */
-export function createApp({ env, log, jwks, userDb, internal, webhooks, account, whatsapp }: AppDeps): Hono<AppEnv> {
+export function createApp({ env, log, jwks, userDb, internal, webhooks, account, whatsapp, reports }: AppDeps): Hono<AppEnv> {
   const app = new Hono<AppEnv>();
 
   app.use("*", requestId());
@@ -99,6 +101,7 @@ export function createApp({ env, log, jwks, userDb, internal, webhooks, account,
   app.route("/v1", transactionRoutes(env, userDb));
   if (account) app.route("/v1/account", account);
   if (whatsapp) app.route("/v1/whatsapp", whatsapp);
+  if (reports) app.route("/v1/businesses/:businessId/reports", reports);
 
   if (internal) app.route("/internal", internal);
   if (webhooks) app.route("/webhooks", webhooks);
