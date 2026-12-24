@@ -11,6 +11,8 @@ export const MAX_QUESTION_CHARS = 120;
 export type Question =
   | { type: "sales" | "costs" | "profit"; period: NamedPeriod }
   | { type: "category"; category: string; period: NamedPeriod }
+  /** The month's PDF (B25). Only a month is a report's period; the reply says so for any other. */
+  | { type: "report"; period: NamedPeriod }
   | { type: "tax" };
 
 const Phrases = z.array(z.string().min(1).refine((p) => p === fold(p), "phrases are written folded"));
@@ -22,7 +24,7 @@ const Language = z.object({
   checked: z.iso.date(),
   source: z.string().min(1),
   cues: Phrases,
-  measures: z.object({ sales: Measure, costs: Measure, profit: Measure, flow: Measure, tax: Measure }).strict(),
+  measures: z.object({ sales: Measure, costs: Measure, profit: Measure, flow: Measure, tax: Measure, report: Measure }).strict(),
   categories: z.record(z.string().regex(/^[a-z][a-z0-9_]*$/), Phrases),
   periods: z.object({ today: Phrases, yesterday: Phrases, this_week: Phrases, last_week: Phrases, this_month: Phrases, last_month: Phrases }).strict(),
   months: z.record(z.string().regex(/^([1-9]|1[0-2])$/), Phrases),
@@ -98,7 +100,8 @@ function matchIn(words: readonly string[], entries: readonly Entry[]): Question 
 
   const year = all("year")[0]?.year;
   const period: NamedPeriod = periods[0]?.period
-    ?? (months[0] ? { month: months[0].month, ...(year === undefined ? {} : { year }) } : "this_month"); // D6
+    ?? (months[0] ? { month: months[0].month, ...(year === undefined ? {} : { year }) }
+      : measure === "report" ? "last_month" : "this_month"); // D6; B25 D5: a report is for a finished month
   if (categories[0]) {
     // "How much airtime did I sell?" is about sales of one thing, which the books don't hold.
     return measure === "costs" ? { type: "category", category: categories[0].category, period } : null;

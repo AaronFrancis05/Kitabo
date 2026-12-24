@@ -1,8 +1,8 @@
 // B23 step 12: a new owner's whole path on the LOCAL stack, through the production wiring (ADR-0023).
 // Sign-up → the confirmation mail (Mailpit) → session → web setup → Connect code → Meta's signed webhook →
 // Yes/No buttons → Yes → a forwarded SMS is booked and read back over /v1 → disconnect → signup link.
-// Replaced, at the HTTP edge only: Meta's Graph API (records sends) and Supabase Storage, which
-// `pnpm db:start` leaves out (an in-memory copy). Any other outside address is refused and recorded, so
+// Replaced, at the HTTP edge only: Meta's Graph API (records sends) and Supabase Storage
+// (an in-memory copy). Any other outside address is refused and recorded, so
 // no test run can reach a model or a real phone. Run with `pnpm test:api-db` after `pnpm db:start`.
 // Tenant rows and the Auth user stay behind (audit_log is append-only).
 import { execFileSync } from "node:child_process";

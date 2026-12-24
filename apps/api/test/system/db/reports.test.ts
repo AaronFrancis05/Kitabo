@@ -64,7 +64,7 @@ describe("makeReport (local stack)", () => {
   });
   it("nothing confirmed in the month: no row", async () => {
     const biz = shop([["cash", "sale", "in", 5000, "2026-11-10", "needs_review"]]);
-    expect(await make(biz)).toEqual({ result: "no_records" });
+    expect(await make(biz)).toMatchObject({ result: "no_records" });
     expect(rows(biz)).toBe("");
   });
 });

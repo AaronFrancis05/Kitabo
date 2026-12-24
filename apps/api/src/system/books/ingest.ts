@@ -54,7 +54,7 @@ export interface UploadDeps {
   password?: PasswordDeps;
   /** B21: answers to review questions (taps, or text that answers the open one). Without it, none are read. */
   review?: ReviewDeps;
-  /** B31: answers to typed questions about the books. Without it, they are read like any other text. */
+  /** B31: answers to typed questions about the books, and the monthly report (B25). Without it, they are read like any other text. */
   questions?: QuestionDeps;
   /** B24: STOP, START and the Monday summary's button. Without it, they are ordinary messages. */
   weekly?: WeeklyReplyDeps;

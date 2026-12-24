@@ -32,8 +32,18 @@ const year = (d: BusinessDate) => d.slice(0, 4);
 const long = (d: BusinessDate) => `${day(d)} ${month(d)} ${year(d)}`;
 const short = (d: BusinessDate) => `${day(d)} ${month(d).slice(0, 3)}`;
 const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;
+const big = (minor: string) => BigInt(minor);
 const list = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 const lastDay = (d: BusinessDate) => new Date(Date.UTC(Number(year(d)), Number(d.slice(5, 7)), 0)).getUTCDate();
+
+/** "Your November report. You earned UGX 2,771,500.": the same words and figure as the page's lead. */
+export function reportCaption(f: ReportFigures, today: BusinessDate): string {
+  const { lead_label, lead } = reportWords(f, today);
+  const which = `${month(f.start)}${year(f.start) === year(today) ? "" : ` ${year(f.start)}`} report`;
+  const upTo = day(f.end) === lastDay(f.end) ? "" : `, up to the ${ordinal(day(f.end))}`;
+  return `Your ${which}${upTo}. ${lead_label}${big(f.totals.profit) < 0n ? ":" : ""} ${lead}.`.replace(/\u00a0/g, " ");
+}
+export const reportFileName = (f: ReportFigures): string => `Kitabo report ${f.start.slice(0, 7)}.pdf`;
 
 /** Whole percentages that add up to 100: the largest remainders get what rounding down left over. */
 function shares(parts: bigint[], whole: bigint): bigint[] {
@@ -49,7 +59,6 @@ export function reportWords(f: ReportFigures, made: BusinessDate): ReportWords {
   const currency = currencyCode(f.currency);
   const exponent = currencies.find((c) => c.code === f.currency)?.exponent;
   if (exponent === undefined) throw new Error("report: unknown currency");
-  const big = (minor: string) => BigInt(minor);
   /** "UGX 47,500": with its currency, in a sentence or as the lead. Never negative there. */
   const withCode = (minor: bigint) => formatMoney(money(minor < 0n ? -minor : minor, currency), "en", exponent);
   /** "-47,500": in a column that names the currency. */

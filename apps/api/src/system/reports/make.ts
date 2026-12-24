@@ -6,7 +6,7 @@ import type { Logger } from "../../log.ts";
 import { type FileStore, sourcePath } from "../files/file-store.ts";
 import { inputsHash, reportFigures, type ReportFigures } from "./figures.ts";
 import { LAYOUT_VERSION } from "./layout.ts";
-import type { ReportStore } from "./store.ts";
+import type { PeriodFacts, ReportStore } from "./store.ts";
 
 export interface MakeDeps {
   store: ReportStore;
@@ -20,15 +20,15 @@ export interface MakeDeps {
 
 export type MadeReport =
   | { result: "ok"; id: string; path: string; figures: ReportFigures; generatedAt: Date; reused: boolean }
-  /** Nothing is confirmed in the period: there is no report to give. */
-  | { result: "no_records" };
+  /** Nothing is confirmed in the period: there is no report to give. `period` says what is waiting. */
+  | { result: "no_records"; period: PeriodFacts };
 
 const isPdf = (b: Uint8Array) => Buffer.from(b.subarray(0, 5)).toString("latin1") === "%PDF-";
 
 export async function makeReport(deps: MakeDeps, businessId: string, range: DateRange, log: Logger): Promise<MadeReport> {
   const facts = await deps.store.facts(businessId, range);
   if (facts === null) throw new Error("report: unknown business"); // the caller has checked the shop, so this is a fault
-  if (facts.period.sums.length === 0) return { result: "no_records" };
+  if (facts.period.sums.length === 0) return { result: "no_records", period: facts.period };
 
   // Step 11 fills this from facts.comment; until then every report goes out without one.
   const figures = reportFigures(facts, range, null);

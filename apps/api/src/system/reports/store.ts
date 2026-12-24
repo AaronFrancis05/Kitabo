@@ -76,7 +76,17 @@ export interface ReportStore {
   ready(businessId: string, reportId: string): Promise<ReportRow>;
 }
 
-export function createReportStore(db: SupabaseClient): ReportStore {
+const Sender = z.discriminatedUnion("result", [
+  z.object({ result: z.literal("not_owner") }).strict(),
+  z.object({ result: z.literal("ok"), business_id: z.uuid() }).strict(),
+]);
+
+export interface ReportSender {
+  /** The shop the sender owns. `inboundId` must be a message from `waUserId`; any other throws. */
+  sender(waUserId: string, inboundId: string): Promise<z.infer<typeof Sender>>;
+}
+
+export function createReportStore(db: SupabaseClient): ReportStore & ReportSender {
   async function read<T>(fn: string, args: Record<string, unknown>, shape: z.ZodType<T>): Promise<T> {
     const { data, error } = await db.rpc(fn, args);
     if (error) throw new ReportStoreError(fn, error.code ?? null);
@@ -90,6 +100,7 @@ export function createReportStore(db: SupabaseClient): ReportStore {
       p_business: b, p_type: "monthly", p_start: start, p_end: end, p_hash: hash, p_figures: figures,
       p_domain_version: REPORT_RULES, p_layout_version: layout,
     }, Row),
+    sender: (u, inbound) => read("report_sender", { p_wa_user: u, p_inbound: inbound }, Sender),
     ready: (b, id) => read("report_ready", { p_business: b, p_report: id }, Row),
   };
 }

@@ -39,6 +39,13 @@
         "tax": {
           "alone": ["tax estimate"],
           "asked": ["tax", "taxes", "tax do i owe", "tax do i pay", "tax should i pay", "tax will i pay", "tax must i pay", "tax to pay", "owe ura", "owe in tax", "pay ura", "pay in tax"]
+        },
+        "report": {
+          "alone": [
+            "report", "reports", "monthly report", "month report", "full report", "business report", "shop report", "financial report",
+            "sales report", "profit report", "profit and loss report", "cash flow report", "report pdf", "pdf report"
+          ],
+          "asked": []
         }
       },
       "categories": {
@@ -71,7 +78,8 @@
       },
       "fillers": [
         "a", "the", "i", "me", "my", "we", "our", "in", "on", "for", "of", "from", "to", "do", "did", "have", "has", "is", "are", "was", "were", "s", "ve",
-        "money", "shop", "business", "total", "altogether", "so far", "up to now", "in total", "hi", "hello", "hey", "kitabo", "please", "pls", "plz", "thanks", "thank you"
+        "money", "shop", "business", "total", "altogether", "so far", "up to now", "in total", "hi", "hello", "hey", "kitabo", "please", "pls", "plz", "thanks", "thank you",
+        "send", "send me", "can you send me", "could you send me", "make me", "i want", "i need", "the month of", "month of"
       ]
     }
   ]

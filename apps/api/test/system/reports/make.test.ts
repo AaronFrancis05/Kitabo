@@ -80,7 +80,7 @@ describe("makeReport", () => {
   it("nothing confirmed: no row and no file, even with items waiting", async () => {
     const t = setup();
     t.store.current = { ...FRAMES.full_month.facts, period: { ...FRAMES.full_month.facts.period, sums: [], waiting: 3 } };
-    expect(await t.make()).toEqual({ result: "no_records" });
+    expect(await t.make()).toMatchObject({ result: "no_records", period: { waiting: 3 } });
     expect([t.store.rows.size, t.files.objects.size]).toEqual([0, 0]);
     t.store.current = null;
     await expect(t.make()).rejects.toThrow("unknown business");
