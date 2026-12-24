@@ -62,7 +62,7 @@ export function answerText({ question, facts, range, today, categoryName }: Answ
     const income = money(t.sales.minor + t.otherIncome.minor, currency);
     lines.push(
       t.profit.minor > 0n ? `You earned ${amount(t.profit)}, ${dates}.`
-      : t.profit.minor < 0n ? `More went out than came in: ${amount(money(-t.profit.minor, currency))}, ${dates}.`
+      : t.profit.minor < 0n ? `Your costs were more than your sales: ${amount(money(-t.profit.minor, currency))}, ${dates}.`
       : income.minor === 0n && t.costs.minor === 0n ? `No sales or costs confirmed, ${dates}.` // only loans, own money or transfers
       : `The same amount came in and went out, ${dates}.`,
       `Money in: ${amount(income)}`, `Money out: ${amount(t.costs)}`,

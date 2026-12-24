@@ -27,7 +27,7 @@ describe("answerText", () => {
   });
   it("a loss is said in words, never as a negative earning", () => {
     const text = say("profit", facts([row("sale", "in", "19000"), row("expense", "out", "100000")]), "2026-12-01");
-    expect(text).toContain("More went out than came in: UGX 81,000, 1 to 24 Dec.");
+    expect(text).toContain("Your costs were more than your sales: UGX 81,000, 1 to 24 Dec.");
     expect(text).not.toContain("-");
   });
   it("break-even, and a period with only loans", () => {
