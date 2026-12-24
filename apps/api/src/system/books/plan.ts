@@ -11,7 +11,7 @@ import {
 } from "@kitabo/ai";
 import { ugMsisdn } from "@kitabo/country-packs";
 import {
-  addDays, businessDate, fingerprintInput, parseBusinessDate, planBatch, zonedLocalToInstant,
+  addDays, businessDate, fingerprintInput, lineDeltaMinor, parseBusinessDate, planBatch, zonedLocalToInstant,
   type DedupeRow, type DedupeSourceKind, type Direction, type Kind, type OwnAccount, type PlanAction, type RefLeg,
 } from "@kitabo/domain";
 import { isLabelled } from "../questions/answer.ts";
@@ -104,7 +104,9 @@ export type BookOp =
   | { op: "insert"; ref: string; txn: BookTxn; locator: Locator; excerpt: string | null }
   | { op: "attach"; to: string; locator: Locator; excerpt: string | null }
   | { op: "merge"; from: string; into: string }
-  | { op: "link"; out: string; in: string };
+  | { op: "link"; out: string; in: string }
+  /** B25 D9: the wallet's balance before a reconciled statement's first line. The writer keeps the earliest one. */
+  | { op: "opening"; account_id: string; balance_minor: string; date: string };
 
 export type BooksOutcome =
   | "booked"            // at least one row inserted or attached
@@ -349,6 +351,23 @@ function statementDrafts(x: Extract<Extracted, { type: "statement" }>, ctx: Book
   return drafts;
 }
 
+/**
+ * The starting balance a reconciled statement gives its wallet (domain.md §3): the balance before its first line, on
+ * that line's day. None when the statement didn't reconcile, when the wallet is a guess, when a line wasn't booked,
+ * or when the first line isn't clearly the earliest: a wrong date would put every later balance out.
+ */
+function openingOp(x: Extract<Extracted, { type: "statement" }>, drafts: readonly Draft[], ctx: BooksContext): Extract<BookOp, { op: "opening" }> | null {
+  const { candidates, reconciliation } = x.extraction;
+  const [line, first] = [candidates[0], drafts[0]];
+  if (reconciliation?.ok !== true || line === undefined || first === undefined || drafts.length !== candidates.length) return null;
+  const { account, ambiguous, assumed } = pickAccount(ctx.accounts, x.provider);
+  if (ambiguous || assumed !== null || account.kind === "cash") return null;
+  if (drafts.some((d) => d.flags.date_out_of_bounds || d.cat.review_reasons.includes("date_unparsed") || d.businessDate < first.businessDate)) return null;
+  const delta = lineDeltaMinor({ direction: line.direction, amountMinor: line.amount_minor, feeMinor: line.fee_minor, balanceAfterMinor: line.balance_after_minor });
+  if (delta === null || line.balance_after_minor === null) return null;
+  return { op: "opening", account_id: account.id, balance_minor: (line.balance_after_minor - delta).toString(), date: first.businessDate };
+}
+
 function textDrafts(x: Extract<Extracted, { type: "text" | "voice" }>, ctx: BooksContext, skipped: Skipped, unpriced: string[]): Draft[] {
   const ex = x.extraction;
   const voice = x.type === "voice";
@@ -510,6 +529,10 @@ export async function planBooks(extracted: Extracted, ctx: BooksContext, deps: B
       continue;
     }
     ops.push(...insertOps(a, l, ctx, catId, counts));
+  }
+  if (extracted.type === "statement") {
+    const opening = openingOp(extracted, drafts, ctx);
+    if (opening !== null) ops.push(opening);
   }
 
   return { outcome: "booked", ops, counts, reconciled, reason: null, unpriced };
