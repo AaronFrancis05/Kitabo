@@ -39,6 +39,12 @@ The web app gets the approved look in code: colours, type, spacing and motion as
 - **D14 HSTS without `preload`** until the domain is chosen (Q51, SEC-46).
 - **D15 `/preview` shows colours, type and icons** for comparison with Figma. It returns 404 unless `KITABO_PREVIEW=1`. F02 adds its components to it.
 
+**Made while building**
+- **D16 (step 3)** `globals.css` has no blanket reduced-motion rule: DESIGN.md gives each moment its own still version, so each component carries it (F02).
+- **D17 (step 6)** Our own `not-found.tsx`, because Next's 404 page uses `style` attributes, which the CSP blocks (V235). It is plain; Figma has no frame for it. Next's default error page isn't checked: F02 replaces it with the drawn error state.
+- **D18 (step 8)** `@kitabo/tokens` also exports `colors` and `typeClasses`, for SVG attributes (charts) and the preview page.
+- **D19 (step 9)** The repo-wide secret-key test gets 60 s: it took 4.8 s alone against a 5 s limit, and the icon files add to what it reads.
+
 ## Context
 
 - Invariants touched: 3 (how money is shown). `apps/web` still holds no secret (2).
@@ -109,10 +115,32 @@ AI: USD 0. WhatsApp sends: 0. Figma: read-only calls. New runtime dependencies: 
 
 ## Progress
 
-2026-12-24 · session 205 · plan written after reading Figma live and measuring the fonts in headless Chrome.
+2026-12-24 · session 205 · plan written after reading Figma live and measuring the fonts in headless Chrome. Approved by the user; steps 1–8 done and committed. Step 9: all checks and breaks pass but the Docker build (network). Step 10: written, but for the edits to CLAUDE.md, design.md and the context map, which wait for the user's yes.
 
 ## Result
 
+**Shipped:** `packages/tokens` (125 variables, 14 text styles, 3 elevations), `packages/icons` (54 icons, 162 drawings), Literata served by us, base styles, a strict CSP and security headers, `/preview`, `pnpm test:web` with a CI job, and lint rules for raw colours and `style` props.
+
+**Evidence**
+- `pnpm lint` exit 0; `pnpm typecheck` exit 0; `pnpm test` 131 files, 2,467 passed. Run beside lint and typecheck, 2 older tests timed out; run alone, all pass.
+- `pnpm test:web`: 20 passed on a production build (58.9 s).
+- Tokens: the snapshot's checksum equals the one computed inside Figma (`b51309d5`, 142 entries).
+- Icons against Figma's own render: difference 0.07 of the ink (median), 0.16 at worst; a wrong icon scores about 1.2.
+- Screens: [390 px](../design/f01/preview-390.png), [1280 px](../design/f01/preview-1280.png).
+- Breaks: (a) no `tabular-nums` and (c) inline scripts allowed → 6 failed (4 digit widths, the CSP header, the slipped-in script), 10 passed; (b) one colour changed → 3 failed; (d) one stroke at 2 → 1 failed. All restored and passing.
+- `docker build`: **not verified.** Four tries on 2026-12-24 stopped inside `pnpm install`: two couldn't connect to registry.npmjs.org, two ran out of time while downloading pnpm. No try reached our packages. CI's `docker` job runs the same build on push.
+- Baseline download of an empty page: JavaScript 140.6 KB, CSS 1.7 KB, font 52.5 KB (V234).
+
+**Differs from the plan:** the four decisions D16–D19. No Figma change, no new runtime dependency.
+
+**Open for F02:** the page budget. React and Next leave about 9 KB of the 150 KB for a screen's own code.
+
 ## What we learned
 
+- A checksum computed on both sides proves a hand-copied snapshot; reading it over doesn't.
+- Counting shapes per drawing caught a wrong split at once (Figma renames repeated ids: `Size=16_2`).
+- Test the pages the framework supplies too. Ours obeyed the CSP; Next's own 404 didn't.
+
 ## Next session
+
+"Plan F02 (UI primitives and the preview route). F01 is done on branch f01-tokens-fonts-icons; check first that it is on main. Read .claude/rules/design.md, DESIGN.md, the F02 row of docs/context-map.md and design/review/a11y-spec.md. Settle the JavaScript budget first (V234). Stop for approval before building."

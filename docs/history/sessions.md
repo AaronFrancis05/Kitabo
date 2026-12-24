@@ -1188,3 +1188,12 @@
 - **Two sessions on one folder:** another session was started on step 10 at the same time; the user kept this one.
 - **Spent:** USD 0.0029 AI; 6 WhatsApp sends.
 - **Next step:** B25 session 1.
+
+## Session 205 · 2026-12-24 · F01 planned and built (tokens, fonts, icons)
+- **Result:** the web app has its look in code; no owner-facing screen yet. Details and evidence: [plan](../../plans/F01-tokens-fonts-icons.md).
+- **Decisions (user):** plan approved; CSS Modules, no Tailwind; `@playwright/test` as a dev dependency.
+- **Found:** Literata's digits line up in a browser (V231, closes V130); Luganda's ŋ needs a second font file (V232); an empty page already downloads 140.6 KB of JavaScript (V234); Next's 404 page breaks a strict CSP (V235).
+- **Carried over:** B31's last docs commit, which hadn't reached `main`.
+- **NOT verified:** `docker build` (no connection to npm from the container, 4 tries); Safari and Firefox; a real phone; the CI job (nothing pushed); speed on a slow connection (F03).
+- **Spent:** USD 0 AI; 0 WhatsApp sends.
+- **Next step:** F02's plan, or B25 session 1.

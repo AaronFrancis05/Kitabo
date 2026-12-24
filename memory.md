@@ -3,16 +3,16 @@
 > Imported into every session by [CLAUDE.md](CLAUDE.md). **Current status only, under 8 KB.** A finished item leaves "Now". The Evidence cell is one short line; the full evidence is in the plan's Result. Status: `todo` · `in-progress` · `done` · `blocked`. Branch: `<id>-<slug>`.
 
 ## Now
-- **Stage D done** (D1–D7, D-review; [PR #34](https://github.com/AaronFrancis05/Kitabo/pull/34)). Direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)); **Gate D2 passed 2026-12-24.** Screens are in the [Figma Design file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA), pages `10`–`17`. **F01's [plan](plans/F01-tokens-fonts-icons.md) is being built.** Faults left open are listed [by feature](design/review/report.md#still-open-by-feature).
+- **Frontend started.** Stage D is on `main`; direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)), screens on pages `10`–`17` of the [Figma file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA). **F01 built, not pushed; then F02.** React and Next alone take 140.6 KB of the 150 KB page budget (V234): settle the budget in F02's plan. Faults left open are listed [by feature](design/review/report.md#still-open-by-feature).
 - **Backend:** B23 is live on Preview and Frankfurt; its screens are F04 and F13. **B24 on hold** (user, 2026-12-24; [PR #33](https://github.com/AaronFrancis05/Kitabo/pull/33)): built, on Frankfurt, no live send yet. Its Monday cron queues from 28 Dec: check the queue before turning the drain on.
-- **B31** (owner questions) done and merged (s204, [PR #35](https://github.com/AaronFrancis05/Kitabo/pull/35)); migration on Frankfurt (33); typed and voice answers seen live. One old voice note still waits in the `extract` queue (drain off). **B25** ([plan](plans/B25-monthly-pdf.md)): session 1 can start (#33, #34 merged); needs B31's work from step 4.
+- **B31** is live; one old voice note still waits in the `extract` queue (drain off). **B25** ([plan](plans/B25-monthly-pdf.md)): session 1 can start.
 - **Meta** (V201, V212): replies cost money beyond 1,000 a month per number; LIMITED until business verification.
 - **B23 follow-ups, now due:** remove `TERMS_URL`/`PRIVACY_URL` from Vercel; a migration to drop 10 unused B19 function pairs (ask first). Before outside sign-ups: Q51, Q52, a CAPTCHA and a contact address for "delete my data" (L4).
 - **Bot bug found in D7:** an unbalanced statement's summary asks for answers Kitabo never asks for ([change 1](design/d7/copy-review.md)); not fixed.
 - **Open:** Q46 (payments in non-statement PDFs are dropped; PDF rows carry no currency, so fix that first; plan it with Q53), Q48, Q49 (needs the eval gate). Sunbird is on Preview only until Q19. The Vault drain URL is empty (drain off). Meta's alias points at the B31 preview (`kitabo-12zz9bemm`, holds B24's code too). B17's baseline waits for a paid key.
 
 ## Numbers
-One sequence again. Next free: **ADR-0052, V234, Q110, session 206**. ADR-0051 is B25's; V231–V233 and session 205 are F01's.
+One sequence again. Next free: **ADR-0052, V236, Q110, session 206**. ADR-0051 is B25's.
 
 ## Waiting on the user
 - **B24, when it resumes:** `weekly_summary_v1` is pending at Meta, which moved it to marketing (V213): ask for a review, reword or accept. Then the live send, a yes for each part. Meta business verification needs a registration document (L5).
@@ -23,7 +23,7 @@ One sequence again. Next free: **ADR-0052, V234, Q110, session 206**. ADR-0051 i
 - 5 MTN + 5 Airtel statements (Q10), 20 receipt photos (Q11), a check of the Luganda number words (Q36).
 
 ## Last session
-**2026-12-24 · session 205 · F01 planned.** Figma read live, fonts measured (V231, V232). **Next:** approve F01, then build it.
+**2026-12-24 · session 205 · F01 built:** tokens, Literata, 54 icons, CSP, browser tests. **Next:** F02 or B25 session 1.
 
 ## Feature registry
 
@@ -33,12 +33,12 @@ One sequence again. Next free: **ADR-0052, V234, Q110, session 206**. ADR-0051 i
 | A1–A7 | Design the logic (docs, ADRs, context layout) | done | — | Gate A passed 2026-12-14 (s6) |
 | D1 | Research moodboard | done | [plan](plans/D1-research-moodboard.md) | 31 references kept |
 | D2 | PRODUCT.md + 3 directions (Gate D1) | done | — | [PRODUCT.md](PRODUCT.md), ADR-0024 |
-| D3 | Foundations | done | [plan](plans/D3-foundations.md) | contrast 39 pairs, 0 fail; tabular check moved to F01 |
+| D3 | Foundations | done | [plan](plans/D3-foundations.md) | contrast 39 pairs, 0 fail |
 | D4 | Icon system | done | [plan](plans/D4-icon-system.md) | audit 0 |
 | D5 | Components | done | [plan](plans/D5-components.md) | audit 0 on 5 pages |
 | D6 | Screens | done | [plan](plans/D6-screens.md) | 115 frames, audit 0; 835 figures, 0 wrong |
-| D7 | WhatsApp flow prototypes | done | [plan](plans/D7-whatsapp-flows.md) | 46 frames, 44 links read back, audit 0; not yet played by a person |
-| D-review | Critique + accessibility review (Gate D2) | done | [plan](plans/D-review.md) | [report](design/review/report.md); 8 page audits 0; 959 figures, 0 wrong; approved by the user 2026-12-24 |
+| D7 | WhatsApp flow prototypes | done | [plan](plans/D7-whatsapp-flows.md) | 46 frames, 44 links read back, audit 0 |
+| D-review | Critique + accessibility review (Gate D2) | done | [plan](plans/D-review.md) | [report](design/review/report.md); 8 page audits 0; 959 figures, 0 wrong |
 
 ### Stage B: backend
 | ID | Feature | Status | Plan | Evidence |
@@ -80,7 +80,7 @@ One sequence again. Next free: **ADR-0052, V234, Q110, session 206**. ADR-0051 i
 ### Stage F: frontend (`todo` unless in the table; add a row when one starts)
 | ID | Feature | Status | Plan | Evidence |
 |---|---|---|---|---|
-| F01 | Tokens, fonts, icons | in-progress | [plan](plans/F01-tokens-fonts-icons.md) | plan approved 2026-12-24 |
+| F01 | Tokens, fonts, icons | in-progress | [plan](plans/F01-tokens-fonts-icons.md) | unit 2,467; `pnpm test:web` 20; 4 breaks caught; Docker build open |
 
 F02 UI primitives + preview route · F03 landing · F04 sign-in · F05 home · F06 transactions · F07 transaction detail + proof viewer · F08 needs-your-help queue · F09 reports · F10 tax · F11 loan pack + sharing · F12 team · F13 settings, language, delete data · F14 billing · F15 admin · F16 lender share page
 
