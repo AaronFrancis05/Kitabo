@@ -1,6 +1,6 @@
 # F02 · UI primitives and the preview route
 
-Status: in-progress
+Status: done
 
 **Request:** "Plan F02 (UI primitives and the preview route). Check first that F01 is on main. Read .claude/rules/design.md, DESIGN.md, the F02 row of docs/context-map.md and design/review/a11y-spec.md. Settle the JavaScript budget first (V234). Stop for approval before building."
 **Builds on:** F01 (on `main`, PR #36, `3bfc03a`), D3–D6, D-review · **Gate:** D2 (passed 2026-12-24) · **Branch:** `f02-ui-primitives`
@@ -142,7 +142,7 @@ AI: USD 0. WhatsApp sends: 0. Figma: read-only. New runtime dependencies: none. 
 - [x] 9. `not-found`, `error`, `global-error` (check: a preview page that throws shows our page with 0 CSP errors and a working "Try again", also with JavaScript off) **✓** `errors.spec.ts`. With JavaScript off a crashed page stays blank (D25).
 - [x] 10. Stress and comparison (check: 320, 360, 390 and 1280 px, text at 200%, wider text spacing, labels 40% longer: no sideways scroll except filter chips, no cut amount; screenshots beside the Figma frames, differences listed and fixed) **✓** `stress.spec.ts` 6 of 6 after 9 fixes; pictures in design/f02.
 - [x] 11. Speed: `scripts/lighthouse.mjs` and a busy list of 50 rows inside the shell (check: median of 3 ≥ 90; if not, shorten layout work first, for example with `content-visibility`, then the page length) **✓** `node scripts/lighthouse.mjs preview/busy`: 97, 96, 86, median 96, on mains power.
-- [ ] 12. Break tests, full checks, close-out
+- [x] 12. Break tests, full checks, close-out
 
 ## Files
 
@@ -178,11 +178,32 @@ AI: USD 0. WhatsApp sends: 0. Figma: read-only. New runtime dependencies: none. 
 ## Progress
 
 2026-12-24 · session 206 · F01 confirmed on `main`; library read live from Figma; budget measured; plan written. Approved by the user, to be built in a fresh session; no code written.
+2026-12-24 · session 207 · steps 1–12 built, one commit each; nothing pushed.
 
 ## Result
 
+**Shipped:** the 28 parts in `apps/web/src/ui`, the six `/preview` pages plus an empty, a busy and a crashing one, our own "not found" and "something went wrong" pages, the budget, axe and stress tests, and `scripts/lighthouse.mjs`.
+
+**Evidence** (2026-12-24, final build)
+- `pnpm lint` exit 0; `pnpm typecheck` exit 0; `pnpm test` 132 files, 2,660 passed.
+- `pnpm test:web`: 103 passed (2.0 min, 3 workers). axe finds nothing on the six pages at 390 and 1280 px.
+- Our own JavaScript per page, of 20 KB allowed: Foundations, Controls and Data 0.0; States 1.0; Shell and the busy list 3.6; Overlays 4.7. Next and React: 142.6 KB (140.6 in F01).
+- Lighthouse mobile on 50 payments in the shell, mains power: 97, 96, 86 (median 96); on the final build 90, 94, 91 (median 91). On battery: 74, 74, 76.
+- Beside Figma: [controls](../design/f02/controls.png), [data](../design/f02/data.png), [states](../design/f02/states.png), [shell](../design/f02/shell.png), [shop menu with Get help](../design/f02/shop-menu.png), [200% text](../design/f02/large-text.png).
+- Breaks, all restored: `zod` in a browser part → 34.6 KB, budget fails; an icon button without its name → axe fails; a name that won't give way → the 360 and 390 px tests fail; no focus return → "the row that opened it is gone" fails; money through `Number` → …992 for …993, fails (invariant 3); a tax tile without its label → fails (invariant 14). The new "nothing shows over the bars" test failed on the build that had the fault.
+
+**Not met:** "a page that crashes shows a link that works without JavaScript" (D25). With JavaScript it does.
+
+**Not checked:** a real cheap phone, sunlight (fault 35), a real screen reader, Safari and Firefox. Contrast and names are checked by axe only.
+
 ## What we learned
+
+- Pictures found what 96 passing tests missed: rows showing through the bottom bar on child pages. It has a test now.
+- A grid track or flex item without `min-width: 0` or `minmax(0, 1fr)` caused four of the nine faults: one long word widens the page.
+- Large text needs a rule measured in rem on the part itself. A screen-width rule kept the desktop columns and cut names to "Mil / k…".
+- The speed margin is thin: 1 to 6 points over 90 with 50 rows. If F05 or F06 falls below, try `content-visibility` on the days first, then a shorter page.
+- A script that waits on a child process with `spawnSync` stops Playwright too, and the new tab dies ("Target closed").
 
 ## Next session
 
-"Build F02 from plans/F02-ui-primitives.md on branch f02-ui-primitives. The plan is approved; start at the first unticked step."
+"Plan F04 (sign-in). F02 is done on branch f02-ui-primitives; check first that it is on main. Read .claude/rules/design.md, DESIGN.md, the F04 row of docs/context-map.md, the F02 plan's Decisions and the parts in apps/web/src/ui. Settle first whether the browser or our web server calls the API. Stop for approval before building."

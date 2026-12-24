@@ -1206,3 +1206,11 @@
 - **NOT verified:** a real phone; Lighthouse ran 1 to 2 times per page.
 - **Spent:** USD 0 AI; 0 WhatsApp sends.
 - **Next step:** build F02 in a fresh session.
+
+## Session 207 · 2026-12-24 · F02 built (UI primitives, preview route)
+- **Result:** 28 parts, six preview pages, our own error pages, tests for page weight, accessibility and large text, and a Lighthouse script ([Result](../../plans/F02-ui-primitives.md#result)). 103 browser tests and 2,660 unit tests pass; Lighthouse median 91 on 50 payments.
+- **Decisions:** D18–D27 in the plan. The ones screens will meet: payment rows are a list, not a table; its columns depend on the list's own width; a speed score counts only on mains power.
+- **Not met:** a crashed page is blank with JavaScript off, because Next sends an empty body (D25, V241).
+- **NOT verified:** a real phone, sunlight, a screen reader, Safari and Firefox.
+- **Spent:** USD 0 AI; 0 WhatsApp sends. Nothing pushed.
+- **Next step:** PR for F02, then plan F04 (F03 waits for the photos).
