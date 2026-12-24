@@ -3,7 +3,7 @@
 > Imported into every session by [CLAUDE.md](CLAUDE.md). **Current status only, under 8 KB.** A finished item leaves "Now". The Evidence cell is one short line; the full evidence is in the plan's Result. Status: `todo` · `in-progress` · `done` · `blocked`. Branch: `<id>-<slug>`.
 
 ## Now
-- **Frontend started.** Stage D is on `main`; direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)), screens on pages `10`–`17` of the [Figma file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA). F01 and F02 are on `main`; **next: plan F04** (F03 waits for the photos). Faults left open are listed [by feature](design/review/report.md#still-open-by-feature).
+- **Frontend started.** Stage D is on `main`; direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)), screens on pages `10`–`17` of the [Figma file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA). F01 and F02 are on `main`; **F04 is planned** (F03 waits for the photos). Faults left open are listed [by feature](design/review/report.md#still-open-by-feature).
 - **Backend:** B23 is live on Preview and Frankfurt; its screens are F04 and F13. **B24 on hold** (user, 2026-12-24; [PR #33](https://github.com/AaronFrancis05/Kitabo/pull/33)): built, on Frankfurt, no live send yet. Its Monday cron queues from 28 Dec: check the queue before turning the drain on.
 - **B31** is live; one old voice note still waits in the `extract` queue (drain off). **B25** ([plan](plans/B25-monthly-pdf.md)): session 1 can start.
 - **Meta** (V201, V212): replies cost money beyond 1,000 a month per number; LIMITED until business verification.
@@ -12,18 +12,18 @@
 - **Open:** Q46 (payments in non-statement PDFs are dropped; PDF rows carry no currency, so fix that first; plan it with Q53), Q48, Q49 (needs the eval gate). Sunbird is on Preview only until Q19. The Vault drain URL is empty (drain off). Meta's alias points at the B31 preview (`kitabo-12zz9bemm`, holds B24's code too). B17's baseline waits for a paid key.
 
 ## Numbers
-One sequence again. Next free: **ADR-0053, V242, Q110, session 208**. ADR-0051 is B25's, ADR-0052 F02's.
+One sequence again. F04's block: ADR-0054, V250–V259, Q115–Q119, sessions 210–219. Below it: B25.
 
 ## Waiting on the user
 - **B24, when it resumes:** `weekly_summary_v1` is pending at Meta, which moved it to marketing (V213): ask for a review, reword or accept. Then the live send, a yes for each part. Meta business verification needs a registration document (L5).
-- Report faults 10 (payment: Q12, Q18), 12 (hidden numbers, "I'm not sure"), before F14, F02 and F08.
+- Report faults 10 (payment: Q12, Q18) before F14, 12 (hidden numbers) before F08.
 - D6: photos and film for the landing page, from its [shot list](design/d6/landing-copy.md).
 - D7: click through [the six flows](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-42), above all flow 6.
 - A domain for the support address (F02 D4), email and for publishing the Google app (Q51); a lawyer for Q9 and Q67 (L4); a paid Anthropic or Groq key (B17).
 - 5 MTN + 5 Airtel statements (Q10), 20 receipt photos (Q11), a check of the Luganda number words (Q36).
 
 ## Last session
-**2026-12-24 · session 207 · F02 built.** **Next:** plan F04.
+**2026-12-24 · session 210 · F04 planned.** **Next:** build F04.
 
 ## Feature registry
 
@@ -82,8 +82,9 @@ One sequence again. Next free: **ADR-0053, V242, Q110, session 208**. ADR-0051 i
 |---|---|---|---|---|
 | F01 | Tokens, fonts, icons | done | [plan](plans/F01-tokens-fonts-icons.md) | PR #36 |
 | F02 | UI primitives + preview route | done | [plan](plans/F02-ui-primitives.md) | PR #37 |
+| F04 | Sign-in, setup, Connect | todo | [plan](plans/F04-sign-in.md) | plan in review |
 
-F03 landing · F04 sign-in · F05 home · F06 transactions · F07 transaction detail + proof viewer · F08 needs-your-help queue · F09 reports · F10 tax · F11 loan pack + sharing · F12 team · F13 settings, language, delete data · F14 billing · F15 admin · F16 lender share page
+F03 landing · F05 home · F06 transactions · F07 transaction detail + proof viewer · F08 needs-your-help queue · F09 reports · F10 tax · F11 loan pack + sharing · F12 team · F13 settings, language, delete data · F14 billing · F15 admin · F16 lender share page
 
 ### Stage L: launch hardening (all `todo`)
 L1 security review · L2 load test · L3 backups + restore drill · L4 privacy policy + terms draft · L5 launch checklist · L6 Docker compose on VPS

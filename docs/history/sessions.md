@@ -1215,3 +1215,11 @@
 - **Spent:** USD 0 AI; 0 WhatsApp sends.
 - **Merged** by the user's request in PR #37.
 - **Next step:** plan F04 (F03 waits for the photos).
+
+## Session 210 · 2026-12-24 · F04 planned (sign-in, shop setup, Connect WhatsApp)
+- **Result:** [plan](../../plans/F04-sign-in.md) in review on `f04-sign-in`; no code. F02 confirmed on `main` (PR #37, merged during the session). Numbers 208–209 are B25's.
+- **Found:** ADR-0023 §2 (the browser holds the session) and SEC-09 (HttpOnly) can't both hold. Password sign-in, refresh and code exchange share one allowance per IP (V250). Email links on the PKCE flow give `amr` `email/signup` and `recovery`, which the 15-minute rule refuses today (V252). Our plan locks the email templates (V251). `auth-js` drops the session on a 429 (V253).
+- **Proposed:** our web server calls the API and holds the session; only the password goes from the browser to Supabase (ADR-0054, written once approved).
+- **NOT verified:** hosted Auth (the probe was local); email links on an iPhone (Q116).
+- **Spent:** USD 0 AI; 0 WhatsApp sends. 2 local test users made and deleted.
+- **Next step:** approval, then build F04.
