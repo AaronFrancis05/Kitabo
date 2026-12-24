@@ -116,7 +116,7 @@ const screen = async (frame, info) => {
   info.smallest[small] = (info.smallest[small] || 0) + 1;
 };
 
-const fits = (f, scale) => { // 9. what breaks when the page gets narrow or the text gets big
+const fits = (f) => { // 9. what breaks when the page gets narrow or the text gets big
   const F = box(f), bad = [], seen = [];
   const w = (n) => { for (const c of n.children || []) { if (!c.visible || c.opacity === 0 || !box(c)) continue; if (c.type === 'TEXT') {
     const b = box(c); if (b.x + b.width > F.x + F.width + 1) bad.push(['past the right edge', c.characters.slice(0, 40), Math.round(b.x + b.width - F.x - F.width)]);
@@ -152,10 +152,10 @@ if (MODE === 'library') { // 3. every control has a focus version, and its ring 
 }
 if (MODE === 'reflow') {
   const out = [], page = await figma.getNodeByIdAsync(PAGES[0]); await figma.setCurrentPageAsync(page);
-  for (const [pid, id, width, scale] of REFLOW.filter((r) => r[0] === PAGES[0])) { const src = await figma.getNodeByIdAsync(id), c = await temp(page, src);
+  for (const [, id, width, scale] of REFLOW.filter((r) => r[0] === PAGES[0])) { const src = await figma.getNodeByIdAsync(id), c = await temp(page, src);
     try { if (width !== src.width) c.resize(width, c.height);
       if (scale !== 1) for (const t of texts(c)) { for (const s of t.getStyledTextSegments(['fontName'])) await figma.loadFontAsync(s.fontName); const size = t.fontSize, lh = t.lineHeight; t.fontSize = size * scale; if (lh.unit === 'PIXELS') t.lineHeight = { unit: 'PIXELS', value: lh.value * scale }; }
-      const bad = fits(c, scale), kinds = {}; for (const b of bad) kinds[b[0]] = (kinds[b[0]] || 0) + 1;
+      const bad = fits(c), kinds = {}; for (const b of bad) kinds[b[0]] = (kinds[b[0]] || 0) + 1;
       await c.screenshot({ scale: scale === 1 ? 0.7 : 0.5 });
       out.push({ frame: src.name, width, scale, kinds, first: bad.slice(0, 14) });
     } finally { c.remove(); } }
