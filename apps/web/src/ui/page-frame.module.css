@@ -1,0 +1,183 @@
+/* A row that gets the focus scrolls clear of the bars (WCAG 2.4.11). */
+:root:has(.shell) {
+  scroll-padding: 4.5rem 0 7rem;
+}
+
+.skip {
+  position: fixed;
+  z-index: 4;
+  top: var(--space-2);
+  left: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-inverse);
+  color: var(--color-text-on-inverse);
+}
+
+.skip:not(:focus) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.header {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  background: var(--color-bg-page);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding-inline: max(var(--space-2), env(safe-area-inset-left)) max(var(--space-2), env(safe-area-inset-right));
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.brand {
+  display: none;
+}
+
+.shop {
+  display: flex;
+  min-width: 0;
+}
+
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-4) max(var(--space-4), env(safe-area-inset-right)) var(--space-4) max(var(--space-4), env(safe-area-inset-left));
+}
+
+.main:focus {
+  outline: none;
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  align-items: center;
+}
+
+.title h1 {
+  flex: 1 1 8rem;
+  min-width: 0;
+  font-size: var(--type-heading-m-size);
+  font-weight: 500;
+  line-height: var(--type-heading-m-line-height);
+  overflow-wrap: break-word;
+}
+
+.title h1:focus {
+  outline: none;
+}
+
+/* On a phone's child page the title is the bar at the top. */
+@media not all and (min-width: 56em) {
+  .child .header {
+    position: static;
+  }
+
+  .child .bar {
+    display: contents;
+  }
+
+  .child .shop {
+    display: none;
+  }
+
+  .child .title {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    gap: var(--space-1);
+    min-height: 56px;
+    margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) 0;
+    padding: 0 var(--space-4) 0 var(--space-1);
+    border-bottom: 1px solid var(--color-border-subtle);
+    background: var(--color-bg-page);
+  }
+
+  .child .title h1 {
+    font-size: var(--type-heading-s-size);
+    font-weight: 500;
+    line-height: var(--type-heading-s-line-height);
+  }
+}
+
+.clearance {
+  container-type: inline-size;
+}
+
+.clearance > div {
+  height: calc(68px + env(safe-area-inset-bottom));
+}
+
+@container (max-width: 19rem) {
+  .clearance > div {
+    /* Two rows of places, one with a name on two lines (nav.module.css). */
+    height: calc(max(67px, 2 * var(--type-caption-line-height) + 8px) + 3 * var(--type-caption-line-height) + 9px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 56em) {
+  :root:has(.shell) {
+    scroll-padding: 5rem 0 var(--space-6);
+  }
+
+  .header {
+    border-bottom: 1px solid var(--color-border-subtle);
+    background: var(--color-bg-card);
+  }
+
+  .bar {
+    justify-content: space-between;
+    max-width: 1008px;
+    min-height: 64px;
+    margin-inline: auto;
+    padding: 0 var(--space-4);
+    border: 0;
+  }
+
+  .brand {
+    display: block;
+  }
+
+  .shop {
+    align-self: stretch;
+  }
+
+  .shop > div > button {
+    height: 100%;
+  }
+
+  .main {
+    gap: var(--space-6);
+    max-width: 1008px;
+    margin-inline: auto;
+    padding-block: var(--space-8) var(--space-12);
+  }
+
+  .title h1 {
+    font-size: var(--type-heading-l-size);
+    font-weight: 500;
+    line-height: var(--type-heading-l-line-height);
+  }
+
+  .clearance {
+    display: none;
+  }
+}
+
+/* Room outside the column for Back, so titles line up from page to page. */
+@media (min-width: 70em) {
+  .child .title > a:first-child {
+    margin-left: calc(-1 * (var(--size-control) + var(--space-4) + var(--space-2)));
+    margin-right: calc(-1 * var(--space-2) + var(--space-4));
+  }
+}

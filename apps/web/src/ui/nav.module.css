@@ -1,0 +1,125 @@
+/* A container, so large text (which rem follows) can stack the places. */
+.nav {
+  position: fixed;
+  z-index: 1;
+  inset: auto 0 0;
+  container-type: inline-size;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--color-border-subtle);
+  background: var(--color-bg-card);
+}
+
+.places {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  padding: 0;
+  list-style: none;
+}
+
+.places li {
+  display: grid;
+}
+
+/* 68 high: room for two lines, "Needs your / help" (F02 D3). */
+.place {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  grid-template-rows: max(20px, var(--type-caption-line-height)); /* as high as the count */
+  align-content: start;
+  min-height: 67px;
+  padding: var(--space-1) 0 0;
+  text-align: center;
+}
+
+.icon {
+  align-self: center;
+}
+
+.place:not([aria-current]) {
+  color: var(--quiet);
+}
+
+.name {
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
+}
+
+.place[aria-current]::after {
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 2px;
+  background: var(--color-text-primary);
+  content: "";
+}
+
+.count {
+  position: absolute;
+  top: var(--space-1);
+  left: calc(50% + 12px);
+  min-width: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--color-state-review-fg);
+  border-radius: var(--radius-full);
+  background: var(--color-state-review-bg);
+  color: var(--color-state-review-fg);
+  line-height: calc(var(--type-caption-line-height) - 2px);
+}
+
+@media (min-width: 22.5em) {
+  .place {
+    padding-inline: var(--space-1);
+  }
+}
+
+/* Large text: two by two (DESIGN.md). */
+@container (max-width: 19rem) {
+  .places {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .place {
+    padding-bottom: var(--space-1);
+  }
+}
+
+@media (min-width: 56em) {
+  .nav {
+    position: static;
+    container-type: normal;
+    padding: 0;
+    border: 0;
+  }
+
+  .places {
+    display: flex;
+  }
+
+  .place {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-height: 64px;
+    padding: 0 var(--space-3);
+  }
+
+  .icon {
+    display: none;
+  }
+
+  .name {
+    font-size: var(--type-label-m-size);
+    font-weight: 600;
+    line-height: var(--type-label-m-line-height);
+  }
+
+  .count {
+    position: static;
+  }
+
+  .place[aria-current]::after {
+    inset: auto 0 -1px;
+  }
+}
