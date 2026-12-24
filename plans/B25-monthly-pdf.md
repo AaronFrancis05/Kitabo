@@ -1,0 +1,236 @@
+# B25 · Monthly profit and cash-flow PDF
+
+Status: approved
+
+<!-- review → approved → in-progress → done, or dropped. Only the user approves. -->
+
+**Request:** "B25 (monthly P&L and cash-flow PDF): plan only, no code. Load the B25 row in docs/context-map.md, ask me about the PDF library, the AI comment without a paid key, and the layout before Stage D is done, then write plans/B25-monthly-pdf.md for review. Stay on branch b24-monday-summary; B24 step 11 is still open."
+**Builds on:** B31 (period totals, questions, owner check), B24, B20 (statement writing), B18 (sends), B08 (AI client) · **Gate:** the PDF drawing needs the user's approval (step 2) before any layout code · **Branch:** `b25-monthly-pdf`, from `main` once B24, B31 and Stage D are merged. This plan was written on `b24-monday-summary`.
+
+## Goal
+
+A shop owner types "report November" on WhatsApp and gets a PDF: what the shop earned, where the money went, what moved through each wallet and what isn't counted yet. The web app's Reports screen (F09) gets the same file through the API, for the owner and the accountant. A short comment by Claude Sonnet is built and tested, but stays off until there is a paid Anthropic key.
+
+## Out of scope
+
+- The loan pack, share links, watermark and edited-PDF checks (B26, the rest of SEC-40).
+- Any tax figure (Q1, Q3, B37).
+- CSV or Excel export. SEC-15 names B25, but the export is B34's, so the row moves there.
+- Sending the report without being asked. It needs a template, and Meta moved the last one to marketing (V213).
+- The Reports screen (F09), and Luganda text.
+- Re-reading old statements to fill in starting balances (D9).
+
+## Decisions
+
+Answered by the user (2026-12-24):
+
+- **D1 PDFKit** 0.21.0 is the new dependency (V227). It has tables, embedded fonts, OpenType features and tagged PDFs, and nothing else to install on the server.
+- **D2 Build the Sonnet comment now, switched off.** While it is off, the PDF has no comment section and nothing replaces it.
+- **D3 The PDF is drawn in Figma first,** and approved there.
+- **D4 Delivery:** the owner asks on WhatsApp, and the API serves the same file.
+
+Defaults; change any at approval:
+
+- **D5 "Report" with no month means the last finished month.** "Report this month" gives the month so far, and its dates say so. B31's rule for named months applies.
+- **D6 On WhatsApp, only the owner gets a report.** On the API, the owner and the accountant do (domain §2). Staff get B31's refusal.
+- **D7 One PDF holds both parts,** so `reports.type` is `monthly`, not `pnl` and `cashflow` as in the ERD.
+- **D8 A report is a snapshot that is checked when asked for.** Kitabo recomputes the figures and hashes them. Same hash: the stored PDF. Different: a new one, and the old row stays. No trigger marks rows `stale`, so nothing can miss an edit. This changes the wording of domain §10.
+- **D9 Starting balances come from reconciled statements, from now on.** domain §3 says the first statement sets them, but no code does it today. B25 adds it. A wallet without one, and cash always, shows what moved and "Starting balance not known", never a made-up balance.
+- **D10 A wallet's balance is shown only if it agrees with the statement.** If Kitabo's running balance differs from the last printed one, a statement is probably missing, so the PDF says that and hides the balance.
+- **D11 The comment is prepared ahead.** A batch can take up to 24 hours (V229), and an owner who asks can't wait. When on, a job on the 1st prepares last month's comments. A report asked for earlier, or whose figures have changed since, has no comment.
+- **D12 The model writes no numbers.** It writes placeholders such as `{profit}`, and code fills them in. A comment containing a digit or an unknown placeholder is thrown away.
+- **D13 Low profit from missing cash sales (Q62):** the PDF shows "You earned" with the warning that D6 drew, when the month has no cash income. This follows the approved screens; the final Q62 answer applies here too.
+- **D14 ADR-0051** records D8, D11 and D12, plus "one Sonnet attempt, by batch" as an exception to ADR-0009's Haiku-first rule. It is written as step 1, after this plan is approved.
+
+## Context
+
+- Invariants touched: 1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 14, 15.
+- ADRs: 0002, 0003, 0008, 0009, 0012, 0013, 0016, 0018, 0024 (visual direction, Stage D branch), 0050.
+- Doc sections: dom §2, §3, §8, §10, §16.8; flo §2, §14; aip §5.1–5.3, §9; SEC-05, SEC-14, SEC-26, SEC-30, SEC-33, SEC-40.
+- Facts: V08, V93, V95, V122, V201, V213, V218, V227–V230; Q1, Q33, Q62, Q63, Q108, Q109.
+- Read by hand for the Figma step: `.claude/rules/design.md` and `DESIGN.md`. Skills: `figma-use`, `dataviz` only if a chart is added. For the comment: `claude-api` (batches).
+- B31's plan: `periodTotals`, `resolvePeriod`, `matchQuestion`, `private.period_facts`, `private.owner_facts`. **Check their final shape before step 4.**
+- Code read on `b24-monday-summary`:
+  - `books/ingest.ts` `routeUpload`; `books/plan.ts` `planBooks`, `statementDrafts` (`reconciled`); `private.books_write_batch` (last replaced in `20261219100002`).
+  - `whatsapp/{messenger,send}.ts`; `files/file-store.ts`; `jobs/{registry,drain}.ts` (`Defer` re-sends with the read count reset).
+  - `packages/ai/src/{run,caps,cost,anthropic-llm}.ts`; `UsageRow.batch` exists and is always false.
+  - `routes/transactions.ts` (role check, then query); `scripts/bundle-vercel.mjs` (third-party packages stay external); `infra/docker/api.Dockerfile`.
+
+## Design
+
+- **Principle:** one snapshot of figures feeds everything. The PDF, the API, the caption and the comment all print from the same stored row, so they can't disagree.
+
+### What the PDF says (A4, one page for a normal month)
+
+1. Shop name, "November 2026", the exact dates, and the day it was made.
+2. **You earned UGX …**, or "More went out than came in: UGX …".
+3. The comment, when there is one, labelled "Written by AI from the figures on this page".
+4. **Profit:** sales, other income, each cost category, total costs, you earned. A second column shows the month before, only when that whole month has confirmed records.
+5. **Cash flow** per wallet and in total, in D6's words: money on the 1st, from the shop, your own money and loans, moved between your wallets, waiting (in and out), money on the last day. The total shows balances only when every wallet has one.
+6. "3 items still need your answer (UGX 143,000), so they aren't in the profit."
+7. **Where the sales come from:** the share backed by reconciled statements, by receipts, and by messages the owner sent.
+8. Footer: "Stock is counted when you pay for it. Made by Kitabo from records the shop sent. Not checked by MTN, Airtel or an accountant."
+
+No phone number, customer name or tax figure appears.
+
+### Domain (`packages/domain`, pure)
+
+- `periodCashFlow(wallets, sums, currency)` in `cash-flow.ts` → per wallet and total `{opening, operating, financing, transfers, waitingIn, waitingOut, closing}`. `opening` and `closing` are `null` when unknown.
+- Rules: `opening + operating + financing + transfers + waitingIn − waitingOut = closing`; transfers add up to 0 across wallets; total operating equals `periodTotals.profit`.
+
+### Data (migration `*_b25_monthly_reports.sql`)
+
+| Object | Contents |
+|---|---|
+| `public.reports` | `id`, `business_id`, `type` (`monthly`), `period_start`, `period_end`, `figures jsonb` (money as strings), `inputs_hash`, `domain_version`, `layout_version`, `status` (`rendering` → `ready`), `storage_path`, `generated_at`. Unique on business, type, period and `inputs_hash` |
+| `public.report_comments` | `business_id`, `month_start`, `facts_hash`, `status` (`submitting` → `submitted` → `ready`, `rejected` or `failed`), `batch_id`, `prompt_version`, `sentences jsonb`. Primary key: business and month |
+| bucket `reports` | private; path `<business_id>/<report id>.pdf` |
+| `private.report_facts(business, start, end)` | `period_facts`, plus per wallet: sums before and inside the period, waiting sums, starting balance and date, the last printed balance next to the computed one; plus sales by kind of proof |
+| `private.report_begin`, `report_ready` | insert or return the row for this hash; mark it ready |
+| `private.report_comment_begin`, `_submitted`, `_finish` | move one comment along its states |
+| `private.report_sender(wa_user, inbound)` | the sender's own shop, or `not_owner` (B31's check, no figures) |
+| `books_write_batch` (replaced) | a new op `{op: "opening", account_id, balance_minor, date}`. It sets the wallet's starting balance only if none is set or the new date is earlier |
+
+- **RLS:** `select` on both tables and the bucket for owner and accountant only. All writes go through definer functions granted to `service_role`. A `sacco_viewer` sees nothing until B26.
+- **pgTAP `140_b25_monthly_reports`:** 4 roles × read, insert, update, delete × own and other shop, on both tables and the bucket; illegal status moves; the opening op with an earlier, later and equal date.
+- `inputs_hash` = SHA-256 of the canonical figures, the shop name, the comment and `layout_version`.
+
+### Contracts (`packages/contracts/src/reports.ts`)
+
+`POST /v1/businesses/:businessId/reports/monthly` with `{month: "2026-11"}` → `{id, period: {start, end}, generated_at, url, url_expires_in_s: 60}`. No confirmed records: 404 with code `no_records`. A future month: 400. Limits: the user write limit, plus 10 new PDFs an hour per shop.
+
+### Flow
+
+1. **WhatsApp.** `matchQuestion` gets a new `report` type ("report", "report november", "send me my report for last month"). `routeUpload` → `report_sender` → `resolvePeriod` → **make** → `sendDocument` with key `rp:<inbound id>`.
+2. **API.** JWT → role check as the user → **make** → a 60 s signed URL created **as the user**, so Storage's own policy is checked too.
+3. **Make** (`reports/make.ts`): facts [read] → figures → hash → `report_begin` [transaction] → if not `ready`: render, upload [network], `report_ready` [transaction].
+4. **`sendDocument`:** check the window and write the outbound row → upload the PDF to Meta → send it by media id with a caption and file name (V228) → save the message id. A retry uploads again, but the key stops a second send.
+   - Caption: "Your November report. You earned UGX 652,000." File name: `Kitabo report 2026-11.pdf`.
+   - Nothing confirmed: B31's "I have no confirmed records for …", with no PDF.
+5. **Comment, when switched on.** On the 1st at 06:00 Kampala, cron queues `reports.comment_submit {business_id, month_start}` for each shop with confirmed records → cap check → **one batch per shop** → `reports.comment_collect` looks every 30 minutes through `Defer` → checks the text → saves it and writes the `ai_usage` row.
+
+### The comment
+
+- **Switch:** `REPORT_COMMENT_ENABLED`, default `false`; `true` also needs `AI_PROVIDER=anthropic`. **The cron job isn't created by this feature's migration,** so nothing queues while it is off. Turning it on is a later, separate step.
+- **Prompt** `packages/ai/prompts/report_comment/v1.md`; output `{sentences: string[1..3]}`, each 160 characters or less.
+- **What the model sees:** totals, last month's totals, and Kitabo's own category codes. A category the owner named becomes "another cost", because its name is text a person typed. No shop name, phone, customer or note (ADR-0012).
+- **What it writes:** sentences with placeholders from a fixed list. Comparisons are placeholders too: `{sales_change}` becomes "UGX 41,000 more than October", so the model never decides whether something rose or fell.
+- **Refused by code:** any digit, an unknown placeholder, or words from a short list (tax, loan, guarantee). Refused, truncated, invalid or expired all end the same way: a report with no comment. No second attempt.
+- `packages/ai` gets `submitBatch` and `collectBatch` next to `run()`, sharing its prompt lookup, output check and usage row. `costMicroUsd` gets a batch rate of 50% (V08). A batch can't use the refusal fallback (V229), so that field is left off.
+
+### Rendering
+
+- `reports/pdf.ts` turns figures into PDFKit calls: tagged, language `en`, Literata embedded, `tnum` and `lnum` on for amounts. Colours and sizes sit in one `layout.ts`, copied from the approved frames, until F01's tokens replace them.
+- **Fonts:** Literata Regular and SemiBold as static files from `@fontsource/literata` 5.3.1 (OFL, V230), stored as a generated TypeScript module with their licence, like `prompts.generated.ts`. That way Vercel's bundle, Docker and tests load them the same way.
+- Names are cleaned of control characters and wrapped, never cut.
+
+### Invariants
+
+- **1:** the shop comes from the sender's link or from a role-checked path; RLS and Storage policies stand behind it. One batch per shop means a comment can't land in another shop's report.
+- **2:** system code stays under `apps/api/src/system/reports/`.
+- **3, 4:** sums travel as strings, domain functions add them up, and "today" is passed in.
+- **5, 6:** profit counts confirmed rows only; transfers net to 0.
+- **8:** one row per hash, one document per message, one comment per shop and month.
+- **9:** new states go into flows.md §15 before the code.
+- **10:** no document text or owner-typed text reaches the model, and it can't produce a figure.
+- **12:** logs hold ids, month and outcome. The PDF goes to Meta, which keeps it for 30 days (V228), so the privacy notice gets a line.
+- **14:** no tax figure. **15:** the cap is checked before each batch.
+
+### Failure modes
+
+| Fails at | What happens |
+|---|---|
+| Rendering or upload | The row stays `rendering`; the retry finds the same row and path and finishes it |
+| Crash after the upload, before `ready` | The object exists for these exact inputs, so the retry accepts it |
+| Two requests at once | One row wins on the unique key; both serve it |
+| Crash after Meta accepted, before the id is saved | One duplicate PDF is possible, the risk ADR-0018 accepted |
+| Crash after a batch is created, before its id is saved | The retry creates a second one, about USD 0.01 more; only one is saved |
+| Batch expired or refused, or the key ran out | The comment ends `failed` or `rejected`, and reports go out without it |
+| Fonts missing from the Vercel bundle | Caught by the Preview check in step 13, before Meta's alias moves |
+
+- **Trade-off:** making the PDF when asked keeps it correct after late edits, but adds a moment to the reply. Making them all on the 1st would be faster to serve, but would create files nobody opens and go stale with each correction.
+
+## Cost
+
+- **PDF:** no AI and no service to pay. WhatsApp: one service message each; 1,000 a month free across all shops, then USD 0.004 (V201).
+- **Comment, once on:** about USD 0.011 per shop a month (3,000 tokens in, 1,500 out, Sonnet at batch price; a planning figure, aip §9.2).
+- **Session cap:** USD 0 of AI. Up to 5 documents to the owner's own phone, each live part with the user's yes.
+
+## Steps
+
+**Session 1: design (stops for approval)**
+- [ ] 1. ADR-0051, flows §15, domain §10 and §3 wording (check: links resolve; the ADR index has it)
+- [ ] 2. Figma page `18 Report PDF`, A4, four frames from the sample shop: a full month with last month beside it; a month so far with waiting items; a first month with unknown balances; a loss with the longest shop name and 9-digit amounts. The comment appears on one frame (check: figures agree with `design/d6`; text contrast ≥ 4.5:1; **the user approves**)
+
+**Session 2: figures and PDF**
+- [ ] 3. PDFKit and fonts, as a throwaway test first (check: `tnum` gives every digit the same width; ŋ prints; pdfjs reads the text back; it runs in the built bundle and in Docker; the added bundle size is recorded)
+- [ ] 4. `periodCashFlow` (check: dom §4 examples; the three rules above as property tests; unknown balances stay `null`)
+- [ ] 5. Migration and pgTAP `140` (check: `pnpm db:test` PASS)
+- [ ] 6. Starting balance from a reconciled statement (check: airtel-01 sets it, locally; an unreconciled statement doesn't; an older statement moves it back; a resend changes nothing)
+- [ ] 7. `reports/figures.ts`, `make.ts` (check: same data → same row; one corrected payment → a new row; two at once → one row)
+- [ ] 8. `reports/pdf.ts` from the approved frames (check: pdfjs reads the PDF back and every amount equals the stored figures; the four sample PDFs are shown to the user next to the frames)
+
+**Session 3: delivery and comment**
+- [ ] 9. API route and contract (check: owner and accountant get a URL; staff 403; another shop 404; the URL is refused after 60 s)
+- [ ] 10. `sendDocument` and "report …" in `routeUpload` (check: a replay sends nothing; "report of sales 300k" is still read as a record; staff refused; `test:api-db` from an SMS to a PDF with the same figure)
+- [ ] 11. Comment: batch calls, prompt, checks, jobs, all with a fake client (check: ready, refused, expired, a digit, an unknown placeholder, over the cap, and a crash at each point; with the switch off no job exists and no call is made; 6 eval cases written, not run)
+- [ ] 12. Full checks and the breaks below; privacy notice, threat model (SEC-15 → B34, SEC-40 in part) and context map
+
+**Live and close-out**
+- [ ] 13. Ask before each part: migration to Frankfurt; Preview; then "report" for two months from the owner's phone and one API download, compared with a hand sum
+- [ ] 14. Close-out
+
+## Files
+
+- Create: `docs/adr/0051-monthly-report-snapshots-and-comment.md`; the migration; `supabase/tests/database/140_b25_monthly_reports.test.sql`; `packages/domain/src/cash-flow.ts`; `packages/contracts/src/reports.ts`; `packages/ai/src/batch.ts`; `packages/ai/prompts/report_comment/v1.md`; `evals/report_comment/`; `apps/api/src/system/reports/{figures,make,layout,pdf,store,routes,reply,comment}.ts`, `fonts.generated.ts`; tests beside each.
+- Change: `packages/ai/src/{cost,anthropic-llm,index}.ts`, `pricing.json`; `books/{plan,ingest,wiring}.ts`; `whatsapp/{messenger,send}.ts`; `jobs/registry.ts`; `system/{env,index}.ts`; `app.ts`, `limits.ts`; `packages/country-packs/ug/questions.json`; `legal/privacy.ts`; docs.
+- New dependency: `pdfkit` 0.21.0 in `apps/api` (approved, D1). Dev only: `@types/pdfkit` (0.17.7, older than the library, so step 3 checks it fits), and `@fontsource/literata` for the font script.
+
+## Acceptance criteria
+
+- WHEN the owner asks for a month with confirmed records, KITABO SHALL send one PDF with that month's exact dates.
+- WHEN nothing is confirmed in the month, KITABO SHALL say so and send no PDF.
+- WHEN the same report is asked for twice and nothing changed, KITABO SHALL serve the same file.
+- WHEN a payment in the month was corrected, KITABO SHALL make a new report with the new figures.
+- WHEN items still need an answer, KITABO SHALL leave them out of the profit and give their number and total.
+- WHEN a wallet's starting balance isn't known, or disagrees with its statement, KITABO SHALL say so and show no balance for it.
+- WHEN a staff member asks, KITABO SHALL refuse without a figure.
+- WHEN B31's answer and the report cover the same dates and records, KITABO SHALL show the same figures.
+- WHEN the comment is off, missing or rejected, KITABO SHALL send the report without one.
+
+## Verification
+
+- `pnpm lint`, `pnpm typecheck`, api build → exit 0; `pnpm test`, `pnpm db:test`, `pnpm test:api-db` → all pass; docker `/health` → 200. Independent suites run side by side.
+- `pnpm evals` for `report_comment` can't run without a paid key. **The comment stays off until it has passed.**
+- **Proves an invariant by breaking it,** then restore:
+  - (a) drop the reports select policy's role list → the staff pgTAP case fails (invariant 1);
+  - (b) count `needs_review` rows in the profit → the figures test fails (invariant 5);
+  - (c) treat a transfer leg as operating → the cash-flow property test fails (invariant 6);
+  - (d) use a random send key → the replay test finds two documents (invariant 8);
+  - (e) let a digit through the comment check → the "made-up amount" test fails (invariant 10).
+
+## Risks and open questions
+
+- **B31 isn't built yet.** If its function names or shapes change, steps 4, 7 and 10 change with them.
+- **The comment is untested against the real model.** Code guarantees its numbers, not its judgement. The evals must judge the prose before it is switched on.
+- **Q108:** does a free-form document follow the same 24-hour window as text? Meta's document and media pages don't say (V228). It doesn't block B25, because the owner has just written when the PDF goes out.
+- **Q109:** does an A4 page read well on a phone, where most owners will open it? Ask the pilot shops; a second, phone-shaped layout would be its own feature.
+- **Q62:** missing cash sales make profit too low (D13).
+- Statements read before B25 set no starting balance, so those wallets show movements only until the next statement arrives.
+- `V227`–`V230`, `Q108`–`Q109` and ADR-0051 were free on 2026-12-24. The B31 session could take the same numbers, so check at merge.
+
+## Progress
+
+- 2026-12-24 · planned on `b24-monday-summary`, in the worktree `.claude/worktrees/b25-plan`; no code written. Waiting for the user's review.
+
+## Result
+
+Filled at close-out.
+
+## What we learned
+
+Filled at close-out.
+
+## Next session
+
+"B25 session 1 (design): read plans/B25-monthly-pdf.md. First check that B24, B31 and Stage D are on `main`, then create `b25-monthly-pdf`. Do steps 1 and 2 only: ADR-0051 and the docs, then the four Figma frames. Stop for my approval of the frames."

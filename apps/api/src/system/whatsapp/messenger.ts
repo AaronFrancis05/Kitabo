@@ -9,6 +9,17 @@ export interface Messenger {
   sendText(to: string, body: string): Promise<{ wa_message_id: string }>;
   /** Sends a text with 1–3 reply buttons (V90). Refuses, before any call, what checkButtons refuses. */
   sendButtons(to: string, body: string, buttons: readonly ReplyButton[]): Promise<{ wa_message_id: string }>;
+  /** Sends an approved template (V204), the only kind of message allowed outside the 24-hour window (V85). Refuses what checkTemplate refuses. */
+  sendTemplate(to: string, template: TemplateMessage): Promise<{ wa_message_id: string }>;
+}
+
+/** An approved template with its values. */
+export interface TemplateMessage {
+  name: string;
+  /** Meta's language code, e.g. "en". */
+  language: string;
+  /** Every named body parameter, once (V210). */
+  params: readonly { name: string; text: string }[];
 }
 
 /** One reply button (V90). `id` comes back in `interactive.button_reply.id` when tapped. */
@@ -36,6 +47,22 @@ export function checkButtons(body: string, buttons: readonly ReplyButton[]): str
   }
   if (new Set(buttons.map((b) => b.id)).size !== buttons.length) return "duplicate button id";
   if (new Set(buttons.map((b) => b.title)).size !== buttons.length) return "duplicate button title";
+  return null;
+}
+
+/** Control characters and line or paragraph separators: a template value is one plain line. */
+export const NOT_ONE_LINE = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/;
+
+/** Why this template can't be sent, or null when it is fine. Names no value: values hold an owner's figures. */
+export function checkTemplate(t: TemplateMessage): string | null {
+  if (!/^[a-z0-9_]{1,512}$/.test(t.name)) return "template name";
+  if (!/^[a-z]{2,3}(_[A-Z]{2})?$/.test(t.language)) return "template language";
+  for (const p of t.params) {
+    if (!/^[a-z_]{1,64}$/.test(p.name)) return "parameter name";
+    if (p.text.trim() === "" || chars(p.text) > BUTTON_BODY_MAX) return "parameter length";
+    if (NOT_ONE_LINE.test(p.text)) return "parameter line break";
+  }
+  if (new Set(t.params.map((p) => p.name)).size !== t.params.length) return "duplicate parameter";
   return null;
 }
 
@@ -107,6 +134,14 @@ type Message =
         body: { text: string };
         action: { buttons: { type: "reply"; reply: ReplyButton }[] };
       };
+    }
+  | {
+      type: "template";
+      template: {
+        name: string;
+        language: { code: string };
+        components: { type: "body"; parameters: { type: "text"; parameter_name: string; text: string }[] }[];
+      };
     };
 
 export class MetaCloudMessenger implements Messenger {
@@ -134,6 +169,20 @@ export class MetaCloudMessenger implements Messenger {
         body: { text: body },
         // Copied field by field, so nothing else a caller put on a button reaches Meta.
         action: { buttons: buttons.map((b) => ({ type: "reply", reply: { id: b.id, title: b.title } })) },
+      },
+    });
+  }
+
+  async sendTemplate(to: string, t: TemplateMessage): Promise<{ wa_message_id: string }> {
+    if (!isBsuid(to)) throw new Error("messenger: recipient must be a BSUID");
+    const bad = checkTemplate(t);
+    if (bad !== null) throw new Error(`messenger: ${bad}`);
+    return this.#send(to, {
+      type: "template",
+      template: {
+        name: t.name,
+        language: { code: t.language },
+        components: [{ type: "body", parameters: t.params.map((p) => ({ type: "text", parameter_name: p.name, text: p.text })) }],
       },
     });
   }
@@ -197,7 +246,7 @@ export class MetaCloudMessenger implements Messenger {
 
 /** Records sends in memory. For tests and local runs without Meta keys. */
 export class MemoryMessenger implements Messenger {
-  readonly sent: { to: string; body: string; wa_message_id: string; buttons?: ReplyButton[] }[] = [];
+  readonly sent: { to: string; body: string; wa_message_id: string; buttons?: ReplyButton[]; template?: TemplateMessage }[] = [];
   readonly #prefix: string;
   /** `prefix` keeps wamids unique across instances when they share one outbound log (DB tests). */
   constructor(prefix = "wamid.memory") {
@@ -215,6 +264,15 @@ export class MemoryMessenger implements Messenger {
     if (bad !== null) throw new Error(`messenger: ${bad}`);
     const wa_message_id = `${this.#prefix}.${this.sent.length + 1}`;
     this.sent.push({ to, body, wa_message_id, buttons: buttons.map((b) => ({ id: b.id, title: b.title })) });
+    return { wa_message_id };
+  }
+  /** `body` stays empty: the words live in the template at Meta. */
+  async sendTemplate(to: string, t: TemplateMessage) {
+    if (!isBsuid(to)) throw new Error("messenger: recipient must be a BSUID");
+    const bad = checkTemplate(t);
+    if (bad !== null) throw new Error(`messenger: ${bad}`);
+    const wa_message_id = `${this.#prefix}.${this.sent.length + 1}`;
+    this.sent.push({ to, body: "", wa_message_id, template: { name: t.name, language: t.language, params: t.params.map((p) => ({ name: p.name, text: p.text })) } });
     return { wa_message_id };
   }
 }

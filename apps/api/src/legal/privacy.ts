@@ -1,7 +1,7 @@
 // B19 D5: the draft privacy notice, served as plain text at GET /legal/privacy. L4 writes the real
 // text and bumps CONSENT_VERSION. It must stay true to what the code does: ADR-0018 (identity),
-// ADR-0023 (accounts, Connect, the 7-day purge), ADR-0007 (region), ADR-0021 (Sunbird), invariant 12
-// (personal data).
+// ADR-0023 (accounts, Connect, the 7-day purge), ADR-0007 (region), ADR-0021 (Sunbird), ADR-0050 (the
+// Monday summary), invariant 12 (personal data).
 
 export function privacyText(version: string): string {
   return `KITABO PRIVACY NOTICE
@@ -36,6 +36,12 @@ For a connected number, Kitabo keeps:
 - For a voice note, Kitabo keeps the recording and a short masked extract of what was said, not
   the full written text.
 
+Kitabo writes to you first in one case: a summary of the past week, on Monday morning. It goes only to the
+connected number of the shop's owner, and only for a week that has something in the books. It shows
+money in, money out, the difference, and how much still needs your answer. Kitabo keeps those totals and
+whether the message was sent. Send STOP to end this summary and START to get it again; Kitabo records
+the change. STOP doesn't end the answers you get when you write to Kitabo.
+
 3. If you write to Kitabo without connecting
 Kitabo checks your message only for a connect code, then deletes what it says. It does not download any
 photo, file or voice note. It may reply with a link to sign up. It keeps your WhatsApp user ID, the two
@@ -43,7 +49,8 @@ forms of your phone number, and the times and types of your messages. If you nev
 deleted 7 days after your first message, in a clean-up that runs once a night.
 
 4. Who processes your data
-- Meta (WhatsApp) carries the messages between you and Kitabo.
+- Meta (WhatsApp) carries the messages between you and Kitabo, including the Monday
+  summary and the totals in it.
 - Supabase runs the sign-in accounts, sends the emails that confirm your address or reset your
   password, and stores Kitabo's data, in Frankfurt, Germany.
 - Google, only if you choose to sign in with Google, confirms who you are.

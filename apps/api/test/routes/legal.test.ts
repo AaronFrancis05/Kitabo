@@ -20,7 +20,7 @@ describe("GET /legal/*", () => {
     });
 
     it(`${path}: shows the default version when none is set`, async () => {
-      expect(await (await testApp().request(path)).text()).toContain("Draft, version 2026-12-draft-3");
+      expect(await (await testApp().request(path)).text()).toContain("Draft, version 2026-12-draft-4");
     });
 
     it(`${path}: refuses other methods`, async () => {
@@ -44,6 +44,13 @@ describe("GET /legal/*", () => {
     expect(text).toContain("Google tells Kitabo your email address, your name and your profile picture");
     expect(text).toContain("You can connect one WhatsApp number to your account");
     expect(text).toContain("If you never connect, these are deleted 7 days after your first message");
+  });
+
+  it("/legal/privacy tells about the Monday message, what is kept and how to stop it (B24, ADR-0050, SEC-48)", async () => {
+    const text = (await (await testApp().request("/legal/privacy")).text()).replace(/\s+/g, " ");
+    expect(text).toContain("a summary of the past week, on Monday morning");
+    expect(text).toContain("Send STOP to end this summary and START to get it again");
+    expect(text).toContain("Kitabo keeps those totals and whether the message was sent");
   });
 
   it("neither page describes the retired chat sign-up (B19)", async () => {
