@@ -1200,9 +1200,9 @@
 - **Next step:** F02's plan, or B25 session 1.
 
 ## Session 206 · 2026-12-24 · F02 planned (UI primitives, preview route)
-- **Result:** [plan](../../plans/F02-ui-primitives.md) in `review`; no code. F01 confirmed on `main` (PR #36, `3bfc03a`).
+- **Result:** [plan](../../plans/F02-ui-primitives.md) approved; no code. F01 confirmed on `main` (PR #36, `3bfc03a`).
 - **Found:** our pages carry 140.6 KB of framework JavaScript that no supported setting removes; the same JavaScript scores 94 on an empty page and 83–86 on `/preview`, so the limit must cover page speed as well as bytes (V236, V239); `zod` is 93 KB in a browser (V237); Next's own 500 page should break under our CSP (V241).
-- **Proposed, not decided:** ADR-0052 (20 KB of our own JavaScript, Lighthouse ≥ 90), `@axe-core/playwright`, a 68 px bottom bar, no help row yet.
+- **Decisions (user):** 20 KB of our own JavaScript and Lighthouse ≥ 90 (ADR-0052, written in step 1); `@axe-core/playwright`; a 68 px bottom bar; "Get help" goes to a support email, once there is an address.
 - **NOT verified:** a real phone; Lighthouse ran 1 to 2 times per page.
 - **Spent:** USD 0 AI; 0 WhatsApp sends.
-- **Next step:** the user's answer on the plan, then build F02.
+- **Next step:** build F02 in a fresh session.

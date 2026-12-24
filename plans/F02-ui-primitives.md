@@ -1,6 +1,6 @@
 # F02 · UI primitives and the preview route
 
-Status: review
+Status: approved
 
 **Request:** "Plan F02 (UI primitives and the preview route). Check first that F01 is on main. Read .claude/rules/design.md, DESIGN.md, the F02 row of docs/context-map.md and design/review/a11y-spec.md. Settle the JavaScript budget first (V234). Stop for approval before building."
 **Builds on:** F01 (on `main`, PR #36, `3bfc03a`), D3–D6, D-review · **Gate:** D2 (passed 2026-12-24) · **Branch:** `f02-ui-primitives`
@@ -41,7 +41,7 @@ Also out: any API call, any real data, keeping data for offline use (F05), trans
 - **Bytes alone don't protect the bar:** both pages load the same JavaScript, yet `/preview` misses 90 because it is long (196 drawings, 273 KB of HTML).
 - One careless import would break any budget: `zod`, as we import it, is 93 KB in a browser, and so is `@kitabo/contracts`, which uses it. `zod/mini` is 4.4 KB; Supabase's sign-in client is 25 KB.
 
-**Proposed rule (ADR-0052):**
+**The rule (approved by the user, 2026-12-24; step 1 records it as ADR-0052):**
 1. **Our own JavaScript: at most 20 KB gzipped per dashboard page on first load.** That is the page's JavaScript minus an empty page's, so about 160 KB in all. A browser test fails above it. F02's shell and overlays may use at most 10 KB of the 20.
 2. **Lighthouse mobile ≥ 90 stays the real bar,** as the median of 3 runs on the page with a busy shop's data, checked before a screen is closed. It isn't run in CI, where timings vary too much.
 3. **The framework's share is recorded, not capped.** An upgrade of Next or React that adds more than 5 KB fails the same test, so someone looks at it.
@@ -49,17 +49,17 @@ Also out: any API call, any real data, keeping data for offline use (F05), trans
 
 | Option | For | Against |
 |---|---|---|
-| **A. 20 KB of our own, plus Lighthouse ≥ 90** (proposed) | Limits what we control; catches the `/preview` kind of problem too | The total goes to about 160 KB |
+| **A. 20 KB of our own, plus Lighthouse ≥ 90** (chosen, user) | Limits what we control; catches the `/preview` kind of problem too | The total goes to about 160 KB |
 | B. Keep 150 KB in all | No document changes | 9 KB must hold the menu, sheets, toasts, filters and forms; every Next upgrade could break it |
 | C. Leave Next for something lighter | Saves up to about 100 KB | Redoes F01's CSP and fonts, and ADR-0025's motion is built on React's `ViewTransition` |
 
 ## Decisions
 
-**To be confirmed by the user**
+**Confirmed by the user (2026-12-24)**
 - **D1** The budget above.
 - **D2 New dev dependency: `@axe-core/playwright` 4.14.1** (MPL-2.0, exact version; V240). It checks names, roles, labels and contrast on every preview page, and later on every screen. It never ships to users. Strongest rejected option: hand-written checks only, which miss whatever we don't think of.
 - **D3 The bottom bar grows from 64 to 68 px on phones,** and its labels lose their side padding below 360 px. This fixes fault 31: at 320 px "Transactions" splits into "Transacti / ons", and "Needs your help" touches the bar's edge. It changes an approved part.
-- **D4 "Get help" (fault 11) stays out of the shop menu until there is a contact to give.** The menu takes its rows as a list, so adding one later is one line.
+- **D4 "Get help" (fault 11) is a row in the shop menu that opens an email to support** (user). There is no address yet: it waits for the domain (Q51). So the address is an optional public setting, `NEXT_PUBLIC_SUPPORT_EMAIL`, and the row shows only when it is set. `/preview` uses `help@example.invalid`. Never put a personal address in code. The row sits above Sign out, for every role, with the `info` icon; the approved menu has no such row, so show the user its picture at step 8. The same contact later serves F03, F08, F13, F14 and F16.
 
 **Defaults picked**
 - **D5 Parts render on the server; the browser gets code only for what must react.** That is `Sheet`, `ConfirmDialog`, `ShopMenu`, `Toast` and `OnlineStatus`. Filters and tabs are links, because their state lives in the URL anyway.
@@ -126,7 +126,7 @@ AI: USD 0. WhatsApp sends: 0. Figma: read-only. New runtime dependencies: none. 
 - [ ] 5. Rows: DayHeader, TransactionRow, ListRow, ReportLine, Disclosure (check: phone and wide from one HTML; longest name + 9 digits at 360 px, amount whole; one link per row; one status mark at most)
 - [ ] 6. States and `OnlineStatus` (check: skeleton blocks have the size of the real part, so nothing shifts; offline and back online are each announced once)
 - [ ] 7. Sheet, ConfirmDialog, Toast (check: focus goes to the title, or to "Keep it" in a dialog; stays inside; Escape and Close shut it; focus returns to the opener, or to the next row if that is gone; the toast waits while focused; reduced motion)
-- [ ] 8. Shell: Nav, AppBar, ShopMenu, PageFrame (check: owner, staff and accountant sets; counts read as "Needs your help, 3 items"; a focused row is never under a bar; no split word at 320 px)
+- [ ] 8. Shell: Nav, AppBar, ShopMenu, PageFrame (check: owner, staff and accountant sets; "Get help" shows only with an address set; counts read as "Needs your help, 3 items"; a focused row is never under a bar; no split word at 320 px)
 - [ ] 9. `not-found`, `error`, `global-error` (check: a preview page that throws shows our page with 0 CSP errors and a working "Try again", also with JavaScript off)
 - [ ] 10. Stress and comparison (check: 320, 360, 390 and 1280 px, text at 200%, wider text spacing, labels 40% longer: no sideways scroll except filter chips, no cut amount; screenshots beside the Figma frames, differences listed and fixed)
 - [ ] 11. Speed: `scripts/lighthouse.mjs` and a busy list of 50 rows inside the shell (check: median of 3 ≥ 90; if not, shorten layout work first, for example with `content-visibility`, then the page length)
@@ -135,7 +135,7 @@ AI: USD 0. WhatsApp sends: 0. Figma: read-only. New runtime dependencies: none. 
 ## Files
 
 - Create: `apps/web/src/ui/**`, `apps/web/app/preview/{controls,data,states,overlays,shell,empty,busy}/page.tsx`, `apps/web/app/{error,global-error}.tsx`, `apps/web/e2e/{budget,controls,data,states,overlays,shell,errors}.spec.ts`, `apps/web/test/*.test.ts`, `scripts/lighthouse.mjs`, `docs/adr/0052-page-speed-budget.md`, `design/f02/*.png`.
-- Change: `packages/domain/src/display.ts` and its test (plus sign), `apps/web/app/{not-found.tsx,globals.css,preview/*}`, `apps/web/e2e/{preview,security}.spec.ts`, `vitest.config.ts` (if a test needs `.tsx`), `package.json`, `pnpm-lock.yaml`, docs at close-out.
+- Change: `packages/domain/src/display.ts` and its test (plus sign), `apps/web/app/{not-found.tsx,globals.css,preview/*}`, `apps/web/src/env.ts` and its test, `playwright.config.ts`, `apps/web/e2e/{preview,security}.spec.ts`, `vitest.config.ts` (if a test needs `.tsx`), `package.json`, `pnpm-lock.yaml`, docs at close-out.
 
 ## Acceptance criteria
 
@@ -165,7 +165,7 @@ AI: USD 0. WhatsApp sends: 0. Figma: read-only. New runtime dependencies: none. 
 
 ## Progress
 
-2026-12-24 · session 206 · F01 confirmed on `main`; library read live from Figma; budget measured; plan written. Waiting for approval; no code written.
+2026-12-24 · session 206 · F01 confirmed on `main`; library read live from Figma; budget measured; plan written. Approved by the user, to be built in a fresh session; no code written.
 
 ## Result
 
