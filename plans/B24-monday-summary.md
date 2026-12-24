@@ -173,7 +173,7 @@ Footer: `Reply STOP to end this Monday summary.` · Quick reply: `Answer now`.
 
 ## Risks and open questions
 
-- **Q100:** can the current test number send our own template, and does it need a payment method first? Meta's pages read so far don't say. **Checked 2026-12-23 (V209):** `health_status` is BLOCKED for business-initiated messages (141006 payment method error; 141010 business not verified; 131000 Legal Name, Country and Website missing). Read it again before step 11. If it can't, step 11 stops after approval and the live send moves to the first real number (L5). B24 then stays `in-progress`.
+- **Q100:** can the current test number send our own template, and does it need a payment method first? Meta's pages read so far don't say. **Checked 2026-12-23 (V209):** `health_status` is BLOCKED for business-initiated messages (141006 payment method error; 141010 business not verified; 131000 Legal Name, Country and Website missing). **Read again 2026-12-24 (V212):** LIMITED; the payment and profile errors are gone, only 141010 (not verified) is left, so step 11 can be tried. If the send fails, step 11 stops after approval and the live send moves to the first real number (L5). B24 then stays `in-progress`.
 - Meta may class the template as marketing. Step 8's `check` prints the category before any send.
 - Q40: a test number can't send to a BSUID, so the live test may need `WA_DEV_RECIPIENTS` on Preview, removed afterwards.
 - The figures cover only what the owner sent. The message says so for waiting payments, but not for records never sent.
