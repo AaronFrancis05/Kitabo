@@ -165,7 +165,7 @@ No phone number, customer name or tax figure appears.
 **Session 2: figures and PDF**
 - [ ] 3. PDFKit and fonts, as a throwaway test first (check: `tnum` gives every digit the same width; ŋ prints; pdfjs reads the text back; it runs in the built bundle and in Docker; the added bundle size is recorded)
 - [x] 4. `periodCashFlow` (check: dom §4 examples; the three rules above as property tests; unknown balances stay `null`) → `packages/domain` 332 tests pass, 300 random months
-- [ ] 5. Migration and pgTAP `140` (check: `pnpm db:test` PASS)
+- [x] 5. Migration and pgTAP `140` (check: `pnpm db:test` PASS) → `pnpm db:test`: 40 files, 1,601 tests, PASS (`140`: 191)
 - [ ] 6. Starting balance from a reconciled statement (check: airtel-01 sets it, locally; an unreconciled statement doesn't; an older statement moves it back; a resend changes nothing)
 - [ ] 7. `reports/figures.ts`, `make.ts` (check: same data → same row; one corrected payment → a new row; two at once → one row)
 - [ ] 8. `reports/pdf.ts` from the approved frames (check: pdfjs reads the PDF back and every amount equals the stored figures; the four sample PDFs are shown to the user next to the frames)
