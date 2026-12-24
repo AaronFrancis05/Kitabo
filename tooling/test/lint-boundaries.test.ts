@@ -24,7 +24,7 @@ beforeAll(async () => {
   await eslint.calculateConfigForFile(join(root, "apps/api/src/app.ts"));
 }, 60_000);
 
-const list = (dir: string) => readdirSync(join(fixtures, dir)).filter((f) => f.endsWith(".ts"));
+const list = (dir: string) => readdirSync(join(fixtures, dir)).filter((f) => /\.tsx?$/.test(f));
 
 describe("import boundaries: files that must fail lint", () => {
   it.each(list("fail"))("%s", async (name) => {
