@@ -43,3 +43,4 @@ Specs: domain.md §15 (ERD) and §16 (invariants become constraints), and threat
 - PostgREST returns `bigint` as a JSON number, so `JSON.parse` loses precision above 2^53. Select money as `::text` (V53).
 - Test helpers are `supabase/tests/helpers/*.psql`, pulled in with `\ir ../helpers/<file>.psql`. `pg_prove` runs only `*.sql`, and `test db <path>` mounts only that path, so `db:test` runs the whole tree.
 - `supabase link` pins local images to the remote's versions in `supabase/.temp/*-version`. If `start` can't pull one (as happened with PostgREST v17.1), move that file aside.
+- A new worktree has no `supabase/.temp/*-version` files (git-ignored), so `db:start` pulls newer images and hangs. Copy only those files from the main checkout first, not the project link (B25).

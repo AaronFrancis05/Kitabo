@@ -53,7 +53,7 @@ Made while building steps 3–8 (session 206):
 - **Long data:** an amount too wide for its column shrinks; more than four wallets go to a second table; a Profit table taller than a sheet continues on the next. Nothing is cut.
 - **Literata Medium** was missing from the font list; the frames' headings use it.
 - **Digits of equal width** in amounts only. This is the one visible difference from the frames, where the digits are proportional.
-- **One new sentence, not on an approved frame,** for a wallet no statement has reached: "Kitabo doesn’t know how much was in MTN. Send a statement that covers this month." Waiting for the user's yes.
+- **One new sentence, not on an approved frame,** for a wallet no statement has reached: "Kitabo doesn’t know how much was in MTN. Send a statement that covers this month." Approved by the user on 2026-12-24.
 - **No comment is passed to a report yet;** step 11 connects it.
 
 ## Context
