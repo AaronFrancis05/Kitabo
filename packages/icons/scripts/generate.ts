@@ -23,7 +23,7 @@ function jsx(svg: string): string {
 export function toTsx(names: string[], readSvg: (name: string, size: Size) => string): string {
   const icons = names.map((n) => {
     const drawings = SIZES.map((s) => `  ${s}: ${jsx(readSvg(n, s))},`).join("\n");
-    return `export const ${componentName(n)} = icon("${n}", {\n${drawings}\n});`;
+    return `export const ${componentName(n)} = /* @__PURE__ */ icon("${n}", {\n${drawings}\n});`;
   });
   return `// Generated from packages/icons/svg by \`pnpm --filter @kitabo/icons build\`. Do not edit.\nimport { icon } from "./icon.tsx";\n\n${icons.join("\n\n")}\n`;
 }
