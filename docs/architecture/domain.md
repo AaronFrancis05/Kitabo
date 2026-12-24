@@ -212,6 +212,7 @@ Rules live in `country-packs/ug/tax.json`, dated by when each rule applies:
 
 - `inbound_messages(wa_message_id unique, business_id null, profile_id null, from_hash, type, received_at, payload_redacted jsonb, status)`. The raw body is never logged. Media is copied to `sources` before processing.
 - `outbound_messages(business_id, to_hash, category (service|utility|authentication|marketing), template_name, wa_message_id, status, cost_minor, cost_currency, sent_at)`. This drives the per-customer cost view (Q6).
+- **Monday summary (B24):** `weekly_summaries(business_id, week_start, status, reason, error_code, figures jsonb)`, one row per shop and week; the figures follow §10 (confirmed rows only). `businesses.weekly_summary_enabled` is the STOP switch. States: [flows.md §14](flows.md). Who may be messaged first: [ADR-0050](../adr/0050-messages-kitabo-starts.md).
 
 ## 15. ERD
 ```mermaid

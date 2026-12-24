@@ -34,6 +34,7 @@ Each ADR records one decision, the options weighed and how we'll know it held. N
 | [0028](0028-deletion-notice-and-record-periods.md) | Lenders get one email when a shop's data is deleted; payment and deletion records stay 5 years; storage in Germany on consent; a data protection officer before the first real shop | accepted 2026-12-23 | B26, B29, F11, F13, L4, L5 | SEC-31, SEC-49; domain.md §11; flows.md; facts Q9, Q67 |
 | [0029](0029-visual-direction-turned-page.md) | Visual direction C, The turned page (Bricolage Grotesque, cobalt on sand, folded-corner motif); D3+ in a Figma Design file, FigJam board kept for research and directions | direction superseded by 0024; Design-file part accepted 2026-12-22 | D2 (D3–D7, F01–F16) | PRODUCT.md; design.md; FigJam 39-1808 |
 | [0030](0030-whole-feature-sessions-fewer-stops.md) | One session builds a whole feature, fewer stops and questions, local commit per step, evidence in the plan, number blocks for parallel branches (amends 0014) | accepted 2026-12-23 | every session | CLAUDE.md; memory.md; plans/TEMPLATE.md |
+| [0050](0050-messages-kitabo-starts.md) | Any message Kitabo starts goes through one SQL gate (owner's link, opt-in, that message's own switch), checked again at send time | accepted 2026-12-23 | B24 (B27) | flows.md §14; SEC-48; facts V200–V211 |
 
 ## Open conflicts
 - None open.

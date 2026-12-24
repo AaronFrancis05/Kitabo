@@ -48,13 +48,23 @@
 | B21 | ADR-0019; flo §3, §9; dom §5, §9; SEC-07, SEC-26 | 1, 9 |
 | B22 | aip §4.3, §7.2, §11; dom §6; thr TB8; ADR-0010, 0013, 0018, 0021; V100–V107, Q19, Q36, Q47–Q49 | 1, 2, 5, 7, 8, 10, 12, 15 |
 | B23 | ADR-0023 (supersedes 0022 and B19's WhatsApp-first accounts); flo §4, §8; thr TB3; SEC-04, SEC-09, SEC-10, SEC-14, SEC-19, SEC-21, SEC-41; facts V85, V90, V112–V121, Q51, Q52 | 1, 2, 8, 11, 12, 13 |
-| B24 | dom §14; BP Context, problem 5 (24-hour window); flo §8; SEC-48; **D7 prototype [`17` / 4 Monday](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-46); exact words, STOP rule and owners-only rule in design/d7/copy-review.md** | — |
-| B25 | dom §10; aip §9.1–9.2 (Batches comment); V08; SEC-15, SEC-40 | 3, 5, 14 |
+| B24 | dom §2 (roles), §10, §14; BP Context, problem 5 (24-hour window); flo §7, §8; ADR-0003, ADR-0018, ADR-0019; SEC-07, SEC-26, SEC-48; facts V200–V208, Q100; D7 prototype [`17` / 4 Monday](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-46); exact words, STOP rule and owners-only rule in design/d7/copy-review.md | 1, 3, 4, 5, 8, 9, 12, 13 |
+| B25 | [plan](../plans/B25-monthly-pdf.md); dom §2, §3, §10; aip §9.1–9.2 (Batches comment); B31 plan; ADR-0009, 0013, 0018; V08, V122, V201, V227–V230, Q62, Q108, Q109; SEC-26, SEC-30, SEC-40 (SEC-15 moves to B34) | 1, 3, 4, 5, 6, 8, 9, 10, 12, 14, 15 |
 | B26 | ADR-0026, ADR-0028; dom §11; flo §6, §13; thr TB10; SEC-10 (`requireFreshSession`), SEC-37, SEC-38, SEC-39, SEC-40, SEC-49 | 1, 12 |
 | B27 | ADR-0006; dom §13; flo §5, §12; thr TB4; SEC-22, SEC-23; D7 prototype [`17` / 5 Payment](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-47); reminder words in design/d7/copy-review.md; Q68 | 8, 9, 11 |
 | B28 | ADR-0006; aip §9; thr TB11; SEC-23, SEC-41 (`requireAdmin`, `admin:grant` from B23), SEC-42, SEC-48 | 1, 13 |
 | B29 | ADR-0027, ADR-0028; thr §6; SEC-10 (`requireFreshSession`), SEC-31, SEC-49; V136, V137, V138, Q51, Q67; the privacy notice promises a person for WhatsApp requests | 12, 13 |
 | B30 | SEC-14 | 12 |
+| B31 | dom §2, §4, §10; flo §2, §10; ADR-0010, ADR-0018, ADR-0050; SEC-14, SEC-20, SEC-26; V201, V214, Q1, Q62, Q102; [research](research/prototype-2-features.md); plan [B31](../plans/B31-owner-questions.md) | 1, 3, 4, 5, 8, 10, 12, 14 |
+| B32 | dom §1, §4, §7, §9, §10; flo §3; ADR-0008, ADR-0017, ADR-0019 (its own ADR comes first); SEC-13, SEC-26, SEC-31; V217, V222, V223, Q103, Q104 | 1, 3, 5, 8, 9, 10, 12 |
+| B33 | aip §3, §4.2, §8; dom §1, §8; ADR-0008; V36, Q46, Q53; the B12 row's code | 3, 5, 7, 10 |
+| B34 | dom §2, §10; SEC-10, SEC-13; V224, Q105 | 1, 3, 12 |
+| B35 | dom §2; ADR-0023, ADR-0026 (never offer `sacco_viewer`; both on the Stage D branch); SEC-10, SEC-18, SEC-26; V219; the F12 row | 1, 8, 12, 13 |
+| B36 | B32's ADR; dom §4; V221 | 1, 3, 8, 12 |
+| B37 | dom §12; V220, V226, Q1, Q3, Q15, Q101; [research](research/prototype-2-features.md) | 3, 4, 14 |
+| B38 | dom §1; V215, V225 | 1, 3 |
+| B39 | dom §2, §3 (cash account), §4, §7, §10; flo §2; ADR-0017, ADR-0018; SEC-26; Q62, Q106; [research](research/prototype-2-features.md#pos-the-cash-close-and-the-till) | 1, 3, 4, 5, 7, 8, 12 |
+| B40 | dom §1, §3, §4, §10; rules design.md; V214, V215, V221, Q107; [research](research/prototype-2-features.md#pos-the-cash-close-and-the-till) | 1, 3, 4, 5, 8 |
 
 ## Stage F: frontend (Gate D2 passed 2026-12-24; rules: design.md)
 Every F plan also reads its lines in the [accessibility spec](../design/review/a11y-spec.md) and in the report's [still open, by feature](../design/review/report.md#still-open-by-feature).

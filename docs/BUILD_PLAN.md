@@ -210,6 +210,30 @@ Rules for every feature:
 | B29 | Delete my data, delete my account (WhatsApp command + API, 3 days to cancel, finished within 7 days, ADR-0027; lenders told by email, ADR-0028) | rows and files gone; the sign-in account stays or goes as asked; audit entry kept; SEC-49 test passes |
 | B30 | Sentry + PostHog (no personal data) + uptime check | events visible |
 
+### Prototype 2: features rivals already have (added 2026-12-24)
+Fourteen features from the user's competitor benchmark, plus two POS features the user added the same day (B39, B40). Why each one is useful, the evidence and the order: [research/prototype-2-features.md](research/prototype-2-features.md). B09, B10, B13, B14, B24–B27, F07 and F16 keep their rows; B31–B40 are new. Each gets its own plan, and a blocked one only when its blocker is gone.
+
+| Order | ID | Feature | Done when | Blocked by |
+|---|---|---|---|---|
+| 1 | B24 | Monday summary | as above | live step; Meta's template category (V213) |
+| 1 | B31 | Answers to owner questions in chat (text and voice) | an owner's question gets the right figure once; staff get none | B24 merged |
+| 1 | B32 | Customer credit book with reminders the owner forwards. Own table, never `transactions`; a sale is booked only when the customer pays; Kitabo never messages the customer | a credit sale leaves sales unchanged; a payment typed and then seen in a statement counts once | its ADR; a paid key for free wording |
+| 2 | B09, B10, B13 | MTN statements and the 3 missing SMS types, from real samples only | as above | Q10, Q35 |
+| 2 | B14 | Receipt photos: amount, date and supplier first, EFRIS number optional (V220) | as above | Q11; paid Anthropic key |
+| 2 | B33 | Currency on every row, then any PDF with payments in it | a foreign amount is never booked as UGX; Q46's PDF is read | paid key for the reading part (Q46, Q53) |
+| 2 | B25, B26 | Monthly P&L, loan pack, share link, on B31's totals | as above | B31; one lender to test with (Q63) |
+| 2 | B27 | Billing in UGX, starting with payments marked paid by hand | as above | Q12, Q18 |
+| 2 | B34 | Accountant export: CSV that Zoho Books and QuickBooks import (V224) | both formats checked; a cell that starts a formula is neutralised | document sending or a web screen |
+| 2 | B35 | Staff record sales from their own phones; the owner invites and removes them | a removed number can record nothing; staff see no reports | an invitation route (screen: F12) |
+| 2 | B39 | Daily cash close: the owner or staff sends the day's cash sales in one message; cash sales already sent that day aren't counted twice; the day's total goes to the owner only. No evening reminder at first (it can need a paid template) | one message books the day's cash once, also when sent twice or after single cash sales | B31; B35 for staff; Q106 |
+| 3 | B36 | Invoices and receipts from chat, forwarded by the owner, marked "not an EFRIS receipt" | an unpaid invoice sits in the credit book, not in sales | B32; document sending |
+| 3 | B37 | Tax watch near 30M, 50M, 80M and 150M | no figure is shown from unverified bands | Q1, Q3, Q101 |
+| 3 | B38 | Light stock counts, no valuation | — | pilot shops asking for it |
+| 3 | B40 | Full till: items with prices, quantity per sale, a selling screen. The second POS feature, after B39 | — (its plan sets this) | B39 in use, B38's item list, Figma screens, pilot answers (Q107) |
+| 3 | F07, F16 | Transaction proof and lender page on the web | as in Stage F | F01, F02 |
+
+Not planned: payroll, double-entry accounting, lending Kitabo's own money, USSD, a Nigeria launch.
+
 ### Stage F: frontend (only after Gate D2)
 - **F01** Tokens from Figma variables, self-hosted fonts and the icons package.
 - **F02** UI primitives built from the Figma components (`get_design_context` per node), with a dev-only preview route.

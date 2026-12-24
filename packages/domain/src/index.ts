@@ -8,6 +8,7 @@ export * from "./parse-amount.ts";
 export * from "./parse-amount-words.ts";
 export * from "./dates.ts";
 export * from "./ledger.ts";
+export * from "./period.ts";
 export * from "./tax.ts";
 export * from "./reconcile.ts";
 export * from "./dedupe.ts";

@@ -63,12 +63,14 @@ export const BOOKS_EXTRACT = "books.extract";
 export const WA_SUMMARY = "wa.summary";
 /** Sends the next review question to one contact (B21 D3, books/review-loop.ts). */
 export const WA_REVIEW = "wa.review";
+/** The Monday summary of one shop and week (B24, weekly/job.ts). Queued only by the SQL cron function. */
+export const WEEKLY_SUMMARY = "weekly.summary";
 /**
  * Job types that wait (park) for a handler instead of dead-lettering (B18 D7). They get their
  * handler only when the WhatsApp settings exist (books.extract and wa.summary also need the AI
  * settings); without one they wait rather than dead-letter.
  */
-export const PARKABLE: ReadonlySet<string> = new Set([ADMIN_ALERT, WA_INGEST, BOOKS_EXTRACT, WA_SUMMARY, WA_REVIEW]);
+export const PARKABLE: ReadonlySet<string> = new Set([ADMIN_ALERT, WA_INGEST, BOOKS_EXTRACT, WA_SUMMARY, WA_REVIEW, WEEKLY_SUMMARY]);
 
 const AdminAlertPayload = z.object({ failure_id: z.string().min(1).max(64) }).strict();
 
@@ -124,6 +126,10 @@ export const waSummaryJob = defineJob({ type: WA_SUMMARY, queue: "notify", paylo
 export const WaReviewPayload = z.object({ business_id: z.uuid(), wa_user_id: z.string().min(1).max(128) }).strict();
 export const waReviewJob = defineJob({ type: WA_REVIEW, queue: "notify", payload: WaReviewPayload });
 
+/** Written only by private.weekly_enqueue, so its business_id is trusted (SEC-26). */
+export const WeeklySummaryPayload = z.object({ business_id: z.uuid(), week_start: z.iso.date() }).strict();
+export const weeklySummaryJob = defineJob({ type: WEEKLY_SUMMARY, queue: "scheduled", payload: WeeklySummaryPayload });
+
 /** A no-op job that proves the pipeline end to end. Idempotent: it only logs. */
 export const pingJob = defineJob({
   type: "system.ping",
@@ -140,14 +146,16 @@ export const pingJob = defineJob({
  * passed in so this module doesn't import the WhatsApp or books code.
  */
 export function defaultRegistry(
-  opts: { alert?: AdminAlertDeps; ingest?: JobDefinition; extract?: JobDefinition; summary?: JobDefinition; review?: JobDefinition } = {},
+  opts: { alert?: AdminAlertDeps; ingest?: JobDefinition; extract?: JobDefinition; summary?: JobDefinition; review?: JobDefinition; weekly?: JobDefinition } = {},
 ): Registry {
   if (opts.ingest && (opts.ingest.type !== WA_INGEST || opts.ingest.queue !== "ingest")) throw new Error("ingest must be the wa.ingest job");
   if (opts.extract && (opts.extract.type !== BOOKS_EXTRACT || opts.extract.queue !== "extract")) throw new Error("extract must be the books.extract job");
   if (opts.summary && (opts.summary.type !== WA_SUMMARY || opts.summary.queue !== "notify")) throw new Error("summary must be the wa.summary job");
   if (opts.review && (opts.review.type !== WA_REVIEW || opts.review.queue !== "notify")) throw new Error("review must be the wa.review job");
+  if (opts.weekly && (opts.weekly.type !== WEEKLY_SUMMARY || opts.weekly.queue !== "scheduled")) throw new Error("weekly must be the weekly.summary job");
   return createRegistry([
     opts.alert ? makeAdminAlertJob(opts.alert) : adminAlertJob, pingJob, opts.ingest ?? waIngestJob,
     opts.extract ?? booksExtractJob, opts.summary ?? waSummaryJob, opts.review ?? waReviewJob,
+    opts.weekly ?? weeklySummaryJob,
   ]);
 }

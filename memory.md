@@ -3,19 +3,19 @@
 > Imported into every session by [CLAUDE.md](CLAUDE.md). **Current status only, under 8 KB.** A finished item leaves "Now". The Evidence cell is one short line; the full evidence is in the plan's Result. Status: `todo` · `in-progress` · `done` · `blocked`. Branch: `<id>-<slug>`.
 
 ## Now
-- **Stage D** (worktree `d1-research-moodboard`, `main` merged in, not pushed): D1–D7 done. Gate D1 passed with direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)); **Gate D2 passed 2026-12-24.** Screens are in the [Figma Design file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA), pages `10`–`17`. **Next: F01**, once this branch is on `main`. Faults left open are listed [by feature](design/review/report.md#still-open-by-feature).
-- **Backend:** B23 is on `main` ([PR #32](https://github.com/AaronFrancis05/Kitabo/pull/32), merged 2026-12-23), live on Preview and Frankfurt (31 migrations); its screens are F04 and F13. **Next: B24** (Monday summary).
+- **Stage D done** (D1–D7, D-review; [PR #34](https://github.com/AaronFrancis05/Kitabo/pull/34)). Direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)); **Gate D2 passed 2026-12-24.** Screens are in the [Figma Design file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA), pages `10`–`17`. **Next: F01.** Faults left open are listed [by feature](design/review/report.md#still-open-by-feature).
+- **Backend:** B23 is live on Preview and Frankfurt; its screens are F04 and F13. **B24 on hold** (user, 2026-12-24; [PR #33](https://github.com/AaronFrancis05/Kitabo/pull/33)): built, on Frankfurt (32 migrations), no live send yet. Its Monday cron queues from 28 Dec: check the queue before turning the drain on.
+- **B31** (owner questions) is being built on its branch, not pushed; B25 needs it from step 4. **B25** ([plan](plans/B25-monthly-pdf.md)): session 1 starts once #33 and #34 are merged.
+- **Meta** (V201, V212): replies cost money beyond 1,000 a month per number; LIMITED until business verification.
 - **B23 follow-ups, now due:** remove `TERMS_URL`/`PRIVACY_URL` from Vercel; a migration to drop 10 unused B19 function pairs (ask first). Before outside sign-ups: Q51, Q52, a CAPTCHA and a contact address for "delete my data" (L4).
 - **Bot bug found in D7:** an unbalanced statement's summary asks for answers Kitabo never asks for ([change 1](design/d7/copy-review.md)); not fixed.
-- **Open:** Q46 (payments in non-statement PDFs are dropped; PDF rows carry no currency, so fix that first; plan it with Q53), Q48, Q49 (needs the eval gate). Sunbird is on Preview only until Q19. The Vault drain URL is empty (drain off). Meta's alias points at the B23 preview. B17's baseline waits for a paid key.
+- **Open:** Q46 (payments in non-statement PDFs are dropped; PDF rows carry no currency, so fix that first; plan it with Q53), Q48, Q49 (needs the eval gate). Sunbird is on Preview only until Q19. The Vault drain URL is empty (drain off). Meta's alias points at the B24 preview (`kitabo-q3o6qt7rc`). B17's baseline waits for a paid key.
 
 ## Numbers
-Stage D isn't on `main` yet, so each side keeps its own block. Once it is, go back to one sequence.
-- **Stage D:** ADR 0024–0049, V122–V199, Q54–Q99, sessions 104–199. Next free: ADR-0031, V148, Q70, session 119.
-- **Backend work started from `main` before that:** ADR 0050+, V200+, Q100+, sessions 200+.
+One sequence again. Next free: **ADR-0052, V231, Q110, session 204**. ADR-0051 is B25's.
 
 ## Waiting on the user
-- **Stage D:** a yes to push `d1-research-moodboard` and open its PR; F01 builds on it.
+- **B24, when it resumes:** `weekly_summary_v1` is pending at Meta, which moved it to marketing (V213): ask for a review, reword or accept. Then the live send, a yes for each part. Meta business verification needs a registration document (L5).
 - Report faults 10 (payment: Q12, Q18), 11 (help contact), 12 (hidden numbers, "I'm not sure"), before F14, F02 and F08.
 - D6: photos and film for the landing page, from its [shot list](design/d6/landing-copy.md).
 - D7: click through [the six flows](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-42), above all flow 6.
@@ -23,7 +23,7 @@ Stage D isn't on `main` yet, so each side keeps its own block. Once it is, go ba
 - 5 MTN + 5 Airtel statements (Q10), 20 receipt photos (Q11), a check of the Luganda number words (Q36).
 
 ## Last session
-**2026-12-24 · session 118 · D-review done, Gate D2 passed.** The review found no P0, 12 P1, 21 P2, 7 P3. The user chose 19; all are fixed, with 5 new frames (170 in all). Audits 0, 959 figures right. **Not done:** no real user or screen reader has tried it. **Next:** Stage D on `main`, then plan F01.
+**2026-12-24 · session 203 · B24 and Stage D joined.** A PR for each (#33, #34), after B25's start check failed; six documents merged by hand. **Next:** B25 session 1.
 
 ## Feature registry
 
@@ -67,13 +67,15 @@ Stage D isn't on `main` yet, so each side keeps its own block. Once it is, go ba
 | Q44 | Reply latency | done | [plan](plans/Q44-reply-latency.md) | PR #25; 33.5 s live |
 | B22 | Voice notes via Sunbird | done | [plan](plans/B22-voice-notes.md) | PR #31; live |
 | B23 | Web accounts, Connect WhatsApp, admin TOTP | done | [plan](plans/B23-auth-otp.md) | PR #32; live; no web screens yet (F04, F13) |
-| B24 | Monday summary job | todo | — | — |
-| B25 | Monthly P&L + cash-flow PDF | todo | — | — |
+| B24 | Monday summary job | blocked | [plan](plans/B24-monday-summary.md) | PR #33; steps 1–10 done; on hold before the live send |
+| B25 | Monthly P&L + cash-flow PDF | todo | [plan](plans/B25-monthly-pdf.md) | plan approved |
 | B26 | Loan pack + share links | todo | — | — |
 | B27 | Billing + PaymentProvider | todo | — | — |
 | B28 | Admin API | todo | — | — |
 | B29 | Delete my data | todo | — | — |
 | B30 | Sentry + PostHog + uptime | todo | — | — |
+| B31 | Owner questions | in-progress | [plan](plans/B31-owner-questions.md) | steps 1–2 committed on its branch |
+| B32–B40 | Prototype 2 ([list and order](docs/BUILD_PLAN.md), [why](docs/research/prototype-2-features.md)) | todo | — | no plans yet |
 
 ### Stage F: frontend (all `todo`; add a table row when one starts)
 F01 tokens, fonts, icons · F02 UI primitives + preview route · F03 landing · F04 sign-in · F05 home · F06 transactions · F07 transaction detail + proof viewer · F08 needs-your-help queue · F09 reports · F10 tax · F11 loan pack + sharing · F12 team · F13 settings, language, delete data · F14 billing · F15 admin · F16 lender share page

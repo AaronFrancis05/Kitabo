@@ -330,6 +330,21 @@ stateDiagram-v2
   revoked --> [*]
 ```
 
+## 14. Monday summary state machine (B24, ADR-0050)
+```mermaid
+stateDiagram-v2
+  [*] --> queued: Monday 08:00–12:00 shop time, weekly_enqueue (one row per shop and week)
+  queued --> sent: Meta accepted the template (weekly_finish)
+  queued --> skipped: quiet, off, no_opt_in, no_link or late (after 20:00 Monday)
+  queued --> failed: a template or payment error, never retried
+  sent --> [*]
+  skipped --> [*]
+  failed --> [*]
+```
+- `weekly_summaries(business_id, week_start)` holds the row, and only the `private.weekly_*` functions move it. The figures are stored before the first send, so a retry sends the same numbers.
+- The job is `weekly.summary {business_id, week_start}` on the `scheduled` queue. Delivery after `sent` is tracked on `outbound_messages`, as for every message.
+- **STOP** and **START**, typed by the owner, set `businesses.weekly_summary_enabled` (audited). The **Answer now** button starts the review loop (§3).
+
 ## Open questions raised here
 - **Q17:** the function time budget for `/internal/jobs/drain` on Vercel (max duration on the current plan), which sets the drain batch size.
 - **Q18:** trial length, price in UGX, grace period and reminder schedule.
