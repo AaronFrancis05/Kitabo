@@ -41,6 +41,13 @@ test("a page in English downloads one font file, and uses it", async ({ page }) 
   expect(used).toBe(true);
 });
 
+test("the page asks for that file before anything else, and not for the second one", async ({ request }) => {
+  // Next sends the preload as a header, so the browser sees it before the HTML.
+  const link = (await request.get("/")).headers()["link"] ?? "";
+  expect(link.match(/\.woff2/g)).toHaveLength(1);
+  expect(link).toMatch(/literata_latin-[^>]+>; rel=preload; as="font"/);
+});
+
 test("Luganda's ŋ brings in the second file and is drawn in Literata", async ({ page }) => {
   const sizes = fontSizes(page);
   await page.goto("/", { waitUntil: "networkidle" });
