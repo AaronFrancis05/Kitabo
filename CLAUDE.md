@@ -21,7 +21,7 @@ Each kind of knowledge has one home. Elsewhere, link to it and never copy it, be
 | Session history, finished plans | [docs/history/sessions.md](docs/history/sessions.md), done plans | never by default; only to answer "why" |
 
 ## Session protocol
-1. The status board is already loaded. Take the feature it names as next. **One feature ID per session** (A1…A7, D1…D7, B01…B30, F01…F16, L1…L6), with one branch and one PR per ID.
+1. The status board is already loaded. Take the feature it names as next. **One feature ID per session** (A1…A7, D1…D7, B01…B40, F01…F16, L1…L6), with one branch and one PR per ID.
 2. Load only that feature's context: `grep -n "^| <ID> " docs/context-map.md`, then its plan, then the sections the row lists.
 3. Work in the right mode (see "How we build features"), saving as you go.
 4. Before ending: update memory.md (registry row, "Now", and "Last session" replaced), append the full entry to [docs/history/sessions.md](docs/history/sessions.md) (goal, changed, verified, NOT verified, decisions, next step), then report.

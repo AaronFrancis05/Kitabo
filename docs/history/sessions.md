@@ -1136,3 +1136,15 @@
 - **Decisions (user):** D7's shorter wording replaces D14's text; waiting amounts are added as plain amounts (plan D15). **Mine, small:** 132018 joined the no-retry codes (V211); wording for a week with nothing confirmed and for break-even.
 - **Spent:** USD 0 AI; 0 WhatsApp sends.
 - **Next step:** step 11 (live), asking before each part.
+
+## Session 202 · 2026-12-24 · Prototype 2: research and roadmap (planning only)
+- **Goal:** add the 14 features from the user's competitor handover as Prototype 2, and research how useful each is, before the frontend starts.
+- **Changed:** docs only. New `docs/research/prototype-2-features.md` and `plans/B31-owner-questions.md` (`approved`); BUILD_PLAN (Prototype 2 table), context-map (B31–B40), facts (V214–V226, Q101–Q107; Q2 answered, Q1 narrowed), memory.md.
+- **Handover checked against the code:** it was written at `3dcd519`. B24 has since added period totals and templates, and Gate D2 has passed. The wrong replies to typed and spoken questions are still there.
+- **NOT verified:** the bands for FY 2026/27 (Q1); how many shops sell on credit (Q103); several papers and rival pages refused access (listed in the research file). No tests were run, because no code changed.
+- **Decisions (user):** add B39 (daily cash close); keep the full till as a second POS feature, B40. This replaces the handover's "don't plan a full POS or till".
+- **Decisions (mine):** IDs B31–B40 (approved with the ID range); B24 stays as built where the handover differs; build order in the research file.
+- **Spent:** USD 0 AI through Kitabo; 0 WhatsApp sends.
+- **Approved (user):** B31's plan, and the ID range B01…B40 in CLAUDE.md.
+- **B24 put on hold (user),** before its live send. B31's approved plan starts from `main` after B24 merges, so its starting branch is now open.
+- **Next step:** settle B31's starting branch, then build it in a fresh session.

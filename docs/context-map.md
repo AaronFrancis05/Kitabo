@@ -55,6 +55,16 @@
 | B28 | ADR-0006; aip §9; thr TB11; SEC-23, SEC-41 (`requireAdmin`, `admin:grant` from B23), SEC-42, SEC-48 | 1, 13 |
 | B29 | thr §6; SEC-10 (`requireFreshSession`), SEC-31; the privacy notice promises a person for WhatsApp requests | 12, 13 |
 | B30 | SEC-14 | 12 |
+| B31 | dom §2, §4, §10; flo §2, §10; ADR-0010, ADR-0018, ADR-0050; SEC-14, SEC-20, SEC-26; V201, V214, Q1, Q62, Q102; [research](research/prototype-2-features.md); plan [B31](../plans/B31-owner-questions.md) | 1, 3, 4, 5, 8, 10, 12, 14 |
+| B32 | dom §1, §4, §7, §9, §10; flo §3; ADR-0008, ADR-0017, ADR-0019 (its own ADR comes first); SEC-13, SEC-26, SEC-31; V217, V222, V223, Q103, Q104 | 1, 3, 5, 8, 9, 10, 12 |
+| B33 | aip §3, §4.2, §8; dom §1, §8; ADR-0008; V36, Q46, Q53; the B12 row's code | 3, 5, 7, 10 |
+| B34 | dom §2, §10; SEC-10, SEC-13; V224, Q105 | 1, 3, 12 |
+| B35 | dom §2; ADR-0023, ADR-0026 (never offer `sacco_viewer`; both on the Stage D branch); SEC-10, SEC-18, SEC-26; V219; the F12 row | 1, 8, 12, 13 |
+| B36 | B32's ADR; dom §4; V221 | 1, 3, 8, 12 |
+| B37 | dom §12; V220, V226, Q1, Q3, Q15, Q101; [research](research/prototype-2-features.md) | 3, 4, 14 |
+| B38 | dom §1; V215, V225 | 1, 3 |
+| B39 | dom §2, §3 (cash account), §4, §7, §10; flo §2; ADR-0017, ADR-0018; SEC-26; Q62, Q106; [research](research/prototype-2-features.md#pos-the-cash-close-and-the-till) | 1, 3, 4, 5, 7, 8, 12 |
+| B40 | dom §1, §3, §4, §10; rules design.md; V214, V215, V221, Q107; [research](research/prototype-2-features.md#pos-the-cash-close-and-the-till) | 1, 3, 4, 5, 8 |
 
 ## Stage F: frontend (after Gate D2; rules: design.md)
 | ID | Read | Invariants |
