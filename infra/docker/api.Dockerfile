@@ -19,6 +19,8 @@ COPY packages/contracts/package.json packages/contracts/
 COPY packages/domain/package.json packages/domain/
 COPY packages/ai/package.json packages/ai/
 COPY packages/country-packs/package.json packages/country-packs/
+COPY packages/tokens/package.json packages/tokens/
+COPY packages/icons/package.json packages/icons/
 RUN pnpm install --frozen-lockfile --prod --filter "@kitabo/api..."
 
 FROM ${NODE_IMAGE}

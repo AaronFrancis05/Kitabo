@@ -69,14 +69,14 @@ AI: USD 0. WhatsApp sends: 0. Figma: read-only calls. New runtime dependencies: 
 
 ## Steps
 
-- [ ] 1. Playwright, `pnpm test:web`, and a first test that opens `/` on a production build (check: 1 passed; test names a missing Chrome clearly)
+- [x] 1. Playwright, `pnpm test:web`, and a first test that opens `/` on a production build (check: 1 passed; test names a missing Chrome clearly)
 - [x] 2. `packages/tokens`: snapshot, generator, CSS and TypeScript (check: 125 variables accounted for; regenerating changes nothing; DESIGN.md's values agree; text pairs ≥ 4.5:1)
-- [ ] 3. Fonts, `globals.css` and the layout (check: `/` renders in Literata; the Latin Extended file is requested only when `ŋ` is on the page)
-- [ ] 4. `packages/icons`: export, split, generate (check: 54 icons, 162 drawings; every stroke 1.5 with round caps; no literal colour, `<rect>` background or image)
-- [ ] 5. Digit widths in the browser (check: "UGX 652,000", "UGX 111,111" and "UGX 300,000" equal at all four Money sizes; "UGX 150,000,000" at 36 px is ≤ 296 px)
-- [ ] 6. Security headers and CSP (check: header test; no CSP error in the console; an injected inline script doesn't run)
-- [ ] 7. Lint: `style` prop, `dangerouslySetInnerHTML`, raw hex colours, and the import rules for both packages (check: fixtures fail and pass as expected)
-- [ ] 8. `/preview`, compared with Figma at 390 and 1280 px (check: screenshots; differences listed; 404 without the flag)
+- [x] 3. Fonts, `globals.css` and the layout (check: `/` renders in Literata; the Latin Extended file is requested only when `ŋ` is on the page)
+- [x] 4. `packages/icons`: export, split, generate (check: 54 icons, 162 drawings; every stroke 1.5 with round caps; no literal colour, `<rect>` background or image)
+- [x] 5. Digit widths in the browser (check: "UGX 652,000", "UGX 111,111" and "UGX 300,000" equal at all four Money sizes; "UGX 150,000,000" at 36 px is ≤ 296 px)
+- [x] 6. Security headers and CSP (check: header test; no CSP error in the console; an injected inline script doesn't run)
+- [x] 7. Lint: `style` prop, `dangerouslySetInnerHTML`, raw hex colours, and the import rules for both packages (check: fixtures fail and pass as expected)
+- [x] 8. `/preview`, compared with Figma at 390 and 1280 px (check: screenshots; differences listed; 404 without the flag)
 - [ ] 9. CI job for the browser tests, then the full checks and the break tests below
 - [ ] 10. Close out: facts, SEC-12 and SEC-46 rows, design.md, context map, memory.md, history
 
