@@ -73,10 +73,11 @@ describe("periodCashFlow (domain.md §3, §10)", () => {
     expect(() => periodCashFlow([wallet("a")], [row("a", "drawing", "in", 1n)], NOV, UGX)).toThrow(/not allowed/);
   });
 
-  it("property: the lines explain the balance, transfers add up to 0, and operating is the profit", () => {
+  it("property: the lines explain the balance, transfers add up to 0, and operating is the profit, wallet by wallet", () => {
     let seed = 20_261_225; // a small seeded generator, so a failure repeats
-    const next = (n: number) => { seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648; return seed % n; };
+    const next = (n: number) => { seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648; return Math.floor((seed / 2_147_483_648) * n); }; // the high bits: the low ones repeat
     const ids = ["mtn", "airtel", "cash"];
+    const seen = new Set<string>();
     for (let round = 0; round < 300; round++) {
       const rows: WalletSum[] = [];
       for (let i = next(25); i > 0; i--) {
@@ -89,6 +90,7 @@ describe("periodCashFlow (domain.md §3, §10)", () => {
           rows.push(row(ids[at]!, kind, direction, minor, waiting));
         }
       }
+      for (const r of rows) seen.add(`${r.kind} ${r.waiting}`);
       const balance = BigInt(next(5_000_000)) - 1_000_000n;
       const signed = (id: string) => rows.filter((r) => r.accountId === id).reduce((a, r) => a + (r.direction === "in" ? r.amount.minor : -r.amount.minor), 0n);
       const cf = periodCashFlow(ids.map((id) => wallet(id, { date: "2026-11-01", balance, inside: signed(id) })), rows, NOV, UGX);
@@ -99,8 +101,11 @@ describe("periodCashFlow (domain.md §3, §10)", () => {
       }
       expect(cf.wallets.reduce((a, w) => a + w.transfers.minor, 0n)).toBe(0n);
       expect(cf.total.transfers.minor).toBe(0n);
-      const profit = periodTotals(rows.filter((r) => !r.waiting).map((r) => ({ ...r, category: "x" })), UGX).profit;
-      expect(cf.total.operating.minor).toBe(profit.minor);
+      const profit = (of: readonly WalletSum[]) => periodTotals(of.filter((r) => !r.waiting).map((r) => ({ ...r, category: "x" })), UGX).profit.minor;
+      expect(cf.total.operating.minor).toBe(profit(rows));
+      // Per wallet too: a pair of transfers cancels out in the total, so only here would one counted as sales show.
+      for (const w of cf.wallets) expect(w.operating.minor).toBe(profit(rows.filter((r) => r.accountId === w.id)));
     }
+    expect(seen.size).toBe(KINDS.length * 2); // every kind came up, confirmed and waiting
   });
 });
