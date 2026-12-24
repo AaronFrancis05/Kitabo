@@ -3,11 +3,11 @@
 > Imported into every session by [CLAUDE.md](CLAUDE.md). **Current status only, under 8 KB.** A finished item leaves "Now". The Evidence cell is one short line; the full evidence is in the plan's Result. Status: `todo` · `in-progress` · `done` · `blocked`. Branch: `<id>-<slug>`.
 
 ## Now
-- **Stage D done** (D1–D7, D-review; [PR #34](https://github.com/AaronFrancis05/Kitabo/pull/34)). Direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)); **Gate D2 passed 2026-12-24.** Screens are in the [Figma Design file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA), pages `10`–`17`. **Next: F01.** Faults left open are listed [by feature](design/review/report.md#still-open-by-feature).
-- **Backend:** B23 is live on Preview and Frankfurt; its screens are F04 and F13. **B24 on hold** (user, 2026-12-24; [PR #33](https://github.com/AaronFrancis05/Kitabo/pull/33)): built, on Frankfurt (32 migrations), no live send yet. Its Monday cron queues from 28 Dec: check the queue before turning the drain on.
-- **B31** (owner questions) is being built on its branch, not pushed; and B25 needs it on `main` before step 4. **B25** ([plan](plans/B25-monthly-pdf.md)): branch `b25-monthly-pdf`; ADR-0051 done, the four [Figma frames](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=218-541) wait for approval.
+- **Stage D done** (PR #34). Direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)); **Gate D2 passed 2026-12-24.** Screens are in the [Figma Design file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA), pages `10`–`17`. **Next: F01.** Faults left open are listed [by feature](design/review/report.md#still-open-by-feature).
+- **Backend:** B23 is live on Preview and Frankfurt; its screens are F04 and F13. **B24 on hold** (user; PR #33): built, on Frankfurt (32 migrations), no live send yet. Its Monday cron queues from 28 Dec: check the queue before turning the drain on.
+- **B31:** steps 1–9 on its branch, not pushed. B25 needs it on `main` before step 4. **B25** ([plan](plans/B25-monthly-pdf.md)): branch `b25-monthly-pdf`; ADR-0051 done, the [Figma frames](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=218-541) wait for approval.
 - **Meta** (V201, V212): replies cost money beyond 1,000 a month per number; LIMITED until business verification.
-- **B23 follow-ups, now due:** remove `TERMS_URL`/`PRIVACY_URL` from Vercel; a migration to drop 10 unused B19 function pairs (ask first). Before outside sign-ups: Q51, Q52, a CAPTCHA and a contact address for "delete my data" (L4).
+- **B23 follow-ups, now due:** remove `TERMS_URL`/`PRIVACY_URL` from Vercel; a migration to drop 10 unused B19 function pairs (ask first). Before outside sign-ups: Q51, Q52, CAPTCHA and a contact address for "delete my data" (L4).
 - **Bot bug found in D7:** an unbalanced statement's summary asks for answers Kitabo never asks for ([change 1](design/d7/copy-review.md)); not fixed.
 - **Open:** Q46 (payments in non-statement PDFs are dropped; PDF rows carry no currency, so fix that first; plan it with Q53), Q48, Q49 (needs the eval gate). Sunbird is on Preview only until Q19. The Vault drain URL is empty (drain off). Meta's alias points at the B24 preview (`kitabo-q3o6qt7rc`). B17's baseline waits for a paid key.
 
@@ -15,8 +15,8 @@
 One sequence again. Next free: **ADR-0052, V231, Q110, session 204**. ADR-0051 is B25's.
 
 ## Waiting on the user
-- **B25: approve the four report frames** (three choices in the [plan](plans/B25-monthly-pdf.md)).
-- **B24, when it resumes:** `weekly_summary_v1` is pending at Meta, now as marketing (V213): ask for a review, reword or accept. Then the live send, a yes for each part. Meta business verification needs a registration document (L5).
+- **B25: approve the four report frames** (three choices in its plan).
+- **B24, when it resumes:** `weekly_summary_v1` is pending at Meta, now as marketing (V213): ask for a review, reword or accept. Then the live send. Meta business verification needs a registration document (L5).
 - Report faults 10 (payment: Q12, Q18), 11 (help contact), 12 (hidden numbers, "I'm not sure"), before F14, F02 and F08.
 - D6: photos and film for the landing page, from its [shot list](design/d6/landing-copy.md).
 - D7: click through [the six flows](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-42), above all flow 6.
@@ -75,7 +75,7 @@ One sequence again. Next free: **ADR-0052, V231, Q110, session 204**. ADR-0051 i
 | B28 | Admin API | todo | — | — |
 | B29 | Delete my data | todo | — | — |
 | B30 | Sentry + PostHog + uptime | todo | — | — |
-| B31 | Owner questions | in-progress | [plan](plans/B31-owner-questions.md) | steps 1–2 committed on its branch |
+| B31 | Owner questions | in-progress | [plan](plans/B31-owner-questions.md) | steps 1–9 on its branch |
 | B32–B40 | Prototype 2 ([list and order](docs/BUILD_PLAN.md), [why](docs/research/prototype-2-features.md)) | todo | — | no plans yet |
 
 ### Stage F: frontend (all `todo`; add a table row when one starts)
