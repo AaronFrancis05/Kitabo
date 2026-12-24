@@ -38,7 +38,7 @@ One sequence again. Next free: **ADR-0053, V242, Q110, session 207**. ADR-0051 i
 | D5 | Components | done | [plan](plans/D5-components.md) | audit 0 on 5 pages |
 | D6 | Screens | done | [plan](plans/D6-screens.md) | 115 frames, audit 0; 835 figures, 0 wrong |
 | D7 | WhatsApp flow prototypes | done | [plan](plans/D7-whatsapp-flows.md) | 46 frames, 44 links read back, audit 0 |
-| D-review | Critique + accessibility review (Gate D2) | done | [plan](plans/D-review.md) | [report](design/review/report.md); 8 page audits 0; 959 figures, 0 wrong |
+| D-review | Critique + accessibility review (Gate D2) | done | [plan](plans/D-review.md) | [report](design/review/report.md) |
 
 ### Stage B: backend
 | ID | Feature | Status | Plan | Evidence |
