@@ -61,7 +61,7 @@ const choices = (key) => {
   return c && [parts(c.body)[0], ...c.buttons, h.more_label, ...h.more].join("~");
 };
 const H = d6.help;
-Object.assign(lines, { "help.note": H.note, "help.note_one": H.note_one, "help.note_mixed": H.note_mixed, "help.unbalanced.line": H.unbalanced.line, "help.unbalanced.title": H.unbalanced.title, "help.unbalanced.body": H.unbalanced.body, "help.unbalanced.file": H.unbalanced.file });
+Object.assign(lines, { "help.saved_line": H.saved_line, "help.note": H.note, "help.note_one": H.note_one, "help.note_mixed": H.note_mixed, "help.unbalanced.line": H.unbalanced.line, "help.unbalanced.title": H.unbalanced.title, "help.unbalanced.body": H.unbalanced.body, "help.unbalanced.file": H.unbalanced.file });
 // Reports: one line is "label~amount". A frame that shows one line of a block must show them all, and they must add up to its total.
 const D = d6.december, NR = d6.reports.new_shop, walletsOf = (list) => list.map((w) => [w.name, w]);
 const report = {}, blocks = {};
@@ -69,26 +69,30 @@ const block = (name, rows, total) => { rows.forEach(([l, a], i) => (report[`${na
 block("costs", D.costs.map((c) => [c.name, c.amount]), ["Money out", D.costs_total]);
 block("new_costs", NR.costs.map((c) => [c.name, c.amount]), ["Money out", NR.costs_total]);
 const C = d6.cash_flow.lines;
-for (const [name, w] of walletsOf(d6.cash_flow.wallets)) block(`wallet_${name}`, ["opening", "operating", "transfers", "waiting"].map((k) => [C[k], w[k]]), [C.closing, w.closing]);
+for (const [name, w] of walletsOf(d6.cash_flow.wallets)) block(`wallet_${name}`, ["opening", "operating", "transfers", "waiting_in", "waiting_out"].map((k) => [C[k], w[k]]), [C.closing, w.closing]);
 const minor = (t) => Number(t.replace(/[^\d-]/g, ""));
 for (const [name, b] of Object.entries(blocks)) if (b.rows.reduce((s, a) => s + minor(a), 0) !== minor(b.total)) { console.error(`${name}: the lines don't add up to ${b.total}`); process.exit(1); }
 // Tax and Loan pack: a "Block" is every visible text of a group, in order. The lines of a sum must add up to its total.
 const T = d6.tax.screen, SH = d6.share, label = d6.tax.label, link = (id) => d6.links.find((l) => l.id === id);
 block("tax_sum", T.sum, T.total);
+block("tax_save", T.save, T.save_total);
 block("sources", SH.sources.lines, SH.sources.total);
 for (const [k, v] of [["tax_pace", T.pace], ["tax_above", T.above.pace]]) v.forEach(([l, a], i) => (report[`${k}.${i}`] = `${l}~${a}`));
 const group = {
-  "tax.answer": [T.answer.with, d6.tax.with_records, label, T.answer.without, d6.tax.without_records, label, T.answer.saving, d6.tax.saving, label],
+  "tax.answer": [T.answer.with, T.about.with, label, T.answer.without, T.about.without, label, T.answer.saving, T.about.saving, label],
   "tax.rules": [...T.rules.flat(), ...T.source],
-  "tax.too_early": [T.too_early.title, T.too_early.body, "Open WhatsApp"], "tax.above": [T.above.title, T.above.body],
+  "tax.too_early": [T.too_early.title, T.too_early.body, "Open WhatsApp"], "tax.above": [T.above.title, T.above.body], "tax.missing": [T.send_missing, T.missing_line],
+  "reports.missing": [d6.reports.send_missing, d6.reports.missing_line], "reports.numbers": [...d6.reports.numbers.head, ...d6.months.flatMap((m) => [m.label, m.sales, m.costs])], "reports.tooltip": [d6.months.at(-2).label, "Money in", d6.months.at(-2).sales, "Money out", d6.months.at(-2).costs], "help.saved": [H.saved, H.undo],
   "tax.error": [T.error.title, T.error.body, "Last loaded at 14:05", "Try again"],
-  "share.sees": [...SH.sees.months, SH.sees.balance[0], SH.sees.balance[2], SH.sees.balance[1], ...SH.sees.tax],
+  "share.sees": [...SH.sees.months, SH.sees.balance[0], SH.sees.balance[2], SH.sees.balance[1], ...SH.sees.tax, ...SH.sees.sources, SH.sees.waiting[0], SH.sees.waiting[1], SH.sees.waiting[2]], "share.missing": SH.send_missing,
   "share.make": [SH.make.who_label, SH.make.who, SH.make.who_hint, SH.make.email_label, SH.make.email, SH.make.email_hint, SH.make.months_label, ...SH.make.months, SH.make.months_note, SH.make.life_label, ...SH.make.life],
   "share.ready": [SH.ready.label, SH.ready.url, SH.ready.state],
   "share.stop": [SH.stop.title, SH.stop.body, "Stop sharing", "Keep sharing"],
   "share.empty": [SH.empty.title, SH.empty.body, "Make a loan pack"], "share.error": [SH.error.title, SH.error.body, "Last loaded at 14:05", "Try again"],
   "share.opened": [link("s2").state, SH.opened.made, link("s2").opened, ...[...link("s2").log].reverse().flatMap((a) => [a.when, a.device]), SH.opened.note, "Stop sharing"],
 };
+// A folded wallet shows only its closing money (D-review fault 9).
+for (const [name, w] of walletsOf(d6.cash_flow.wallets)) group[`wallet.${name}`] = [name, w.closing];
 // A link's row: on a phone the state goes under the name, on desktop it has its own column.
 for (const l of d6.links) { group[`link.${l.id}`] = [l.recipient, `${l.state} · ${l.opened}`]; group[`link.${l.id}.wide`] = [l.recipient, `${l.period} · ${l.opened}`, l.state]; }
 // Manage, Lender and Admin. A wide row has its own column for the role, the state or the statements.
@@ -101,15 +105,15 @@ Object.assign(group, {
   "team.invited": [TM.invited.name, TM.invited.phone], "team.invited.wide": [TM.invited.name, TM.invited.wide, TM.invited.role], "team.roles": TM.roles.flat(),
   "team.form": [TM.form.name_label, TM.form.name, TM.form.email_label, TM.form.email, TM.form.email_hint, TM.form.role_label, ...TM.roles.slice(1).flat()],
   "team.remove": dialog(TM.remove), "team.error": [TM.error.title, TM.error.body, "Last loaded at 14:05", "Try again"],
-  "settings.shop": ST.shop.flat(), "settings.number": ST.number, "settings.language": [...ST.languages, ST.language_note], "settings.agreed": [...ST.agreed, ST.agreed_note],
+  "settings.shop": ST.shop.flat(), "settings.number": ST.number, "settings.signin": ST.signin, "settings.language": [...ST.languages, ST.language_note], "settings.agreed": [...ST.agreed, ST.agreed_note],
   "settings.data": [...ST.download, ...ST.opened], "settings.delete": [...ST.delete_rows.flat(), ST.delete_note], "settings.disconnect": dialog(ST.disconnect),
   "del.goes": ST.del.goes, "del.stays": ST.del.stays, "del.actions": [ST.del.download, ST.del.confirm, ST.del.cancel], "del.requested": state(ST.requested), "del.keep": [ST.requested.keep], "del.told": [...ST.requested.told.email, ...ST.requested.told.owner, ST.requested.told.message, ST.requested.told.copy],
   "acc.goes": ST.account.goes, "acc.stays": ST.account.stays, "acc.actions": [ST.account.download, ST.account.confirm, ST.account.cancel],
   "billing.trial": state(BL.trial), "billing.waiting": state(BL.waiting), "billing.late": state(BL.late), "billing.ended": state(BL.ended), "billing.without": BL.without.flat(),
-  "lender.trust": [...LE.trust, LE.missing, LE.waiting],
+  "lender.trust": [...LE.trust, ...LE.split, LE.missing, LE.waiting],
   "lender.months": [...LE.head, ...LE.months.flatMap((m) => [m.name, `Sales ${m.sales}`, ...(m.mark ? [m.mark] : []), m.profit])],
-  "lender.months.wide": [...LE.head_wide, ...LE.months.flatMap((m) => [m.name, m.mark ?? "Balance", m.sales, m.profit])],
-  "lender.tax": [...LE.tax.line, label, LE.tax.unverified].filter(Boolean), "lender.link": [...LE.link.rows.flat(), LE.link.about],
+  "lender.months.wide": [...LE.head_wide, ...LE.months.flatMap((m) => [m.name, m.mark ?? "Adds up", m.sales, m.profit])],
+  "lender.tax": [...LE.tax.line, label, LE.tax.unverified].filter(Boolean), "lender.link": [...LE.link.rows.flat()],
   "lender.gone": [LE.gone.title, LE.gone.body], "lender.error": panel(LE.error),
   "admin.totp": [AP.totp.title, AP.totp.body], "admin.details": AP.shop.details.flat(), "admin.documents_row": AP.shop.documents,
   "admin.paid": [AP.shop.ref_label, AP.shop.ref_hint, AP.shop.why_label, AP.shop.why_hint, AP.shop.note, AP.shop.button],
@@ -119,11 +123,11 @@ Object.assign(group, {
 // Settings for staff and accountants, and the staff "Delete my account" page.
 for (const [r, m] of Object.entries(ST.members)) {
   if (m.number) group[`settings.${r}.number`] = m.number;
-  Object.assign(group, { [`settings.${r}.language`]: [...m.languages, m.language_note], [`settings.${r}.terms`]: m.terms, [`settings.${r}.delete`]: [...m.delete_rows.flat(), m.delete_note], [`acc.${r}.goes`]: m.account.goes, [`acc.${r}.stays`]: m.account.stays, [`acc.${r}.actions`]: [m.account.confirm, m.account.cancel] });
+  Object.assign(group, { [`settings.${r}.signin`]: m.signin, [`settings.${r}.language`]: [...m.languages, m.language_note], [`settings.${r}.terms`]: m.terms, [`settings.${r}.delete`]: [...m.delete_rows.flat(), m.delete_note], [`acc.${r}.goes`]: m.account.goes, [`acc.${r}.stays`]: m.account.stays, [`acc.${r}.actions`]: [m.account.confirm, m.account.cancel] });
   Object.assign(lines, { [`acc.${r}.lead`]: m.account.lead, [`acc.${r}.by`]: m.account.by });
 }
 AP.shops.groups.forEach(([, rows], i) => (group[`admin.shops.${i}`] = rows.flat()));
-Object.assign(lines, { "team.count": TM.count, "team.lender_note": TM.lender_note, "team.form.note": TM.form.note, "del.lead": ST.del.lead, "del.by": ST.del.by, "del.lenders": ST.del.lenders, "acc.lenders": ST.account.lenders, "acc.lead": ST.account.lead, "acc.by": ST.account.by, "lender.title": LE.title, "lender.sub": LE.sub, "lender.sources.period": LE.sources.period, "lender.sources.note": LE.sources.note, "lender.error.heading": LE.error.heading, "admin.shops.count": AP.shops.count, "admin.shop.title": AP.shop.title, "admin.health.count": AP.health.count });
+Object.assign(lines, { "team.count": TM.count, "team.lender_note": TM.lender_note, "team.form.note": TM.form.note, "del.lead": ST.del.lead, "del.by": ST.del.by, "del.links_now": ST.del.links_now, "acc.links_now": ST.account.links_now, "lender.made": LE.made, "tax.save_note": T.save_note, "reports.waiting.note": d6.reports.waiting_note, "home.match": d6.home.match, "home.match_one": d6.home.match_one, "home.tap": d6.home.tap, "del.lenders": ST.del.lenders, "acc.lenders": ST.account.lenders, "acc.lead": ST.account.lead, "acc.by": ST.account.by, "lender.title": LE.title, "lender.sub": LE.sub, "lender.sources.period": LE.sources.period, "lender.sources.note": LE.sources.note, "lender.error.heading": LE.error.heading, "admin.shops.count": AP.shops.count, "admin.shop.title": AP.shop.title, "admin.health.count": AP.health.count });
 const stat3 = (r) => [[r.label, r.amount, ""], ["Money in", r.money_in, ""], ["Money out", r.money_out, ""]];
 Object.assign(stats, { lender: LE.stats.map(([l, a]) => [l, a, ""]), "reports.december": stat3(D), "reports.new_shop": stat3(d6.new_shop.december) });
 Object.assign(lines, { "tax.title": T.title, "tax.unverified": T.unverified, "tax.counts": T.counts, "tax.missing_line": T.missing_line, "tax.next": T.too_early.next, "share.links_line": d6.reports.links_line, "share.agree": SH.make.agree, "share.waiting_note": SH.make.waiting_note, "share.sources.period": SH.sources.period, "share.sources.note": SH.sources.note, "share.ready.title": SH.ready.title, "share.ready.body": SH.ready.body, "share.ready.warn": SH.ready.warn, "share.ready.lost": SH.ready.lost });

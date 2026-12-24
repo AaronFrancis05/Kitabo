@@ -11,6 +11,7 @@ const PAGES = ['78:42', '103:42', '105:42', '123:42', '125:42', '125:741', '138:
 
 const TAPPABLE = ['Button', 'Icon button', 'Category chip', 'Account chip', 'List row', 'Transaction row', 'Google button'];
 const STAFF_SENT = ['t48']; // the only waiting item the sample staff member sent; the owner answers the rest (Q64)
+const LARGE = /Large text/; // text at 200%: sizes are doubled by hand, so no text style; an amount may break after UGX, never be cut (DESIGN.md)
 const EXEMPT = ['Google button', 'Continue with Google']; // V131: keeps Google's own raw values
 let faults = [];
 const add = (kind, frame, node, note) => faults.push([kind, frame.name, node.id, node.name, note || '']);
@@ -108,7 +109,7 @@ for (const frame of frames) {
     texts++;
     const s = n.characters;
     if (/https?:\/\//.test(s)) addresses.push(frame.name + ': ' + s); // a share link is shown once, on "Link ready" only
-    if (!m.exempt && (n.textStyleId === '' || typeof n.textStyleId !== 'string')) add('unstyled', frame, n, s);
+    if (!m.exempt && !LARGE.test(frame.name) && (n.textStyleId === '' || typeof n.textStyleId !== 'string')) add('unstyled', frame, n, s);
     if (/lorem|last week|^Title$|^Label$|TODO/i.test(s)) add('leftover', frame, n, s);
     if (/(^|\D)(\+?256|0)7\d{8}(\D|$)/.test(s)) add('phone', frame, n, s);
     if (/%/.test(s) && /sure|confiden|certain/i.test(s)) add('percent confidence', frame, n, s);
@@ -188,7 +189,7 @@ for (const frame of frames) {
     else if (k.name.startsWith('Line')) live = of(k, 'Title') || of(k, 'Error') || of(k, 'Label'); // a list row, a field with its error, a checkbox
     else if (k.name.startsWith('Stat')) live = ['You earned', 'Money in', 'Money out'].map((t) => { const r = k.findOne((x) => x.name === t && x.type === 'INSTANCE'); return [of(r, 'Label'), of(r, 'Amount'), (of(r, 'Figure') + ' ' + of(r, 'Words')).trim()].join('~'); }).join('/');
     else { const c = ts.find((x) => x.parent.name === 'Charge money'); live = [of(k, 'Who'), wide ? [of(k, 'Date'), of(k, 'Category'), of(k, 'Account')].join('|') : of(k, 'Details'), of(k, 'Amount'), c ? c.characters : ''].join('~'); }
-    (figures[frame.name] = figures[frame.name] || []).push([k.id, ({ 'Proof viewer': 'proof:', 'Question card': 'question:', Choices: 'choices:', 'Report line': 'report:', 'Connect-code card': 'connect:', Block: 'block:' }[k.name.split(' · ')[0]] || '') + key, wide, print(live)]);
+    (figures[frame.name] = figures[frame.name] || []).push([k.id, ({ 'Proof viewer': 'proof:', 'Question card': 'question:', Choices: 'choices:', 'Report line': 'report:', 'Connect-code card': 'connect:', Block: 'block:' }[k.name.split(' · ')[0]] || '') + key, wide, print(live.replace(/UGX\n/g, "UGX\u00A0"))]);
   }
   for (const w of words) for (const m of w.match(/[+-]?UGX\u00A0[\d,]+/g) || []) money.add(m.replace(/,$/, ''));
   for (const w of words) if (/UGX [\d]/.test(w)) add('plain space after UGX', frame, frame, w);

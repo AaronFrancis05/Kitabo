@@ -77,6 +77,8 @@ The one thing to remember about Kitabo is that **every number opens to its proof
 - **One lead figure per screen,** in `money-xl` (36). The figures beside it use `money-l` (24). Rows use `money-m`.
 - In the app, no money figure is larger than 36: "UGX 150,000,000" is then 290 px wide and fits a card on a 360 px phone (296 px, V134). The landing page uses the Display styles for large text.
 - Every money figure uses `font-variant-numeric: tabular-nums` and is right-aligned in columns.
+- **Large text (200%,** [drawn once](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=209-17325)**):** money is never cut. The amount may break after "UGX", and shrinks only if it still doesn't fit. Rows stack (who, amount, details, badge), names show in full, buttons take the full width, and the four places sit two by two.
+- Beside "about", tax is shown to the nearest UGX 1,000. The working keeps the exact figures, and shows both sums when it claims a saving.
 
 ## Layout
 - Design at 360 and 390 px first, then 1280. Page margin on a phone: 16.
@@ -122,6 +124,12 @@ Controls and cards 4, overlays 8 to 12, loading blocks and small swatches 2. Pil
 ## Components
 - Every control is at least 44 × 44, with default, hover, pressed, focus, disabled and loading states.
 - One status mark per row. A confirmed row carries none.
+- **What opens shows it.** Every payment row ends in the small right arrow, and main figures have "See these payments" under them. What folds open in place has a down arrow.
+- When all is well, say it quietly: a tick and one line, not a badge. A badge looks like a button.
+- Every chart has a "See the numbers" row that opens its table ([phone](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=207-878)), and pointing at a month shows its figures ([desktop](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=207-1382)).
+- Reports has previous and next arrows beside the month; next is off on the current month. On a phone, "All wallets" is open and MTN, Airtel and Cash are folded.
+- After an answer, a `Toast` says what was saved, with Undo ([drawn](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=205-670)).
+- A form error sits under its field, in words that say what to do ([drawn](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=205-42); sentences for every field in the [accessibility spec](design/review/a11y-spec.md)).
 - A missing value is a grey dash. A real zero is written "UGX 0" in grey.
 - Loading keeps the final layout, with flat blocks at the real sizes. No shimmer.
 - An error appears inside the block that failed. It says what failed and what to do next, and shows when the data was last good.

@@ -3,7 +3,7 @@
 > Imported into every session by [CLAUDE.md](CLAUDE.md). **Current status only, under 8 KB.** A finished item leaves "Now". The Evidence cell is one short line; the full evidence is in the plan's Result. Status: `todo` · `in-progress` · `done` · `blocked`. Branch: `<id>-<slug>`.
 
 ## Now
-- **Stage D** (worktree `d1-research-moodboard`, `main` merged in, not pushed): D1–D7 done. Gate D1 passed with direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)); Gate D2 not passed. Screens are in the [Figma Design file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA), pages `10`–`17`. **Next:** the user picks the faults to fix from the D-review [report](design/review/report.md) ([plan](plans/D-review.md) step 7).
+- **Stage D** (worktree `d1-research-moodboard`, `main` merged in, not pushed): D1–D7 done. Gate D1 passed with direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)); Gate D2 not passed. Screens are in the [Figma Design file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA), pages `10`–`17`. **Next:** Gate D2, the user's yes or changes ([plan](plans/D-review.md) step 9). The 19 chosen faults are fixed ([what changed](design/review/report.md)).
 - **Backend:** B23 is on `main` ([PR #32](https://github.com/AaronFrancis05/Kitabo/pull/32), merged 2026-12-23), live on Preview and Frankfurt (31 migrations); its screens are F04 and F13. **Next: B24** (Monday summary).
 - **B23 follow-ups, now due:** remove `TERMS_URL`/`PRIVACY_URL` from Vercel; a migration to drop 10 unused B19 function pairs (ask first). Before outside sign-ups: Q51, Q52, a CAPTCHA and a contact address for "delete my data" (L4).
 - **Bot bug found in D7:** an unbalanced statement's summary asks for answers Kitabo never asks for ([change 1](design/d7/copy-review.md)); not fixed.
@@ -15,14 +15,14 @@ Stage D isn't on `main` yet, so each side keeps its own block. Once it is, go ba
 - **Backend work started from `main` before that:** ADR 0050+, V200+, Q100+, sessions 200+.
 
 ## Waiting on the user
-- **D-review step 7:** which faults to fix, and decisions on payment (Q12, Q18), a help contact, and hidden numbers with "I'm not sure".
+- **Gate D2:** approve the screens, or say what to change. Open report faults 10 (payment: Q12, Q18), 11 (help contact) and 12 (hidden numbers, "I'm not sure").
 - D6: photos and film for the landing page, from its [shot list](design/d6/landing-copy.md).
 - D7: click through [the six flows](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-42), above all flow 6.
 - A domain for email and for publishing the Google app (Q51); a lawyer for Q9 and Q67 (L4); a paid Anthropic or Groq key (B17).
 - 5 MTN + 5 Airtel statements (Q10), 20 receipt photos (Q11), a check of the Luganda number words (Q36).
 
 ## Last session
-**2026-12-24 · session 118 · D-review steps 1–6, stopped at the report.** Staff and accountant Settings are drawn (4 frames). Two reviewers covered 165 frames: no P0, 12 P1, 21 P2, 7 P3; scores 25/40, 24/40 and 24/36. **Not run:** `check-figma.mjs`; no real user or screen reader has tried it. **Next:** the user's picks, then step 8.
+**2026-12-24 · session 118 · D-review steps 1–8, stopped at Gate D2.** The review found no P0, 12 P1, 21 P2, 7 P3. The user chose 19; all are fixed, with 5 new frames (170 in all). Audits 0, 959 figures right. **Not done:** no real user or screen reader has tried it. **Next:** step 9, the user's answer; then step 10.
 
 ## Feature registry
 
@@ -37,7 +37,7 @@ Stage D isn't on `main` yet, so each side keeps its own block. Once it is, go ba
 | D5 | Components | done | [plan](plans/D5-components.md) | audit 0 on 5 pages |
 | D6 | Screens | done | [plan](plans/D6-screens.md) | 115 frames, audit 0; 835 figures, 0 wrong |
 | D7 | WhatsApp flow prototypes | done | [plan](plans/D7-whatsapp-flows.md) | 46 frames, 44 links read back, audit 0; not yet played by a person |
-| D-review | Critique + accessibility review (Gate D2) | in-progress | [plan](plans/D-review.md) | steps 1–6 (s118): [report](design/review/report.md), 165 of 165 frames covered; page 13 audit 0; stopped at step 7 |
+| D-review | Critique + accessibility review (Gate D2) | in-progress | [plan](plans/D-review.md) | steps 1–8 (s118): [report](design/review/report.md); 8 page audits 0; 959 figures, 0 wrong; waiting at Gate D2 |
 
 ### Stage B: backend
 | ID | Feature | Status | Plan | Evidence |

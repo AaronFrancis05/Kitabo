@@ -38,6 +38,41 @@ The scores are A's, from 0 to 4. They are one reviewer's judgement, not a measur
 3. **Failure states are real work.** UGX 150,000,000 fits at 360 px, and an error replaces only the block that failed.
 4. **The accessibility basics pass.** No text is under 4.5:1 (lowest 4.7), no drawn control is under 44 × 44, every field has a visible label, nothing is told by colour alone, and layers are in reading order.
 
+## Fixed in step 8 (2026-12-24)
+You chose 1–9, 13, 14, 15, 17, 19, 20, 25, 27, 29 and 30. The rest is unchanged, and the scores above are from before the fixes. Pictures: [Home, Make a loan pack, Tax](before-after-1-s118.png) and [Reports, Lender](before-after-2-s118.png), before on the left; [the five new frames](new-frames-s118.png).
+
+| # | What changed | Look at |
+|---|---|---|
+| 1 | A small arrow on every payment row, "See these payments" under Home's figures, and a first-time line in a new shop | [Home](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=78-44), [New shop](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=79-403) |
+| 2 | Large text drawn: nothing is cut | [Home, large text](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=209-17325) (new) |
+| 3 | How the books were made under the shop's name; the voice-note share second in the trust block, for the whole period | [Lender](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=125-44), [desktop](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=125-271) |
+| 4 | The sources and the waiting items listed before consent; "See it as the lender does" | [Make](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=113-2519), [Link ready](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=113-2656) |
+| 5 | A tick box with an error, and a form with two errors. Sentences for the other forms are in the [spec](a11y-spec.md) | [Set up your shop, errors](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=205-42) (new) |
+| 6 | Focus versions for chips, a field in error, the button in a field, the toast and "Technical details" | [Controls](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=36-32), [Data](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=36-33) |
+| 7 | "See the numbers", its table, and a month pointed at | [Numbers](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=207-878) (new), [desktop](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=207-1382) (new) |
+| 8 | Arrows to the month before and after | [Reports](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=105-44) |
+| 9 | "Tax and loan pack" moved up; MTN, Airtel and Cash folded on phones | [Reports](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=105-44) |
+| 13 | "Saved as a sale." with Undo | [Saved](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=205-670) (new) |
+| 14 | "Your loan pack links stop as soon as you ask, for good, even if you change your mind." | [Delete my data](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=124-1081), [account](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=134-1514) |
+| 15 | Waiting money in and money out on their own lines; "Not counted in these figures yet." | [Reports](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=105-44) |
+| 17 | Rounded beside "about"; the saving is worked out | [Tax](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=112-1446) |
+| 19 | "Send your September Airtel statement" opens WhatsApp | [Reports](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=105-44), [Tax](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=112-1446), [Make](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=113-2519) |
+| 20 | A quiet line with a tick. It says "This week’s", because September's Airtel statement is missing | [Home](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=78-44) |
+| 25 | A "Signing in" group: email and password | [Settings](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=124-556) |
+| 27 | New words, still not saying whether an account exists | [Check your email](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=103-470) |
+| 29 | The sentence sits below the proof | [Landing, phone](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=155-1047) |
+| 30 | "Adds up", with a tick | [Lender, desktop](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=125-271) |
+
+**Every approved screen that changed**
+- **Home:** all frames. **Transactions**, and **Transaction and proof:** all frames, through the shared rows and proof.
+- **Account:** Check your email. **Needs your help:** nothing but the new Saved frame.
+- **Reports:** all but Nothing yet. **Tax:** P Busy, W Busy, Offline. **Loan pack:** all but Loading.
+- **Settings:** P and W Busy, Delete my data, Delete my account, and the staff and accountant pages.
+- **Lender:** P Busy, W Busy, Stress. **Landing:** the two phone frames.
+- **WhatsApp flows:** the five frames of flow 6, now slightly scrolled so the tapped row clears the bottom bar.
+
+**The sample data grew:** the voice-note share is now 62%, for 1 Jul to 20 Dec. It was 63%, for four weeks. Like the rest of the sample shop, it is invented.
+
 ## P1: fix before the screen is built
 
 ### 1. Nothing shows that a number opens to its proof

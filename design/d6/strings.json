@@ -14,7 +14,11 @@
       "count": "3",
       "amount": "UGX 143,000",
       "line": "3 items still need your answer (UGX 143,000)"
-    }
+    },
+    "match": "This week’s MTN and Airtel payments match your statements",
+    "match_one": "Your MTN payments match your statement",
+    "see": "See these payments",
+    "tap": "Tap a payment to see its proof"
   },
   "questions": [
     {
@@ -229,7 +233,10 @@
         "t48"
       ]
     },
-    "staff_waiting": "Waiting for the owner"
+    "staff_waiting": "Waiting for the owner",
+    "saved": "Saved as a sale.",
+    "saved_line": "2 items still need your answer (UGX 63,000)",
+    "undo": "Undo"
   },
   "rejected_reply": "OK, I've left it out of your books.",
   "stale_reply": "I already have your answer for that one.",
@@ -379,7 +386,8 @@
       "opening": "Money on 1 Dec",
       "operating": "From the shop",
       "transfers": "Moved between your wallets",
-      "waiting": "Waiting for your answer",
+      "waiting_in": "Waiting, money in",
+      "waiting_out": "Waiting, money out",
       "closing": "Money on 20 Dec"
     },
     "wallets": [
@@ -388,7 +396,8 @@
         "opening": "UGX 712,500",
         "operating": "-UGX 281,000",
         "transfers": "-UGX 200,000",
-        "waiting": "+UGX 80,000",
+        "waiting_in": "+UGX 80,000",
+        "waiting_out": "UGX 0",
         "closing": "UGX 311,500"
       },
       {
@@ -396,7 +405,8 @@
         "opening": "UGX 197,000",
         "operating": "+UGX 268,000",
         "transfers": "UGX 0",
-        "waiting": "UGX 0",
+        "waiting_in": "UGX 0",
+        "waiting_out": "UGX 0",
         "closing": "UGX 465,000"
       },
       {
@@ -404,7 +414,8 @@
         "opening": "UGX 906,500",
         "operating": "+UGX 1,750,500",
         "transfers": "+UGX 200,000",
-        "waiting": "-UGX 63,000",
+        "waiting_in": "UGX 0",
+        "waiting_out": "-UGX 63,000",
         "closing": "UGX 2,794,000"
       },
       {
@@ -412,7 +423,8 @@
         "opening": "UGX 1,816,000",
         "operating": "+UGX 1,737,500",
         "transfers": "UGX 0",
-        "waiting": "+UGX 17,000",
+        "waiting_in": "+UGX 80,000",
+        "waiting_out": "-UGX 63,000",
         "closing": "UGX 3,570,500"
       }
     ]
@@ -434,6 +446,11 @@
     "band_part_tax": "UGX 115,271",
     "screen": {
       "title": "Tax for 2026/27",
+      "about": {
+        "with": "UGX 295,000",
+        "without": "UGX 400,000",
+        "saving": "UGX 105,000"
+      },
       "answer": {
         "with": "With your records, you might owe about",
         "without": "Without records",
@@ -462,9 +479,25 @@
         ]
       ],
       "total": [
-        "You might owe about",
+        "With your records",
         "UGX 295,271"
       ],
+      "save": [
+        [
+          "Without records, a fixed amount",
+          "UGX 400,000"
+        ],
+        [
+          "With your records",
+          "-UGX 295,271"
+        ]
+      ],
+      "save_total": [
+        "Your records save you",
+        "UGX 104,729"
+      ],
+      "save_note": "The fixed amount is for sales from UGX 50,000,000 to UGX 80,000,000 a year.",
+      "send_missing": "Send your September Airtel statement",
       "counts": "This counts your sales only, not loans or money you put in yourself.",
       "missing_line": "September is missing your Airtel statement, so your sales may be higher than this.",
       "rules_title": "The rules Kitabo uses",
@@ -530,12 +563,12 @@
     "rules_verified": false
   },
   "sources": {
-    "period": "23 Nov to 20 Dec",
-    "statements": "37%",
-    "voice_notes": "63%",
-    "statements_amount": "UGX 1,610,000",
-    "voice_notes_amount": "UGX 2,734,500",
-    "sales": "UGX 4,344,500"
+    "period": "1 Jul to 20 Dec",
+    "statements": "38%",
+    "voice_notes": "62%",
+    "statements_amount": "UGX 12,475,000",
+    "voice_notes_amount": "UGX 20,329,500",
+    "sales": "UGX 32,804,500"
   },
   "new_shop": {
     "week": {
@@ -570,6 +603,17 @@
   "reports": {
     "links_line": "2 links work now",
     "missing_line": "September is missing your Airtel statement, so its bars may be too short.",
+    "waiting_note": "Not counted in these figures yet.",
+    "send_missing": "Send your September Airtel statement",
+    "numbers": {
+      "title": "Money in and out by month",
+      "head": [
+        "Month",
+        "Money in",
+        "Money out"
+      ],
+      "open": "See the numbers"
+    },
     "part_note": "UGX per month. December is up to the 20th.",
     "new_shop": {
       "costs": [
@@ -625,7 +669,7 @@
     },
     "check_email": {
       "title": "Check your email",
-      "body": "If you can open a new account with nakato@example.com, a link is on its way there. Open it to finish. It works for 1 hour."
+      "body": "Look for a link in nakato@example.com. It works for 1 hour. No email? You may already have an account. If so, sign in."
     },
     "reset": {
       "title": "Reset your password",
@@ -647,7 +691,9 @@
         "airtel": "Airtel Money",
         "bank": "Bank"
       },
-      "agree": "I agree to the terms and the privacy notice. Kitabo may use AI to read what I send, and may message me on WhatsApp."
+      "agree": "I agree to the terms and the privacy notice. Kitabo may use AI to read what I send, and may message me on WhatsApp.",
+      "name_error": "Enter your shop’s name",
+      "agree_error": "Tick this box to go on"
     },
     "connect": {
       "code": "K7QM-4XRD",
@@ -783,7 +829,7 @@
         "After 90 days, on 21 Mar 2027"
       ],
       "agree": "I agree to share these books with Sample SACCO until 4 Jan 2027. Anyone who has the link can open them. I can stop sharing at any time.",
-      "waiting_note": "They stay out of the pack until you answer."
+      "waiting_note": "They aren’t counted in the pack, but the lender sees that they’re waiting."
     },
     "ready": {
       "title": "Your link is ready",
@@ -821,24 +867,40 @@
       "tax": [
         "Your tax estimate",
         "Estimate, not tax advice"
+      ],
+      "sources": [
+        "Where your sales come from",
+        "38% statements, 62% your voice notes"
+      ],
+      "waiting": [
+        "Items waiting for your answer",
+        "The lender sees them, but they aren’t counted",
+        "3"
+      ],
+      "preview": [
+        "See it as the lender does"
       ]
     },
+    "send_missing": [
+      "Send your September Airtel statement",
+      "So all your months can balance"
+    ],
     "sources": {
       "title": "Where your sales figures come from",
-      "period": "23 Nov to 20 Dec",
+      "period": "1 Jul to 20 Dec",
       "lines": [
         [
-          "Statements, 37%",
-          "UGX 1,610,000"
+          "Statements, 38%",
+          "UGX 12,475,000"
         ],
         [
-          "Your voice notes, 63%",
-          "UGX 2,734,500"
+          "Your voice notes, 62%",
+          "UGX 20,329,500"
         ]
       ],
       "total": [
         "Sales",
-        "UGX 4,344,500"
+        "UGX 32,804,500"
       ],
       "note": "The lender sees this too, and that you sent the statements yourself. Kitabo can’t check them with MTN or Airtel."
     },
@@ -991,6 +1053,13 @@
         "Connected number",
         "2567XXXXX123"
       ],
+      "signin_title": "Signing in",
+      "signin": [
+        "Email",
+        "nakato@example.com",
+        "Password",
+        "Change it with a link sent to your email"
+      ],
       "language_title": "Language",
       "languages": [
         "English",
@@ -1051,6 +1120,7 @@
           "Any loan pack a lender has already downloaded"
         ],
         "lenders": "Kitabo tells lenders who opened your books that the data is gone. If you didn’t give a lender’s email, you get a message to send them.",
+        "links_now": "Your loan pack links stop as soon as you ask, for good, even if you change your mind.",
         "download": "Download your data first",
         "confirm": "Delete my data",
         "cancel": "Keep my data"
@@ -1075,6 +1145,7 @@
           "Any loan pack a lender has already downloaded"
         ],
         "lenders": "Kitabo tells lenders who opened your books that the data is gone. If you didn’t give a lender’s email, you get a message to send them.",
+        "links_now": "Your loan pack links stop as soon as you ask, for good, even if you change your mind.",
         "download": "Download your data first",
         "confirm": "Delete my account",
         "cancel": "Keep my account"
@@ -1119,6 +1190,13 @@
             "Connected number",
             "2567XXXXX560"
           ],
+          "signin_title": "Signing in",
+          "signin": [
+            "Email",
+            "ssali@example.com",
+            "Password",
+            "Change it with a link sent to your email"
+          ],
           "language_title": "Language",
           "languages": [
             "English",
@@ -1160,6 +1238,13 @@
         },
         "accountant": {
           "title": "Settings",
+          "signin_title": "Signing in",
+          "signin": [
+            "Email",
+            "achieng@example.com",
+            "Password",
+            "Change it with a link sent to your email"
+          ],
           "language_title": "Language",
           "languages": [
             "English",
@@ -1276,6 +1361,11 @@
       "5 of 6 months balance",
       "A month balances when the opening money, plus what came in, minus what went out, equals the closing money on the statements."
     ],
+    "made": "Kitabo made these books from the statements, receipts and voice notes the owner sent. It checks each month against the statements.",
+    "split": [
+      "62% of the sales are from the owner’s voice notes",
+      "A voice note is the owner’s own word. The other sales are on MTN or Airtel statements."
+    ],
     "missing": "September is missing the shop’s Airtel statement, so its figures may be too low.",
     "waiting": "3 items still need the owner’s answer (UGX 143,000). They aren’t counted here.",
     "months_title": "Sales and profit by month",
@@ -1329,28 +1419,28 @@
     ],
     "sources": {
       "title": "Where the sales figures come from",
-      "period": "23 Nov to 20 Dec",
+      "period": "1 Jul to 20 Dec",
       "lines": [
         [
-          "Statements, 37%",
-          "UGX 1,610,000"
+          "Statements, 38%",
+          "UGX 12,475,000"
         ],
         [
-          "The owner’s voice notes, 63%",
-          "UGX 2,734,500"
+          "The owner’s voice notes, 62%",
+          "UGX 20,329,500"
         ]
       ],
       "total": [
         "Sales",
-        "UGX 4,344,500"
+        "UGX 32,804,500"
       ],
-      "note": "The owner sent these statements. Kitabo can’t check them with MTN or Airtel. A voice note is the owner’s own word."
+      "note": "The owner sent these statements. Kitabo can’t check them with MTN or Airtel."
     },
     "tax": {
       "title": "Tax estimate for 2026/27",
       "line": [
         "With these records, about",
-        "UGX 295,271"
+        "UGX 295,000"
       ],
       "unverified": "Kitabo hasn’t checked these rates with URA yet."
     },
@@ -1373,8 +1463,7 @@
           "Stops working on",
           "4 Jan 2027"
         ]
-      ],
-      "about": "Kitabo makes these books from the statements, receipts and voice notes the owner sends."
+      ]
     },
     "gone": {
       "title": "This link is no longer active",
@@ -1560,7 +1649,6 @@
     "+UGX 1,737,500",
     "+UGX 1,750,500",
     "+UGX 150,000",
-    "+UGX 17,000",
     "+UGX 200,000",
     "+UGX 268,000",
     "+UGX 80,000",
@@ -1569,6 +1657,7 @@
     "-UGX 200,000",
     "-UGX 260,000",
     "-UGX 281,000",
+    "-UGX 295,271",
     "-UGX 45,000",
     "-UGX 63,000",
     "UGX 0",
@@ -1576,12 +1665,13 @@
     "UGX 1,175,000",
     "UGX 1,186,000",
     "UGX 1,528,500",
-    "UGX 1,610,000",
     "UGX 1,737,500",
     "UGX 1,816,000",
     "UGX 104,729",
+    "UGX 105,000",
     "UGX 11,000",
     "UGX 115,271",
+    "UGX 12,475,000",
     "UGX 12,500",
     "UGX 143,000",
     "UGX 15,758,500",
@@ -1593,7 +1683,6 @@
     "UGX 19,211,806",
     "UGX 197,000",
     "UGX 2,647,000",
-    "UGX 2,734,500",
     "UGX 2,771,500",
     "UGX 2,775,000",
     "UGX 2,794,000",
@@ -1601,8 +1690,10 @@
     "UGX 2,878,500",
     "UGX 2,916,000",
     "UGX 20,000",
+    "UGX 20,329,500",
     "UGX 250,000",
     "UGX 281,000",
+    "UGX 295,000",
     "UGX 295,271",
     "UGX 3,104,000",
     "UGX 3,121,000",
@@ -1616,7 +1707,6 @@
     "UGX 32,804,500",
     "UGX 355,000",
     "UGX 375,000",
-    "UGX 4,344,500",
     "UGX 400,000",
     "UGX 402,500",
     "UGX 41,000",
@@ -1631,6 +1721,7 @@
     "UGX 6,127,500",
     "UGX 6,184,500",
     "UGX 60,000",
+    "UGX 63,000",
     "UGX 652,000",
     "UGX 69,211,806",
     "UGX 712,500",

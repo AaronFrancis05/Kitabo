@@ -2,15 +2,15 @@
   "_note": "Invented sample data for the D6 screens. No real shop, person or lender. It adds to design/d5/sample-data.json and never changes it. Checked by check-screens.mjs, which writes strings.json.",
   "viewed_at_local": "2026-12-21T14:05",
   "months": {
-    "_note": "Before the four weeks of rows in D5. November stops on the 22nd; the checker adds the rows from the 23rd. Drawings are the owner's personal use: not a cost.",
+    "_note": "Before the four weeks of rows in D5. November stops on the 22nd; the checker adds the rows from the 23rd. Drawings are the owner's personal use: not a cost. Voice sales are the part of the sales that came from the owner's voice notes; the rest came from statements (D-review fault 3).",
     "opening_money_minor": "845000",
     "opening_date": "2026-07-01",
     "list": [
-      { "from": "2026-07-01", "to": "2026-07-31", "sales_minor": "5912000", "costs_minor": "3104000", "drawings_minor": "2700000", "statements": { "mtn": "balances", "airtel": "balances" } },
-      { "from": "2026-08-01", "to": "2026-08-31", "sales_minor": "6184500", "costs_minor": "3268500", "drawings_minor": "2750000", "statements": { "mtn": "balances", "airtel": "balances" } },
-      { "from": "2026-09-01", "to": "2026-09-30", "sales_minor": "5768000", "costs_minor": "3121000", "drawings_minor": "2600000", "statements": { "mtn": "balances", "airtel": "missing" } },
-      { "from": "2026-10-01", "to": "2026-10-31", "sales_minor": "6127500", "costs_minor": "3249000", "drawings_minor": "2900000", "statements": { "mtn": "balances", "airtel": "balances" } },
-      { "from": "2026-11-01", "to": "2026-11-22", "sales_minor": "4468000", "costs_minor": "2357500", "drawings_minor": "2100000", "statements": { "mtn": "balances", "airtel": "balances" } }
+      { "from": "2026-07-01", "to": "2026-07-31", "sales_minor": "5912000", "voice_sales_minor": "3541000", "costs_minor": "3104000", "drawings_minor": "2700000", "statements": { "mtn": "balances", "airtel": "balances" } },
+      { "from": "2026-08-01", "to": "2026-08-31", "sales_minor": "6184500", "voice_sales_minor": "3726500", "costs_minor": "3268500", "drawings_minor": "2750000", "statements": { "mtn": "balances", "airtel": "balances" } },
+      { "from": "2026-09-01", "to": "2026-09-30", "sales_minor": "5768000", "voice_sales_minor": "3897000", "costs_minor": "3121000", "drawings_minor": "2600000", "statements": { "mtn": "balances", "airtel": "missing" } },
+      { "from": "2026-10-01", "to": "2026-10-31", "sales_minor": "6127500", "voice_sales_minor": "3688000", "costs_minor": "3249000", "drawings_minor": "2900000", "statements": { "mtn": "balances", "airtel": "balances" } },
+      { "from": "2026-11-01", "to": "2026-11-22", "sales_minor": "4468000", "voice_sales_minor": "2742500", "costs_minor": "2357500", "drawings_minor": "2100000", "statements": { "mtn": "balances", "airtel": "balances" } }
     ]
   },
   "months_chart": { "max_minor": "8000000", "step_minor": "2000000", "plot_px": 192 },
@@ -26,8 +26,8 @@
   "above_limit": { "_note": "Layout case for the Tax screen, not the sample shop.", "turnover_to_date_minor": "82000000" },
   "team": [
     { "name": "Nakato Sarah", "role": "owner", "status": "active", "phone_masked": "2567XXXXX123", "you": true },
-    { "name": "Ssali Brian", "role": "staff", "status": "active", "phone_masked": "2567XXXXX560" },
-    { "name": "Achieng Joan", "role": "accountant", "status": "active", "phone_masked": null },
+    { "name": "Ssali Brian", "role": "staff", "status": "active", "phone_masked": "2567XXXXX560", "email": "ssali@example.com" },
+    { "name": "Achieng Joan", "role": "accountant", "status": "active", "phone_masked": null, "email": "achieng@example.com" },
     { "name": "Mugisha Peter", "role": "staff", "status": "invited", "phone_masked": null, "invited": "2026-12-20", "email": "mugisha@example.com" }
   ],
   "team_page": {
@@ -80,13 +80,14 @@
     "password_min": 8,
     "sign_in": { "title": "Sign in to Kitabo", "wrong": "That email or password isn’t right. Try again, or reset your password." },
     "create": { "title": "Create your account", "body": "Send your statements, receipts and voice notes on WhatsApp. Kitabo keeps the books.", "password_hint": "At least 8 characters, with letters and numbers" },
-    "check_email": { "title": "Check your email", "body": "If you can open a new account with nakato@example.com, a link is on its way there. Open it to finish. It works for 1 hour." },
+    "check_email": { "title": "Check your email", "body": "Look for a link in nakato@example.com. It works for 1 hour. No email? You may already have an account. If so, sign in." },
     "reset": { "title": "Reset your password", "body": "If this email has an account, Kitabo sends it a link. The link works for 1 hour." },
     "new_password": { "title": "Choose a new password" },
     "setup": {
       "title": "Set up your shop", "fields": ["shop_name", "wallets", "agree"],
       "wallets_label": "What does your shop use besides cash?", "wallets": { "mtn": "MTN MoMo", "airtel": "Airtel Money", "bank": "Bank" },
-      "agree": "I agree to the terms and the privacy notice. Kitabo may use AI to read what I send, and may message me on WhatsApp."
+      "agree": "I agree to the terms and the privacy notice. Kitabo may use AI to read what I send, and may message me on WhatsApp.",
+      "name_error": "Enter your shop’s name", "agree_error": "Tick this box to go on"
     },
     "connect": { "code": "K7QM-4XRD", "code_minutes": 10, "masked_email": "n•••@example.com" },
     "again": { "title": "Sign in again to connect", "body": "You last signed in more than 15 minutes ago. Kitabo asks again before it connects a WhatsApp number.", "minutes": 15 }

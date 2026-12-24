@@ -108,10 +108,10 @@ USD 0 of Kitabo's AI budget, 0 WhatsApp sends, 0 Figma AI calls. Two sub-agents,
 - [x] 4. Write `a11y.figma.js` and export the pictures (check: on a temporary copy with a faint field edge, a 30 px button and an unnamed icon button → 3 of 3 caught → copy deleted)
 - [x] 5. Run A and B as two separate sub-agents at the same time (check: both return in full; A's prompt holds no known faults)
 - [x] 6. Check each fault against Figma myself, drop the false ones and say which; then write `report.md` and `a11y-spec.md`, with copy faults checked by `design:ux-copy` (check: every fault has a frame link and a measurement or picture; the coverage list adds up to 165)
-- [ ] 7. **Stop: show the report. The user picks what to fix.**
+- [x] 7. **Stop: show the report. The user picks what to fix.** (picked: 1–9, 13, 14, 15, 17, 19, 20, 25, 27, 29, 30)
 
 **Part 3: fix and decide**
-- [ ] 8. Save a Figma version. Fix the chosen faults in the library part first, then the frames; list every approved screen that changed, with before and after pictures (check: all page audits 0, all five `check-*.mjs` scripts and `check-figma.mjs` exit 0, B's script rerun with the chosen faults gone)
+- [x] 8. Save a Figma version. Fix the chosen faults in the library part first, then the frames; list every approved screen that changed, with before and after pictures (check: all page audits 0, all five `check-*.mjs` scripts and `check-figma.mjs` exit 0, B's script rerun with the chosen faults gone)
 - [ ] 9. **Stop: Gate D2.** One list of every page with its link: approve, or say what to change
 - [ ] 10. Close out: the gate's answer in memory.md, CLAUDE.md and design.md; the plan's Result; the history entry; the prompt for F01
 
@@ -149,6 +149,7 @@ USD 0 of Kitabo's AI budget, 0 WhatsApp sends, 0 Figma AI calls. Two sub-agents,
 
 - 2026-12-23 · session 117 · planned, then approved by the user, defaults included. The build starts in a new session (user). No step started; Figma was only read.
 - 2026-12-24 · session 118 · steps 1–6 done, stopped at step 7. [Report](../design/review/report.md): 12 P1, 21 P2, 7 P3, no P0; 161 frames looked at and 4 measured only (165). [Tests for the code](../design/review/a11y-spec.md). Figma version before the step 2 changes: `2436165881028816814`. Also fixed: the accountant's floating bottom bar. **Next:** the user picks the faults for step 8.
+- 2026-12-24 · session 118 · step 8 done: the 19 chosen faults are fixed, with 5 new frames (170 in all). [What changed, with pictures](../design/review/report.md#fixed-in-step-8-2026-12-24). Page audits 0 on all 8 pages; `check-figures` 959 figures, 0 wrong; the five offline scripts and `check-figma` exit 0 after page 17 was read back; two breaks caught and restored (a wrong total in the data; an accountant page made too short). Reviewer B's script again: every control has a focus version, and nothing is cut at 320 px or on the large-text frame. It still lists "Technical details", because it looks for a known part name; the row is 44 px with a focus ring. Undo point: Figma version `2436406120018832640`. **Next:** step 9, Gate D2.
 
 ## Result
 

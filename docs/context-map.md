@@ -63,11 +63,11 @@
 | F02 | Figma components from D5; `figma-design-to-code` skill | — |
 | F03 | the D2 direction; ADR-0025 (one CSS scene, `inspect.mjs --allow still-page`); skill design-taste-frontend; D6 frames [`16 Landing`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=155-761); its [copy and shot list](../design/d6/landing-copy.md) | — |
 | F04 | ADR-0023; flo §4; D6 frames [`11 Account`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=103-43); SEC-09, SEC-10, SEC-21; facts V113, V115, V118, V120, Q51, Q52 (password rule: 8+ with lower, upper, digit, symbol; sign-up, sign-in, reset, Google, setup, Connect screens); D7 prototype [`17` / 1 Connect](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-43) | 12 |
-| F05 | dom §10; D6 frames [`10 Core` / Home](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=78-43) | 3 |
+| F05 | dom §10; D6 frames [`10 Core` / Home](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=78-43); `P Large text` is the 200% rule for every screen | 3 |
 | F06 | dom §4, §5; D6 frames [`10 Core` / Transactions](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=80-1235) | 3, 6 |
 | F07 | dom §6; flo §9; SEC-30; ADR-0025 (the signature move, own URL, Back closes at once, V132); skill vercel-react-view-transitions; D6 frames [`10 Core` / Transaction and proof](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=91-3428); D7 prototype [`17` / 6 A number opens its proof](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-48) (Figma uses one curve; the app uses two) | 5, 12 |
-| F08 | flo §3; dom §5; D6 frames [`10 Core` / Needs your help](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=94-5901) | 7, 9 |
-| F09 | dom §10; D6 frames [`12 Reports` / Reports](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=105-43) | 3 |
+| F08 | flo §3; dom §5; D6 frames [`10 Core` / Needs your help](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=94-5901) (`P Saved`: toast with Undo) | 7, 9 |
+| F09 | dom §10; D6 frames [`12 Reports` / Reports](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=105-43) (`P Numbers`, `W Month pointed at`: the chart's figures) | 3 |
 | F10 | dom §12; D6 frames [`12 Reports` / Tax](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=112-1445) | 14 |
 | F11 | dom §11; flo §13; SEC-39; D6 frames [`12 Reports` / Loan pack](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=113-2174) | 12 |
 | F12 | ADR-0026; dom §2; SEC-10 (`requireFreshSession`), SEC-18; D6 frames [`13 Manage` / Team](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=123-43) | 1 |

@@ -1398,3 +1398,13 @@
 - **Decided by the user:** nothing new; the report waits for their picks.
 - **Spent:** 0 USD AI, 0 WhatsApp sends, 0 Figma AI calls. Two reviewers and one web-fetch agent.
 - **Next:** D-review step 7 (the user picks), then step 8.
+
+## 2026-12-24 · session 118, continued · D-review step 8 (worktree d1-research-moodboard)
+- **Result:** 19 faults fixed in Figma: 1–9, 13, 14, 15, 17, 19, 20, 25, 27, 29, 30. Five new frames. List of changed screens and pictures: [report](../../design/review/report.md).
+- **Also changed:** the sample data (voice share per month, emails, error sentences), the check scripts and figures files, DESIGN.md, the accessibility spec with an error sentence for each field, the notes on 7 library parts.
+- **Verified:** audits of all 8 pages at 0 (pages 10, 12 and 13 again after their last edits); `check-figures` 959 figures, 0 wrong; 5 offline scripts and `check-figma` exit 0; narrow-screen test at 320 px clean; 2 breaks caught and restored.
+- **NOT verified:** no shop owner, loan officer or screen reader user was involved; the scores weren't redone.
+- **Put back:** the wording of Tax / Above the limit, changed by mistake (fault 18 wasn't chosen).
+- **Decided by the user:** which faults to fix. Faults 10–12 wait for their answers.
+- **Spent:** 0 USD AI, 0 WhatsApp sends, 0 Figma AI calls.
+- **Next:** D-review step 9, Gate D2.

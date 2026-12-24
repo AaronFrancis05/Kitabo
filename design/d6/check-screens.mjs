@@ -34,6 +34,8 @@ const month = (d) => fmtDate(d, { month: "long" });
 const at = (local) => zonedLocalToInstant(local, tz);
 const clock = (local) => new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit" }).format(at(local));
 const range = (a, b) => `${day(a)} to ${day(b)}`;
+// Beside "about", tax is shown to the nearest 1,000; the working keeps the exact figure (D-review fault 17).
+const nearly = (n) => plain(((n + 500n) / 1000n) * 1000n);
 const ordinal = (n) => `${n}${{ one: "st", two: "nd", few: "rd", other: "th" }[new Intl.PluralRules("en", { type: "ordinal" }).select(n)]}`;
 const items = (n) => `${n} ${n === 1 ? "item still needs" : "items still need"} your answer`;
 const pct = (part, whole) => Number((part * 200n + whole) / (whole * 2n));
@@ -59,7 +61,7 @@ const accountNameOf = (id) => d5.accounts.find((a) => a.id === id).name;
 
 // 1. Months before the rows: they follow on without gaps, feed the tax turnover, and lead to the wallets' opening money.
 const M = data.months.list.map((m) => ({
-  ...m, from: parseBusinessDate(m.from), to: parseBusinessDate(m.to), sales: minor(m.sales_minor, `${m.from} sales`),
+  ...m, from: parseBusinessDate(m.from), to: parseBusinessDate(m.to), sales: minor(m.sales_minor, `${m.from} sales`), voice: minor(m.voice_sales_minor, `${m.from} voice sales`),
   costs: minor(m.costs_minor, `${m.from} costs`), drawings: minor(m.drawings_minor, `${m.from} drawings`),
 }));
 if (M[0].from !== data.months.opening_date) fail("months don't start on the opening date");
@@ -85,11 +87,12 @@ const cash = d5.accounts.map((a) => {
   const opening = BigInt(a.opening_minor) + sum(mine.filter((r) => r.date < dec.from), flow);
   const d = between(mine, dec.from, dec.to), ok = d.filter((r) => r.status === "confirmed");
   const section = (s) => sum(ok.filter((r) => KIND_RULES[r.kind].cashFlow === s), (r) => (s === "none" ? flow(r) : cashFlowEffect(r.ledger).amount.minor));
-  const f = { name: a.name, opening, operating: section("operating"), financing: section("financing"), transfers: section("none"), waiting: sum(d.filter((r) => r.status === "needs_review"), flow), closing: BigInt(a.closing_minor) };
+  const f = { name: a.name, opening, operating: section("operating"), financing: section("financing"), transfers: section("none"), waitingIn: sum(d.filter((r) => r.status === "needs_review" && r.direction === "in"), (r) => r.minor), waitingOut: sum(d.filter((r) => r.status === "needs_review" && r.direction === "out"), (r) => r.minor), closing: BigInt(a.closing_minor) };
+  f.waiting = f.waitingIn - f.waitingOut;
   same(`${a.name} cash flow closes`, f.opening + f.operating + f.financing + f.transfers + f.waiting, f.closing);
   return f;
 });
-const cashTotal = Object.fromEntries(["opening", "operating", "financing", "transfers", "waiting", "closing"].map((k) => [k, sum(cash, (c) => c[k])]));
+const cashTotal = Object.fromEntries(["opening", "operating", "financing", "transfers", "waiting", "waitingIn", "waitingOut", "closing"].map((k) => [k, sum(cash, (c) => c[k])]));
 same("transfers net to zero", cashTotal.transfers, 0n);
 same("December operating flow = profit", cashTotal.operating, decPl.profit);
 same("wallets' closing money", cashTotal.closing, walletsClose);
@@ -112,7 +115,8 @@ const est = (turnover, first) => estimateTax({ turnoverToDate: money(turnover, c
 const tax = est(yearSales, d5.tax.first_tx_date);
 if (tax.kind !== "ok") fail(`tax estimate is ${tax.kind}`);
 else for (const [k, v] of [["with_records", tax.withRecords], ["without_records", tax.withoutRecords], ["saving", tax.saving], ["turnover_to_date", tax.tToDate], ["turnover_projected", tax.tProj]]) same(`tax ${k} = D5`, plain(v.minor), s5.tax[k]);
-const rule = rules.find((r) => r.effectiveFrom === tax.ruleEffectiveFrom), band = rule.withRecords.find((b) => b.over === tax.band.over.minor);
+const rule = rules.find((r) => r.effectiveFrom === tax.ruleEffectiveFrom), band = rule.withRecords.find((b) => b.over === tax.band.over.minor), flat = rule.withoutRecords.find((b) => tax.tProj.minor > b.over && tax.tProj.minor <= b.upto);
+same("the fixed amount without records", flat?.amount, tax.withoutRecords.minor);
 const taxYear = fiscalYear(asOf, rule.fiscalYearStart);
 same("tax year label", taxYear.label, tax.fiscalYear);
 const above = est(minor(data.above_limit.turnover_to_date_minor, "above limit"), d5.tax.first_tx_date);
@@ -141,11 +145,14 @@ if (nMonths.some((m) => nPx(m.sales) > ch.px || nPx(m.costs) > ch.px)) fail("new
 const count = (list) => list.filter((r) => !(r.kind === "transfer" && r.direction === "in")).length;
 if (!new RegExp(`found ${count(rows.filter((r) => r.account === N.account))} payments`).test(s5.chat.summary)) fail("the MTN payment count differs from what the bot says");
 
-// 6. Where the last four weeks' sales come from (SEC-40).
-const sales = confirmed.filter((r) => r.kind === "sale"), allSales = sum(sales, flow);
+// 6. Where the sales come from (SEC-40), for the whole period a lender sees (D-review fault 3): the earlier months plus the rows.
+const sales = confirmed.filter((r) => r.kind === "sale"), allSales = yearSales;
 const from = (re) => sum(sales.filter((r) => re.test(r.source)), flow);
-const stmtSales = from(/_statement$/), voiceSales = from(/^voice_note$/);
-same("sales from statements + voice notes = all sales", stmtSales + voiceSales, allSales);
+const rowStmt = from(/_statement$/), rowVoice = from(/^voice_note$/);
+same("sales from statements + voice notes = all sales in the rows", rowStmt + rowVoice, sum(sales, flow));
+for (const m of M) if (m.voice >= m.sales) fail(`${m.from}: voice sales must be part of the sales`);
+const voiceSales = rowVoice + sum(M, (m) => m.voice), stmtSales = rowStmt + sum(M, (m) => m.sales - m.voice);
+same("the split covers every sale in the books", stmtSales + voiceSales, yearSales);
 const share = { stmt: pct(stmtSales, allSales), voice: pct(voiceSales, allSales) };
 if (share.stmt + share.voice !== 100) fail(`shares add up to ${share.stmt + share.voice}%`);
 
@@ -246,6 +253,7 @@ if (links.filter((l) => l.url).length !== 1 || !madeOut.url) fail("only the link
 if (!stopOut.active) fail("the link being stopped must still work");
 if (made.period_from !== months[0].from || made.period_to !== d5.as_of || months.length !== SF.months_picked) fail(`the pack's period must be the ${SF.months_picked} months in the books`);
 const until = dayYear(made.expires), who = made.recipient, balanced = M.length + 1 - missing.length;
+const SEND_MISSING = `Send your ${month(missing[0].from)} Airtel statement`; // opens WhatsApp
 const shareCopy = {
   title: "Loan pack", ended: "Links that no longer work",
   make: {
@@ -255,7 +263,7 @@ const shareCopy = {
     months_note: `Your books start on ${dayYear(made.period_from)}, so 12 months isn’t ready yet.`,
     life_label: "When does the link stop working?", life: SF.life_days.map((n) => `After ${n} days, on ${dayYear(addDays(parseBusinessDate(viewed), n))}`),
     agree: `I agree to share these books with ${who} until ${until}. Anyone who has the link can open them. I can stop sharing at any time.`,
-    waiting_note: "They stay out of the pack until you answer.",
+    waiting_note: "They aren’t counted in the pack, but the lender sees that they’re waiting.",
   },
   ready: {
     title: "Your link is ready", body: "Copy it now. Kitabo shows it only this once.", label: `Link for ${who}`, url: madeOut.url, state: `${madeOut.state} · ${madeOut.period}`,
@@ -266,9 +274,12 @@ const shareCopy = {
   empty: { title: "You haven’t shared your books yet", body: "Make a loan pack for a bank or a SACCO. They get a link that stops working on the day you choose." },
   sees: {
     title: "What a lender sees", months: ["Sales and profit by month", madeOut.period], balance: ["Months that balance", `${balanced} of ${months.length}`, `${month(missing[0].from)} is missing your Airtel statement`], tax: ["Your tax estimate", s5.tax.label],
+    sources: ["Where your sales come from", `${share.stmt}% statements, ${share.voice}% your voice notes`], waiting: ["Items waiting for your answer", "The lender sees them, but they aren’t counted", String(waiting.length)],
+    preview: ["See it as the lender does"],
   },
+  send_missing: [SEND_MISSING, "So all your months can balance"],
   sources: {
-    title: "Where your sales figures come from", period: range(d5.period.from, d5.period.to), lines: [[`Statements, ${share.stmt}%`, plain(stmtSales)], [`Your voice notes, ${share.voice}%`, plain(voiceSales)]], total: ["Sales", plain(allSales)],
+    title: "Where your sales figures come from", period: range(months[0].from, dec.to), lines: [[`Statements, ${share.stmt}%`, plain(stmtSales)], [`Your voice notes, ${share.voice}%`, plain(voiceSales)]], total: ["Sales", plain(allSales)],
     note: "The lender sees this too, and that you sent the statements yourself. Kitabo can’t check them with MTN or Airtel.",
   },
   error: { title: "Your links didn’t load", body: "Links you shared still work. Check your connection, then try again." },
@@ -299,8 +310,9 @@ if (!/^[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/.test(AC.connect.code)) fail
 if (!AC.email.endsWith("@example.com")) fail("the sample email must be on example.com");
 const masked = connectWords.maskEmail(AC.email); // the bot's own mask, wherever the sample owner's email shows
 for (const [where, m] of [["Connect", AC.connect.masked_email], ["Admin", data.admin.shops.find((s) => s.name === d5.shop.name)?.owner_masked]]) same(`masked email on ${where}`, masked, m);
-for (const t of [AC.sign_in.wrong, AC.check_email.body, AC.reset.body]) if (/no account|doesn.t exist|already (have|has|registered)|not registered|wrong password|unknown email/i.test(t)) fail(`this line says whether an account exists: ${t}`);
-for (const t of [AC.check_email.body, AC.reset.body]) if (!/^If /.test(t) || !t.includes(`${AC.link_hours} hour`)) fail(`must start with "If" and name the link's life: ${t}`);
+for (const t of [AC.sign_in.wrong, AC.check_email.body, AC.reset.body]) if (/no account|doesn.t exist|(?<!You may )already (have|has|registered)|not registered|wrong password|unknown email/i.test(t)) fail(`this line says whether an account exists: ${t}`);
+// "You may already have an account" is a maybe that everyone sees, so it gives nothing away (Q52).
+for (const [t, open] of [[AC.check_email.body, /No email\? You may already have an account\./], [AC.reset.body, /^If /]]) if (!open.test(t) || !t.includes(`${AC.link_hours} hour`)) fail(`must stay open about whether the account exists, and name the link's life: ${t}`);
 
 // 10. Manage, Lender and Admin copy. Rules come from the docs, so a change there fails here.
 const doc = (p) => readFileSync(new URL("../../docs/" + p, import.meta.url), "utf8");
@@ -352,6 +364,7 @@ if (data.deletion.cancel_days !== cancelDays || !(cancelDays < dueDays)) fail(`d
 const whole = (d) => dayYear(d).replaceAll(" ", "\u00a0"); // a date in a title never breaks across lines
 const askedOn = parseBusinessDate(data.deletion.requested), cancelBy = addDays(askedOn, cancelDays), doneOn = addDays(askedOn, dueDays);
 const change = `You can change your mind until ${whole(cancelBy)}. Kitabo finishes by ${whole(doneOn)}.`;
+const LINKS_NOW = "Your loan pack links stop as soon as you ask, for good, even if you change your mind.";
 const WA_GOES = "Your WhatsApp connection", LINKS_GO = "Your loan packs. Their links stop working";
 // ADR-0028: how long the two records stay, and who tells each lender who opened the books (SEC-49).
 const keepYears = Number(/each kept for (\d+) years/.exec(threat)?.[1]);
@@ -362,9 +375,12 @@ if (byEmail.length !== 1 || byOwner.length !== 1) fail("the requested page needs
 const LENDERS_TOLD = "Kitabo tells lenders who opened your books that the data is gone. If you didn’t give a lender’s email, you get a message to send them.";
 const STAYS = [`Records of what you paid Kitabo, for ${keepYears}\u00a0years after the tax year`, `A record that you asked and when it was done, for ${keepYears}\u00a0years`, "Backup copies, until newer backups replace them", "Any loan pack a lender has already downloaded"];
 const download = ["Download your data", "Payments as a CSV file, reports as PDFs"];
+// Someone who signs in with Google has no password: their second row is ["Google", "You sign in with Google"].
+const signin = (email) => { if (!email?.endsWith("@example.com")) fail(`the sample email ${email} must be on example.com`); return ["Email", email, "Password", "Change it with a link sent to your email"]; };
 const settingsCopy = {
   title: "Settings", shop_title: "Your shop", shop: [["Shop name", d5.shop.name], ["Wallets", new Intl.ListFormat("en-GB").format(names)]],
   whatsapp_title: "WhatsApp", number: ["Connected number", owner.phone_masked],
+  signin_title: "Signing in", signin: signin(AC.email),
   language_title: "Language", languages: ["English", "Luganda"], language_note: "Kitabo writes to you in this language, here and on WhatsApp.",
   agreed_title: "What you agreed to", agreed: ["Terms", "Privacy notice"], agreed_note: "You agreed to both when you set up your shop. You also agreed that Kitabo may use AI to read what you send, and may message you on WhatsApp.",
   data_title: "Your data", download, opened: ["When Kitabo’s team opens your files", "You see it here, with the reason. Nobody has opened them."],
@@ -375,13 +391,13 @@ const settingsCopy = {
     title: "Delete my data", lead: `Delete ${d5.shop.name}’s data?`, by: change,
     goes_title: "What goes", goes: ["Your payments, reports and tax estimates", "Statements, receipt photos and voice notes", WA_GOES, LINKS_GO, "Your team’s access to this shop"],
     stays_title: "What stays", stays: ["Your sign-in account, so you can start again", ...STAYS], lenders: LENDERS_TOLD,
-    download: "Download your data first", confirm: "Delete my data", cancel: "Keep my data",
+    links_now: LINKS_NOW, download: "Download your data first", confirm: "Delete my data", cancel: "Keep my data",
   },
   account: {
     title: "Delete my account", lead: "Delete your account?", by: change,
     goes_title: "What goes", goes: ["Your name, email and way to sign in", `Everything in ${d5.shop.name}: payments, reports and files`, WA_GOES, LINKS_GO, "Your team’s access. Their own accounts stay"],
     stays_title: "What stays", stays: STAYS, lenders: LENDERS_TOLD,
-    download: "Download your data first", confirm: "Delete my account", cancel: "Keep my account",
+    links_now: LINKS_NOW, download: "Download your data first", confirm: "Delete my account", cancel: "Keep my account",
   },
   requested: { title: "Your data will be deleted", body: "You can still see and download your books. Kitabo reads nothing new, and your loan pack links have stopped for good.", rows: [["You asked on", dayYear(data.deletion.requested)], ["Change your mind by", dayYear(cancelBy)], ["Done by", dayYear(doneOn)]], keep: "Keep my data",
     told: {
@@ -396,6 +412,7 @@ const memberSettings = (role) => {
   return {
     title: settingsCopy.title,
     ...(wa ? { whatsapp_title: settingsCopy.whatsapp_title, number: ["Connected number", p.phone_masked ?? ""] } : {}),
+    signin_title: settingsCopy.signin_title, signin: signin(p.email),
     language_title: settingsCopy.language_title, languages: settingsCopy.languages, language_note: wa ? settingsCopy.language_note : "Kitabo writes to you in this language.",
     // Not "What you agreed to": consent is recorded only when a shop is created, and what an invited person agrees to is open (Q69).
     terms_title: "Terms and privacy", terms: ["Terms", "Privacy notice"],
@@ -442,13 +459,15 @@ const lenderCopy = {
   title: d5.shop.name, sub: `Books from ${books} ${dec.to.slice(0, 4)}, for ${who}`, download: "Download the PDF",
   stats: [[`Profit, ${books}`, plain(mSum.sales - mSum.costs)], ["Sales", plain(mSum.sales)], ["Costs", plain(mSum.costs)]],
   trust: [`${balanced} of ${months.length} months balance`, "A month balances when the opening money, plus what came in, minus what went out, equals the closing money on the statements."],
+  made: "Kitabo made these books from the statements, receipts and voice notes the owner sent. It checks each month against the statements.",
+  split: [`${share.voice}% of the sales are from the owner’s voice notes`, "A voice note is the owner’s own word. The other sales are on MTN or Airtel statements."],
   missing: `${month(missing[0].from)} is missing the shop’s Airtel statement, so its figures may be too low.`,
   waiting: `${waiting.length} items still need the owner’s answer (${plain(sum(waiting, (r) => r.minor))}). They aren’t counted here.`,
   months_title: "Sales and profit by month", head: ["Month and sales", "Profit"], head_wide: ["Month", "Statements", "Sales", "Profit"],
   months: months.map((m, i) => ({ name: i === months.length - 1 ? `${month(m.from)}, up to the ${ordinal(Number(dec.to.slice(8)))}` : month(m.from), sales: plain(m.sales), profit: plain(m.sales - m.costs), mark: m === missing[0] || m.from === missing[0].from ? "Airtel statement missing" : null })),
-  sources: { ...shareCopy.sources, title: "Where the sales figures come from", lines: [shareCopy.sources.lines[0], [`The owner’s voice notes, ${share.voice}%`, plain(voiceSales)]], note: "The owner sent these statements. Kitabo can’t check them with MTN or Airtel. A voice note is the owner’s own word." },
-  tax: { title: `Tax estimate for ${tax.fiscalYear}`, line: ["With these records, about", plain(tax.withRecords.minor)], unverified: rule.verified ? null : "Kitabo hasn’t checked these rates with URA yet." },
-  link: { title: "About this link", rows: [["Shared by", d5.shop.name], ["Shared with", who], ["Shared on", dayYear(made.created)], ["Stops working on", until]], about: "Kitabo makes these books from the statements, receipts and voice notes the owner sends." },
+  sources: { ...shareCopy.sources, title: "Where the sales figures come from", lines: [shareCopy.sources.lines[0], [`The owner’s voice notes, ${share.voice}%`, plain(voiceSales)]], note: "The owner sent these statements. Kitabo can’t check them with MTN or Airtel." },
+  tax: { title: `Tax estimate for ${tax.fiscalYear}`, line: ["With these records, about", nearly(tax.withRecords.minor)], unverified: rule.verified ? null : "Kitabo hasn’t checked these rates with URA yet." },
+  link: { title: "About this link", rows: [["Shared by", d5.shop.name], ["Shared with", who], ["Shared on", dayYear(made.created)], ["Stops working on", until]] },
   gone: { title: "This link is no longer active", body: "Ask the person who shared it with you for a new one." },
   error: { heading: "Books shared with you", title: "These books didn’t load", body: "Check your connection, then try again." },
 };
@@ -488,7 +507,7 @@ const waitText = (list) => ({ count: String(list.length), amount: plain(sum(list
 const strings = {
   _note: "Generated by check-screens.mjs. Don't edit. Paste into Figma as is: the space after UGX is U+00A0. D5's strings.json holds the rows, weeks and chat.",
   viewed_on: dayYear(viewed),
-  home: { week: range(lastFrom, addDays(lastFrom, 6)), ...result(pl(between(confirmed, lastFrom, addDays(lastFrom, 6)))), change: before(w4.profit_minor, w3.profit_minor), money_in_change: before(w4.money_in_minor, w3.money_in_minor), money_out_change: before(w4.money_out_minor, w3.money_out_minor), waiting: waitText(waiting) },
+  home: { week: range(lastFrom, addDays(lastFrom, 6)), ...result(pl(between(confirmed, lastFrom, addDays(lastFrom, 6)))), change: before(w4.profit_minor, w3.profit_minor), money_in_change: before(w4.money_in_minor, w3.money_in_minor), money_out_change: before(w4.money_out_minor, w3.money_out_minor), waiting: waitText(waiting), match: "This week’s MTN and Airtel payments match your statements", match_one: "Your MTN payments match your statement", see: "See these payments", tap: "Tap a payment to see its proof" },
   questions, rule_offer: { ...offer, yes_reply: reply({ result: "rule_created", counterparty: data.rule_offer.counterparty, category_code: data.rule_offer.category, kind: "sale" }), no_reply: reply({ result: "rule_declined" }) },
   proofs,
   help: {
@@ -499,7 +518,7 @@ const strings = {
       body: `Kitabo put its ${aside.length} payments aside, so nothing wrong goes in your books. Send the original PDF again on WhatsApp.`,
       file: `${s5.chat.file}, ${s5.period}`, count: String(1 + stillAsked.length), asked: stillAsked.map((r) => r.id),
     },
-    staff_waiting: "Waiting for the owner",
+    staff_waiting: "Waiting for the owner", saved: questions[0].yes_reply.replace(/^Got it: /, "Saved as "), saved_line: waitText(waiting.filter((r) => r.id !== questions[0].id)).line, undo: "Undo",
   },
   rejected_reply: reply({ result: "rejected" }), stale_reply: bot.STALE_TEXT,
   december: {
@@ -513,8 +532,8 @@ const strings = {
   months_total: { sales: plain(yearSales), costs: plain(sum(months, (m) => m.costs)), profit: plain(sum(months, (m) => m.sales - m.costs)) },
   months_chart: { plot_px: ch.px, ticks: Array.from({ length: Number(ch.max / ch.step) + 1 }, (_, i) => new Intl.NumberFormat("en-UG", { notation: "compact" }).format(BigInt(i) * ch.step)) },
   cash_flow: {
-    lines: { opening: `Money on ${day(dec.from)}`, operating: "From the shop", transfers: "Moved between your wallets", waiting: "Waiting for your answer", closing: `Money on ${day(dec.to)}` },
-    wallets: [...cash, { name: "Total", ...cashTotal }].map((c) => ({ name: c.name, opening: plain(c.opening), operating: signed(c.operating), transfers: signed(c.transfers), waiting: signed(c.waiting), closing: plain(c.closing) })),
+    lines: { opening: `Money on ${day(dec.from)}`, operating: "From the shop", transfers: "Moved between your wallets", waiting_in: "Waiting, money in", waiting_out: "Waiting, money out", closing: `Money on ${day(dec.to)}` },
+    wallets: [...cash, { name: "Total", ...cashTotal }].map((c) => ({ name: c.name, opening: plain(c.opening), operating: signed(c.operating), transfers: signed(c.transfers), waiting_in: signed(c.waitingIn), waiting_out: signed(-c.waitingOut), closing: plain(c.closing) })),
   },
   tax: {
     label: s5.tax.label, year: tax.fiscalYear, with_records: plain(tax.withRecords.minor), without_records: plain(tax.withoutRecords.minor), saving: plain(tax.saving.minor),
@@ -522,12 +541,15 @@ const strings = {
     band_base: plain(band.base), band_rate: `${Number(band.rateBp) / 100}%`, band_part: plain(tax.tProj.minor - band.over), band_part_tax: plain(tax.withRecords.minor - band.base),
     screen: {
       title: `Tax for ${tax.fiscalYear}`,
+      about: { with: nearly(tax.withRecords.minor), without: nearly(tax.withoutRecords.minor), saving: nearly(tax.saving.minor) },
       answer: { with: "With your records, you might owe about", without: "Without records", saving: "Your records save you about" },
       unverified: rule.verified ? null : "Kitabo hasn’t checked these rates with URA yet.",
       worked_title: "How Kitabo worked it out",
       pace: [[`Your sales, ${range(rule.effectiveFrom, d5.as_of)}`, plain(tax.tToDate.minor)], ["The whole year at this pace", plain(tax.tProj.minor)]],
       sum: [[`Tax on the first ${plain(tax.band.over.minor)}`, plain(band.base)], [`${Number(band.rateBp) / 100}% of the ${plain(tax.tProj.minor - band.over)} above that`, plain(tax.withRecords.minor - band.base)]],
-      total: ["You might owe about", plain(tax.withRecords.minor)],
+      total: ["With your records", plain(tax.withRecords.minor)],
+      save: [["Without records, a fixed amount", plain(tax.withoutRecords.minor)], ["With your records", signed(-tax.withRecords.minor)]], save_total: ["Your records save you", plain(tax.saving.minor)], save_note: `The fixed amount is for sales from ${plain(flat.over)} to ${plain(flat.upto)} a year.`,
+      send_missing: SEND_MISSING,
       counts: "This counts your sales only, not loans or money you put in yourself.",
       missing_line: `${month(missing[0].from)} is missing your Airtel statement, so your sales may be higher than this.`,
       rules_title: "The rules Kitabo uses",
@@ -540,7 +562,7 @@ const strings = {
     },
     limit: plain(rule.ceiling), rules_from: dayYear(rule.effectiveFrom), rules_checked: dayYear(rule.checked), rules_source: rule.source, rules_verified: rule.verified,
   },
-  sources: { period: range(d5.period.from, d5.period.to), statements: `${share.stmt}%`, voice_notes: `${share.voice}%`, statements_amount: plain(stmtSales), voice_notes_amount: plain(voiceSales), sales: plain(allSales) },
+  sources: { period: range(months[0].from, dec.to), statements: `${share.stmt}%`, voice_notes: `${share.voice}%`, statements_amount: plain(stmtSales), voice_notes_amount: plain(voiceSales), sales: plain(allSales) },
   new_shop: {
     week: { range: range(lastFrom, addDays(lastFrom, 6)), ...result(nWeek) }, december: result(nDec), waiting: waitText(nWait), question: questions.find((q) => q.id === nWait[0].id).id,
     period: range(nFirst, asOf), days: String(nTax.daysElapsed), closing: plain(BigInt(d5.accounts.find((a) => a.id === N.account).closing_minor)),
@@ -549,6 +571,7 @@ const strings = {
   transactions: { count: `${count(rows)} payments, ${range(d5.period.from, d5.period.to)}`, count_new_shop: `${count(rows.filter((r) => r.account === N.account))} payments, ${range(d5.period.from, d5.period.to)}` },
   reports: {
     links_line: `${links.filter((l) => l.active).length} links work now`, missing_line: `${month(missing[0].from)} is missing your Airtel statement, so its bars may be too short.`,
+    waiting_note: "Not counted in these figures yet.", send_missing: SEND_MISSING, numbers: { title: "Money in and out by month", head: ["Month", "Money in", "Money out"], open: "See the numbers" },
     part_note: `UGX per month. ${month(dec.from)} is up to the ${ordinal(Number(dec.to.slice(8)))}.`,
     new_shop: {
       costs: nCats.map((c) => ({ name: c.name, amount: plain(c.total) })), costs_total: plain(nDec.out),

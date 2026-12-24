@@ -145,7 +145,7 @@ if (MODE === 'library') { // 3. every control has a focus version, and its ring 
   const focus = [], without = [];
   for (const id of ['36:32', '36:33', '36:34', '36:35', '69:1100']) { const page = await figma.getNodeByIdAsync(id); await page.loadAsync();
     for (const s of page.findAllWithCriteria({ types: ['COMPONENT_SET', 'COMPONENT'] })) { if (s.type === 'COMPONENT' && s.parent.type === 'COMPONENT_SET') continue;
-      const v = s.type === 'COMPONENT_SET' ? s.children.filter((c) => /State=Focus|Focus=Yes/.test(c.name)) : [];
+      const v = s.type === 'COMPONENT_SET' ? s.children.filter((c) => /State=.*[Ff]ocus|Focus=Yes/.test(c.name)) : [];
       if (!v.length) { const inner = []; for (const i of s.findAllWithCriteria({ types: ['INSTANCE'] })) { const k = await setOf(i); if ([...CONTROLS, 'Row surface'].includes(k)) inner.push(k); } without.push([s.name, [...new Set(inner)].join(', ')]); continue; }
       for (const c of v) { const ring = c.findOne((x) => x.name === 'Focus ring') || c.findOne((x) => x.name === 'Control') || c, p = paint(ring.strokes); focus.push([s.name, c.name, ring.name, ring.strokeWeight, p ? hex(p.color) : 'none', p ? Object.fromEntries(Object.entries(grounds).map(([k, h]) => [k, +ratio(p.color, rgb(h)).toFixed(1)])) : null]); } } }
   return { focus: focus.map((f) => f.slice(0, 5).join(' / ') + ' min ' + (f[5] ? Math.min(...Object.values(f[5])) : 0)), without };
