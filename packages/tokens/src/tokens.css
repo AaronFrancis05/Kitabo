@@ -1,0 +1,198 @@
+/* Generated from packages/tokens/figma.json by `pnpm --filter @kitabo/tokens build`. Do not edit. */
+@layer tokens {
+  :root {
+    --color-bg-page: #eeecea;
+    --color-bg-landing: #eeecea;
+    --color-bg-field: #cdc3b6;
+    --color-bg-tile: #e4e1dd;
+    --color-bg-inverse: #333231;
+    --color-text-primary: #333231;
+    --color-text-secondary: #64615d;
+    --color-text-on-inverse: #eeecea;
+    --color-action-primary: #5c6b54;
+    --color-action-on-primary: #ffffff;
+    --color-border-strong: #333231;
+    --color-border-subtle: #cdc3b6;
+    --color-focus-ring: #333231;
+    --color-state-review-fg: #7a4a06;
+    --color-state-review-bg: #f6e4bc;
+    --color-state-error-fg: #9a2a1c;
+    --color-state-error-bg: #f6dcd4;
+    --color-state-offline-fg: #4a4234;
+    --color-state-offline-bg: #e4dfd5;
+    --color-state-match-fg: #1f5b38;
+    --color-state-match-bg: #dae9dc;
+    --color-shadow-1: rgb(51 50 49 / 0.08);
+    --color-shadow-2: rgb(51 50 49 / 0.1);
+    --color-shadow-3: rgb(51 50 49 / 0.16);
+    --color-bg-card: #f7f6f4;
+    --color-action-primary-hover: #4b5744;
+    --color-action-primary-pressed: #3a4335;
+    --color-action-disabled-bg: #e4e1dd;
+    --color-action-disabled-fg: #64615d;
+    --color-chart-main: #5c6b54;
+    --color-chart-comparison: #8a7f71;
+    --color-chart-grid: #cdc3b6;
+    --color-bg-row-hover: #e4e1dd;
+    --color-overlay-scrim: rgb(51 50 49 / 0.5);
+    --space-0: 0;
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-10: 40px;
+    --space-12: 48px;
+    --space-16: 64px;
+    --space-20: 80px;
+    --radius-none: 0;
+    --radius-sm: 2px;
+    --radius-md: 4px;
+    --radius-lg: 8px;
+    --radius-xl: 12px;
+    --radius-full: 999px;
+    --size-control: 44px;
+    --type-display-xl-size: 4rem;
+    --type-display-xl-line-height: 4.25rem;
+    --type-display-l-size: 3rem;
+    --type-display-l-line-height: 3.25rem;
+    --type-heading-l-size: 1.75rem;
+    --type-heading-l-line-height: 2.25rem;
+    --type-heading-m-size: 1.375rem;
+    --type-heading-m-line-height: 1.875rem;
+    --type-heading-s-size: 1.125rem;
+    --type-heading-s-line-height: 1.625rem;
+    --type-body-l-size: 1.125rem;
+    --type-body-l-line-height: 1.75rem;
+    --type-body-m-size: 1rem;
+    --type-body-m-line-height: 1.625rem;
+    --type-body-s-size: 0.875rem;
+    --type-body-s-line-height: 1.375rem;
+    --type-label-m-size: 0.875rem;
+    --type-label-m-line-height: 1.25rem;
+    --type-caption-size: 0.8125rem;
+    --type-caption-line-height: 1.25rem;
+    --type-money-xl-size: 2.25rem;
+    --type-money-xl-line-height: 2.75rem;
+    --type-money-l-size: 1.5rem;
+    --type-money-l-line-height: 2rem;
+    --type-money-m-size: 1rem;
+    --type-money-m-line-height: 1.5rem;
+    --type-money-s-size: 0.875rem;
+    --type-money-s-line-height: 1.25rem;
+    --duration-press: 120ms;
+    --duration-state: 200ms;
+    --duration-open: 320ms;
+    --duration-close: 220ms;
+    --duration-spin: 900ms;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+    --elevation-1: 0px 1px 2px 0px var(--color-shadow-1);
+    --elevation-2: 0px 4px 12px 0px var(--color-shadow-2);
+    --elevation-3: 0px 12px 32px 0px var(--color-shadow-3);
+  }
+
+  .type-display-xl {
+    font-size: var(--type-display-xl-size);
+    line-height: var(--type-display-xl-line-height);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .type-display-l {
+    font-size: var(--type-display-l-size);
+    line-height: var(--type-display-l-line-height);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .type-heading-l {
+    font-size: var(--type-heading-l-size);
+    line-height: var(--type-heading-l-line-height);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .type-heading-m {
+    font-size: var(--type-heading-m-size);
+    line-height: var(--type-heading-m-line-height);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .type-heading-s {
+    font-size: var(--type-heading-s-size);
+    line-height: var(--type-heading-s-line-height);
+    font-weight: 500;
+    letter-spacing: normal;
+  }
+
+  .type-body-l {
+    font-size: var(--type-body-l-size);
+    line-height: var(--type-body-l-line-height);
+    font-weight: 400;
+    letter-spacing: normal;
+  }
+
+  .type-body-m {
+    font-size: var(--type-body-m-size);
+    line-height: var(--type-body-m-line-height);
+    font-weight: 400;
+    letter-spacing: normal;
+  }
+
+  .type-body-s {
+    font-size: var(--type-body-s-size);
+    line-height: var(--type-body-s-line-height);
+    font-weight: 400;
+    letter-spacing: normal;
+  }
+
+  .type-label-m {
+    font-size: var(--type-label-m-size);
+    line-height: var(--type-label-m-line-height);
+    font-weight: 600;
+    letter-spacing: normal;
+  }
+
+  .type-caption {
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-line-height);
+    font-weight: 400;
+    letter-spacing: normal;
+  }
+
+  .type-money-xl {
+    font-size: var(--type-money-xl-size);
+    line-height: var(--type-money-xl-line-height);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .type-money-l {
+    font-size: var(--type-money-l-size);
+    line-height: var(--type-money-l-line-height);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .type-money-m {
+    font-size: var(--type-money-m-size);
+    line-height: var(--type-money-m-line-height);
+    font-weight: 600;
+    letter-spacing: normal;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .type-money-s {
+    font-size: var(--type-money-s-size);
+    line-height: var(--type-money-s-line-height);
+    font-weight: 600;
+    letter-spacing: normal;
+    font-variant-numeric: tabular-nums;
+  }
+}

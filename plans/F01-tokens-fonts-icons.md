@@ -1,6 +1,6 @@
 # F01 · Tokens, fonts and icons
 
-Status: review
+Status: in-progress
 
 **Request:** "Start the forntend development"
 **Builds on:** D3, D4, D-review, B01, B06 · **Gate:** D2 (passed 2026-12-24) · **Branch:** `f01-tokens-fonts-icons`
@@ -20,7 +20,7 @@ The web app gets the approved look in code: colours, type, spacing and motion as
 
 ## Decisions
 
-**For the user to confirm**
+**Confirmed by the user (2026-12-24)**
 - **D1 Styling: CSS Modules + CSS variables, no Tailwind.** Built into Next, no dependency, no style tags to exempt in the CSP, and Figma's variables already carry CSS names (`var(--color-bg-page)`). Strongest rejected option: Tailwind v4, faster to write and used by most examples, but it adds a dependency and a second set of names beside Figma's.
 - **D2 New dev dependency: `@playwright/test` 1.66.1** (Apache-2.0), exact version. It drives the Chrome already on this machine and on the CI runner (V233), so it downloads no browser. BUILD_PLAN already names Playwright for F-stage tests; F01 needs it to prove digit widths and the CSP. It never ships to users.
 
@@ -70,7 +70,7 @@ AI: USD 0. WhatsApp sends: 0. Figma: read-only calls. New runtime dependencies: 
 ## Steps
 
 - [ ] 1. Playwright, `pnpm test:web`, and a first test that opens `/` on a production build (check: 1 passed; test names a missing Chrome clearly)
-- [ ] 2. `packages/tokens`: snapshot, generator, CSS and TypeScript (check: 125 variables accounted for; regenerating changes nothing; DESIGN.md's values agree; text pairs ≥ 4.5:1)
+- [x] 2. `packages/tokens`: snapshot, generator, CSS and TypeScript (check: 125 variables accounted for; regenerating changes nothing; DESIGN.md's values agree; text pairs ≥ 4.5:1)
 - [ ] 3. Fonts, `globals.css` and the layout (check: `/` renders in Literata; the Latin Extended file is requested only when `ŋ` is on the page)
 - [ ] 4. `packages/icons`: export, split, generate (check: 54 icons, 162 drawings; every stroke 1.5 with round caps; no literal colour, `<rect>` background or image)
 - [ ] 5. Digit widths in the browser (check: "UGX 652,000", "UGX 111,111" and "UGX 300,000" equal at all four Money sizes; "UGX 150,000,000" at 36 px is ≤ 296 px)
