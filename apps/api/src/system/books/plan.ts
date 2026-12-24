@@ -14,6 +14,7 @@ import {
   addDays, businessDate, fingerprintInput, parseBusinessDate, planBatch, zonedLocalToInstant,
   type DedupeRow, type DedupeSourceKind, type Direction, type Kind, type OwnAccount, type PlanAction, type RefLeg,
 } from "@kitabo/domain";
+import { isLabelled } from "../questions/answer.ts";
 import { counterpartyNameKey, phoneHash, phoneMask } from "../whatsapp/identity.ts";
 import type { AccountProvider, Extracted } from "./extract.ts";
 
@@ -436,10 +437,10 @@ export async function planBooks(extracted: Extracted, ctx: BooksContext, deps: B
   } else {
     const ex = extracted.extraction;
     if (ex.status === "unreadable" || ex.status === "refused" || ex.status === "invalid_output") return empty("unreadable", null, ex.status);
-    // s78: a voice note that isn't about money is more likely misheard than off-topic, so it gets
-    // "couldn't hear, please type it", never the bookkeeping-only decline.
+    // B31 D9: a question, a correction or anything else gets its own reply (questions/answer.ts), typed or
+    // spoken. A spoken "notice" is more likely misheard (s78): "couldn't hear, please type it".
     if (ex.intent !== "record_transaction") {
-      return extracted.type === "voice" ? empty("unreadable", null, "voice_not_money") : empty("not_bookkeeping", null, ex.intent ?? ex.status);
+      return extracted.type === "voice" && !isLabelled(ex.intent) ? empty("unreadable", null, "voice_not_money") : empty("not_bookkeeping", null, ex.intent ?? ex.status);
     }
     drafts = textDrafts(extracted, ctx, skipped, unpriced);
   }

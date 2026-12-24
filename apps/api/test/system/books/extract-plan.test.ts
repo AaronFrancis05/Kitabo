@@ -381,8 +381,12 @@ describe("a voice note with a transcript (B22 step 8)", () => {
     expect(plan.unpriced).toHaveLength(1);
   });
 
-  it("a note the model calls other is unheard, not declined as off-topic (s78)", async () => {
-    const { plan } = await run(heard("mmm hello eh"), fakeLlm("groq", said([], "other")));
+  it("B31 D9: a spoken question, correction or anything else keeps its label; a spoken notice is unheard (s78)", async () => {
+    for (const intent of ["question_about_books", "correction", "other"] as const) {
+      const { plan } = await run(heard("mmm hello eh"), fakeLlm("groq", said([], intent)));
+      expect(plan).toMatchObject({ outcome: "not_bookkeeping", reason: intent, ops: [] });
+    }
+    const { plan } = await run(heard("mmm hello eh"), fakeLlm("groq", said([], "notice")));
     expect(plan).toMatchObject({ outcome: "unreadable", reason: "voice_not_money", ops: [] });
   });
 
