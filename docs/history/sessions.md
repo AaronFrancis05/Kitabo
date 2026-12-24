@@ -1148,3 +1148,13 @@
 - **Approved (user):** B31's plan, and the ID range B01…B40 in CLAUDE.md.
 - **B24 put on hold (user),** before its live send. B31's approved plan starts from `main` after B24 merges, so its starting branch is now open.
 - **Next step:** settle B31's starting branch, then build it in a fresh session.
+
+## Planning session · 2026-12-24 · B25: monthly PDF (plan only)
+- **Goal:** plan B25 for review. It ran next to the B31 session, so it takes no session number.
+- **Changed:** docs only: `plans/B25-monthly-pdf.md` (`review`), facts V227–V230 and Q108–Q109, the B25 rows in the context map and memory.md. Written in the worktree `.claude/worktrees/b25-plan`, because another session had moved the main folder to `b31-owner-questions`.
+- **Decisions (user):** PDFKit; build the Sonnet comment now but keep it off until a paid key; draw the PDF in Figma first; deliver on WhatsApp when asked, plus an API download.
+- **Found:** no code sets a wallet's starting balance, though domain §3 says the first statement does. The plan adds it.
+- **NOT verified:** PDFKit with Literata (`tnum`, ŋ), the Vercel bundle size, and anything against Meta or Anthropic. No tests were run, because no code changed.
+- **Spent:** USD 0 AI through Kitabo; 0 WhatsApp sends.
+- **Approved:** 2026-12-24, by the user, as written, to be built in fresh sessions.
+- **Next step:** B25 session 1, once B24, B31 and Stage D are on `main` (none was on 2026-12-24). B24 step 11 is still open.
