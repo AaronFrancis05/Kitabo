@@ -11,6 +11,8 @@
     "test": "vitest run --root ../.. apps/web"
   },
   "dependencies": {
+    "@kitabo/icons": "workspace:*",
+    "@kitabo/tokens": "workspace:*",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",

@@ -1,0 +1,255 @@
+{
+  "source": {
+    "file": "NzSyyzAwgFzot9Ou5fzCCA",
+    "readAt": "2026-12-24",
+    "checksum": "b51309d5"
+  },
+  "variables": {
+    "Primitives": {
+      "stone/100": "#EEECEA",
+      "stone/200": "#E4E1DD",
+      "stone/300": "#CDC3B6",
+      "charcoal/900": "#333231",
+      "charcoal/600": "#64615D",
+      "stone/50": "#F7F6F4",
+      "ochre/800": "#7A4A06",
+      "ochre/100": "#F6E4BC",
+      "brick/800": "#9A2A1C",
+      "brick/100": "#F6DCD4",
+      "moss/800": "#1F5B38",
+      "moss/100": "#DAE9DC",
+      "graphite/700": "#4A4234",
+      "graphite/100": "#E4DFD5",
+      "shadow/1": "#333231/0.080",
+      "shadow/2": "#333231/0.100",
+      "shadow/3": "#333231/0.160",
+      "sage/700": "#5C6B54",
+      "white": "#FFFFFF",
+      "sage/800": "#4B5744",
+      "sage/900": "#3A4335",
+      "stone/500": "#8A7F71",
+      "charcoal/scrim": "#333231/0.500"
+    },
+    "Color": {
+      "bg/page": "{Primitives:stone/100}",
+      "bg/landing": "{Primitives:stone/100}",
+      "bg/field": "{Primitives:stone/300}",
+      "bg/tile": "{Primitives:stone/200}",
+      "bg/inverse": "{Primitives:charcoal/900}",
+      "text/primary": "{Primitives:charcoal/900}",
+      "text/secondary": "{Primitives:charcoal/600}",
+      "text/on-inverse": "{Primitives:stone/100}",
+      "action/primary": "{Primitives:sage/700}",
+      "action/on-primary": "{Primitives:white}",
+      "border/strong": "{Primitives:charcoal/900}",
+      "border/subtle": "{Primitives:stone/300}",
+      "focus/ring": "{Primitives:charcoal/900}",
+      "state/review/fg": "{Primitives:ochre/800}",
+      "state/review/bg": "{Primitives:ochre/100}",
+      "state/error/fg": "{Primitives:brick/800}",
+      "state/error/bg": "{Primitives:brick/100}",
+      "state/offline/fg": "{Primitives:graphite/700}",
+      "state/offline/bg": "{Primitives:graphite/100}",
+      "state/match/fg": "{Primitives:moss/800}",
+      "state/match/bg": "{Primitives:moss/100}",
+      "shadow/1": "{Primitives:shadow/1}",
+      "shadow/2": "{Primitives:shadow/2}",
+      "shadow/3": "{Primitives:shadow/3}",
+      "bg/card": "{Primitives:stone/50}",
+      "action/primary-hover": "{Primitives:sage/800}",
+      "action/primary-pressed": "{Primitives:sage/900}",
+      "action/disabled-bg": "{Primitives:stone/200}",
+      "action/disabled-fg": "{Primitives:charcoal/600}",
+      "chart/main": "{Primitives:sage/700}",
+      "chart/comparison": "{Primitives:stone/500}",
+      "chart/grid": "{Color:border/subtle}",
+      "bg/row-hover": "{Primitives:stone/200}",
+      "overlay/scrim": "{Primitives:charcoal/scrim}"
+    },
+    "Signal": {
+      "state/review/label": "Needs your help",
+      "state/review/icon": "review",
+      "state/review/border": "dashed 1.5",
+      "state/error/label": "Problem",
+      "state/error/icon": "warning-circle",
+      "state/error/border": "solid 2",
+      "state/offline/label": "Offline",
+      "state/offline/icon": "wifi-slash",
+      "state/offline/border": "none",
+      "state/match/label": "Balances match",
+      "state/match/icon": "balances-match",
+      "state/match/border": "solid 1.5",
+      "state/waiting/label": "Waiting for the owner"
+    },
+    "Dimension": {
+      "space/0": 0,
+      "space/1": 4,
+      "space/2": 8,
+      "space/3": 12,
+      "space/4": 16,
+      "space/5": 20,
+      "space/6": 24,
+      "space/8": 32,
+      "space/10": 40,
+      "space/12": 48,
+      "space/16": 64,
+      "space/20": 80,
+      "radius/none": 0,
+      "radius/sm": 2,
+      "radius/md": 4,
+      "radius/lg": 8,
+      "radius/xl": 12,
+      "radius/full": 999,
+      "size/control": 44
+    },
+    "Typography": {
+      "type/family": "Literata",
+      "type/display/xl/size": 64,
+      "type/display/xl/line-height": 68,
+      "type/display/l/size": 48,
+      "type/display/l/line-height": 52,
+      "type/heading/l/size": 28,
+      "type/heading/l/line-height": 36,
+      "type/heading/m/size": 22,
+      "type/heading/m/line-height": 30,
+      "type/heading/s/size": 18,
+      "type/heading/s/line-height": 26,
+      "type/body/l/size": 18,
+      "type/body/l/line-height": 28,
+      "type/body/m/size": 16,
+      "type/body/m/line-height": 26,
+      "type/body/s/size": 14,
+      "type/body/s/line-height": 22,
+      "type/label/m/size": 14,
+      "type/label/m/line-height": 20,
+      "type/caption/size": 13,
+      "type/caption/line-height": 20,
+      "type/money/xl/size": 36,
+      "type/money/xl/line-height": 44,
+      "type/money/l/size": 24,
+      "type/money/l/line-height": 32,
+      "type/money/m/size": 16,
+      "type/money/m/line-height": 24,
+      "type/money/s/size": 14,
+      "type/money/s/line-height": 20
+    },
+    "Motion": {
+      "duration/press": 120,
+      "duration/state": 200,
+      "duration/open": 320,
+      "duration/close": 220,
+      "duration/spin": 900,
+      "ease/out": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "ease/move": "cubic-bezier(0.65, 0, 0.35, 1)"
+    }
+  },
+  "textStyles": {
+    "Display/XL": {
+      "weight": 500,
+      "size": 64,
+      "lineHeight": 68,
+      "letterSpacingPercent": -2
+    },
+    "Display/L": {
+      "weight": 500,
+      "size": 48,
+      "lineHeight": 52,
+      "letterSpacingPercent": -2
+    },
+    "Heading/L": {
+      "weight": 500,
+      "size": 28,
+      "lineHeight": 36,
+      "letterSpacingPercent": -1
+    },
+    "Heading/M": {
+      "weight": 500,
+      "size": 22,
+      "lineHeight": 30,
+      "letterSpacingPercent": -1
+    },
+    "Heading/S": {
+      "weight": 500,
+      "size": 18,
+      "lineHeight": 26,
+      "letterSpacingPercent": 0
+    },
+    "Body/L": {
+      "weight": 400,
+      "size": 18,
+      "lineHeight": 28,
+      "letterSpacingPercent": 0
+    },
+    "Body/M": {
+      "weight": 400,
+      "size": 16,
+      "lineHeight": 26,
+      "letterSpacingPercent": 0
+    },
+    "Body/S": {
+      "weight": 400,
+      "size": 14,
+      "lineHeight": 22,
+      "letterSpacingPercent": 0
+    },
+    "Label/M": {
+      "weight": 600,
+      "size": 14,
+      "lineHeight": 20,
+      "letterSpacingPercent": 0
+    },
+    "Caption": {
+      "weight": 400,
+      "size": 13,
+      "lineHeight": 20,
+      "letterSpacingPercent": 0
+    },
+    "Money/XL": {
+      "weight": 600,
+      "size": 36,
+      "lineHeight": 44,
+      "letterSpacingPercent": -2
+    },
+    "Money/L": {
+      "weight": 600,
+      "size": 24,
+      "lineHeight": 32,
+      "letterSpacingPercent": -1
+    },
+    "Money/M": {
+      "weight": 600,
+      "size": 16,
+      "lineHeight": 24,
+      "letterSpacingPercent": 0
+    },
+    "Money/S": {
+      "weight": 600,
+      "size": 14,
+      "lineHeight": 20,
+      "letterSpacingPercent": 0
+    }
+  },
+  "elevations": {
+    "Elevation/1": {
+      "x": 0,
+      "y": 1,
+      "blur": 2,
+      "spread": 0,
+      "color": "#333231/0.080"
+    },
+    "Elevation/2": {
+      "x": 0,
+      "y": 4,
+      "blur": 12,
+      "spread": 0,
+      "color": "#333231/0.100"
+    },
+    "Elevation/3": {
+      "x": 0,
+      "y": 12,
+      "blur": 32,
+      "spread": 0,
+      "color": "#333231/0.160"
+    }
+  }
+}

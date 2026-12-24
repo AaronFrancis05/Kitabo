@@ -67,7 +67,7 @@ const R = {
     ],
     patterns: [{ group: ["@anthropic-ai/sdk/*", "groq-sdk/*"], message: "Only packages/ai may import an LLM SDK (ADR-0009, ADR-0016)." }],
   },
-  // contracts and domain import nothing internal (ADR-0001).
+  // contracts, domain, tokens and icons import nothing internal (ADR-0001).
   noInternal: {
     patterns: [{ group: ["@kitabo/*", "**/packages/**"], message: "This package imports nothing internal (ADR-0001)." }],
   },
@@ -117,6 +117,16 @@ const noFloatMoney = {
   ],
 };
 
+// Components take every colour from a token, and pages run under a CSP that blocks style attributes
+// and must never render HTML from a string (F01 D4 and D13, SEC-12).
+/** @type {{ selector: string, message: string }[]} */
+const webMarkup = [
+  { selector: "JSXAttribute[name.name='style']", message: "The CSP blocks style attributes. Use a CSS Module, or SVG attributes for a drawn size (F01 D13)." },
+  { selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']", message: "Never render HTML from a string (SEC-12)." },
+  { selector: "Property[key.name='dangerouslySetInnerHTML']", message: "Never render HTML from a string (SEC-12)." },
+  { selector: "Literal[value=/^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^(rgb|hsl|oklch)a?[(]/]", message: "Use a token from @kitabo/tokens, not a raw colour (design.md)." },
+];
+
 /**
  * Merges rule fragments into one complete no-restricted-imports entry.
  * @param {...Part} parts
@@ -135,6 +145,7 @@ const TS = "**/*.{ts,tsx,mts,cts,js,mjs,cjs}";
 
 export default defineConfig(
   globalIgnores([
+    "packages/tokens/scripts/read.figma.js", // runs inside Figma: top-level return, a `figma` global
     "**/node_modules/**",
     "**/.next/**",
     "**/coverage/**",
@@ -153,8 +164,8 @@ export default defineConfig(
   { files: [TS], rules: { ...imports(R.noApps, R.noLlmSdk, R.noSystem), "no-restricted-syntax": ["error", ...noSecretKey] } },
   // packages/ai alone may import the LLM SDKs; the key-name rule above still applies here.
   { files: ["packages/ai/**/" + TS.slice(3)], rules: imports(R.noApps, R.noSystem) },
-  { files: ["apps/web/**/" + TS.slice(3)], rules: imports(R.noApps, R.noLlmSdk, R.noSystem, R.web) },
-  { files: ["packages/contracts/**/" + TS.slice(3)], rules: imports(R.noApps, R.noLlmSdk, R.noSystem, R.noInternal) },
+  { files: ["apps/web/**/" + TS.slice(3)], rules: { ...imports(R.noApps, R.noLlmSdk, R.noSystem, R.web), "no-restricted-syntax": ["error", ...noSecretKey, ...webMarkup] } },
+  { files: ["packages/{contracts,tokens,icons}/**/" + TS.slice(3)], rules: imports(R.noApps, R.noLlmSdk, R.noSystem, R.noInternal) },
   {
     files: ["packages/domain/src/**/" + TS.slice(3)],
     rules: {

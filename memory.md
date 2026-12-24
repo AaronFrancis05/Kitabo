@@ -3,16 +3,16 @@
 > Imported into every session by [CLAUDE.md](CLAUDE.md). **Current status only, under 8 KB.** A finished item leaves "Now". The Evidence cell is one short line; the full evidence is in the plan's Result. Status: `todo` · `in-progress` · `done` · `blocked`. Branch: `<id>-<slug>`.
 
 ## Now
-- **Stage D done** (D1–D7, D-review; [PR #34](https://github.com/AaronFrancis05/Kitabo/pull/34)). Direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)); **Gate D2 passed 2026-12-24.** Screens are in the [Figma Design file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA), pages `10`–`17`. **Next: F01.** Faults left open are listed [by feature](design/review/report.md#still-open-by-feature).
+- **Frontend started.** Stage D is on `main`; direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)), screens on pages `10`–`17` of the [Figma file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA). **F01 done (PR #36, to merge); next F02.** React and Next alone take 140.6 KB of the 150 KB page budget (V234): settle it in F02's plan. Faults left open are listed [by feature](design/review/report.md#still-open-by-feature).
 - **Backend:** B23 is live on Preview and Frankfurt; its screens are F04 and F13. **B24 on hold** (user, 2026-12-24; [PR #33](https://github.com/AaronFrancis05/Kitabo/pull/33)): built, on Frankfurt, no live send yet. Its Monday cron queues from 28 Dec: check the queue before turning the drain on.
-- **B31** (owner questions) done (s204) on its branch, `main` merged in, **not pushed**; migration on Frankfurt (33). Not seen live: a spoken question (Sunbird timeout, Q48; drain off), and that note still waits in the `extract` queue. B25 needs it from step 4. **B25** ([plan](plans/B25-monthly-pdf.md)): session 1 starts once #33 and #34 are merged.
+- **B31** is live; one old voice note still waits in the `extract` queue (drain off). **B25** ([plan](plans/B25-monthly-pdf.md)): session 1 can start.
 - **Meta** (V201, V212): replies cost money beyond 1,000 a month per number; LIMITED until business verification.
 - **B23 follow-ups, now due:** remove `TERMS_URL`/`PRIVACY_URL` from Vercel; a migration to drop 10 unused B19 function pairs (ask first). Before outside sign-ups: Q51, Q52, a CAPTCHA and a contact address for "delete my data" (L4).
 - **Bot bug found in D7:** an unbalanced statement's summary asks for answers Kitabo never asks for ([change 1](design/d7/copy-review.md)); not fixed.
 - **Open:** Q46 (payments in non-statement PDFs are dropped; PDF rows carry no currency, so fix that first; plan it with Q53), Q48, Q49 (needs the eval gate). Sunbird is on Preview only until Q19. The Vault drain URL is empty (drain off). Meta's alias points at the B31 preview (`kitabo-12zz9bemm`, holds B24's code too). B17's baseline waits for a paid key.
 
 ## Numbers
-One sequence again. Next free: **ADR-0052, V231, Q110, session 205**. ADR-0051 is B25's.
+One sequence again. Next free: **ADR-0052, V236, Q110, session 206**. ADR-0051 is B25's.
 
 ## Waiting on the user
 - **B24, when it resumes:** `weekly_summary_v1` is pending at Meta, which moved it to marketing (V213): ask for a review, reword or accept. Then the live send, a yes for each part. Meta business verification needs a registration document (L5).
@@ -23,7 +23,7 @@ One sequence again. Next free: **ADR-0052, V231, Q110, session 205**. ADR-0051 i
 - 5 MTN + 5 Airtel statements (Q10), 20 receipt photos (Q11), a check of the Luganda number words (Q36).
 
 ## Last session
-**2026-12-24 · session 203 · B24 and Stage D joined.** A PR for each (#33, #34), after B25's start check failed; six documents merged by hand. **Next:** B25 session 1.
+**2026-12-24 · session 205 · F01 built:** tokens, Literata, 54 icons, CSP, browser tests. **Next:** F02 or B25 session 1.
 
 ## Feature registry
 
@@ -33,12 +33,12 @@ One sequence again. Next free: **ADR-0052, V231, Q110, session 205**. ADR-0051 i
 | A1–A7 | Design the logic (docs, ADRs, context layout) | done | — | Gate A passed 2026-12-14 (s6) |
 | D1 | Research moodboard | done | [plan](plans/D1-research-moodboard.md) | 31 references kept |
 | D2 | PRODUCT.md + 3 directions (Gate D1) | done | — | [PRODUCT.md](PRODUCT.md), ADR-0024 |
-| D3 | Foundations | done | [plan](plans/D3-foundations.md) | contrast 39 pairs, 0 fail; tabular check moved to F01 |
+| D3 | Foundations | done | [plan](plans/D3-foundations.md) | contrast 39 pairs, 0 fail |
 | D4 | Icon system | done | [plan](plans/D4-icon-system.md) | audit 0 |
 | D5 | Components | done | [plan](plans/D5-components.md) | audit 0 on 5 pages |
 | D6 | Screens | done | [plan](plans/D6-screens.md) | 115 frames, audit 0; 835 figures, 0 wrong |
-| D7 | WhatsApp flow prototypes | done | [plan](plans/D7-whatsapp-flows.md) | 46 frames, 44 links read back, audit 0; not yet played by a person |
-| D-review | Critique + accessibility review (Gate D2) | done | [plan](plans/D-review.md) | [report](design/review/report.md); 8 page audits 0; 959 figures, 0 wrong; approved by the user 2026-12-24 |
+| D7 | WhatsApp flow prototypes | done | [plan](plans/D7-whatsapp-flows.md) | 46 frames, 44 links read back, audit 0 |
+| D-review | Critique + accessibility review (Gate D2) | done | [plan](plans/D-review.md) | [report](design/review/report.md); 8 page audits 0; 959 figures, 0 wrong |
 
 ### Stage B: backend
 | ID | Feature | Status | Plan | Evidence |
@@ -74,11 +74,15 @@ One sequence again. Next free: **ADR-0052, V231, Q110, session 205**. ADR-0051 i
 | B28 | Admin API | todo | — | — |
 | B29 | Delete my data | todo | — | — |
 | B30 | Sentry + PostHog + uptime | todo | — | — |
-| B31 | Owner questions | done | [plan](plans/B31-owner-questions.md) | s204: unit 2,092, `pnpm db:test` 1,410, `test:api-db` 80, docker `/health` 200; breaks (a)–(e) FAIL → restore → PASS; live: 4/4 typed answers equal a separate sum; voice not seen live; not pushed |
+| B31 | Owner questions | done | [plan](plans/B31-owner-questions.md) | PR #35; live |
 | B32–B40 | Prototype 2 ([list and order](docs/BUILD_PLAN.md), [why](docs/research/prototype-2-features.md)) | todo | — | no plans yet |
 
-### Stage F: frontend (all `todo`; add a table row when one starts)
-F01 tokens, fonts, icons · F02 UI primitives + preview route · F03 landing · F04 sign-in · F05 home · F06 transactions · F07 transaction detail + proof viewer · F08 needs-your-help queue · F09 reports · F10 tax · F11 loan pack + sharing · F12 team · F13 settings, language, delete data · F14 billing · F15 admin · F16 lender share page
+### Stage F: frontend (`todo` unless in the table; add a row when one starts)
+| ID | Feature | Status | Plan | Evidence |
+|---|---|---|---|---|
+| F01 | Tokens, fonts, icons | done | [plan](plans/F01-tokens-fonts-icons.md) | PR #36, CI green; unit 2,467, browser 20 |
+
+F02 UI primitives + preview route · F03 landing · F04 sign-in · F05 home · F06 transactions · F07 transaction detail + proof viewer · F08 needs-your-help queue · F09 reports · F10 tax · F11 loan pack + sharing · F12 team · F13 settings, language, delete data · F14 billing · F15 admin · F16 lender share page
 
 ### Stage L: launch hardening (all `todo`)
 L1 security review · L2 load test · L3 backups + restore drill · L4 privacy policy + terms draft · L5 launch checklist · L6 Docker compose on VPS

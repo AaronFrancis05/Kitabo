@@ -1,0 +1,23 @@
+import { globSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+// ESLint reads no CSS, so this holds the web app's stylesheets to the tokens (design.md).
+const root = join(import.meta.dirname, "..");
+const tokens = readFileSync(join(root, "..", "..", "packages", "tokens", "src", "tokens.css"), "utf8");
+const defined = new Set([...tokens.matchAll(/(--[\w-]+):/g)].map((m) => m[1]));
+const files = globSync("{app,src}/**/*.css", { cwd: root });
+
+describe("stylesheets use tokens", () => {
+  it("finds the stylesheets", () => expect(files.length).toBeGreaterThanOrEqual(2));
+
+  it.each(files)("%s", (file) => {
+    const css = readFileSync(join(root, file), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const own = new Set([...css.matchAll(/(--[\w-]+):/g)].map((m) => m[1]));
+    expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|\b(rgb|hsl|oklch)a?\(/i);
+    expect(css).not.toMatch(/font-family:(?!\s*var\()|font-size:(?!\s*var\()/);
+    expect(css).not.toMatch(/(transition|animation)[\w-]*:[^;]*\b\d*\.?\d+m?s\b/); // times come from --duration-* (ADR-0025)
+    const unknown = [...css.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]).filter((v) => !defined.has(v) && !own.has(v) && !v?.startsWith("--font-literata"));
+    expect(unknown).toEqual([]);
+  });
+});

@@ -1177,13 +1177,24 @@
   - `pnpm db:test` first failed B23's `114` test 92 on the shared local database: 30 expired connect codes from the 23 Dec test runs. `test:api-db` runs the purge itself (`onboarding-flow`), and after it the suite passes. If `114` fails there again, run `test:api-db` first.
   - The first full domain run had 2 failures while Docker was starting; the later full runs passed.
   - A temporary second local database checked the migration without B24's. The user asked why it existed; it was removed, and later work uses only `kitabo`.
-- **Phone test (user's yes):** Meta's alias → the B31 Preview. 4 typed questions → 4 answers, `read`, equal to a separate sum; 0 transactions added. The voice question got none: Sunbird timed out at 20 s (Q48) and the drain, which retries, was off. My advice that it could stay off was wrong. The user closed B31 without repeating it.
-- **NOT verified:** a spoken question live; how owners really word questions; `pnpm evals` not run (no prompt or AI code changed).
+- **Phone test (user's yes):** Meta's alias → the B31 Preview. 4 typed questions → 4 answers, `read`, equal to a separate sum; 0 transactions added. The voice question got none: Sunbird timed out at 20 s (Q48) and the drain, which retries, was off. My advice that it could stay off was wrong. The user closed B31, then sent a new voice note: answered in about 6 s, `read`, 0 transactions added.
+- **Merged (user):** PR #35, `c78cf01`, all checks green.
+- **NOT verified:** how owners really word questions; `pnpm evals` not run (no prompt or AI code changed).
 - **Behaviour change (approved D9):** a voice note the model labels "other" now gets the help reply, not "I couldn't hear…".
 - **Decisions (user):** the branch starts from `main`, not from B24. **Mine:** cherry-pick only `periodPl`; `weekly_facts` reading `period_facts` moves to when B24 resumes.
 - **Merged `main` in (user):** 13 conflicts, both sides' code kept. Merged code: lint, typecheck, api build 0; unit 127 / 2,092; `pnpm db:test` 39 / 1,410 PASS; `test:api-db` 20 / 80; docker `/health` 200. An exact second copy of sessions 200–202 in this file was removed.
 - **Live (user's yes):** migration `20261224130001` on Frankfurt, local = remote (33); advisors INFO and the known Auth WARN.
 - **Preview (user's yes):** `dpl_F85sJrS2hgHn952fvRz3pjRkVDqQ` (`kitabo-12zz9bemm`, commit `b20256a`), checked from outside. Loss wording changed to the user's "Your costs were more than your sales".
 - **Two sessions on one folder:** another session was started on step 10 at the same time; the user kept this one.
-- **Spent:** USD 0.00097 AI; 4 WhatsApp sends.
-- **Next step:** push B31 and open its PR, on the user's word; B25 needs it from its step 4.
+- **Spent:** USD 0.0029 AI; 6 WhatsApp sends.
+- **Next step:** B25 session 1.
+
+## Session 205 · 2026-12-24 · F01 planned and built (tokens, fonts, icons)
+- **Result:** the web app has its look in code; no owner-facing screen yet. Details and evidence: [plan](../../plans/F01-tokens-fonts-icons.md).
+- **Decisions (user):** plan approved; CSS Modules, no Tailwind; `@playwright/test` as a dev dependency.
+- **Found:** Literata's digits line up in a browser (V231, closes V130); Luganda's ŋ needs a second font file (V232); an empty page already downloads 140.6 KB of JavaScript (V234); Next's 404 page breaks a strict CSP (V235).
+- **Carried over:** B31's last docs commit, which hadn't reached `main`.
+- **NOT verified:** Safari and Firefox; a real phone; speed on a slow connection (F03).
+- **Spent:** USD 0 AI; 0 WhatsApp sends.
+- **Pushed (user's yes):** PR #36, all CI checks green. The push also made Vercel build previews of both projects.
+- **Next step:** F02's plan, or B25 session 1.
