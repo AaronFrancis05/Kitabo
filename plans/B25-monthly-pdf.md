@@ -35,7 +35,7 @@ Defaults; change any at approval:
 - **D6 On WhatsApp, only the owner gets a report.** On the API, the owner and the accountant do (domain §2). Staff get B31's refusal.
 - **D7 One PDF holds both parts,** so `reports.type` is `monthly`, not `pnl` and `cashflow` as in the ERD.
 - **D8 A report is a snapshot that is checked when asked for.** Kitabo recomputes the figures and hashes them. Same hash: the stored PDF. Different: a new one, and the old row stays. No trigger marks rows `stale`, so nothing can miss an edit. This changes the wording of domain §10.
-- **D9 Starting balances come from reconciled statements, from now on.** domain §3 says the first statement sets them, but no code does it today. B25 adds it. A wallet without one, and cash always, shows what moved and "Starting balance not known", never a made-up balance.
+- **D9 Starting balances come from reconciled statements, from now on.** domain §3 says the first statement sets them, but no code does it today. B25 adds it. A wallet without one, and cash always, shows what moved and "Not known" for the balance, never a made-up one. "All wallets" says "Not known" too, because it includes cash (approved with the frames, step 2).
 - **D10 A wallet's balance is shown only if it agrees with the statement.** If Kitabo's running balance differs from the last printed one, a statement is probably missing, so the PDF says that and hides the balance.
 - **D11 The comment is prepared ahead.** A batch can take up to 24 hours (V229), and an owner who asks can't wait. When on, a job on the 1st prepares last month's comments. A report asked for earlier, or whose figures have changed since, has no comment.
 - **D12 The model writes no numbers.** It writes placeholders such as `{profit}`, and code fills them in. A comment containing a digit or an unknown placeholder is thrown away.
@@ -63,9 +63,9 @@ Defaults; change any at approval:
 ### What the PDF says (A4, one page for a normal month)
 
 1. Shop name, "November 2026", the exact dates, and the day it was made.
-2. **You earned UGX …**, or "More went out than came in: UGX …".
+2. **You earned UGX …**, or "Your costs were more than your sales: UGX …".
 3. The comment, when there is one, labelled "Written by AI from the figures on this page".
-4. **Profit:** sales, other income, each cost category, total costs, you earned. A second column shows the month before, only when that whole month has confirmed records.
+4. **Profit:** sales, other income, each cost category, total costs, you earned. A second column shows the month before, only when that whole month has confirmed records. A month so far has no second column.
 5. **Cash flow** per wallet and in total, in D6's words: money on the 1st, from the shop, your own money and loans, moved between your wallets, waiting (in and out), money on the last day. The total shows balances only when every wallet has one.
 6. "3 items still need your answer (UGX 143,000), so they aren't in the profit."
 7. **Where the sales come from:** the share backed by reconciled statements, by receipts, and by messages the owner sent.
@@ -160,7 +160,7 @@ No phone number, customer name or tax figure appears.
 
 **Session 1: design (stops for approval)**
 - [x] 1. ADR-0051, flows §15, domain §10 and §3 wording (check: links resolve; the ADR index has it)
-- [ ] 2. Figma page `18 Report PDF`, A4, four frames from the sample shop: a full month with last month beside it; a month so far with waiting items; a first month with unknown balances; a loss with the longest shop name and 9-digit amounts. The comment appears on one frame (check: figures agree with `design/d6`; text contrast ≥ 4.5:1; **the user approves**)
+- [x] 2. Figma page `18 Report PDF`, A4, four frames from the sample shop: a full month with last month beside it; a month so far with waiting items; a first month with unknown balances; a loss with the longest shop name and 9-digit amounts. The comment appears on one frame (check: figures agree with `design/d6`; text contrast ≥ 4.5:1; **the user approves**)
 
 **Session 2: figures and PDF**
 - [ ] 3. PDFKit and fonts, as a throwaway test first (check: `tnum` gives every digit the same width; ŋ prints; pdfjs reads the text back; it runs in the built bundle and in Docker; the added bundle size is recorded)
@@ -224,10 +224,10 @@ No phone number, customer name or tax figure appears.
 - 2026-12-24 · planned on `b24-monday-summary`, in the worktree `.claude/worktrees/b25-plan`; no code written. Waiting for the user's review.
 - 2026-12-24 · session 203 · The start check failed: nothing was on `main`. The user chose to merge B24 (#33) and Stage D (#34) and to start without B31, whose code is first needed at step 4. `b25-monthly-pdf` starts from `55e464b`. **B31 must be on `main` before step 4.**
 - Step 1 done: ADR-0051 and its index row; flows §15 (report and comment); domain §3, §10 and the ERD; a note in aip §5.1. Links: 436 checked, 1 broken, the eval baseline B17 deferred.
-- Step 2 drawn, **waiting for the user's approval, so not ticked:** Figma page [`18 Report PDF`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=218-541), four frames on five sheets (the loss runs over two). [Screenshot](../design/b25/report-s203.png). Versions: before `2436466348343204043`, after `2436462362614373964`.
+- Step 2 done, **approved by the user on 2026-12-24:** Figma page [`18 Report PDF`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=218-541), four frames on five sheets (the loss runs over two). [Screenshot](../design/b25/report-s203.png). Versions: before `2436466348343204043`, for approval `2436462362614373964`, approved `2436462362075330907`.
   - `node design/b25/check-report.mjs` exit 0: the figures add up and equal D5 and D6; 333 texts on the frames equal the data. Breaks: UGX 500 in October's costs, UGX 1,000 moved between wallets, one changed word: each fails, then restored. Audit in Figma: 0 faults, lowest contrast 6.16.
   - **Layout for step 8:** A4 is 794 × 1123 px, so 1 px = 0.75 pt. Side margins 64, top and bottom 48. Rows are 14 px (10.5 pt), 24 high. White page, because it is printed. The notice and the comment sit beside the answer. Amounts carry no "UGX"; the column name says it. A line that is 0 in every wallet, or a cost that is 0 in both months, is left out. A section is never split: if it doesn't fit, it moves whole to the next sheet, which repeats the shop and the month.
-  - **Choices for the user to confirm:** (1) D9 means cash, and so "All wallets", never shows a balance, unlike the approved Reports screens (`12 Reports`), which show both; (2) a month so far has no column for the month before, because 20 days beside 30 would look like a fall; (3) "More went out than came in" is D6's phrase for a loss, but it reads wrongly in a month with a large loan.
+  - **Choices the user confirmed:** (1) D9 means cash, and so "All wallets", never shows a balance, unlike the approved Reports screens (`12 Reports`), which show both; (2) a month so far has no column for the month before, because 20 days beside 30 would look like a fall; (3) a loss reads "Your costs were more than your sales", because D6's "More went out than came in" is wrong in a month with a large loan. This is for the report only: B24's message, B31's answers and the D6 and D7 screens keep D6's phrase until the user decides otherwise. After the change, `check-report.mjs` exits 0 again (333 texts, 0 wrong).
   - With the comment on **and** items waiting, a busy month can run onto a second sheet.
 
 ## Result

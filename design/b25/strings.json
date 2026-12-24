@@ -363,7 +363,7 @@
   "title": "November 2026",
   "range": "1 to 30 November 2026",
   "made": "Made on 1 December 2026",
-  "lead_label": "More went out than came in",
+  "lead_label": "Your costs were more than your sales",
   "lead": "UGX 47,500",
   "note": "This counts MTN only. Add your cash sales to see what you really earned.",
   "waiting": null,
@@ -474,7 +474,7 @@
   "title": "March 2027",
   "range": "1 to 31 March 2027",
   "made": "Made on 1 April 2027",
-  "lead_label": "More went out than came in",
+  "lead_label": "Your costs were more than your sales",
   "lead": "UGX 11,250,000",
   "note": null,
   "waiting": [

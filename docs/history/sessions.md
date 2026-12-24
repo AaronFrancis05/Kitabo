@@ -1159,53 +1159,6 @@
 - **Approved:** 2026-12-24, by the user, as written, to be built in fresh sessions.
 - **Next step:** B25 session 1, once B24, B31 and Stage D are on `main` (none was on 2026-12-24). B24 step 11 is still open.
 
-## Session 200 · 2026-12-23 · B24 plan (Monday summary)
-- **Goal:** plan B24 on a new branch; answer Q6; no code.
-- **Changed:** docs only. New `plans/B24-monday-summary.md` (status `approved`); `docs/facts.md` (V200–V208, Q6 answered, Q100 new); `docs/context-map.md` (B24 row); memory.md; this file.
-- **Verified:** PR #32 `MERGED` (`3dcd519`), CI check, docker, db and gitleaks green; branch created from `origin/main`. Utility price for Uganda read from Meta's own USD rate files (2026-10-01 and 2027-01-01 cards, both 0.004).
-- **NOT verified:** whether the test number can send our own template, and whether it needs a payment method (Q100); whether a template parameter may hold a newline (the plan never sends one).
-- **Decisions (user):** STOP ends only the Monday summary; a quiet week sends nothing; an "Answer now" button starts the review questions; the message shows income, costs and profit. Plan approved, with ADR-0050 to be written in step 1; build in a fresh session.
-- **Notes:** Meta's hosts timed out from this machine at first and answered on a later try. Meta has charged for service messages since 2026-10-01 beyond 1,000 a month per number (V201), which affects every reply Kitabo sends, not only B24.
-- **Spent:** USD 0 AI; 0 WhatsApp sends.
-- **Next step:** build steps 1–10 in a fresh session; ask before step 11 (live).
-
-**After the plan commit (same session).** `TERMS_URL` and `PRIVACY_URL` removed from Vercel `kitabo-api` (Preview only, 25 → 23 variables, listed again after); no code reads them; no redeploy. Meta account checked read-only: `health_status` BLOCKED for business-initiated messages (V209, Q100). Nothing changed on Meta, 0 sends. Renumbered from ADR-0024, V122–V131, Q54 and session 104 to the backend block, because Stage D holds those numbers. The user then approved one Monday message for B24 and D7 (plan D14): D7's labels, a line saying what isn't counted, STOP by typing only. D7 and the landing page still need that line.
-
-## Session 201 · 2026-12-23 · B24 build: steps 1–10 (Monday summary)
-- **Goal:** build B24 steps 1–10; stop before step 11 (live).
-- **Changed:** ADR-0050, flows §14, domain §14, facts V210–V211; `packages/domain/src/period.ts`; `packages/country-packs/ug/whatsapp-templates.json`; migration `20261224120001_b24_weekly_summary.sql` and pgTAP `120`; `apps/api/src/system/weekly/`, `whatsapp/templates.ts`, `whatsapp/template-admin.ts`, `messenger.ts` (`sendTemplate`), registry, wiring, `books/ingest.ts`, `books/review-loop.ts`; command `wa:template submit|check`; privacy notice; `CONSENT_VERSION` default `2026-12-draft-4`; tests; the plan; memory.md; this file.
-- **Verified:** lint, typecheck, api build 0; unit 122 files / 1,900 (885 + 1,015); `pnpm db:test` 38 / 1,370 PASS; `test:api-db` 19 / 79, with the new `weekly-e2e` (Monday → 1 template → Answer now → STOP → next Monday 0 → START → queued again); docker `/health` 200; breaks (a) opt-in check, (b) `on conflict`, (c) shop from the message, (d) RLS policy each FAIL → restore → PASS.
-- **Failures on the way:**
-  - A Node script's `$'` replacement pasted two stale copies of the migration into itself. pgTAP stayed green because the local database had been patched by hand. Rebuilt from the current copy, then replayed whole in a rolled-back transaction: 62 objects before and after, no difference; the corrupt file fails the same replay with a syntax error.
-  - B18's `template_name` check used `{1,512}`, over Postgres's limit of 255, so it raised an error for every value. Replaced in the B24 migration.
-  - With several heavy jobs side by side, the SEC-04 limit test and the SEC-24 repo scan timed out at 5 s, as in s103. Shard 2 alone passes 1,015. No test or timeout was changed.
-- **NOT verified:** a clean `db:reset` from zero (needs the user's yes); `pnpm evals` not run (no AI code or prompt changed); nothing sent to Meta, so the template's approval, category and real delivery are open (Q100, V209).
-- **Decisions (user):** D7's shorter wording replaces D14's text; waiting amounts are added as plain amounts (plan D15). **Mine, small:** 132018 joined the no-retry codes (V211); wording for a week with nothing confirmed and for break-even.
-- **Spent:** USD 0 AI; 0 WhatsApp sends.
-- **Next step:** step 11 (live), asking before each part.
-
-## Session 202 · 2026-12-24 · Prototype 2: research and roadmap (planning only)
-- **Goal:** add the 14 features from the user's competitor handover as Prototype 2, and research how useful each is, before the frontend starts.
-- **Changed:** docs only. New `docs/research/prototype-2-features.md` and `plans/B31-owner-questions.md` (`approved`); BUILD_PLAN (Prototype 2 table), context-map (B31–B40), facts (V214–V226, Q101–Q107; Q2 answered, Q1 narrowed), memory.md.
-- **Handover checked against the code:** it was written at `3dcd519`. B24 has since added period totals and templates, and Gate D2 has passed. The wrong replies to typed and spoken questions are still there.
-- **NOT verified:** the bands for FY 2026/27 (Q1); how many shops sell on credit (Q103); several papers and rival pages refused access (listed in the research file). No tests were run, because no code changed.
-- **Decisions (user):** add B39 (daily cash close); keep the full till as a second POS feature, B40. This replaces the handover's "don't plan a full POS or till".
-- **Decisions (mine):** IDs B31–B40 (approved with the ID range); B24 stays as built where the handover differs; build order in the research file.
-- **Spent:** USD 0 AI through Kitabo; 0 WhatsApp sends.
-- **Approved (user):** B31's plan, and the ID range B01…B40 in CLAUDE.md.
-- **B24 put on hold (user),** before its live send. B31's approved plan starts from `main` after B24 merges, so its starting branch is now open.
-- **Next step:** settle B31's starting branch, then build it in a fresh session.
-
-## Planning session · 2026-12-24 · B25: monthly PDF (plan only)
-- **Goal:** plan B25 for review. It ran next to the B31 session, so it takes no session number.
-- **Changed:** docs only: `plans/B25-monthly-pdf.md` (`review`), facts V227–V230 and Q108–Q109, the B25 rows in the context map and memory.md. Written in the worktree `.claude/worktrees/b25-plan`, because another session had moved the main folder to `b31-owner-questions`.
-- **Decisions (user):** PDFKit; build the Sonnet comment now but keep it off until a paid key; draw the PDF in Figma first; deliver on WhatsApp when asked, plus an API download.
-- **Found:** no code sets a wallet's starting balance, though domain §3 says the first statement does. The plan adds it.
-- **NOT verified:** PDFKit with Literata (`tnum`, ŋ), the Vercel bundle size, and anything against Meta or Anthropic. No tests were run, because no code changed.
-- **Spent:** USD 0 AI through Kitabo; 0 WhatsApp sends.
-- **Approved:** 2026-12-24, by the user, as written, to be built in fresh sessions.
-- **Next step:** B25 session 1, once B24, B31 and Stage D are on `main` (none was on 2026-12-24). B24 step 11 is still open.
-
 ## 2026-12-24 · session 203 · B24 and Stage D joined
 
 - **Why:** B25 session 1 starts only when B24, B31 and Stage D are on `main`; none was. The user chose a PR for B24 (#33) and one for Stage D (#34). B31 is still being built, and B25 first needs its code at step 4.
@@ -1220,4 +1173,6 @@
 - **Done:** ADR-0051, flows §15, domain §3, §10 and the ERD, a note in aip §5.1. Figma page `18 Report PDF` with four frames, and `design/b25/` with their data and checker.
 - **Found:** under plan decision D9 no report can show a cash balance or a total for all wallets, while the approved Reports screens show both. F09 needs the same answer.
 - **NOT verified:** the frames as a printed page or on a real phone (Q109). Figma can't show the lined-up digits (V130).
-- **Next:** the user approves the frames, then step 3 in a fresh session.
+- **Approved by the user on 2026-12-24, with all three choices:** cash and "All wallets" balances say "Not known"; a month so far has no column for the month before; a loss on the report reads "Your costs were more than your sales". The B24 message, B31's answers and the D6 and D7 screens keep "More went out than came in".
+- **Cleaned up:** the merge had copied four entries of this file (sessions 200 to 202 and the B25 planning entry); the exact second copies are gone.
+- **Next:** B25 step 3 in a fresh session. B31 must be on `main` before step 4.

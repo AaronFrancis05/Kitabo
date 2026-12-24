@@ -78,7 +78,7 @@ const report = (id, r, o) => {
   const n = r.waiting.n;
   return { profit, out: {
     shop: o.shop, title: o.title, range: o.range, made: `Made on ${long(o.made)}`,
-    lead_label: profit < 0n ? "More went out than came in" : "You earned", lead: ugx(profit),
+    lead_label: profit < 0n ? "Your costs were more than your sales" : "You earned", lead: ugx(profit),
     note: o.note ?? null, waiting: n ? [`${n} item${n === 1 ? " still needs" : "s still need"} your answer (${ugx(r.waiting.amount)})`, n === 1 ? "It isn’t in the profit below." : "They aren’t in the profit below."] : null,
     all_answered: n ? null : "Nothing is waiting for your answer.",
     comment: o.comment ? { label: "Written by AI from the figures on this page", text: o.comment.join(" ") } : null,
