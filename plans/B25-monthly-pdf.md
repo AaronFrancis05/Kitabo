@@ -167,7 +167,7 @@ No phone number, customer name or tax figure appears.
 - [x] 4. `periodCashFlow` (check: dom §4 examples; the three rules above as property tests; unknown balances stay `null`) → `packages/domain` 332 tests pass, 300 random months
 - [x] 5. Migration and pgTAP `140` (check: `pnpm db:test` PASS) → `pnpm db:test`: 40 files, 1,601 tests, PASS (`140`: 191)
 - [x] 6. Starting balance from a reconciled statement (check: airtel-01 sets it, locally; an unreconciled statement doesn't; an older statement moves it back; a resend changes nothing) → `books-extract.test.ts` 12 of 12 on the local stack, airtel-01 included: its last printed balance agrees
-- [ ] 7. `reports/figures.ts`, `make.ts` (check: same data → same row; one corrected payment → a new row; two at once → one row)
+- [x] 7. `reports/figures.ts`, `make.ts` (check: same data → same row; one corrected payment → a new row; two at once → one row) → 4 approved frames word for word, 28 unit tests; `reports.test.ts` 3 of 3 on the local stack
 - [ ] 8. `reports/pdf.ts` from the approved frames (check: pdfjs reads the PDF back and every amount equals the stored figures; the four sample PDFs are shown to the user next to the frames)
 
 **Session 3: delivery and comment**
