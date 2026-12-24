@@ -89,7 +89,8 @@ describe("makeReport (local stack)", () => {
       expect(with_.figures.comment).toMatch(/^You earned UGX 652,000\. .+ was your biggest cost, at UGX 48,000\.$/);
       expect(ok(await make(biz)).figures.comment).toBeNull(); // the switch is off
     } finally {
-      sql(`delete from pgmq.q_scheduled where message->'payload'->>'business_id' = '${biz}'`);
+      // pgTAP 050 adds up today's spend on this same database.
+      sql(`delete from pgmq.q_scheduled where message->'payload'->>'business_id' = '${biz}'; delete from public.ai_usage where business_id = '${biz}'`);
     }
   });
   it("nothing confirmed in the month: no row", async () => {

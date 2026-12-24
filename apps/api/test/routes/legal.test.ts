@@ -20,7 +20,7 @@ describe("GET /legal/*", () => {
     });
 
     it(`${path}: shows the default version when none is set`, async () => {
-      expect(await (await testApp().request(path)).text()).toContain("Draft, version 2026-12-draft-4");
+      expect(await (await testApp().request(path)).text()).toContain("Draft, version 2026-12-draft-5");
     });
 
     it(`${path}: refuses other methods`, async () => {
@@ -51,6 +51,13 @@ describe("GET /legal/*", () => {
     expect(text).toContain("a summary of the past week, on Monday morning");
     expect(text).toContain("Send STOP to end this summary and START to get it again");
     expect(text).toContain("Kitabo keeps those totals and whether the message was sent");
+  });
+
+  it("/legal/privacy tells about monthly reports: what is in one, the kept copy and Meta's 30 days (B25, V228)", async () => {
+    const text = (await (await testApp().request("/legal/privacy")).text()).replace(/\s+/g, " ");
+    expect(text).toContain("makes a PDF with the shop's name and that month's totals");
+    expect(text).toContain("Kitabo keeps a copy of each report it makes");
+    expect(text).toContain("uploaded to Meta first, and Meta keeps that upload for 30 days");
   });
 
   it("neither page describes the retired chat sign-up (B19)", async () => {

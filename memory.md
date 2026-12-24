@@ -3,16 +3,16 @@
 > Imported into every session by [CLAUDE.md](CLAUDE.md). **Current status only, under 8 KB.** A finished item leaves "Now". The Evidence cell is one short line; the full evidence is in the plan's Result. Status: `todo` · `in-progress` · `done` · `blocked`. Branch: `<id>-<slug>`.
 
 ## Now
-- **Stage D done** (PR #34). Direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)); **Gate D2 passed 2026-12-24.** Screens are in the [Figma Design file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA), pages `10`–`17`. **Next: F01.** Open faults: [by feature](design/review/report.md#still-open-by-feature).
-- **Backend:** B23 is live on Preview and Frankfurt; its screens are F04 and F13. **B24 on hold** (user): built, on Frankfurt, no live send yet. Its Monday cron queues from 28 Dec: check the queue before turning the drain on.
-- **B31** is live; one old voice note waits in the `extract` queue (drain off). **B25** ([plan](plans/B25-monthly-pdf.md)): branch `b25-monthly-pdf`, steps 1–8 done (figures and PDF), not pushed. Next: steps 9–12.
+- **Stage D done.** Direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)); **Gate D2 passed 2026-12-24.** Screens are in the [Figma Design file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA), pages `10`–`17`. **Next: F01.** Open faults: [by feature](design/review/report.md#still-open-by-feature).
+- **Backend:** B23 is live on Preview and Frankfurt; its screens are F04 and F13. **B24 on hold** (user): on Frankfurt, no live send yet. Its Monday cron queues from 28 Dec: check the queue before turning the drain on.
+- **B31** is live; one old voice note waits in the `extract` queue (drain off). **B25** ([plan](plans/B25-monthly-pdf.md)): branch `b25-monthly-pdf`, steps 1–12 done, not pushed; the AI comment is off. Next: step 13 (live, a yes for each part).
 - **Meta** (V201, V212): replies cost money beyond 1,000 a month per number; LIMITED until business verification.
 - **B23 follow-ups, now due:** remove `TERMS_URL`/`PRIVACY_URL` from Vercel; a migration to drop 10 unused B19 function pairs (ask first). Before outside sign-ups: Q51, Q52, CAPTCHA and a contact address for "delete my data" (L4).
 - **Bot bug found in D7:** an unbalanced statement's summary asks for answers Kitabo never asks for ([change 1](design/d7/copy-review.md)); not fixed.
 - **Open:** Q46 (payments in non-statement PDFs are dropped; PDF rows carry no currency, so fix that first; plan it with Q53), Q48, Q49 (needs the eval gate). Sunbird is on Preview only until Q19. Meta's alias points at the B31 preview (`kitabo-12zz9bemm`, holds B24's code too). B17's baseline waits for a paid key.
 
 ## Numbers
-One sequence again. Next free: **ADR-0052, V238, Q110, session 207**. ADR-0051 is B25's; V231–V235 and session 205 are F01's.
+Next free: **ADR-0053, V242, Q110, session 209**. ADR-0051 is B25's, ADR-0052 F02's; 207 is left for F02. **At merge:** B25's V236–V237 clash with F02's; make them V242–V243.
 
 ## Waiting on the user
 - **B24, when it resumes:** `weekly_summary_v1` is pending at Meta, now as marketing (V213): ask for a review, reword or accept. Then the live send. Meta business verification needs a registration document (L5).
@@ -23,7 +23,7 @@ One sequence again. Next free: **ADR-0052, V238, Q110, session 207**. ADR-0051 i
 - 5 MTN + 5 Airtel statements (Q10), 20 receipt photos (Q11), a check of the Luganda number words (Q36).
 
 ## Last session
-**2026-12-24 · session 206 · B25 steps 3–8 built:** figures, starting balances, snapshots and the PDF, equal to the approved frames. **Next:** B25 steps 9–12.
+**2026-12-24 · session 208 · B25 steps 9–12 built:** the report over the API and on WhatsApp; the comment, switched off. **Next:** B25 step 13 (live).
 
 ## Feature registry
 
@@ -68,7 +68,7 @@ One sequence again. Next free: **ADR-0052, V238, Q110, session 207**. ADR-0051 i
 | B22 | Voice notes via Sunbird | done | [plan](plans/B22-voice-notes.md) | PR #31; live |
 | B23 | Web accounts, Connect WhatsApp, admin TOTP | done | [plan](plans/B23-auth-otp.md) | PR #32; live; no web screens yet (F04, F13) |
 | B24 | Monday summary job | blocked | [plan](plans/B24-monday-summary.md) | PR #33; steps 1–10 done; on hold before the live send |
-| B25 | Monthly P&L + cash-flow PDF | in-progress | [plan](plans/B25-monthly-pdf.md) | steps 1–8 done; `pdf.test.ts` 11/11 |
+| B25 | Monthly P&L + cash-flow PDF | in-progress | [plan](plans/B25-monthly-pdf.md) | steps 1–12 done; nothing live yet |
 | B26 | Loan pack + share links | todo | — | — |
 | B27 | Billing + PaymentProvider | todo | — | — |
 | B28 | Admin API | todo | — | — |

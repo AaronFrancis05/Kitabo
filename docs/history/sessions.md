@@ -1216,3 +1216,16 @@
 - **NOT verified:** a real shop's report; a phone screen (Q109); anything on the hosted database.
 - **Spent:** USD 0 AI; 0 WhatsApp sends.
 - **Next step:** B25 steps 9–12.
+
+## Session 208 · 2026-12-24 · B25 steps 9–12 (the report's delivery, and its comment switched off)
+- **Goal:** the API route, the PDF on WhatsApp, the AI comment with a fake client, full checks; stop before anything live.
+- **Changed:** `packages/contracts/src/reports.ts`, `apps/api/src/system/reports/{routes,reply,comment}.ts` and wiring; `sendDocument`; report questions in `ug/questions.json`; `packages/ai/src/{batch,attempt,report-comment}.ts`, prompt `report_comment/v1`, batch prices; two job types that wait while the switch is off; 6 eval cases and their own run; privacy notice, consent version `2026-12-draft-5`; threat model, flows §2 and §15, context map.
+- **Verified:** lint, typecheck, api build, `compile-fonts --check` 0; `pnpm test` 134 files / 2,276 passed; `pnpm db:test` 40 / 1,601 PASS; `test:api-db` 22 files / 85 passed, 1 skipped (5 tests in 3 files first hit the 30 and 60 s limits on a slow laptop; those files passed when run again alone); Docker image builds, `/health` 200; breaks (d) 2 and (e) 5 tests FAIL → restore → PASS.
+- **On the way:**
+  - The new database test left its fake AI cost in the shared local database, and pgTAP `050` adds up today's spend, so it failed. The test now deletes its row.
+  - A bare "pdf" no longer asks for a report: owners send that word about statements.
+  - On this laptop each `docker exec` took about 1.2 s, so a full `test:api-db` took 21 minutes.
+- **NOT verified:** the comment on a real model; a real send (Q108); a phone screen (Q109); anything on the hosted database.
+- **Numbers:** 207 is left for F02's build. B25's V236–V237 clash with F02's and become V242–V243 at merge.
+- **Spent:** USD 0 AI; 0 WhatsApp sends.
+- **Next step:** B25 step 13, a yes for each part.
