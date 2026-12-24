@@ -3,7 +3,7 @@
 > Imported into every session by [CLAUDE.md](CLAUDE.md). **Current status only, under 8 KB.** A finished item leaves "Now". The Evidence cell is one short line; the full evidence is in the plan's Result. Status: `todo` · `in-progress` · `done` · `blocked`. Branch: `<id>-<slug>`.
 
 ## Now
-- **Frontend started.** Stage D is on `main`; direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)), screens on pages `10`–`17` of the [Figma file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA). **F01 built, not pushed; then F02.** React and Next alone take 140.6 KB of the 150 KB page budget (V234): settle it in F02's plan. Faults left open are listed [by feature](design/review/report.md#still-open-by-feature).
+- **Frontend started.** Stage D is on `main`; direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)), screens on pages `10`–`17` of the [Figma file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA). **F01 done (PR #36, to merge); next F02.** React and Next alone take 140.6 KB of the 150 KB page budget (V234): settle it in F02's plan. Faults left open are listed [by feature](design/review/report.md#still-open-by-feature).
 - **Backend:** B23 is live on Preview and Frankfurt; its screens are F04 and F13. **B24 on hold** (user, 2026-12-24; [PR #33](https://github.com/AaronFrancis05/Kitabo/pull/33)): built, on Frankfurt, no live send yet. Its Monday cron queues from 28 Dec: check the queue before turning the drain on.
 - **B31** is live; one old voice note still waits in the `extract` queue (drain off). **B25** ([plan](plans/B25-monthly-pdf.md)): session 1 can start.
 - **Meta** (V201, V212): replies cost money beyond 1,000 a month per number; LIMITED until business verification.
@@ -80,7 +80,7 @@ One sequence again. Next free: **ADR-0052, V236, Q110, session 206**. ADR-0051 i
 ### Stage F: frontend (`todo` unless in the table; add a row when one starts)
 | ID | Feature | Status | Plan | Evidence |
 |---|---|---|---|---|
-| F01 | Tokens, fonts, icons | in-progress | [plan](plans/F01-tokens-fonts-icons.md) | unit 2,467; `pnpm test:web` 20; 4 breaks caught; Docker build open |
+| F01 | Tokens, fonts, icons | done | [plan](plans/F01-tokens-fonts-icons.md) | PR #36, CI green; unit 2,467, browser 20 |
 
 F02 UI primitives + preview route · F03 landing · F04 sign-in · F05 home · F06 transactions · F07 transaction detail + proof viewer · F08 needs-your-help queue · F09 reports · F10 tax · F11 loan pack + sharing · F12 team · F13 settings, language, delete data · F14 billing · F15 admin · F16 lender share page
 

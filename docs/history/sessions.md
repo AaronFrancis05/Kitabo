@@ -1194,6 +1194,7 @@
 - **Decisions (user):** plan approved; CSS Modules, no Tailwind; `@playwright/test` as a dev dependency.
 - **Found:** Literata's digits line up in a browser (V231, closes V130); Luganda's ŋ needs a second font file (V232); an empty page already downloads 140.6 KB of JavaScript (V234); Next's 404 page breaks a strict CSP (V235).
 - **Carried over:** B31's last docs commit, which hadn't reached `main`.
-- **NOT verified:** `docker build` (no connection to npm from the container, 4 tries); Safari and Firefox; a real phone; the CI job (nothing pushed); speed on a slow connection (F03).
+- **NOT verified:** Safari and Firefox; a real phone; speed on a slow connection (F03).
 - **Spent:** USD 0 AI; 0 WhatsApp sends.
+- **Pushed (user's yes):** PR #36, all CI checks green. The push also made Vercel build previews of both projects.
 - **Next step:** F02's plan, or B25 session 1.

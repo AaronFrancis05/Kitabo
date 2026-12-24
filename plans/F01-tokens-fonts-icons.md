@@ -1,6 +1,6 @@
 # F01 · Tokens, fonts and icons
 
-Status: in-progress
+Status: done
 
 **Request:** "Start the forntend development"
 **Builds on:** D3, D4, D-review, B01, B06 · **Gate:** D2 (passed 2026-12-24) · **Branch:** `f01-tokens-fonts-icons`
@@ -83,7 +83,7 @@ AI: USD 0. WhatsApp sends: 0. Figma: read-only calls. New runtime dependencies: 
 - [x] 6. Security headers and CSP (check: header test; no CSP error in the console; an injected inline script doesn't run)
 - [x] 7. Lint: `style` prop, `dangerouslySetInnerHTML`, raw hex colours, and the import rules for both packages (check: fixtures fail and pass as expected)
 - [x] 8. `/preview`, compared with Figma at 390 and 1280 px (check: screenshots; differences listed; 404 without the flag)
-- [ ] 9. CI job for the browser tests, then the full checks and the break tests below
+- [x] 9. CI job for the browser tests, then the full checks and the break tests below
 - [x] 10. Close out: facts, SEC-12 and SEC-46 rows, design.md, context map, memory.md, history
 
 ## Files
@@ -115,7 +115,7 @@ AI: USD 0. WhatsApp sends: 0. Figma: read-only calls. New runtime dependencies: 
 
 ## Progress
 
-2026-12-24 · session 205 · plan written after reading Figma live and measuring the fonts in headless Chrome. Approved by the user; steps 1–8 done and committed. Step 9: all checks and breaks pass but the Docker build (network). Step 10 done; the user approved the edits to CLAUDE.md, design.md and the context map, and the push.
+2026-12-24 · session 205 · plan written after reading Figma live and measuring the fonts in headless Chrome. Approved by the user; steps 1–8 done and committed. Step 9: all checks and breaks pass; the Docker build failed here (network) and passes in CI. Step 10 done; the user approved the edits to CLAUDE.md, design.md and the context map, and the push.
 
 ## Result
 
@@ -128,7 +128,7 @@ AI: USD 0. WhatsApp sends: 0. Figma: read-only calls. New runtime dependencies: 
 - Icons against Figma's own render: difference 0.07 of the ink (median), 0.16 at worst; a wrong icon scores about 1.2.
 - Screens: [390 px](../design/f01/preview-390.png), [1280 px](../design/f01/preview-1280.png).
 - Breaks: (a) no `tabular-nums` and (c) inline scripts allowed → 6 failed (4 digit widths, the CSP header, the slipped-in script), 10 passed; (b) one colour changed → 3 failed; (d) one stroke at 2 → 1 failed. All restored and passing.
-- `docker build`: **not verified.** Four tries on 2026-12-24 stopped inside `pnpm install`: two couldn't connect to registry.npmjs.org, two ran out of time while downloading pnpm. No try reached our packages. CI's `docker` job runs the same build on push.
+- `docker build`: passes in CI ([PR #36](https://github.com/AaronFrancis05/Kitabo/pull/36), job `docker`, 20 s), with `check`, `db`, `gitleaks` and the new `web` job (44 s). Here it failed 4 times on 2026-12-24, because the container couldn't download pnpm.
 - Baseline download of an empty page: JavaScript 140.6 KB, CSS 1.7 KB, font 52.5 KB (V234).
 
 **Differs from the plan:** the four decisions D16–D19. No Figma change, no new runtime dependency.
