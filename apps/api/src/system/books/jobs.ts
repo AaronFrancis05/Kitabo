@@ -18,6 +18,7 @@ import { checkVoiceNote } from "../files/sniff.ts";
 import { MAX_READS } from "../jobs/backoff.ts";
 import type { Queue } from "../jobs/queue.ts";
 import { BOOKS_EXTRACT, BooksExtractPayload, Defer, defineJob, WA_SUMMARY, type JobDefinition } from "../jobs/registry.ts";
+import { answerQuestion, isLabelled, replyToLabel, type Asker, type QuestionDeps } from "../questions/answer.ts";
 import { extractSource, type SourceInput } from "./extract.ts";
 import { planBooks, retentionDeleteAfter, type BooksContext, type BooksPlan } from "./plan.ts";
 import { routeSource } from "./route.ts";
@@ -54,6 +55,8 @@ export interface BooksExtractDeps {
   ai: (log: Logger) => AiDeps;
   /** B22: speech-to-text, built like `ai`. Undefined without the Sunbird key: voice notes wait (D7). */
   speech?: ((log: Logger) => SpeechDeps) | undefined;
+  /** B31: answers to spoken questions, and replies to messages that aren't records. Without it, the summary replies. */
+  questions?: QuestionDeps | undefined;
   imageExtractor: ImageExtractor;
   readPdf: ReadPdf;
   notify: BooksNotifier;
@@ -313,6 +316,13 @@ async function extractRead(
         log.info("books_failed", { reason: heard });
         return;
       }
+      // B31 D8: a spoken question is answered from the transcript, before any model call.
+      const asker = deps.questions && (await askerOf(deps, src.id, link));
+      if (deps.questions && asker && heard.route === "voice_transcript" && (await answerQuestion(deps.questions, asker, heard.transcript.text, log)) !== null) {
+        await closeAnswered(deps, src, business.timezone);
+        log.info("books_question_answered");
+        return;
+      }
       read = heard;
     } else {
       read = input;
@@ -331,6 +341,17 @@ async function extractRead(
     }
     log.info("books_cap_deferred", { scope: err.scope });
     return new Defer({ untilMs: err.untilMs });
+  }
+
+  // B31 D9: not a record. The owner gets a reply that says what Kitabo can do, not "found no payments".
+  if (deps.questions && plan.outcome === "not_bookkeeping" && isLabelled(plan.reason)) {
+    const asker = await askerOf(deps, src.id, link);
+    if (asker) {
+      await replyToLabel(deps.questions, asker, plan.reason, log);
+      await closeAnswered(deps, src, business.timezone);
+      await deps.store.activate(asker.waUserId); // D10, as for any text that was read
+      return;
+    }
   }
 
   const extracted = plan.outcome !== "unreadable" && plan.outcome !== "waiting";
@@ -363,6 +384,20 @@ async function extractRead(
     await deps.queue.send("notify", WA_SUMMARY, { business_id: biz }, SUMMARY_DELAY_S);
     if (extracted) await deps.store.activate(to.wa_user_id);
   }
+}
+
+async function askerOf(deps: BooksExtractDeps, sourceId: string, link: SourceLink | null): Promise<Asker | null> {
+  const to = await stillLinked(deps, sourceId, link);
+  return to && { waUserId: to.wa_user_id, inboundId: to.inbound_id, businessId: to.business_id };
+}
+
+/**
+ * B31: closes a source that was answered and holds no payment. Finished as told first, so the summary stays quiet
+ * about it whatever happens next; then extracted with no rows. Both are safe to repeat after a crash (invariant 8).
+ */
+async function closeAnswered(deps: BooksExtractDeps, src: SourceRow, timeZone: string): Promise<void> {
+  await deps.store.finish(src.business_id, src.id, null, true);
+  await deps.store.writeBatch(src.business_id, src.id, [], retentionDeleteAfter(new Date(deps.now()), timeZone, ugRetention.raw_upload_days));
 }
 
 /** Reading takes a while: a number disconnected meanwhile (B23) gets nothing more about the shop. */

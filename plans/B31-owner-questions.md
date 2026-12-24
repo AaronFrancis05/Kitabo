@@ -1,11 +1,11 @@
 # B31 · Answers to owner questions in chat
 
-Status: approved
+Status: done
 
 <!-- review → approved → in-progress → done, or dropped. Only the user approves. -->
 
 **Request:** "Before the Frontend implementation begins, lookinto this document and add these features for prototype 2 but also make a research on how they they will be useful to the system" (with the competitor-features handover, 2026-12-24; B31 is its first feature).
-**Builds on:** B24 (period totals, SQL facts, owner check), B20 (upload path, summary), B22 (voice), B23 (link) · **Gate:** none · **Branch:** `b31-owner-questions`, from `main` once B24 is merged
+**Builds on:** B24 (period totals, SQL facts, owner check), B20 (upload path, summary), B22 (voice), B23 (link) · **Gate:** none · **Branch:** `b31-owner-questions`, from `main` (`3dcd519`), independent of the paused B24 (user, s204); only B24's `periodPl` commit was cherry-picked
 
 ## Goal
 
@@ -69,7 +69,7 @@ Defaults; change any at approval:
 | Function | What it does |
 |---|---|
 | `private.period_facts(business, start, end)` | Confirmed sums by kind, direction and category code, as text; the count and total of `needs_review` items (both legs of a transfer count once); the latest confirmed `business_date`; the currency |
-| `private.weekly_facts` (replaced) | Reads its sums and waiting items from `period_facts`, grouped as before, so the inclusion rule exists once. B24's pgTAP file must pass unchanged |
+| `private.weekly_facts` (replaced) | Reads its sums and waiting items from `period_facts`, grouped as before, so the inclusion rule exists once. B24's pgTAP file must pass unchanged. **Deferred (s204):** `weekly_facts` isn't on this branch, so this moves to when B24 resumes |
 | `private.owner_facts(wa_user, inbound, start, end)` | Checks that the message is the sender's own, finds the shop from the link and requires the `owner` role, as `weekly_set` does. Returns `{result: "not_owner"}` or the facts. Refuses `end < start` and more than 366 days |
 
 - `private` functions are owned by `kitabo_definer` with an empty `search_path`. Only `owner_facts` gets a `service_role` wrapper in `public`.
@@ -95,7 +95,7 @@ Money out: UGX 1,758,000
 Loans, your own money and transfers are left out.
 Your latest record is from 22 Dec.
 ```
-- Loss: "More went out than came in: UGX 81,000, 1 to 24 Dec." as in B24.
+- Loss: "Your costs were more than your sales: UGX 81,000, 1 to 24 Dec." as in B24.
 - Nothing confirmed: "I have no confirmed records for 21 to 24 Dec." plus the waiting and latest lines. Never "Sales: UGX 0".
 - Help: "I can tell you your sales, costs and what you earned. Try: How much did I sell this week? Or: How much did I spend on transport last month?"
 - Correction: "I can't change a saved payment from chat yet." · Staff: "Only the shop's owner can ask for sales and profit here." · Tax: "Your tax estimate isn't ready yet. I can tell you your sales and what you earned."
@@ -129,17 +129,17 @@ Your latest record is from 22 Dec.
 
 ## Steps
 
-- [ ] 1. `periodTotals` (check: dom §4 worked examples; refunds; transfers, loans and drawings excluded; categories add up to costs; agrees with `periodPl` as a property test)
-- [ ] 2. `resolvePeriod` (check: Monday and Sunday; 1 January; the 31st; leap February; a month that hasn't started; the end never after today)
-- [ ] 3. `ug/questions.json` and `matchQuestion` (check: 40+ questions match; 40+ records don't, including "sales today 300k", "paid rent today" and the synthetic text eval cases; an unverified language is ignored)
-- [ ] 4. Migration and pgTAP `130_b31_owner_questions` (check: owner, staff, accountant, disconnected number and another shop's message; waiting counted once per transfer; confirmed rows only; `120` passes unchanged; `pnpm db:test` PASS)
-- [ ] 5. Store, composer and replies (check: every reply under 600 characters at the largest amounts; loss, empty and all-waiting cases; dates across a month and a year)
-- [ ] 6. Typed questions in `routeUpload` (check: no source and no job created; an open review or password question still wins; STOP still works; a replay sends nothing)
-- [ ] 7. Voice and model-labelled messages in the job (check: matched transcript → no model call, one answer, no summary; the crash points above; "other" and "correction"; a voice note with money and a question is still booked)
-- [ ] 8. `test:api-db` over the production wiring: SMS booked → "how much did I sell today" → the same figure; staff number → refusal
-- [ ] 9. Full checks and the breaks below; flo §2 and the context map updated
-- [ ] 10. Live, asking before each part: migration to Frankfurt, Preview, then 4 typed questions and 1 voice question from the owner's phone, compared with a hand sum
-- [ ] 11. Close-out
+- [x] 1. `periodTotals` (check: dom §4 worked examples; refunds; transfers, loans and drawings excluded; categories add up to costs; agrees with `periodPl` as a property test)
+- [x] 2. `resolvePeriod` (check: Monday and Sunday; 1 January; the 31st; leap February; a month that hasn't started; the end never after today)
+- [x] 3. `ug/questions.json` and `matchQuestion` (check: 40+ questions match; 40+ records don't, including "sales today 300k", "paid rent today" and the synthetic text eval cases; an unverified language is ignored)
+- [x] 4. Migration and pgTAP `130_b31_owner_questions` (check: owner, staff, accountant, disconnected number and another shop's message; waiting counted once per transfer; confirmed rows only; `120` passes unchanged: deferred to B24, see Design; `pnpm db:test` PASS)
+- [x] 5. Store, composer and replies (check: every reply under 600 characters at the largest amounts; loss, empty and all-waiting cases; dates across a month and a year)
+- [x] 6. Typed questions in `routeUpload` (check: no source and no job created; an open review or password question still wins; STOP still works; a replay sends nothing)
+- [x] 7. Voice and model-labelled messages in the job (check: matched transcript → no model call, one answer, no summary; the crash points above; "other" and "correction"; a voice note with money and a question is still booked)
+- [x] 8. `test:api-db` over the production wiring: SMS booked → "how much did I sell today" → the same figure; staff number → refusal
+- [x] 9. Full checks and the breaks below; flo §2 and the context map updated
+- [x] 10. Live, asking before each part: migration to Frankfurt, Preview, then 4 typed questions and 1 voice question from the owner's phone, compared with a hand sum
+- [x] 11. Close-out
 
 ## Files
 
@@ -179,15 +179,29 @@ Your latest record is from 22 Dec.
 ## Progress
 
 - 2026-12-24 · session 202 · planned; no code written. **Plan approved by the user, defaults D1–D11 unchanged; build in a fresh session once B24 is merged.**
+- 2026-12-24 · session 204 · steps 1–8 built on a branch from `main`, nothing live. Lint, typecheck, api build 0; unit 123 files / 1,997; `pnpm db:test` 38 / 1,300 PASS, on a database made only from this branch's migrations and on the shared local one; `test:api-db` 19 / 79 with the new `questions-e2e`. Breaks, each FAIL → restore → PASS: (a) 2, (b) 2, (c) 2 pgTAP tests; (d) 5, (e) 21 unit tests. `finish` before `writeBatch` is safe: `wa_source_finish(…, false)` keeps `summarized_at`.
+- **`main` merged in (user, s204):** it now holds B24 and Stage D. On the merged code: lint, typecheck, api build 0; unit 127 files / 2,092; `pnpm db:test` 39 / 1,410 PASS, with `120` unchanged; `test:api-db` 20 / 80, with `weekly-e2e` and `questions-e2e`; docker `/health` 200. `weekly_facts` reading `period_facts` needs its own new migration; not done.
+- **Step 10, part 1 (user's yes, s204):** `20261224130001` pushed to Frankfurt; local = remote (33). `owner_facts` runs for service_role only, `period_facts` for none of the API roles. Security advisors: INFO and the known Auth WARN. Meta's alias and the phone test: part 3.
+- **Step 10, part 3 (user's yes, s204):** Meta's alias moved from B24's `dpl_8a14iMp1JoXg15ps45PT5VdQfdZa` to `dpl_F85sJrS2hgHn952fvRz3pjRkVDqQ`; handshake 200, unsigned POST 401. From the owner's phone: 4 typed questions → 4 answers, each about 2 s, all `read`, equal to a separate sum over the books (sales this week, costs this month, airtime last month, earned this month; the figures are the shop's own, so they stay out of this public repo). 0 transactions added, 0 new job failures. **The voice question got no answer:** Sunbird timed out at 20 s (Q48) and the retry needs the drain, which is off. The user chose to close B31 without repeating it.
+- **Step 10, part 2 (user's yes, s204):** loss wording changed by the user to "Your costs were more than your sales". Preview `dpl_F85sJrS2hgHn952fvRz3pjRkVDqQ` (`kitabo-12zz9bemm`, commit `b20256a`): `/health` 200 `preview` `fra1`, 302 without the bypass, `/v1` 401, unsigned webhook 401, wrong verify token 403, unsigned drain 401. Meta's alias still on B24's `kitabo-q3o6qt7rc`. Queues empty, drain off, 3 old job failures.
+- **For the rest of step 10:** check B24's weekly queue before turning the drain on (its cron can queue from 28 Dec).
 
 ## Result
 
-Filled at close-out.
+**Done on 2026-12-24 (s204), closed by the user.** Owners can ask in chat for sales, costs, one cost category or what they earned, and get one answer with the dates, what is waiting and the latest record. Staff and accountants are refused. Checks on the code merged with `main` are under Progress.
+
+**Not verified live:** a spoken question. The unit tests cover it (transcript matched, no model call, one answer, crash points), but no live transcript has reached the matcher. The timed-out note is still in Frankfurt's `extract` queue (msg 32): the next WhatsApp message runs its retry, so its answer may arrive then.
+
+**Left for later:** `weekly_facts` reading `period_facts` (its own migration, when B24 resumes); Luganda phrases (Q102).
+
+**Spent:** USD 0.00097 of AI (one timed-out transcription), 4 WhatsApp replies.
 
 ## What we learned
 
-Filled at close-out.
+- A STABLE SQL function can't see a row inserted by the statement that calls it, so a pgTAP helper inserts first and calls in a second statement.
+- With the drain off, a failed job isn't retried until the next webhook. Turn the drain on for any live test that includes a voice note, because Sunbird's first call often times out (Q48).
+- Two sessions in one folder clash. Check `git worktree list` and the running sessions before a merge or a push.
 
 ## Next session
 
-"Build B31 from plans/B31-owner-questions.md on a new branch `b31-owner-questions` from `main`. First check that B24 is merged. Build steps 1–9; ask before step 10 (live)."
+B25 needs this code from its step 4, so merge B31's PR first. To repeat the voice test: "Turn the drain on for B31's voice test (plans/B31-owner-questions.md, Result), then off."

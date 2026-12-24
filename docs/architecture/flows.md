@@ -67,6 +67,10 @@ sequenceDiagram
   WK->>DB: pgmq.read('ingest', vt=120s)
   WK->>M: GET media URL (expires in minutes, Q6)
   WK->>S: copy bytes → private bucket, sha256
+  opt the whole text is a question about the books (B31)
+    WK->>DB: owner_facts: the sender's own shop, owner only, confirmed rows
+    WK->>M: one answer, key qa:inbound id. Stop: no source, no job, no model
+  end
   WK->>DB: sources row (unique business_id+sha256). Duplicate → "Already have this"
   WK->>DB: pgmq.send('extract', {source_id}); pgmq.delete('ingest', msg)
   WK->>DB: pgmq.read('extract')
@@ -82,6 +86,8 @@ sequenceDiagram
   WK->>M: one reply ≤ 600 chars (+ up to 3 buttons for unsure items)
   M->>U: "I read 1 upload and found 27 payments. Your statement balances: the opening and closing balances match the payments. 1 payment needs your answer before it goes in your books."
 ```
+**Questions (B31):** a typed question is matched in code before anything is stored. A voice note is matched on its transcript, before the model. When the model labels a message `question_about_books` or `other`, the owner gets the help reply, and `correction` gets its own reply; the label only picks fixed words (invariant 10). A message with an amount or any unknown word is never a question, so it is booked as usual. Staff and accountants get a refusal with no figure.
+
 The reply above is the bot's real wording. The copy review is [copy-review.md](../../design/d7/copy-review.md), and every reply can be clicked through on Figma page [`17 Prototypes`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-42) (D7).
 
 ## 3. Review loop (an unsure item)

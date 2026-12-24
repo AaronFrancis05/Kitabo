@@ -7,6 +7,7 @@ import ugCategoriesJson from "../ug/categories.json" with { type: "json" };
 import ugCategoryRulesJson from "../ug/category-rules.json" with { type: "json" };
 import ugMsisdnJson from "../ug/msisdn.json" with { type: "json" };
 import ugNumberWordsJson from "../ug/number-words.json" with { type: "json" };
+import ugQuestionsJson from "../ug/questions.json" with { type: "json" };
 import ugRetentionJson from "../ug/retention.json" with { type: "json" };
 import ugReviewPolicyJson from "../ug/review-policy.json" with { type: "json" };
 import ugSmsPatternsJson from "../ug/sms-patterns.json" with { type: "json" };
@@ -83,5 +84,7 @@ export type RetentionPolicy = { effective_from: string; checked: string; source:
 export const ugRetention: RetentionPolicy = ugRetentionJson;
 /** Luganda number words for spoken amounts (B22, Q36). `verified` stays false until a native speaker has checked every word. */
 export const ugNumberWords: NumberWords = ugNumberWordsJson;
+/** Phrases owners use to ask about their books (B31, Q102). Unvalidated: use validateQuestionPack in apps/api (system/questions/match.ts). */
+export const ugQuestions: unknown = ugQuestionsJson;
 /** WhatsApp message templates (B24 D11, ADR-0050). Unvalidated: use validateTemplates in apps/api (system/whatsapp/templates.ts). */
 export const ugWhatsAppTemplates: unknown = ugWhatsAppTemplatesJson;

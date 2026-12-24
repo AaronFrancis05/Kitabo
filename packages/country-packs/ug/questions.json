@@ -1,0 +1,78 @@
+{
+  "checked": "2026-12-24",
+  "source": "B31 plan D2, D4 and D10. The English phrases are Kitabo's own guess at how owners ask, to be checked in the pilot. Luganda has no set yet: a native speaker supplies it (Q102), and a set marked verified: false is ignored.",
+  "languages": [
+    {
+      "language": "en",
+      "verified": true,
+      "checked": "2026-12-24",
+      "source": "Written for B31; category words follow ug/categories.json",
+      "cues": [
+        "how much", "how much did i", "how much have i", "how much do i", "how much was", "how much were", "how much is", "how much are",
+        "what", "what did i", "what have i", "what do i", "what is", "what s", "whats", "what are", "what was", "what were",
+        "tell me", "show me", "give me", "can you tell me", "can you show me", "could you tell me", "let me know", "may i know", "can i know",
+        "i want to know", "i want to see", "i need to know", "i would like to know", "did i", "have i", "am i"
+      ],
+      "measures": {
+        "sales": {
+          "alone": ["sales", "total sales", "turnover"],
+          "asked": ["sell", "sold", "sales did i make", "sales have i made", "make in sales", "made in sales", "make from sales", "made from sales"]
+        },
+        "costs": {
+          "alone": ["costs", "expenses", "total costs", "total expenses", "spending", "total spending", "expenditure"],
+          "asked": ["spend", "spent", "pay", "paid", "cost"]
+        },
+        "profit": {
+          "alone": ["profit", "profits", "total profit", "net profit", "profit and loss", "profit or loss", "earnings"],
+          "asked": [
+            "earn", "earned", "make", "made", "profit did i make", "profit have i made", "profit did i get", "make a profit", "made a profit",
+            "making a profit", "make profit", "made profit", "making profit", "make any profit", "made any profit", "make a loss", "made a loss", "making a loss"
+          ]
+        },
+        "flow": {
+          "alone": [
+            "money in and out", "money in and money out", "money in", "money out", "sales and costs", "sales and expenses",
+            "income", "total income", "income and costs", "income and expenses"
+          ],
+          "asked": ["came in", "come in", "went out", "came in and went out", "came in and out"]
+        },
+        "tax": {
+          "alone": ["tax estimate"],
+          "asked": ["tax", "taxes", "tax do i owe", "tax do i pay", "tax should i pay", "tax will i pay", "tax must i pay", "tax to pay", "owe ura", "owe in tax", "pay ura", "pay in tax"]
+        }
+      },
+      "categories": {
+        "stock": ["stock", "goods", "restocking"],
+        "rent": ["rent"],
+        "wages": ["wages", "salaries", "salary", "wages and salaries", "workers", "staff"],
+        "transport": ["transport", "delivery", "deliveries", "transport and delivery", "boda", "bodas", "boda boda"],
+        "communication": ["airtime", "data", "airtime and data", "internet"],
+        "utilities": ["electricity", "water", "electricity and water", "water and electricity", "power", "yaka", "utilities"],
+        "shop_supplies": ["shop supplies", "supplies"],
+        "repairs": ["repairs", "maintenance", "repairs and maintenance"],
+        "licences_taxes": ["licence", "licences", "license", "licenses", "trading licence", "trading license"],
+        "marketing": ["marketing", "advertising", "adverts"],
+        "software": ["software", "subscriptions", "software and subscriptions"],
+        "loan_interest": ["loan interest", "interest"],
+        "mobile_money_charges": ["mobile money charges", "mobile money fees", "momo charges", "momo fees", "withdrawal charges", "withdrawal fees"],
+        "bank_charges": ["bank charges", "bank fees"]
+      },
+      "periods": {
+        "today": ["today", "to day"],
+        "yesterday": ["yesterday"],
+        "this_week": ["this week", "the week", "this wk"],
+        "last_week": ["last week", "previous week", "last wk"],
+        "this_month": ["this month", "the month"],
+        "last_month": ["last month", "previous month"]
+      },
+      "months": {
+        "1": ["january", "jan"], "2": ["february", "feb"], "3": ["march", "mar"], "4": ["april", "apr"], "5": ["may"], "6": ["june", "jun"],
+        "7": ["july", "jul"], "8": ["august", "aug"], "9": ["september", "sept", "sep"], "10": ["october", "oct"], "11": ["november", "nov"], "12": ["december", "dec"]
+      },
+      "fillers": [
+        "a", "the", "i", "me", "my", "we", "our", "in", "on", "for", "of", "from", "to", "do", "did", "have", "has", "is", "are", "was", "were", "s", "ve",
+        "money", "shop", "business", "total", "altogether", "so far", "up to now", "in total", "hi", "hello", "hey", "kitabo", "please", "pls", "plz", "thanks", "thank you"
+      ]
+    }
+  ]
+}

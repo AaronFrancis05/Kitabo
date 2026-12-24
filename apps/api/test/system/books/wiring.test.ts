@@ -66,6 +66,8 @@ describe("buildBooksWiring (B20 step 11)", () => {
     expect(on.uploads?.media).toBeDefined();
     expect(on.uploads?.password?.books.readPdf).toBe(lazyReadPdf);
     expect(on.uploads?.review?.pack.defaults.in.category_code).toBe("sales");
+    expect(on.uploads?.questions?.pack.length).toBe(1); // B31: English only, until a Luganda set is checked (Q102)
+    expect(on.uploads?.password?.books.questions).toBe(on.uploads?.questions);
   });
 });
 

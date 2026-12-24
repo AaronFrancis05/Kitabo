@@ -147,3 +147,40 @@ export function nextLocalMidnightWithJitter(now: Date, timeZone: string, rand: n
   midnight = wallMidnight - zoneOffsetMs(midnight, timeZone);
   return new Date(midnight + Math.floor(rand * MIDNIGHT_JITTER_MS));
 }
+
+/** A stretch of time as people name it. Weeks run Monday to Sunday; `month` is 1–12. */
+export type NamedPeriod =
+  | "today" | "yesterday" | "this_week" | "last_week" | "this_month" | "last_month"
+  | { readonly month: number; readonly year?: number };
+
+export type DateRange = { readonly start: BusinessDate; readonly end: BusinessDate };
+
+/**
+ * The dates `period` means on `today`, both ends included. It never runs past today, so a week or month
+ * still going ends today. A month with no year is the latest one that has started: on 24 December 2026,
+ * "November" is November 2026. Null: a month and year that haven't started yet.
+ */
+export function resolvePeriod(period: NamedPeriod, today: BusinessDate): DateRange | null {
+  const upToToday = (start: BusinessDate, end: BusinessDate): DateRange => ({ start, end: end < today ? end : today });
+  const monthOf = (year: number, month: number): DateRange => {
+    const start = parseBusinessDate(`${pad(year, 4)}-${pad(month, 2)}-01`);
+    const next = month === 12 ? `${pad(year + 1, 4)}-01-01` : `${pad(year, 4)}-${pad(month + 1, 2)}-01`;
+    return upToToday(start, addDays(parseBusinessDate(next), -1));
+  };
+  const [year, month] = [Number(today.slice(0, 4)), Number(today.slice(5, 7))];
+  if (typeof period === "object") {
+    if (!Number.isInteger(period.month) || period.month < 1 || period.month > 12) throw new RangeError(`Not a month: ${period.month}`);
+    const y = period.year ?? (period.month <= month ? year : year - 1);
+    if (y > year || (y === year && period.month > month)) return null;
+    return monthOf(y, period.month);
+  }
+  const monday = addDays(today, -((new Date(toUtcMs(today)).getUTCDay() + 6) % 7));
+  switch (period) {
+    case "today": return { start: today, end: today };
+    case "yesterday": return { start: addDays(today, -1), end: addDays(today, -1) };
+    case "this_week": return { start: monday, end: today };
+    case "last_week": return { start: addDays(monday, -7), end: addDays(monday, -1) };
+    case "this_month": return monthOf(year, month);
+    case "last_month": return month === 1 ? monthOf(year - 1, 12) : monthOf(year, month - 1);
+  }
+}

@@ -23,6 +23,7 @@ import { answerWeekly, type WeeklyReplyDeps, type WeeklyReplyOutcome } from "../
 import type { JobRef } from "./jobs.ts";
 import { answerPassword, type PasswordDeps, type PasswordOutcome } from "./password.ts";
 import { answerReview, type ReviewDeps, type ReviewOutcome } from "./review-loop.ts";
+import { answerQuestion, type AnswerOutcome, type QuestionDeps } from "../questions/answer.ts";
 import type { SourceKind } from "./route.ts";
 import type { BooksStore } from "./store.ts";
 import { voiceLanguageAnswer, voiceLanguageSavedKey, voiceLanguageSavedText, type VoiceLanguage } from "./voice.ts";
@@ -53,6 +54,8 @@ export interface UploadDeps {
   password?: PasswordDeps;
   /** B21: answers to review questions (taps, or text that answers the open one). Without it, none are read. */
   review?: ReviewDeps;
+  /** B31: answers to typed questions about the books. Without it, they are read like any other text. */
+  questions?: QuestionDeps;
   /** B24: STOP, START and the Monday summary's button. Without it, they are ordinary messages. */
   weekly?: WeeklyReplyDeps;
   /** B22 D7: Sunbird is set, so audio must be an OGG/Opus voice note under 2 minutes, and language answers are read (step 9). Off: audio is kept as before. */
@@ -67,6 +70,7 @@ export type UploadOutcome =
   | { upload: "review"; result: ReviewOutcome }
   | { upload: "weekly"; result: WeeklyReplyOutcome }
   | { upload: "voice_language"; language: VoiceLanguage; queued: number }
+  | { upload: "question"; result: AnswerOutcome }
   | { upload: "ignored" };
 
 /** What the inbound row becomes after the upload path ran. */
@@ -97,10 +101,15 @@ interface Prepared {
 
 type Prep = { ok: true; file: Prepared } | { ok: false; refuse: CopyKey; reason: string } | { ok: false; ignore: true };
 
+const bodyOf = (msg: InboundRow): string | null => {
+  const body = obj(obj(msg.payload)?.text)?.body;
+  return typeof body === "string" ? body : null;
+};
+
 /** D7: a text message → its stored object `{wa_message_id, received_at, body}`, unique per message. */
 function prepareText(msg: InboundRow): Prep {
-  const body = obj(obj(msg.payload)?.text)?.body;
-  if (typeof body !== "string" || body.trim().length === 0) return { ok: false, ignore: true };
+  const body = bodyOf(msg);
+  if (body === null || body.trim().length === 0) return { ok: false, ignore: true };
   if (new TextEncoder().encode(body).length > LIMITS.textBytes) return { ok: false, refuse: "tooLong", reason: "text_too_long" };
   const receivedAt = msg.sent_at ?? null;
   if (receivedAt === null) return { ok: false, refuse: "unsupported", reason: "text_no_time" };
@@ -213,6 +222,12 @@ export async function routeUpload(
   if (deps.review && (msg.type === "interactive" || msg.type === "text")) {
     const answered = await answerReview(deps.review, msg, businessId, l);
     if (answered !== null) return { upload: "review", result: answered };
+  }
+  // B31: a text that is wholly a question is answered here. Nothing is stored and no job is queued.
+  const asked = msg.type === "text" && deps.questions ? bodyOf(msg) : null;
+  if (asked !== null && deps.questions) {
+    const result = await answerQuestion(deps.questions, { waUserId: msg.wa_user_id, inboundId: msg.id, businessId }, asked, l);
+    if (result !== null) return { upload: "question", result };
   }
   // Other button taps, reactions, locations…: nothing to book.
   const prep: Prep =
