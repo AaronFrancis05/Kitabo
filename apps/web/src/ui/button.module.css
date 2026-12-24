@@ -1,0 +1,105 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: var(--size-control);
+  max-width: 100%;
+  min-height: var(--size-control);
+  padding: var(--space-2) var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--duration-press) var(--ease-out);
+}
+
+.button svg {
+  flex: none;
+}
+
+.primary {
+  background: var(--color-action-primary);
+  color: var(--color-action-on-primary);
+}
+
+.secondary {
+  border-color: var(--color-border-strong);
+  background: var(--color-bg-card);
+}
+
+.danger {
+  border-color: var(--color-state-error-fg);
+  background: var(--color-bg-card);
+  color: var(--color-state-error-fg);
+}
+
+@media (hover: hover) {
+  .primary:hover {
+    background: var(--color-action-primary-hover);
+  }
+
+  .secondary:hover,
+  .quiet:hover {
+    background: var(--color-bg-row-hover);
+  }
+
+  .danger:hover {
+    background: var(--color-state-error-bg);
+  }
+}
+
+.primary:active {
+  background: var(--color-action-primary-pressed);
+}
+
+.secondary:active,
+.quiet:active {
+  background: var(--color-bg-field);
+}
+
+.danger:active {
+  background: var(--color-state-error-fg);
+  color: var(--color-action-on-primary);
+}
+
+.button:disabled {
+  border-color: transparent;
+  background: var(--color-action-disabled-bg);
+  color: var(--color-action-disabled-fg);
+  cursor: default;
+}
+
+.quiet:disabled {
+  background: none;
+}
+
+.button[aria-disabled] {
+  cursor: default;
+}
+
+.spinner {
+  animation: turn var(--duration-spin) linear infinite;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+
+/* Text at 200% on a phone: a button takes the full width (DESIGN.md, Large text). */
+@media (max-width: 19em) {
+  .button {
+    width: 100%;
+  }
+}

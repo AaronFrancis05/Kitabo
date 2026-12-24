@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { EMPTY_PAGE, PREVIEW_PAGES } from "./pages.ts";
+import { BUSY_PAGE, CRASH_PAGE, EMPTY_PAGE, PREVIEW_PAGES } from "./pages.ts";
 
-for (const path of [...PREVIEW_PAGES, EMPTY_PAGE]) {
+for (const path of [...PREVIEW_PAGES, EMPTY_PAGE, BUSY_PAGE, CRASH_PAGE]) {
   test(`${path} doesn't exist for shop owners`, async ({ request }) => {
     expect((await request.get(`http://localhost:3101${path}`)).status()).toBe(404);
-    expect((await request.get(path)).status()).toBe(200);
+    expect((await request.get(path)).status()).toBe(path === CRASH_PAGE ? 500 : 200);
   });
 }
 

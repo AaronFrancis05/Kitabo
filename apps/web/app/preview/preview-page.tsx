@@ -5,6 +5,11 @@ import styles from "./preview.module.css";
 
 const PAGES = [
   ["/preview", "Foundations"],
+  ["/preview/controls", "Controls"],
+  ["/preview/data", "Data"],
+  ["/preview/states", "States"],
+  ["/preview/overlays", "Overlays"],
+  ["/preview/shell", "Shell"],
 ] as const;
 
 /** Preview pages exist only where KITABO_PREVIEW=1. Shop owners get a 404. */
