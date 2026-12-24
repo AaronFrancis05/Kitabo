@@ -72,7 +72,7 @@ Every F plan also reads its lines in the [accessibility spec](../design/review/a
 | ID | Read | Invariants |
 |---|---|---|
 | F01 | built (s205): [plan](../plans/F01-tokens-fonts-icons.md) Decisions and Result; V231–V235; SEC-12, SEC-46 | 3 |
-| F02 | Figma components from D5; `figma-design-to-code` skill; F01 plan Decisions; V234 (the JavaScript budget, settle it first); V235 (error pages under the CSP) | — |
+| F02 | built (s207): [plan](../plans/F02-ui-primitives.md) Decisions and Result; ADR-0052; V236–V241 | 3, 7, 14 |
 | F03 | the D2 direction; ADR-0025 (one CSS scene, `inspect.mjs --allow still-page`); skill design-taste-frontend; D6 frames [`16 Landing`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=155-761); its [copy and shot list](../design/d6/landing-copy.md) | — |
 | F04 | ADR-0023; flo §4; D6 frames [`11 Account`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=103-43); SEC-09, SEC-10, SEC-21; facts V113, V115, V118, V120, Q51, Q52 (password rule: 8+ with lower, upper, digit, symbol; sign-up, sign-in, reset, Google, setup, Connect screens); D7 prototype [`17` / 1 Connect](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-43) | 12 |
 | F05 | dom §10; D6 frames [`10 Core` / Home](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=78-43); `P Large text` is the 200% rule for every screen | 3 |

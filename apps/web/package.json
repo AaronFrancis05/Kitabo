@@ -11,6 +11,8 @@
     "test": "vitest run --root ../.. apps/web"
   },
   "dependencies": {
+    "@kitabo/contracts": "workspace:*",
+    "@kitabo/domain": "workspace:*",
     "@kitabo/icons": "workspace:*",
     "@kitabo/tokens": "workspace:*",
     "next": "16.5.3",

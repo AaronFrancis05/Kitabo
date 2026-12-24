@@ -1,0 +1,70 @@
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+/* The edge is a shadow inside, so a thicker one moves nothing. */
+.control {
+  display: flex;
+  align-items: center;
+  min-height: var(--size-control);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-card);
+  box-shadow: inset 0 0 0 1px var(--color-border-strong);
+  transition: box-shadow var(--duration-state) var(--ease-out);
+}
+
+.control input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--size-control);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  outline: none;
+  background: none;
+}
+
+.control input::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 1;
+}
+
+.control:has(input:focus-visible) {
+  box-shadow: inset 0 0 0 2px var(--color-focus-ring);
+}
+
+.control:has([aria-invalid]) {
+  box-shadow: inset 0 0 0 2px var(--color-state-error-fg);
+}
+
+.control:has([aria-invalid]:focus-visible) {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.hint {
+  color: var(--color-text-secondary);
+}
+
+.field:has(input:disabled) {
+  color: var(--color-action-disabled-fg);
+}
+
+.control:has(input:disabled) {
+  background: var(--color-action-disabled-bg);
+  box-shadow: none;
+}
+
+/* High-contrast modes draw no shadows. */
+@media (forced-colors: active) {
+  .control {
+    border: 1px solid;
+  }
+
+  .control:has(input:focus-visible) {
+    outline: 2px solid;
+  }
+}

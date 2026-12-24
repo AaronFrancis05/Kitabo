@@ -1,0 +1,10 @@
+.error {
+  display: flex;
+  gap: var(--space-1);
+  color: var(--color-state-error-fg);
+}
+
+.error svg {
+  flex: none;
+  margin-top: calc((var(--type-caption-line-height) - 16px) / 2);
+}

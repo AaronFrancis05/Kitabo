@@ -1,16 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Button } from "../src/ui/button.tsx";
+import { MessagePage } from "../src/ui/message-page.tsx";
+import { words } from "../src/ui/words.ts";
 
 export const metadata: Metadata = { title: "Page not found" };
 
-// Next's own 404 page uses style attributes, which our CSP blocks (F01 step 6). Its look is F02's.
+// Next's own 404 page uses style attributes, which our CSP blocks (F01 step 6).
 export default function NotFound() {
-  return (
-    <main>
-      <h1 className="type-heading-l">We can’t find this page</h1>
-      <p>
-        <Link href="/">Go to Kitabo</Link>
-      </p>
-    </main>
-  );
+  return <MessagePage title={words.notFound} action={<Button href="/">{words.goHome}</Button>}>{words.notFoundNext}</MessagePage>;
 }

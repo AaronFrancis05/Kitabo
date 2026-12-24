@@ -252,7 +252,7 @@ Not planned: payroll, double-entry accounting, lending Kitabo's own money, USSD,
 - **F15** Admin.
 - **F16** Lender share page.
 
-Every screen gets an impeccable audit and polish, a WCAG AA check, and a 3G budget (Lighthouse mobile ≥ 90; about 150 KB gzipped JS or less per dashboard route).
+Every screen gets an impeccable audit and polish, a WCAG AA check, and the speed budget of ADR-0052 (Lighthouse mobile ≥ 90; at most 20 KB of our own gzipped JS per dashboard route).
 
 ### Stage L: launch hardening
 - **L1** Security review (`/security-review`, `/code-review`, RLS audit).

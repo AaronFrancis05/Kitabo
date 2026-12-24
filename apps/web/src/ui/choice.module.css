@@ -1,0 +1,139 @@
+.group {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.group legend {
+  padding: 0;
+}
+
+.choice {
+  position: relative;
+  padding-block: 9px; /* 44 high with one line */
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The whole row takes the tap, its padding included. */
+.row::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.row input {
+  display: grid;
+  grid-area: 1 / 1;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: calc((var(--type-body-m-line-height) - 24px) / 2) 0 0; /* beside the first line, at any text size */
+  appearance: none;
+  border: 1.5px solid var(--color-border-strong);
+  outline: none;
+  background: var(--color-bg-card);
+  cursor: inherit;
+  transition:
+    background-color var(--duration-state) var(--ease-out),
+    border-color var(--duration-state) var(--ease-out);
+}
+
+.row input[type="checkbox"] {
+  border-radius: var(--radius-md);
+}
+
+.row input[type="checkbox"]:checked {
+  background: var(--color-bg-inverse);
+}
+
+.tick {
+  z-index: 1;
+  grid-area: 1 / 1;
+  margin: calc((var(--type-body-m-line-height) - 16px) / 2) 0 0 4px;
+  color: var(--color-text-on-inverse);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-state) var(--ease-out);
+}
+
+.row input:checked + .tick {
+  opacity: 1;
+}
+
+.row input[type="radio"] {
+  border-radius: var(--radius-full);
+}
+
+.row input[type="radio"]::before {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-full);
+  background: var(--color-text-primary);
+  content: "";
+  opacity: 0;
+  transition: opacity var(--duration-state) var(--ease-out);
+}
+
+.row input[type="radio"]:checked {
+  border-width: 2px;
+}
+
+.row input[type="radio"]:checked::before {
+  opacity: 1;
+}
+
+.row input[aria-invalid] {
+  border: 2px solid var(--color-state-error-fg);
+}
+
+.choice:has(input:focus-visible)::after {
+  position: absolute;
+  inset: -4px -8px;
+  border: 2px solid var(--color-focus-ring);
+  border-radius: var(--radius-lg);
+  content: "";
+  pointer-events: none;
+}
+
+.choice:has(input:disabled) {
+  color: var(--color-action-disabled-fg);
+}
+
+.choice:has(input:disabled) .row {
+  cursor: default;
+}
+
+.row input:disabled {
+  border: 1.5px solid var(--color-border-subtle);
+  background: var(--color-action-disabled-bg);
+}
+
+.row input[type="checkbox"]:disabled:checked {
+  background: var(--color-action-disabled-bg);
+}
+
+.row input:disabled + .tick {
+  color: var(--color-action-disabled-fg);
+}
+
+.row input[type="radio"]:disabled::before {
+  background: var(--color-action-disabled-fg);
+}
+
+.error {
+  padding: var(--space-1) 0 0 36px;
+}
+
+@media (forced-colors: active) {
+  .row input:checked {
+    background: Highlight;
+  }
+}

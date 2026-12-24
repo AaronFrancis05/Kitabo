@@ -1,0 +1,38 @@
+.track {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  padding: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-tile);
+  list-style: none;
+}
+
+.segment {
+  display: flex;
+  align-items: center;
+  min-height: var(--size-control);
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-state) var(--ease-out),
+    border-color var(--duration-state) var(--ease-out);
+}
+
+.segment:focus-visible {
+  outline-offset: -2px;
+}
+
+.segment[aria-current] {
+  border-color: var(--color-border-strong);
+  background: var(--color-bg-card);
+}
+
+@media (hover: hover) {
+  .segment:not([aria-current]):hover {
+    background: var(--color-bg-field);
+  }
+}

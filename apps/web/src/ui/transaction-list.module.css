@@ -1,0 +1,232 @@
+.list {
+  container: list / inline-size;
+  overflow: hidden;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-card);
+}
+
+.day ul {
+  padding: 0;
+  list-style: none;
+}
+
+.day li + li,
+.day + .day {
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.dayHeader {
+  padding: var(--space-5) var(--space-4) var(--space-2);
+  color: var(--color-text-secondary);
+}
+
+.quiet,
+.details,
+.date {
+  color: var(--quiet, var(--color-text-secondary));
+}
+
+/* Phone: who and the amount, then the details and at most one mark. */
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+  container-type: inline-size;
+  padding: var(--space-3) var(--space-10) var(--space-3) var(--space-4);
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+}
+
+/* The name gives way first. When 5.5rem is not enough room beside the amount, the row stacks. */
+.who {
+  display: -webkit-box;
+  flex: 1 1 5.5rem;
+  overflow: hidden;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.amount {
+  flex: none;
+  max-width: 100%;
+}
+
+.details {
+  display: flex;
+  flex: 1 1 5.5rem;
+  gap: 0;
+  align-items: center;
+  min-width: 0;
+}
+
+.source {
+  flex: none;
+  margin-right: var(--space-1);
+}
+
+.what {
+  display: flex;
+  min-width: 0;
+}
+
+/* The category is cut before the account. */
+.category {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account {
+  flex: none;
+  white-space: pre;
+}
+
+/* Beside a mark there is less room, so the two share two lines. */
+.twoLines {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.twoLines > * {
+  white-space: normal;
+}
+
+.mark {
+  flex: none;
+  max-width: 100%;
+}
+
+.opens {
+  position: absolute;
+  top: calc(50% - 8px);
+  right: var(--space-4);
+}
+
+.date,
+.wideOnly,
+.columns {
+  display: none;
+}
+
+/* Large text (DESIGN.md): the row stacks, and names show in full. */
+@container (max-width: 14rem) {
+  .who {
+    display: block;
+    flex-basis: 100%;
+  }
+
+  .details {
+    flex-basis: 100%;
+  }
+
+  .what {
+    display: block;
+  }
+
+  .category {
+    white-space: normal;
+  }
+}
+
+/*
+ * Desktop: the same pieces in one line, in the columns of the header. Measured on the list, in rem: with
+ * large text, or beside something else, the columns would cut the names, so the rows stay stacked.
+ */
+@container list (min-width: 58rem) {
+  .dayHeader {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    padding: 0;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .day {
+    position: relative;
+  }
+
+  /* date | who | mark | category | account | amount | arrow. The gaps are padding, so a row without a mark lines up. */
+  .row {
+    grid-template-columns: 88px minmax(0, 1fr) auto minmax(0, 192px) minmax(0, 112px) 160px 32px;
+    gap: 0;
+    align-items: center;
+    min-height: 56px;
+    padding: var(--space-3) var(--space-4);
+    container-type: normal;
+  }
+
+  .line,
+  .details,
+  .what {
+    display: contents;
+  }
+
+  .date {
+    display: block;
+    grid-area: 1 / 1;
+  }
+
+  .who {
+    grid-area: 1 / 2;
+    padding-right: var(--space-3);
+  }
+
+  .mark {
+    grid-area: 1 / 3;
+    padding-right: var(--space-4);
+  }
+
+  .category {
+    grid-area: 1 / 4;
+    padding-right: var(--space-4);
+    color: var(--quiet, var(--color-text-secondary));
+  }
+
+  .account {
+    display: block;
+    overflow: hidden;
+    grid-area: 1 / 5;
+    padding-right: var(--space-4);
+    color: var(--quiet, var(--color-text-secondary));
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .amount {
+    grid-area: 1 / 6;
+    text-align: end;
+  }
+
+  .opens {
+    position: static;
+    grid-area: 1 / 7;
+    justify-self: end;
+  }
+
+  .source,
+  .dot {
+    display: none;
+  }
+
+  .columns {
+    display: grid;
+    min-height: 36px;
+    padding-block: var(--space-2);
+    border-bottom: 1px solid var(--color-border-subtle);
+    color: var(--color-text-secondary);
+  }
+}

@@ -1,0 +1,40 @@
+.button {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--size-control);
+  height: var(--size-control);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--duration-press) var(--ease-out);
+}
+
+.secondary {
+  border-color: var(--color-border-strong);
+  background: var(--color-bg-card);
+}
+
+@media (hover: hover) {
+  .button:hover {
+    background: var(--color-bg-row-hover);
+  }
+}
+
+.button:active {
+  background: var(--color-bg-field);
+}
+
+.button:disabled {
+  border-color: transparent;
+  background: none;
+  color: var(--color-action-disabled-fg);
+  cursor: default;
+}
+
+.secondary:disabled {
+  background: var(--color-action-disabled-bg);
+}

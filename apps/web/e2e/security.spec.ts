@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { API_URL } from "../../../playwright.config.ts";
+import { PREVIEW_PAGES } from "./pages.ts";
 
 /** Everything the browser blocked because of the CSP. */
 function violations(page: Page): string[] {
@@ -34,7 +35,7 @@ for (const path of ["/", "/no-such-page"]) {
   });
 }
 
-for (const path of ["/", "/preview", "/no-such-page"]) {
+for (const path of ["/", ...PREVIEW_PAGES, "/no-such-page"]) {
   test(`nothing on the page itself is blocked by the CSP: ${path}`, async ({ page }) => {
     const blocked = violations(page);
     await page.goto(path, { waitUntil: "networkidle" });

@@ -1,22 +1,17 @@
 import * as icons from "@kitabo/icons";
 import { colors, signals, typeClasses } from "@kitabo/tokens";
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { PreviewPage, PreviewSection, previewMeta } from "./preview-page.tsx";
 import styles from "./preview.module.css";
 
-export const metadata: Metadata = { title: "Preview", robots: { index: false, follow: false } };
+export const metadata = previewMeta("Foundations");
 
 const MONEY = ["UGX 652,000", "UGX 111,111", "UGX 300,000", "UGX 150,000,000"];
 
 /** The design system beside Figma's `00 Foundations` and `01 Icons`. For us, never for shop owners. */
 export default function Preview() {
-  if (process.env.KITABO_PREVIEW !== "1") notFound();
   return (
-    <main className={styles.page}>
-      <h1 className="type-heading-l">Preview</h1>
-
-      <section className={styles.section} aria-labelledby="colours">
-        <h2 id="colours" className="type-heading-m">Colours</h2>
+    <PreviewPage title="Foundations">
+      <PreviewSection title="Colours">
         <ul className={styles.swatches}>
           {Object.entries(colors).map(([name, value]) => (
             <li key={name} className="type-caption">
@@ -27,10 +22,9 @@ export default function Preview() {
             </li>
           ))}
         </ul>
-      </section>
+      </PreviewSection>
 
-      <section className={styles.section} aria-labelledby="type">
-        <h2 id="type" className="type-heading-m">Type</h2>
+      <PreviewSection title="Type">
         <dl className={styles.type}>
           {Object.entries(typeClasses).map(([name, className]) => (
             <div key={name}>
@@ -39,29 +33,25 @@ export default function Preview() {
             </div>
           ))}
         </dl>
-      </section>
+      </PreviewSection>
 
-      <section className={styles.section} aria-labelledby="money">
-        <h2 id="money" className="type-heading-m">Digits line up</h2>
+      <PreviewSection title="Digits line up">
         <ul className={styles.money}>
           {MONEY.map((m) => (
             <li key={m} className="type-money-l">{m}</li>
           ))}
         </ul>
-      </section>
+      </PreviewSection>
 
-      <section className={styles.section} aria-labelledby="luganda">
-        <h2 id="luganda" className="type-heading-m">Luganda letters</h2>
+      <PreviewSection title="Luganda letters">
         <p lang="lg" className="type-body-l">ŋ Ŋ ny ŋŋ</p>
-      </section>
+      </PreviewSection>
 
-      <section className={styles.section} aria-labelledby="states">
-        <h2 id="states" className="type-heading-m">State words</h2>
+      <PreviewSection title="State words">
         <p className="type-body-m">{Object.values(signals).map((s) => s.label).join(", ")}</p>
-      </section>
+      </PreviewSection>
 
-      <section className={styles.section} aria-labelledby="icons">
-        <h2 id="icons" className="type-heading-m">Icons</h2>
+      <PreviewSection title="Icons">
         <ul className={styles.icons}>
           {Object.entries(icons).map(([name, Icon]) => (
             <li key={name} className="type-caption">
@@ -74,7 +64,7 @@ export default function Preview() {
             </li>
           ))}
         </ul>
-      </section>
-    </main>
+      </PreviewSection>
+    </PreviewPage>
   );
 }

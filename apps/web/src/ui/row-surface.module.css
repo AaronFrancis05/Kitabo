@@ -1,0 +1,29 @@
+/* The ground under anything a finger taps in a list: rows, places, the shop's name. */
+.surface {
+  --quiet: var(--color-text-secondary);
+
+  color: var(--color-text-primary);
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--duration-press) var(--ease-out);
+}
+
+/* Inside, so the next row doesn't cut it. */
+.surface:focus-visible {
+  outline-offset: -4px;
+}
+
+@media (hover: hover) {
+  .surface:hover {
+    background: var(--color-bg-row-hover);
+  }
+}
+
+/* On the band, only ink is allowed. */
+.surface:active,
+.surface[aria-expanded="true"] {
+  --quiet: var(--color-text-primary);
+
+  background: var(--color-bg-field);
+}

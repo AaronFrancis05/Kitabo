@@ -39,6 +39,7 @@ This file loads on its own only when a matching file is opened. **Figma work ope
 - **Direction A** (ADR-0024): Literata, three stones (page `#EEECEA`), charcoal ink `#333231`, grey-green `#5C6B54` on the button and the main chart data (`chart/main`) only, achromatic-ledger dashboard, no motif. D3+ lives in the Figma Design file `NzSyyzAwgFzot9Ou5fzCCA`; FigJam has no components.
 - What makes Kitabo stand out is designed in (BUILD_PLAN §6): proof behind every number, the "balances match" badge, zero-typing capture, expiring loan packs and dated tax rules.
 - **In code (F01):** CSS Modules with `var(--…)` from `@kitabo/tokens`, `type-*` classes for text, icons from `@kitabo/icons`. No `style` prop: the CSP blocks it, so size drawn shapes with SVG attributes. After a Figma change, update `packages/tokens/figma.json` (check with `read.figma.js`) or `packages/icons/svg`, then run that package's `build`.
+- **Parts (F02):** build screens from `apps/web/src/ui`. A page goes in `PageFrame`, a data block through `StateBlock`, an amount through `Money`; client code only where something reacts.
 
 ## Motion (ADR-0025)
 - CSS and React `ViewTransition` only, with no animation library. One signature move: a number opens into its proof. The full table is in DESIGN.md.
@@ -46,7 +47,8 @@ This file loads on its own only when a matching file is opened. **Figma work ope
 - Browser Back skips view transitions (V132), so the proof has its own URL and must close correctly with no animation.
 
 ## Quality bar
-- Every screen meets WCAG AA and scores Lighthouse mobile ≥ 90 on a 3G budget, with about 150 KB of gzipped JS or less per dashboard route.
+- Every screen meets WCAG AA and scores Lighthouse mobile ≥ 90 (median of 3, a busy shop's data), with at most 20 KB of our own gzipped JS per dashboard route on first load (ADR-0052).
+- Measure with `node scripts/lighthouse.mjs <path>`, on mains power, with nothing else running.
 - Before presenting screens, run an impeccable critique and an accessibility review (D-review).
 
 ## Building from Figma (Stage F)

@@ -1,0 +1,4 @@
+/* Nothing to show takes no room, but stays a region that is listened to. */
+.status:empty {
+  position: absolute;
+}

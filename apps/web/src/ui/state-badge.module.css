@@ -1,0 +1,44 @@
+.badge {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  max-width: 100%;
+  min-height: 36px;
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-full);
+}
+
+.badge svg {
+  flex: none;
+}
+
+/* In a row of a list. */
+.small {
+  gap: var(--space-1);
+  min-height: 28px;
+  padding: 2px var(--space-2);
+}
+
+.match {
+  border: 1.5px solid var(--color-state-match-fg);
+  background: var(--color-state-match-bg);
+  color: var(--color-state-match-fg);
+}
+
+.review {
+  border: 1.5px dashed var(--color-state-review-fg);
+  background: var(--color-state-review-bg);
+  color: var(--color-state-review-fg);
+}
+
+.error {
+  border: 2px solid var(--color-state-error-fg);
+  background: var(--color-state-error-bg);
+  color: var(--color-state-error-fg);
+}
+
+.offline,
+.waiting {
+  background: var(--color-state-offline-bg);
+  color: var(--color-state-offline-fg);
+}
