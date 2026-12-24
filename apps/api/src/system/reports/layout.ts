@@ -12,15 +12,18 @@ export const INNER = PAGE.width - 2 * PAGE.side; // 666
 export const COLOUR = { ink: "#333231", muted: "#64615d", rule: "#cdc3b6" } as const;
 
 export type Weight = "regular" | "medium" | "semibold";
-export type TextStyle = { weight: Weight; size: number; line: number; spacing: number; colour: string };
+export type TextStyle = { weight: Weight; size: number; line: number; spacing: number; colour: string;
+  /** Every digit as wide as the next, for amounts (DESIGN.md: money uses `tnum`). Running text keeps its own digits. */
+  tabular: boolean };
 const style = (weight: Weight, size: number, line: number, colour: string, tracking = 0): TextStyle =>
-  ({ weight, size, line, colour, spacing: size * tracking });
+  ({ weight, size, line, colour, spacing: size * tracking, tabular: false });
+export const amounts = (s: TextStyle): TextStyle => ({ ...s, tabular: true });
 
 export const STYLE = {
   month: style("medium", 28, 36, COLOUR.ink, -0.01),
   heading: style("medium", 18, 26, COLOUR.ink),
   leadLabel: style("regular", 16, 26, COLOUR.ink),
-  lead: style("semibold", 36, 44, COLOUR.ink, -0.02),
+  lead: amounts(style("semibold", 36, 44, COLOUR.ink, -0.02)),
   body: style("regular", 14, 22, COLOUR.ink),
   bodyMuted: style("regular", 14, 22, COLOUR.muted),
   strong: style("semibold", 14, 20, COLOUR.ink),
