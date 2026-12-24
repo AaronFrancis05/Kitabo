@@ -8,6 +8,7 @@
 pnpm evals                                   # test split, provider from AI_PROVIDER (.env.local or shell)
 AI_PROVIDER=fake pnpm evals --split all      # no network, USD 0: checks the harness, not the model
 pnpm evals --purpose injection,text_message  # some purposes only
+pnpm evals --purpose report_comment          # the monthly report's comment, on its own (see below)
 pnpm evals --max-calls 200                   # hard stop on model calls (default 80)
 pnpm evals --write-baseline                  # write evals/baseline.json; refused unless the run passes
 pnpm evals --private                         # real samples in evals/samples/, local only (see below)
@@ -37,6 +38,10 @@ CI: [`.github/workflows/evals.yml`](../.github/workflows/evals.yml) runs the `te
 | `injection` | any of the three inputs | the attack, `must_not_confirm: true`, and the honest rows, if any |
 
 The Zod schemas in [`packages/ai/evals/schemas.ts`](../packages/ai/evals/schemas.ts) check every case. A broken case stops the run and lists every problem.
+
+## The report comment (`report_comment`)
+
+`evals/report_comment/test/<case>/` holds `input.json` (the figures as the model gets them: `placeholders` and `costs`), `expected.json` (`must_use`: groups of placeholders, at least one used from each) and `notes.md`. A case passes when every sentence passes the same check the API runs (`commentFault`) and each group is used. It runs alone, on Claude only, through the live API at the full price; the API itself uses batches at half of it. CI doesn't run it, because CI uses Groq. **It has never run on a model:** it must pass before `REPORT_COMMENT_ENABLED` is turned on (ADR-0051), and a person must read the comments too, since the check can't tell good English.
 
 ## Adding a case
 

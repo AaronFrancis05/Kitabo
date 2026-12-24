@@ -37,14 +37,17 @@ describe("buildInternalRoutes (the system facade, D17)", () => {
       [k("WHATSAPP", "VERIFY", "TOKEN")]: "v".repeat(32), WHATSAPP_PHONE_NUMBER_ID: "1".repeat(15),
       WHATSAPP_GRAPH_VERSION: "v23.0", [k("PHONE", "HASH", "PEPPER")]: "p".repeat(43),
     };
-    const warned = (extra: Record<string, string>) => {
+    const warned = (extra: Record<string, string>, event = "voice_notes_disabled") => {
       buildInternalRoutes({ env: testEnv(), source: { ...source, ...extra }, runtime: testRuntime, log });
       const lines = parsed();
       expect(lines.filter((l) => l.event === "whatsapp_jobs_disabled" || l.event === "system_env_invalid")).toEqual([]);
-      return lines.filter((l) => l.event === "voice_notes_disabled").map((l) => l.keys);
+      return lines.filter((l) => l.event === event).map((l) => l.keys);
     };
     expect(warned({})).toEqual([]);
     expect(warned({ SUNBIRD_API_KEY: "s".repeat(40), SUNBIRD_MICRO_USD_PER_MINUTE: "15000" })).toEqual([]);
     expect(warned({ SUNBIRD_API_KEY: "s".repeat(40) })).toEqual([["SUNBIRD_MICRO_USD_PER_MINUTE"]]);
+    // B25: the comment needs Claude. With Groq, or a typo, reports go out without one and nothing else stops.
+    expect(warned({ REPORT_COMMENT_ENABLED: "false" }, "report_comments_disabled")).toEqual([]);
+    expect(warned({ REPORT_COMMENT_ENABLED: "true" }, "report_comments_disabled")).toEqual([["REPORT_COMMENT_ENABLED"]]);
   });
 });

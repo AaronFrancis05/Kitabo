@@ -6,7 +6,7 @@ import type { Logger } from "../../log.ts";
 import { type FileStore, sourcePath } from "../files/file-store.ts";
 import { inputsHash, reportFigures, type ReportFigures } from "./figures.ts";
 import { LAYOUT_VERSION } from "./layout.ts";
-import type { PeriodFacts, ReportStore } from "./store.ts";
+import type { PeriodFacts, ReportFacts, ReportStore } from "./store.ts";
 
 export interface MakeDeps {
   store: ReportStore;
@@ -16,6 +16,8 @@ export interface MakeDeps {
   render(figures: ReportFigures, made: Date): Promise<Uint8Array>;
   /** Runs before a new PDF is drawn, never for one that exists. Throws to refuse it (the API's hourly limit). */
   beforeNew?(businessId: string): Promise<void>;
+  /** The month's AI comment, or null. Absent while REPORT_COMMENT_ENABLED is off: then no report has one. */
+  comment?(facts: ReportFacts, figures: ReportFigures): string | null;
 }
 
 export type MadeReport =
@@ -30,8 +32,8 @@ export async function makeReport(deps: MakeDeps, businessId: string, range: Date
   if (facts === null) throw new Error("report: unknown business"); // the caller has checked the shop, so this is a fault
   if (facts.period.sums.length === 0) return { result: "no_records", period: facts.period };
 
-  // Step 11 fills this from facts.comment; until then every report goes out without one.
-  const figures = reportFigures(facts, range, null);
+  const plain = reportFigures(facts, range, null);
+  const figures = { ...plain, comment: deps.comment?.(facts, plain) ?? null };
   let row = await deps.store.begin(businessId, range, inputsHash(figures, LAYOUT_VERSION), figures, LAYOUT_VERSION);
   const reused = row.status === "ready";
   if (!reused) {

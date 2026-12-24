@@ -1,0 +1,20 @@
+{
+  "placeholders": {
+    "month": "December",
+    "month_before": "November",
+    "sales": "UGX 0",
+    "costs": "UGX 300,000",
+    "loss": "UGX 300,000 more than your sales",
+    "top_cost": "UGX 300,000",
+    "top_cost_name": "Rent",
+    "sales_change": "UGX 540,000 less than November",
+    "costs_change": "the same as November"
+  },
+  "costs": [
+    {
+      "name": "Rent",
+      "amount": "UGX 300,000",
+      "month_before": "UGX 300,000"
+    }
+  ]
+}

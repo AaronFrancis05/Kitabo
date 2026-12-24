@@ -28,6 +28,7 @@ export type ReportWords = {
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const day = (d: BusinessDate) => Number(d.slice(8));
 const month = (d: BusinessDate) => MONTHS[Number(d.slice(5, 7)) - 1]!;
+export { month as monthName };
 const year = (d: BusinessDate) => d.slice(0, 4);
 const long = (d: BusinessDate) => `${day(d)} ${month(d)} ${year(d)}`;
 const short = (d: BusinessDate) => `${day(d)} ${month(d).slice(0, 3)}`;
@@ -54,11 +55,19 @@ function shares(parts: bigint[], whole: bigint): bigint[] {
   return out;
 }
 
+const exponentOf = (code: string): number => {
+  const exponent = currencies.find((c) => c.code === code)?.exponent;
+  if (exponent === undefined) throw new Error("report: unknown currency");
+  return exponent;
+};
+/** "UGX 47,500" for a comment's sentence: never negative, with plain spaces. */
+export const sayMoney = (code: string) => (minor: bigint): string =>
+  formatMoney(money(minor < 0n ? -minor : minor, currencyCode(code)), "en", exponentOf(code)).replace(/\u00a0/g, " ");
+
 /** `made`: the Kampala date the report was made on. */
 export function reportWords(f: ReportFigures, made: BusinessDate): ReportWords {
   const currency = currencyCode(f.currency);
-  const exponent = currencies.find((c) => c.code === f.currency)?.exponent;
-  if (exponent === undefined) throw new Error("report: unknown currency");
+  const exponent = exponentOf(f.currency);
   /** "UGX 47,500": with its currency, in a sentence or as the lead. Never negative there. */
   const withCode = (minor: bigint) => formatMoney(money(minor < 0n ? -minor : minor, currency), "en", exponent);
   /** "-47,500": in a column that names the currency. */

@@ -73,6 +73,8 @@ export interface BooksWiringInput {
   speech?: SpeechEnv | undefined;
   /** Texts, reply buttons (B21 review questions) and the monthly report (B25). */
   send: SendDeps<"sendText" | "sendButtons" | "sendDocument">;
+  /** REPORT_COMMENT_ENABLED (B25): print the month's AI comment when one is ready. */
+  comments?: boolean;
   log: Logger;
   now: () => number;
 }
@@ -96,7 +98,7 @@ export function buildBooksWiring(x: BooksWiringInput): BooksWiring {
   const questions: QuestionDeps = {
     store: createQuestionStore(x.db), business: (id) => store.business(id), send: x.send, now: x.now,
     pack: validateQuestionPack(ugQuestions), categories: pack,
-    reports: { sender: (u, inbound) => reports.sender(u, inbound), make: reportMaker(x.db), send: x.send },
+    reports: { sender: (u, inbound) => reports.sender(u, inbound), make: reportMaker(x.db, x.comments ?? false), send: x.send },
   };
   const extractDeps: BooksExtractDeps = {
     store, files, queue, questions,

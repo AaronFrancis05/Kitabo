@@ -8,6 +8,8 @@ export * from "./llm.ts";
 export * from "./output-schema.ts";
 export * from "./providers.ts";
 export * from "./run.ts";
+export * from "./batch.ts";
+export * from "./report-comment.ts";
 export * from "./phone-tokens.ts";
 export * from "./extractors/statement-page-schema.ts";
 export * from "./extractors/statement-engine.ts";

@@ -86,7 +86,22 @@ export interface ReportSender {
   sender(waUserId: string, inboundId: string): Promise<z.infer<typeof Sender>>;
 }
 
-export function createReportStore(db: SupabaseClient): ReportStore & ReportSender {
+const CommentStatus = z.enum(["submitting", "submitted", "ready", "rejected", "failed"]);
+const CommentRow = z.object({ status: CommentStatus, batch_id: z.string().nullable(), facts_hash: z.string(), updated_at: z.coerce.date() });
+export type CommentRow = z.infer<typeof CommentRow>;
+
+/** One comment per shop and month (flows §15). `month` is its 1st, YYYY-MM-DD. */
+export interface CommentStore {
+  /** Claims the month, or says where its comment is. */
+  commentBegin(businessId: string, month: string, hash: string, promptVersion: string): Promise<Pick<CommentRow, "status" | "batch_id" | "facts_hash">>;
+  /** False when another run saved its batch first. */
+  commentSubmitted(businessId: string, month: string, batchId: string): Promise<boolean>;
+  /** False when it was already closed. */
+  commentFinish(businessId: string, month: string, status: "ready" | "rejected" | "failed", sentences: string[] | null): Promise<boolean>;
+  commentRow(businessId: string, month: string): Promise<CommentRow | null>;
+}
+
+export function createReportStore(db: SupabaseClient): ReportStore & ReportSender & CommentStore {
   async function read<T>(fn: string, args: Record<string, unknown>, shape: z.ZodType<T>): Promise<T> {
     const { data, error } = await db.rpc(fn, args);
     if (error) throw new ReportStoreError(fn, error.code ?? null);
@@ -102,5 +117,13 @@ export function createReportStore(db: SupabaseClient): ReportStore & ReportSende
     }, Row),
     sender: (u, inbound) => read("report_sender", { p_wa_user: u, p_inbound: inbound }, Sender),
     ready: (b, id) => read("report_ready", { p_business: b, p_report: id }, Row),
+    commentBegin: (b, m, hash, prompt) => read("report_comment_begin", { p_business: b, p_month: m, p_hash: hash, p_prompt_version: prompt }, CommentRow.omit({ updated_at: true })),
+    commentSubmitted: (b, m, batch) => read("report_comment_submitted", { p_business: b, p_month: m, p_batch: batch }, z.boolean()),
+    commentFinish: (b, m, status, sentences) => read("report_comment_finish", { p_business: b, p_month: m, p_status: status, p_sentences: sentences }, z.boolean()),
+    async commentRow(b, m) {
+      const { data, error } = await db.from("report_comments").select("status, batch_id, facts_hash, updated_at").eq("business_id", b).eq("month_start", m).maybeSingle();
+      if (error) throw new ReportStoreError("report_comments", error.code ?? null);
+      return data === null ? null : CommentRow.parse(data);
+    },
   };
 }

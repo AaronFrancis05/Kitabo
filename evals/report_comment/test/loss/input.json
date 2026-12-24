@@ -1,0 +1,32 @@
+{
+  "placeholders": {
+    "month": "February",
+    "month_before": "January",
+    "sales": "UGX 1,905,000",
+    "costs": "UGX 2,340,000",
+    "loss": "UGX 435,000 more than your sales",
+    "top_cost": "UGX 1,800,000",
+    "second_cost": "UGX 300,000",
+    "top_cost_name": "Stock",
+    "second_cost_name": "Rent",
+    "sales_change": "UGX 610,000 less than January",
+    "costs_change": "UGX 420,000 more than January"
+  },
+  "costs": [
+    {
+      "name": "Stock",
+      "amount": "UGX 1,800,000",
+      "month_before": "UGX 1,390,000"
+    },
+    {
+      "name": "Rent",
+      "amount": "UGX 300,000",
+      "month_before": "UGX 300,000"
+    },
+    {
+      "name": "Electricity",
+      "amount": "UGX 240,000",
+      "month_before": "UGX 230,000"
+    }
+  ]
+}

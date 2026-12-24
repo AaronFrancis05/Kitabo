@@ -322,6 +322,7 @@ export class EmptyAnswerLLM implements LLM {
         lines: [], flags: { legibility: "good", instructions_seen: false, not_a_financial_document: false },
       },
       "categorise@1": { rows: [], flags: { instructions_seen: false } },
+      "report_comment@1": { sentences: ["This is your report for {month}."] },
     };
     const answer = answers[req.schema.id];
     if (answer === undefined) throw new Error(`EmptyAnswerLLM: no answer for ${req.schema.id}`);

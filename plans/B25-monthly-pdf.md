@@ -187,7 +187,7 @@ No phone number, customer name or tax figure appears.
 **Session 3: delivery and comment**
 - [x] 9. API route and contract (check: owner and accountant get a URL; staff 403; another shop 404; the URL is refused after 60 s) → `routes.test.ts` 6 of 6; `reports-route.test.ts` 1 of 1 on the local stack with real Storage: the link opens the PDF, and is refused after 61.5 s
 - [x] 10. `sendDocument` and "report …" in `routeUpload` (check: a replay sends nothing; "report of sales 300k" is still read as a record; staff refused; `test:api-db` from an SMS to a PDF with the same figure) → `reply.test.ts` 9 of 9, `document.test.ts` 5 of 5, 12 report questions and 11 near-misses in `match.test.ts`; `questions-e2e.test.ts` on the local stack: SMS → "report this month", delivered twice → one PDF whose page says the SMS's UGX 35,000; staff get the refusal
-- [ ] 11. Comment: batch calls, prompt, checks, jobs, all with a fake client (check: ready, refused, expired, a digit, an unknown placeholder, over the cap, and a crash at each point; with the switch off no job exists and no call is made; 6 eval cases written, not run)
+- [x] 11. Comment: batch calls, prompt, checks, jobs, all with a fake client (check: ready, refused, expired, a digit, an unknown placeholder, over the cap, and a crash at each point; with the switch off no job exists and no call is made; 6 eval cases written, not run) → `comment.test.ts` 38 of 38, `batch.test.ts` and `report-comment.test.ts` in `packages/ai`; `reports.test.ts` 4 of 4 on the local stack: submitted twice → one batch, paid at half price, printed in the report; with the switch off the jobs have no handler and a ready comment isn't printed; the 6 cases load and were scored only on a fake model
 - [ ] 12. Full checks and the breaks below; privacy notice, threat model (SEC-15 → B34, SEC-40 in part) and context map
 
 **Live and close-out**
@@ -249,6 +249,17 @@ No phone number, customer name or tax figure appears.
   - Full checks: lint, typecheck, api build, `compile-fonts --check` 0; `pnpm db:test` 40 / 1,601 PASS; `pnpm test:api-db` 21 / 83 passed, 1 skipped; `pnpm test` 2,141 passed.
   - `pnpm test` timed out in 1 to 6 file-reading tests in 8 of 9 full runs on this laptop (under 1 GB of memory free). The same stalls came in the 3 runs without B25's tests, which passed. The whole-repo key check now has 30 s; `packages/ai/test/evals/load.test.ts` can still time out.
   - Docker image builds; `/health` 200, exit 1 without `KITABO_ENV`, and the report module loads in it.
+
+Made while building steps 9–11 (session 207):
+
+- **Direction words are code's too.** A comment is also thrown away for a number in words ("half"), for saying itself that a figure rose or fell, or for naming tax, loans or guarantees. The model writes `{sales_change}` and code writes "UGX 390,000 less than October". Sentences may hold only letters, spaces and ordinary punctuation.
+- **The model never sees a category name the shop typed** (ADR-0012). It sees Kitabo's own name, or "another cost"; code prints the shop's name.
+- **No `{waiting}` placeholder.** The report's own notice already says what is waiting.
+- **A corrected payment drops the comment.** The hash covers everything the model was shown.
+- **While off, the two job types stay known and wait** (`PARKABLE`), so switching off with batches in flight loses nothing. A bad `REPORT_COMMENT_ENABLED` means off, with a warning. Nothing queues the first job yet (ADR-0051 §5): switching on needs that, a Claude key and a pass on the evals.
+- **`batch_percent`** sits beside each dated price. A model without one is counted in full.
+- **The comment's evals run alone** (`pnpm evals --purpose report_comment`), on Claude only; CI's Groq run skips them.
+- **"pdf" alone doesn't ask for a report,** because owners send that word about statements.
 
 ## Result
 

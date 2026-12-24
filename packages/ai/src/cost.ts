@@ -22,6 +22,8 @@ export interface PriceTier {
 export interface PriceEntry {
   effective_from: string;
   source: string;
+  /** What a batch pays, in percent of these prices. Absent: no batch price, so a batch counts in full. */
+  batch_percent?: number;
   tiers: PriceTier[];
 }
 
@@ -77,8 +79,9 @@ export function maxTier(table: PriceTable): PriceTier {
 /**
  * Cost of one attempt. `at` picks the dated price (UTC day; callers pass their injected clock).
  * An unknown model is priced at the table's maximum, so spend is over-counted, never under-counted.
+ * `batch`: the answer came from the Message Batches API (V08).
  */
-export function costMicroUsd(model: string, usage: Usage, at: Date, table: PriceTable = PRICES): CostResult {
+export function costMicroUsd(model: string, usage: Usage, at: Date, table: PriceTable = PRICES, { batch = false }: { batch?: boolean } = {}): CostResult {
   checkUsage(usage);
   const day = at.toISOString().slice(0, 10);
   const entry = entryAt(table[model], day);
@@ -89,5 +92,6 @@ export function costMicroUsd(model: string, usage: Usage, at: Date, table: Price
     BigInt(usage.outputTokens) * BigInt(tier.output) +
     BigInt(usage.cacheReadInputTokens) * BigInt(tier.cache_read) +
     BigInt(usage.cacheCreationInputTokens) * BigInt(tier.cache_write);
-  return { costMicroUsd: (numerator + MTOK / 2n) / MTOK, priceKnown: entry !== undefined };
+  const percent = BigInt(batch ? (entry?.batch_percent ?? 100) : 100);
+  return { costMicroUsd: (numerator * percent + MTOK * 50n) / (MTOK * 100n), priceKnown: entry !== undefined };
 }
