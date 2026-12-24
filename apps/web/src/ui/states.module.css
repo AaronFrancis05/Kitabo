@@ -1,0 +1,88 @@
+.panel {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  padding: var(--space-6) var(--space-4);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-card);
+}
+
+.panel[role="alert"] {
+  padding-block: var(--space-4);
+}
+
+.words {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.quiet {
+  color: var(--color-text-secondary);
+}
+
+.error,
+.failed > svg {
+  color: var(--color-state-error-fg);
+}
+
+.failed,
+.banner {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.failed > svg,
+.banner > svg {
+  margin-top: calc((var(--type-label-m-line-height) - 20px) / 2); /* beside the first line, at any text size */
+}
+
+.banner {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+}
+
+.message {
+  color: var(--color-text-primary);
+}
+
+.banner.match {
+  border: 1.5px solid var(--color-state-match-fg);
+  background: var(--color-state-match-bg);
+  color: var(--color-state-match-fg);
+}
+
+.banner.review {
+  border: 1.5px dashed var(--color-state-review-fg);
+  background: var(--color-state-review-bg);
+  color: var(--color-state-review-fg);
+}
+
+.banner.error {
+  border: 2px solid var(--color-state-error-fg);
+  background: var(--color-state-error-bg);
+  color: var(--color-state-error-fg);
+}
+
+.banner.offline {
+  background: var(--color-state-offline-bg);
+  color: var(--color-state-offline-fg);
+}
+
+.fades {
+  animation: appear var(--duration-state) var(--ease-out);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fades {
+    animation: none;
+  }
+}

@@ -1,0 +1,21 @@
+.block {
+  max-width: 100%;
+  fill: var(--color-bg-tile);
+}
+
+/* One line high, whatever the text size. */
+.line {
+  display: flex;
+  align-items: center;
+  height: 1lh;
+}
+
+.wait {
+  animation: appear var(--duration-state) var(--ease-out) var(--duration-open) both;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
