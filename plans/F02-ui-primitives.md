@@ -120,7 +120,7 @@ AI: USD 0. WhatsApp sends: 0. Figma: read-only. New runtime dependencies: none. 
 ## Steps
 
 - [x] 1. ADR-0052 and its index row; the budget line in design.md, PRODUCT.md and BUILD_PLAN (check: no living document still gives 150 KB as the limit; history and old ADRs stay as they are)
-- [ ] 2. Preview pages, the empty page, the budget test and the axe check (check: every `/preview/*` page is 404 without the flag; the test prints each page's own JavaScript; **break:** import `zod` into a browser part → the budget test fails → restore)
+- [x] 2. Preview pages, the empty page, the budget test and the axe check (check: every `/preview/*` page is 404 without the flag; the test prints each page's own JavaScript; **break:** import `zod` into a browser part → the budget test fails → restore)
 - [ ] 3. Controls (check: each variant matches Figma at 390 px; Tab reaches all; every target ≥ 44 × 44; an error is tied to its field; axe 0)
 - [ ] 4. Money, Change, EstimateLabel, StateBadge, Chip, StatGroup (check: the strings equal `design/d5/strings.json`; "UGX 150,000,000" fits 296 px; spoken text as in D9; a tax tile without its label doesn't compile)
 - [ ] 5. Rows: DayHeader, TransactionRow, ListRow, ReportLine, Disclosure (check: phone and wide from one HTML; longest name + 9 digits at 360 px, amount whole; one link per row; one status mark at most)

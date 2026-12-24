@@ -1,9 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { EMPTY_PAGE, PREVIEW_PAGES } from "./pages.ts";
 
-test("/preview doesn't exist for shop owners", async ({ request }) => {
-  expect((await request.get("http://localhost:3101/preview")).status()).toBe(404);
-  expect((await request.get("/preview")).status()).toBe(200);
-});
+for (const path of [...PREVIEW_PAGES, EMPTY_PAGE]) {
+  test(`${path} doesn't exist for shop owners`, async ({ request }) => {
+    expect((await request.get(`http://localhost:3101${path}`)).status()).toBe(404);
+    expect((await request.get(path)).status()).toBe(200);
+  });
+}
 
 for (const width of [320, 390, 1280]) {
   test(`/preview at ${width} px shows all 54 icons and doesn't scroll sideways`, async ({ page }, info) => {

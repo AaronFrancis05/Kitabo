@@ -21,6 +21,7 @@
     "test:ai-live": "vitest run --config vitest.ai-live.config.ts --reporter=verbose --silent=false"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
     "eslint": "10.17.0",

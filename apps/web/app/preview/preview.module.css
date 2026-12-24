@@ -1,3 +1,27 @@
+.top {
+  max-width: 976px;
+  margin-inline: auto;
+  padding: var(--space-4) var(--space-4) 0;
+}
+
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.pages a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-control);
+}
+
+.pages a[aria-current] {
+  text-decoration: none;
+}
+
 .page {
   display: grid;
   gap: var(--space-10);
