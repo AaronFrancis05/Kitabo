@@ -1177,10 +1177,11 @@
   - `pnpm db:test` first failed B23's `114` test 92 on the shared local database: 30 expired connect codes from the 23 Dec test runs. `test:api-db` runs the purge itself (`onboarding-flow`), and after it the suite passes. If `114` fails there again, run `test:api-db` first.
   - The first full domain run had 2 failures while Docker was starting; the later full runs passed.
   - A temporary second local database checked the migration without B24's. The user asked why it existed; it was removed, and later work uses only `kitabo`.
-- **NOT verified:** anything live (step 10); how owners really word questions; `pnpm evals` not run (no prompt or AI code changed).
+- **NOT verified:** the Preview and the phone test (step 10); how owners really word questions; `pnpm evals` not run (no prompt or AI code changed).
 - **Behaviour change (approved D9):** a voice note the model labels "other" now gets the help reply, not "I couldn't hear…".
 - **Decisions (user):** the branch starts from `main`, not from B24. **Mine:** cherry-pick only `periodPl`; `weekly_facts` reading `period_facts` moves to when B24 resumes.
 - **Merged `main` in (user):** 13 conflicts, both sides' code kept. Merged code: lint, typecheck, api build 0; unit 127 / 2,092; `pnpm db:test` 39 / 1,410 PASS; `test:api-db` 20 / 80; docker `/health` 200. An exact second copy of sessions 200–202 in this file was removed.
+- **Live (user's yes):** migration `20261224130001` on Frankfurt, local = remote (33); advisors INFO and the known Auth WARN.
 - **Two sessions on one folder:** another session was started on step 10 at the same time; the user kept this one.
 - **Spent:** USD 0 AI; 0 WhatsApp sends.
-- **Next step:** step 10 (live), asking before each part.
+- **Next step:** the rest of step 10 (Preview, then the phone test), asking before each part.
