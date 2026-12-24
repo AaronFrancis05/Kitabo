@@ -106,8 +106,8 @@ USD 0 of Kitabo's AI budget, 0 WhatsApp sends, 0 Figma AI calls. Two sub-agents,
 
 **Part 2: review**
 - [x] 4. Write `a11y.figma.js` and export the pictures (check: on a temporary copy with a faint field edge, a 30 px button and an unnamed icon button → 3 of 3 caught → copy deleted)
-- [ ] 5. Run A and B as two separate sub-agents at the same time (check: both return in full; A's prompt holds no known faults)
-- [ ] 6. Check each fault against Figma myself, drop the false ones and say which; then write `report.md` and `a11y-spec.md`, with copy faults checked by `design:ux-copy` (check: every fault has a frame link and a measurement or picture; the coverage list adds up to 165)
+- [x] 5. Run A and B as two separate sub-agents at the same time (check: both return in full; A's prompt holds no known faults)
+- [x] 6. Check each fault against Figma myself, drop the false ones and say which; then write `report.md` and `a11y-spec.md`, with copy faults checked by `design:ux-copy` (check: every fault has a frame link and a measurement or picture; the coverage list adds up to 165)
 - [ ] 7. **Stop: show the report. The user picks what to fix.**
 
 **Part 3: fix and decide**
@@ -148,6 +148,7 @@ USD 0 of Kitabo's AI budget, 0 WhatsApp sends, 0 Figma AI calls. Two sub-agents,
 ## Progress
 
 - 2026-12-23 · session 117 · planned, then approved by the user, defaults included. The build starts in a new session (user). No step started; Figma was only read.
+- 2026-12-24 · session 118 · steps 1–6 done, stopped at step 7. [Report](../design/review/report.md): 12 P1, 21 P2, 7 P3, no P0; 161 frames looked at and 4 measured only (165). [Tests for the code](../design/review/a11y-spec.md). Figma version before the step 2 changes: `2436165881028816814`. Also fixed: the accountant's floating bottom bar. **Next:** the user picks the faults for step 8.
 
 ## Result
 

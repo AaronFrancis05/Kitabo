@@ -1389,3 +1389,12 @@
 - **NOT verified:** `check-figma.mjs` and the page audits weren't rerun.
 - **Spent:** 0 USD AI, 0 WhatsApp sends, 0 Figma AI calls.
 - **Next:** D-review step 1.
+
+## 2026-12-24 · session 118 · D-review steps 1–6 (worktree d1-research-moodboard)
+- **Result:** the [report](../../design/review/report.md) and the [tests the code must pass](../../design/review/a11y-spec.md). No P0, 12 P1, 21 P2, 7 P3. Scores: app 25/40, lender page 24/40, landing 24/36.
+- **Also changed:** 4 wrong staff menu labels; Settings drawn for staff and accountants, with staff "Delete my account" (4 frames); the accountant's menu line and floating bottom bar; the "staff badge" audit rule; facts V146, V147, Q69.
+- **Verified:** steps 1–4 checks with their breaks; audit of page 13 at 0 (23 frames); the measuring script caught 3 of 3 breaks before and after a small fix; every fault in the report checked by Claude against Figma, a picture or a decision; 165 of 165 frames covered (161 looked at, 4 measured only); the 5 offline check scripts exit 0.
+- **NOT verified:** `check-figma.mjs` wasn't rerun; most of reviewer B's false alarms rest on B's reading; no shop owner, loan officer or screen reader user was involved.
+- **Decided by the user:** nothing new; the report waits for their picks.
+- **Spent:** 0 USD AI, 0 WhatsApp sends, 0 Figma AI calls. Two reviewers and one web-fetch agent.
+- **Next:** D-review step 7 (the user picks), then step 8.

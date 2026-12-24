@@ -127,7 +127,8 @@ const fits = (f, scale) => { // 9. what breaks when the page gets narrow or the 
   for (let i = 0; i < seen.length; i++) for (let j = i + 1; j < seen.length; j++) { const a = seen[i][1], b = seen[j][1]; if (Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) > 1 && Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > 1) bad.push(['overlap', seen[i][0].characters.slice(0, 24) + ' × ' + seen[j][0].characters.slice(0, 24), '']); }
   return bad;
 };
-const temp = (page, src) => { const c = src.clone(); page.appendChild(c); c.name = 'TEMP a11y ' + src.name; c.x = Math.max(...page.children.filter((n) => n.id !== c.id).map((n) => n.x + n.width)) + 400; c.y = 0; return c; };
+const temp = async (page, src) => { for (const t of src.findAllWithCriteria({ types: ['TEXT'] })) for (const s of t.getStyledTextSegments(['fontName'])) await figma.loadFontAsync(s.fontName); // appendChild throws on an unloaded font
+  const c = src.clone(); c.name = 'TEMP a11y ' + src.name; page.appendChild(c); c.x = Math.max(...page.children.filter((n) => n.id !== c.id).map((n) => n.x + n.width)) + 400; c.y = 0; return c; };
 const fresh = () => ({ frames: 0, sizes: {}, smallest: {}, titles: [], titleOverAnswer: [] });
 const result = (info) => ({ ...info, faults: [...group.values()].sort((a, b) => b[3] - a[3]), notes: [...notes.values()].sort((a, b) => b[3] - a[3]) });
 
@@ -151,7 +152,7 @@ if (MODE === 'library') { // 3. every control has a focus version, and its ring 
 }
 if (MODE === 'reflow') {
   const out = [], page = await figma.getNodeByIdAsync(PAGES[0]); await figma.setCurrentPageAsync(page);
-  for (const [pid, id, width, scale] of REFLOW.filter((r) => r[0] === PAGES[0])) { const src = await figma.getNodeByIdAsync(id), c = temp(page, src);
+  for (const [pid, id, width, scale] of REFLOW.filter((r) => r[0] === PAGES[0])) { const src = await figma.getNodeByIdAsync(id), c = await temp(page, src);
     try { if (width !== src.width) c.resize(width, c.height);
       if (scale !== 1) for (const t of texts(c)) { for (const s of t.getStyledTextSegments(['fontName'])) await figma.loadFontAsync(s.fontName); const size = t.fontSize, lh = t.lineHeight; t.fontSize = size * scale; if (lh.unit === 'PIXELS') t.lineHeight = { unit: 'PIXELS', value: lh.value * scale }; }
       const bad = fits(c, scale), kinds = {}; for (const b of bad) kinds[b[0]] = (kinds[b[0]] || 0) + 1;
@@ -164,7 +165,7 @@ if (MODE === 'break') { // proves the script sees a faint edge, a small button a
   const page = await figma.getNodeByIdAsync('103:42'); await figma.setCurrentPageAsync(page);
   const src = await figma.getNodeByIdAsync('103:44'), kinds = () => [...group.values()].filter((g) => ['edge contrast', 'target under 44', 'icon button without a name'].includes(g[0]));
   await screen(src, fresh()); const before = kinds(); group.clear();
-  const c = temp(page, src); let after;
+  const c = await temp(page, src); let after;
   try { const field = []; for (const i of c.findAllWithCriteria({ types: ['INSTANCE'] })) { const s = await setOf(i); if (s === 'Text field' && !field[0]) field[0] = i; if (s === 'Button' && !field[1]) field[1] = i; }
     field[0].findOne((x) => x.name === 'Control').strokes = [{ type: 'SOLID', color: { r: 0.894, g: 0.882, b: 0.867 } }];
     field[1].resize(field[1].width, 30);
