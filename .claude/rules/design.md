@@ -46,7 +46,7 @@ This file loads on its own only when a matching file is opened. **Figma work ope
 - Browser Back skips view transitions (V132), so the proof has its own URL and must close correctly with no animation.
 
 ## Quality bar
-- Every screen meets WCAG AA and scores Lighthouse mobile ≥ 90 on a 3G budget, with about 150 KB of gzipped JS or less per dashboard route.
+- Every screen meets WCAG AA and scores Lighthouse mobile ≥ 90 (median of 3, a busy shop's data), with at most 20 KB of our own gzipped JS per dashboard route on first load (ADR-0052).
 - Before presenting screens, run an impeccable critique and an accessibility review (D-review).
 
 ## Building from Figma (Stage F)

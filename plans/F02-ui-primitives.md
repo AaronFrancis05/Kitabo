@@ -1,6 +1,6 @@
 # F02 · UI primitives and the preview route
 
-Status: approved
+Status: in-progress
 
 **Request:** "Plan F02 (UI primitives and the preview route). Check first that F01 is on main. Read .claude/rules/design.md, DESIGN.md, the F02 row of docs/context-map.md and design/review/a11y-spec.md. Settle the JavaScript budget first (V234). Stop for approval before building."
 **Builds on:** F01 (on `main`, PR #36, `3bfc03a`), D3–D6, D-review · **Gate:** D2 (passed 2026-12-24) · **Branch:** `f02-ui-primitives`
@@ -119,7 +119,7 @@ AI: USD 0. WhatsApp sends: 0. Figma: read-only. New runtime dependencies: none. 
 
 ## Steps
 
-- [ ] 1. ADR-0052 and its index row; the budget line in design.md, PRODUCT.md and BUILD_PLAN (check: no living document still gives 150 KB as the limit; history and old ADRs stay as they are)
+- [x] 1. ADR-0052 and its index row; the budget line in design.md, PRODUCT.md and BUILD_PLAN (check: no living document still gives 150 KB as the limit; history and old ADRs stay as they are)
 - [ ] 2. Preview pages, the empty page, the budget test and the axe check (check: every `/preview/*` page is 404 without the flag; the test prints each page's own JavaScript; **break:** import `zod` into a browser part → the budget test fails → restore)
 - [ ] 3. Controls (check: each variant matches Figma at 390 px; Tab reaches all; every target ≥ 44 × 44; an error is tied to its field; axe 0)
 - [ ] 4. Money, Change, EstimateLabel, StateBadge, Chip, StatGroup (check: the strings equal `design/d5/strings.json`; "UGX 150,000,000" fits 296 px; spoken text as in D9; a tax tile without its label doesn't compile)
