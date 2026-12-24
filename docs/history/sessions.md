@@ -1204,3 +1204,15 @@
 - **Two sessions on one folder:** another session was started on step 10 at the same time; the user kept this one.
 - **Spent:** USD 0.0029 AI; 6 WhatsApp sends.
 - **Next step:** B25 session 1.
+
+## Session 206 · 2026-12-24 · B25 steps 3–8 (the monthly report's figures and PDF)
+- **Goal:** check that B31 is on `main` with the loss wording, merge `main`, build steps 3–8.
+- **Changed:** `packages/domain/src/cash-flow.ts`; the B25 migration and pgTAP `140`; starting balances in `books/plan.ts`; `apps/api/src/system/reports/{figures,words,store,make,layout,pdf,fonts.generated}.ts`; `apps/api/scripts/compile-fonts.mjs`; tests; `pdfkit` 0.21.0 added (approved, D1).
+- **Verified:** the four PDFs equal the approved frames ([side by side](../../design/b25/pdf-s206.png)); lint, typecheck, api build 0; unit 2,141 passed; `pnpm db:test` 40 / 1,601 PASS; `test:api-db` 21 / 83 passed, 1 skipped; breaks (a) 2, (b) 10, (c) 6 tests FAIL → restore → PASS. Docker image builds; `/health` 200, exit 1 without `KITABO_ENV`, and the report module loads in it.
+- **On the way:**
+  - The cash-flow property test missed break (c): its random months rarely held a transfer. It now requires every kind and checks each wallet.
+  - A new worktree lacks `supabase/.temp/*-version`, so `db:start` pulled newer images and hung. Copying those pins from the main checkout fixed it.
+  - The unit suite timed out in 1 to 6 file-reading tests in 8 of 9 full runs, with under 1 GB of memory free. The whole-repo key check now has 30 s.
+- **NOT verified:** a real shop's report; a phone screen (Q109); anything on the hosted database.
+- **Spent:** USD 0 AI; 0 WhatsApp sends.
+- **Next step:** B25 steps 9–12.

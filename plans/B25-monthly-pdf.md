@@ -42,6 +42,20 @@ Defaults; change any at approval:
 - **D13 Low profit from missing cash sales (Q62):** the PDF shows "You earned" with the warning that D6 drew, when the month has no cash income. This follows the approved screens; the final Q62 answer applies here too.
 - **D14 ADR-0051** records D8, D11 and D12, plus "one Sonnet attempt, by batch" as an exception to ADR-0009's Haiku-first rule. It is written as step 1, after this plan is approved.
 
+Made while building steps 3–8 (session 206):
+
+- **Agreement check (D10):** the last statement line with a printed balance, compared at the end of that line or that day. After that line, a balance comes only from payments Kitabo knows about.
+- **"Statements that balance"** means the payment was first read from a statement whose lines add up (`balance_reconciled`).
+- **Last month's column** appears only for a whole month, and only if the shop has records from the 1st of the month before or earlier.
+- **"Made on"** is the Kampala date of the row's `created_at`, so a file served again keeps its date.
+- **Order and rounding:** costs biggest first, ties in the category pack's order; shares by largest remainder, so they add up to 100.
+- **Wallet names:** MTN, Airtel, Bank, Cash; numbered if a shop has two of one kind.
+- **Long data:** an amount too wide for its column shrinks; more than four wallets go to a second table; a Profit table taller than a sheet continues on the next. Nothing is cut.
+- **Literata Medium** was missing from the font list; the frames' headings use it.
+- **Digits of equal width** in amounts only. This is the one visible difference from the frames, where the digits are proportional.
+- **One new sentence, not on an approved frame,** for a wallet no statement has reached: "Kitabo doesn’t know how much was in MTN. Send a statement that covers this month." Waiting for the user's yes.
+- **No comment is passed to a report yet;** step 11 connects it.
+
 ## Context
 
 - Invariants touched: 1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 14, 15.
@@ -168,7 +182,7 @@ No phone number, customer name or tax figure appears.
 - [x] 5. Migration and pgTAP `140` (check: `pnpm db:test` PASS) → `pnpm db:test`: 40 files, 1,601 tests, PASS (`140`: 191)
 - [x] 6. Starting balance from a reconciled statement (check: airtel-01 sets it, locally; an unreconciled statement doesn't; an older statement moves it back; a resend changes nothing) → `books-extract.test.ts` 12 of 12 on the local stack, airtel-01 included: its last printed balance agrees
 - [x] 7. `reports/figures.ts`, `make.ts` (check: same data → same row; one corrected payment → a new row; two at once → one row) → 4 approved frames word for word, 28 unit tests; `reports.test.ts` 3 of 3 on the local stack
-- [ ] 8. `reports/pdf.ts` from the approved frames (check: pdfjs reads the PDF back and every amount equals the stored figures; the four sample PDFs are shown to the user next to the frames)
+- [x] 8. `reports/pdf.ts` from the approved frames (check: pdfjs reads the PDF back and every amount equals the stored figures; the four sample PDFs are shown to the user next to the frames) → `pdf.test.ts` 11 of 11; [frames and PDFs side by side](../design/b25/pdf-s206.png)
 
 **Session 3: delivery and comment**
 - [ ] 9. API route and contract (check: owner and accountant get a URL; staff 403; another shop 404; the URL is refused after 60 s)
@@ -230,6 +244,12 @@ No phone number, customer name or tax figure appears.
   - **Choices the user confirmed:** (1) D9 means cash, and so "All wallets", never shows a balance, unlike the approved Reports screens (`12 Reports`), which show both; (2) a month so far has no column for the month before, because 20 days beside 30 would look like a fall; (3) a loss reads "Your costs were more than your sales", because D6's "More went out than came in" is wrong in a month with a large loan. The user then had it changed everywhere (2026-12-24): B24's message, the D6 and D7 screens and their checks on this branch; B31's answer has to change on its own branch. After the change, `check-report.mjs` exits 0 again (333 texts, 0 wrong).
   - With the comment on **and** items waiting, a busy month can run onto a second sheet.
 
+- 2026-12-24 · session 206 · **Steps 3–8 built.** B31 was on `main` with the right loss wording; `main` merged in (`e0c2b38`). Nothing pushed; nothing on the hosted database.
+  - Breaks: (a) reports policy open to every role → pgTAP 2 not ok (staff, viewer); (b) waiting rows in the profit → 10 tests fail; (c) a transfer counted as trade → 6 fail. Each restored, all pass. Break (c) first slipped past the property test, whose random months rarely held a transfer; it now checks each wallet and requires every kind.
+  - Full checks: lint, typecheck, api build, `compile-fonts --check` 0; `pnpm db:test` 40 / 1,601 PASS; `pnpm test:api-db` 21 / 83 passed, 1 skipped; `pnpm test` 2,141 passed.
+  - `pnpm test` timed out in 1 to 6 file-reading tests in 8 of 9 full runs on this laptop (under 1 GB of memory free). The same stalls came in the 3 runs without B25's tests, which passed. The whole-repo key check now has 30 s; `packages/ai/test/evals/load.test.ts` can still time out.
+  - Docker image builds; `/health` 200, exit 1 without `KITABO_ENV`, and the report module loads in it.
+
 ## Result
 
 Filled at close-out.
@@ -240,4 +260,4 @@ Filled at close-out.
 
 ## Next session
 
-"B25 session 1 (design): read plans/B25-monthly-pdf.md. First check that B24, B31 and Stage D are on `main`, then create `b25-monthly-pdf`. Do steps 1 and 2 only: ADR-0051 and the docs, then the four Figma frames. Stop for my approval of the frames."
+"B25 session 3: read plans/B25-monthly-pdf.md. On branch `b25-monthly-pdf`, do steps 9 to 12: the API route, sending the PDF on WhatsApp, the comment (switched off, fake client, no AI spend) and the full checks. Stop before step 13 and ask me for each live part."
