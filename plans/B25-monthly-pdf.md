@@ -268,6 +268,11 @@ Made while building steps 9–12 (session 208):
 
 - **Privacy notice:** says what a report holds, that Kitabo keeps a copy, and that Meta keeps the upload for 30 days (V228). The consent version moves to `2026-12-draft-5`, as B24 did. It says nothing about the comment, which is off: add a line before switching it on.
 
+- 2026-12-24 · session 208 · **Step 13 under way; the user approved all four parts** (the migration, the Preview with Meta's alias, "report" for two months with at most 5 PDFs, one API download).
+  - Part 1, Frankfurt: `20261224140001` applied, 34 migrations local = remote. RLS on `reports` and `report_comments`, bucket private, the 7 report functions run as service_role only (anon 0, authenticated 0), no new advisor warnings.
+  - Part 2, Preview: the first deploy answered 500 to everything. Vercel sends `VERCEL_GIT_COMMIT_SHA` as an empty string when the CLI deploys from a git worktree, and the boot check refused it. Fixed with a test (`65fddb3`). `dpl_FnpduDL1kFndUmAeFqiBLCHHpmfG` is healthy: `/health` 200 in fra1, draft-5 served, no sign-in 401, unsigned webhook 401, wrong token 403, handshake 200, unsigned drain 401.
+  - Meta's alias stays on the B31 preview until one PDF made on Vercel has been checked (part 4 first).
+
 ## Result
 
 Filled at close-out.
