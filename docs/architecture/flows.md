@@ -67,6 +67,10 @@ sequenceDiagram
   WK->>DB: pgmq.read('ingest', vt=120s)
   WK->>M: GET media URL (expires in minutes, Q6)
   WK->>S: copy bytes → private bucket, sha256
+  opt the whole text is a question about the books (B31)
+    WK->>DB: owner_facts: the sender's own shop, owner only, confirmed rows
+    WK->>M: one answer, key qa:inbound id. Stop: no source, no job, no model
+  end
   WK->>DB: sources row (unique business_id+sha256). Duplicate → "Already have this"
   WK->>DB: pgmq.send('extract', {source_id}); pgmq.delete('ingest', msg)
   WK->>DB: pgmq.read('extract')
@@ -82,6 +86,8 @@ sequenceDiagram
   WK->>M: one reply ≤ 600 chars (+ up to 3 buttons for unsure items)
   M->>U: "Read 142 items from your MTN statement. Balances match ✓. 3 need your answer."
 ```
+**Questions (B31):** a typed question is matched in code before anything is stored. A voice note is matched on its transcript, before the model. When the model labels a message `question_about_books` or `other`, the owner gets the help reply, and `correction` gets its own reply; the label only picks fixed words (invariant 10). A message with an amount or any unknown word is never a question, so it is booked as usual. Staff and accountants get a refusal with no figure.
+
 The ✓ in the reply is a text check mark in the WhatsApp copy, not an emoji. A final copy review happens in D7.
 
 ## 3. Review loop (an unsure item)

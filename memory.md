@@ -8,7 +8,7 @@
 - **Waiting on the user:** when B24 resumes, step 11: `weekly_summary_v1` is PENDING at Meta, which moved it to MARKETING (V213; the user decides: review, reword or accept); migration on Frankfurt (32), its Monday cron is live from 28 Dec, drain still off; B24 Preview `kitabo-q3o6qt7rc` behind Meta's alias; next the live send, a yes for each part. Later: Meta business verification, which needs a registration document (V212, L5). B23: a Kitabo domain (also needed to publish the Google app) for custom SMTP before outside sign-ups (Q51). B22: check the Luganda number-word list (Q36); accounts before B01 ([BUILD_PLAN §9](docs/BUILD_PLAN.md)); 5 MTN + 5 Airtel statements (Q10) for B09–B11; 20 receipt photos (Q11) for B14; a paid Anthropic or Groq key for the B17 eval baseline.
 
 ## Last session
-**2026-12-23 · session 201 · B24 steps 1–10 built, nothing live.** Local commits on `b24-monday-summary`, not pushed. The user confirmed D7's shorter wording and plain waiting amounts (plan D15). The weekly migration is on the local database only. An editing script had corrupted the migration file; it was rebuilt and replayed whole. **Not run:** clean `db:reset`, evals (no AI change), anything against Meta. USD 0, 0 sends. **2026-12-24 · session 202 · Prototype 2 researched and planned, no code:** 16 features on the roadmap, [B31's plan](plans/B31-owner-questions.md) approved. **B24 put on hold.** **Next:** B31, once the user says which branch it starts from (it needs B24's code).
+**2026-12-24 · session 203 · B31 steps 1–9 built (docker check open), nothing live.** Branch `b31-owner-questions` from `main`, independent of the paused B24 (user's choice); local commits, not pushed. Owners can ask for sales, costs, one category or profit by text or voice; staff are refused; no model reads a matched question. Deferred to B24: `weekly_facts` reading `period_facts`. **NOT verified:** anything live; Luganda phrases (Q102). USD 0, 0 sends. **Next:** B31 step 10 (live), asking before each part; first settle how its migration reaches Frankfurt, which already holds B24's.
 ## Feature registry
 
 ### Stage A: design the logic (Gate A)
@@ -67,7 +67,7 @@
 | B28 | Admin API | todo | — | — |
 | B29 | Delete my data | todo | — | — |
 | B30 | Sentry + PostHog + uptime | todo | — | — |
-| B31–B40 | **Prototype 2** ([list and order](docs/BUILD_PLAN.md), [why](docs/research/prototype-2-features.md)): B31 owner questions, B32 credit book, B33 any PDF + currency, B34 accountant export, B35 staff capture, B36 invoices, B37 tax watch, B38 stock counts, B39 daily cash close, B40 full till (after B39) | todo | [B31](plans/B31-owner-questions.md) (`approved`) | plan approved s202, build after B24 merges; B32–B40 have no plan yet |
+| B31–B40 | **Prototype 2** ([list and order](docs/BUILD_PLAN.md), [why](docs/research/prototype-2-features.md)): B31 owner questions, B32 credit book, B33 any PDF + currency, B34 accountant export, B35 staff capture, B36 invoices, B37 tax watch, B38 stock counts, B39 daily cash close, B40 full till (after B39) | B31 in-progress, rest todo | [B31](plans/B31-owner-questions.md) | B31 steps 1–9 (s203): lint, typecheck, api build 0; unit 123 / 1,997; `pnpm db:test` 38 / 1,300 PASS; `test:api-db` 19 / 79; docker `/health` still to run (image build slowed by the package registry); breaks (a)–(e) FAIL → restore → PASS; not pushed, step 10 (live) open. B32–B40 have no plan yet |
 
 ### Stage F: frontend (only after Gate D2)
 | ID | Feature | Status | Plan | Evidence |

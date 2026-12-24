@@ -1148,3 +1148,18 @@
 - **Approved (user):** B31's plan, and the ID range B01…B40 in CLAUDE.md.
 - **B24 put on hold (user),** before its live send. B31's approved plan starts from `main` after B24 merges, so its starting branch is now open.
 - **Next step:** settle B31's starting branch, then build it in a fresh session.
+
+## Session 203 · 2026-12-24 · B31 build: steps 1–9 (owner questions in chat)
+- **Goal:** build B31 steps 1–9 on a branch independent of the paused B24 (user); stop before step 10 (live).
+- **Changed:** `packages/domain/src/{period,dates}.ts` (`periodTotals`, `resolvePeriod`); `packages/country-packs/ug/questions.json` (English only, Q102); `apps/api/src/system/questions/` (match, store, compose, answer); `books/{ingest,plan,jobs,wiring}.ts`; migration `20261224130001_b31_owner_questions.sql` and pgTAP `130`; unit tests and `questions-e2e`; flows §2, context map, the B31 and B24 plans, memory.md; this file.
+- **Verified:** lint, typecheck, api build 0; unit 123 files / 1,997; `pnpm db:test` 38 / 1,300 PASS on a clean database and on the shared local one; `test:api-db` 19 / 79; docker `/health` still to run (image build slowed by the package registry); breaks (a) 2, (b) 2, (c) 2, (d) 5, (e) 21 tests FAIL → restore → PASS.
+- **On the way:**
+  - A STABLE SQL function can't see a row inserted by the statement that calls it, so a pgTAP helper must insert the message in its own statement.
+  - `pnpm db:test` first failed B23's `114` test 92 on the shared local database: 30 expired connect codes from the 23 Dec test runs. `test:api-db` runs the purge itself (`onboarding-flow`), and after it the suite passes. If `114` fails there again, run `test:api-db` first.
+  - The first full domain run had 2 failures while Docker was starting; the later full runs passed.
+  - A temporary second local database checked the migration without B24's. The user asked why it existed; it was removed, and later work uses only `kitabo`.
+- **NOT verified:** anything live (step 10); how owners really word questions; `pnpm evals` not run (no prompt or AI code changed).
+- **Behaviour change (approved D9):** a voice note the model labels "other" now gets the help reply, not "I couldn't hear…".
+- **Decisions (user):** the branch starts from `main`, not from B24. **Mine:** cherry-pick only `periodPl`; `weekly_facts` reading `period_facts` moves to when B24 resumes.
+- **Spent:** USD 0 AI; 0 WhatsApp sends.
+- **Next step:** step 10 (live), asking before each part.

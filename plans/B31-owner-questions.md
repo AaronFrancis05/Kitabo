@@ -1,11 +1,11 @@
 # B31 · Answers to owner questions in chat
 
-Status: approved
+Status: in-progress
 
 <!-- review → approved → in-progress → done, or dropped. Only the user approves. -->
 
 **Request:** "Before the Frontend implementation begins, lookinto this document and add these features for prototype 2 but also make a research on how they they will be useful to the system" (with the competitor-features handover, 2026-12-24; B31 is its first feature).
-**Builds on:** B24 (period totals, SQL facts, owner check), B20 (upload path, summary), B22 (voice), B23 (link) · **Gate:** none · **Branch:** `b31-owner-questions`, from `main` once B24 is merged
+**Builds on:** B24 (period totals, SQL facts, owner check), B20 (upload path, summary), B22 (voice), B23 (link) · **Gate:** none · **Branch:** `b31-owner-questions`, from `main` (`3dcd519`), independent of the paused B24 (user, s203); only B24's `periodPl` commit was cherry-picked
 
 ## Goal
 
@@ -69,7 +69,7 @@ Defaults; change any at approval:
 | Function | What it does |
 |---|---|
 | `private.period_facts(business, start, end)` | Confirmed sums by kind, direction and category code, as text; the count and total of `needs_review` items (both legs of a transfer count once); the latest confirmed `business_date`; the currency |
-| `private.weekly_facts` (replaced) | Reads its sums and waiting items from `period_facts`, grouped as before, so the inclusion rule exists once. B24's pgTAP file must pass unchanged |
+| `private.weekly_facts` (replaced) | Reads its sums and waiting items from `period_facts`, grouped as before, so the inclusion rule exists once. B24's pgTAP file must pass unchanged. **Deferred (s203):** `weekly_facts` isn't on this branch, so this moves to when B24 resumes |
 | `private.owner_facts(wa_user, inbound, start, end)` | Checks that the message is the sender's own, finds the shop from the link and requires the `owner` role, as `weekly_set` does. Returns `{result: "not_owner"}` or the facts. Refuses `end < start` and more than 366 days |
 
 - `private` functions are owned by `kitabo_definer` with an empty `search_path`. Only `owner_facts` gets a `service_role` wrapper in `public`.
@@ -129,14 +129,14 @@ Your latest record is from 22 Dec.
 
 ## Steps
 
-- [ ] 1. `periodTotals` (check: dom §4 worked examples; refunds; transfers, loans and drawings excluded; categories add up to costs; agrees with `periodPl` as a property test)
-- [ ] 2. `resolvePeriod` (check: Monday and Sunday; 1 January; the 31st; leap February; a month that hasn't started; the end never after today)
-- [ ] 3. `ug/questions.json` and `matchQuestion` (check: 40+ questions match; 40+ records don't, including "sales today 300k", "paid rent today" and the synthetic text eval cases; an unverified language is ignored)
-- [ ] 4. Migration and pgTAP `130_b31_owner_questions` (check: owner, staff, accountant, disconnected number and another shop's message; waiting counted once per transfer; confirmed rows only; `120` passes unchanged; `pnpm db:test` PASS)
-- [ ] 5. Store, composer and replies (check: every reply under 600 characters at the largest amounts; loss, empty and all-waiting cases; dates across a month and a year)
-- [ ] 6. Typed questions in `routeUpload` (check: no source and no job created; an open review or password question still wins; STOP still works; a replay sends nothing)
-- [ ] 7. Voice and model-labelled messages in the job (check: matched transcript → no model call, one answer, no summary; the crash points above; "other" and "correction"; a voice note with money and a question is still booked)
-- [ ] 8. `test:api-db` over the production wiring: SMS booked → "how much did I sell today" → the same figure; staff number → refusal
+- [x] 1. `periodTotals` (check: dom §4 worked examples; refunds; transfers, loans and drawings excluded; categories add up to costs; agrees with `periodPl` as a property test)
+- [x] 2. `resolvePeriod` (check: Monday and Sunday; 1 January; the 31st; leap February; a month that hasn't started; the end never after today)
+- [x] 3. `ug/questions.json` and `matchQuestion` (check: 40+ questions match; 40+ records don't, including "sales today 300k", "paid rent today" and the synthetic text eval cases; an unverified language is ignored)
+- [x] 4. Migration and pgTAP `130_b31_owner_questions` (check: owner, staff, accountant, disconnected number and another shop's message; waiting counted once per transfer; confirmed rows only; `120` passes unchanged: deferred to B24, see Design; `pnpm db:test` PASS)
+- [x] 5. Store, composer and replies (check: every reply under 600 characters at the largest amounts; loss, empty and all-waiting cases; dates across a month and a year)
+- [x] 6. Typed questions in `routeUpload` (check: no source and no job created; an open review or password question still wins; STOP still works; a replay sends nothing)
+- [x] 7. Voice and model-labelled messages in the job (check: matched transcript → no model call, one answer, no summary; the crash points above; "other" and "correction"; a voice note with money and a question is still booked)
+- [x] 8. `test:api-db` over the production wiring: SMS booked → "how much did I sell today" → the same figure; staff number → refusal
 - [ ] 9. Full checks and the breaks below; flo §2 and the context map updated
 - [ ] 10. Live, asking before each part: migration to Frankfurt, Preview, then 4 typed questions and 1 voice question from the owner's phone, compared with a hand sum
 - [ ] 11. Close-out
@@ -179,6 +179,8 @@ Your latest record is from 22 Dec.
 ## Progress
 
 - 2026-12-24 · session 202 · planned; no code written. **Plan approved by the user, defaults D1–D11 unchanged; build in a fresh session once B24 is merged.**
+- 2026-12-24 · session 203 · steps 1–8 built on a branch from `main`, nothing live. Lint, typecheck, api build 0; unit 123 files / 1,997; `pnpm db:test` 38 / 1,300 PASS, on a database made only from this branch's migrations and on the shared local one; `test:api-db` 19 / 79 with the new `questions-e2e`. Breaks, each FAIL → restore → PASS: (a) 2, (b) 2, (c) 2 pgTAP tests; (d) 5, (e) 21 unit tests. `finish` before `writeBatch` is safe: `wa_source_finish(…, false)` keeps `summarized_at`.
+- **For step 10:** Frankfurt already has B24's migration `20261224120001`, whose file isn't on this branch, so `supabase db push` from here is expected to refuse (not tried). Settle that with the user first. Also check B24's weekly queue before turning the drain on (its cron can queue from 28 Dec).
 
 ## Result
 
