@@ -4,11 +4,19 @@ import {
   SpeechToTextError, unavailableImageExtractor,
   type AiDeps, type LLM, type LLMRequest, type LLMResponse, type SpeechDeps, type SpeechInput, type Transcript, type VoiceLanguage,
 } from "@kitabo/ai";
+import { validateCategoryPack } from "@kitabo/ai";
+import { ugCategories, ugQuestions } from "@kitabo/country-packs";
+import { parseBusinessDate } from "@kitabo/domain";
 import { describe, expect, it } from "vitest";
 import { createLogger } from "../../../src/log.ts";
 import { EXTRACT_ERROR, makeBooksExtractJob, type BooksExtractDeps, type BooksNotifier } from "../../../src/system/books/jobs.ts";
 import type { BookOp } from "../../../src/system/books/plan.ts";
 import type { BooksStore, LinkWaitingFor, SourceRow, SourceStatus } from "../../../src/system/books/store.ts";
+import type { QuestionDeps } from "../../../src/system/questions/answer.ts";
+import { QUESTION_COPY } from "../../../src/system/questions/compose.ts";
+import { validateQuestionPack } from "../../../src/system/questions/match.ts";
+import type { OwnerFacts } from "../../../src/system/questions/store.ts";
+import { MemoryMessenger } from "../../../src/system/whatsapp/messenger.ts";
 import { MAX_READS } from "../../../src/system/jobs/backoff.ts";
 import { Defer, WA_SUMMARY } from "../../../src/system/jobs/registry.ts";
 import { fakeOk } from "../../../../../packages/ai/src/fake-llm.ts";
@@ -235,10 +243,101 @@ describe("books.extract on a voice note (B22 step 8)", () => {
     expect(w.queued).toEqual([{ queue: "notify", type: WA_SUMMARY }]);
   });
 
-  it("a note the model calls other is unheard: the owner is asked to type it (s78)", async () => {
+  it("a note the model calls a notice is unheard: the owner is asked to type it (s78)", async () => {
     const w = world("eng");
-    await runJob(deps(w, { hear: { text: "eh hello", segments: null }, answer: { ...said([]), intent: "other" } }));
+    await runJob(deps(w, { hear: { text: "eh hello", segments: null }, answer: { ...said([]), intent: "notice" } }));
     expect(w).toMatchObject({ status: "failed", error: "voice_not_money" });
+  });
+
+  describe("B31 step 7: a spoken question", () => {
+    const ASK: Transcript = { text: "How much did I sell this week?", segments: null };
+    const ANSWER = "Sales, 21 to 22 Dec: UGX 612,000.\nYour latest record is from 22 Dec.";
+    const FACTS: OwnerFacts = { result: "ok", currency: "UGX", sums: [{ kind: "sale", direction: "in", category: "sales", total: "612000" }], waiting: 0, waiting_total: "0", latest: parseBusinessDate("2026-12-22") };
+
+    /** Question deps over an outbound log that outlives a crash, and the order of the job's effects. */
+    function asking(w: World) {
+      const mem = new MemoryMessenger();
+      const sent = new Map<string, string>();
+      const order: string[] = [];
+      const questions: QuestionDeps = {
+        store: { async ownerFacts(user, inbound) { order.push(`facts:${user}:${inbound}`); return FACTS; } },
+        business: async () => ({ timezone: "Africa/Kampala" }), now: () => NOW,
+        pack: validateQuestionPack(ugQuestions), categories: validateCategoryPack(ugCategories),
+        send: {
+          messenger: mem,
+          store: {
+            async outboundBegin(key: string) { const id = sent.get(key); return id === undefined ? { action: "send" } : { action: "already_sent", wa_message_id: id }; },
+            async outboundFinish(key: string, id: string) { order.push(`sent:${key}`); sent.set(key, id); return true; },
+          },
+        } as unknown as QuestionDeps["send"],
+      };
+      const with_ = (opts: Parameters<typeof deps>[1], crash?: "finish" | "writeBatch"): BooksExtractDeps => {
+        const d = { ...deps(w, opts), questions };
+        for (const step of ["finish", "writeBatch"] as const) {
+          const real = d.store[step].bind(d.store) as (...a: unknown[]) => Promise<never>;
+          (d.store as unknown as Record<string, unknown>)[step] = async (...a: unknown[]) => {
+            if (crash === step) throw new Error(`crash before ${step}`);
+            order.push(step);
+            return real(...a);
+          };
+        }
+        return d;
+      };
+      return { mem, order, with_ };
+    }
+
+    it("is answered from the transcript: no model call, one reply, closed as told, no summary, nothing booked (D8)", async () => {
+      const w = world("eng");
+      const a = asking(w);
+      await runJob(a.with_({ hear: ASK }));
+      expect(w.llm).toEqual([]);
+      expect(a.mem.sent.map((m) => m.body)).toEqual([ANSWER]);
+      expect(a.order).toEqual([`facts:${USER}:${uuid(3)}`, `sent:qa:${uuid(3)}`, "finish", "writeBatch"]);
+      expect(w.finished).toEqual([{ waitingFor: null, summarized: true }]);
+      expect(w.written).toEqual([[]]);
+      expect(w).toMatchObject({ status: "extracted", queued: [], notes: [] });
+    });
+
+    it.each(["finish", "writeBatch"] as const)("a crash before %s: the rerun sends no second answer and closes the note", async (step) => {
+      const w = world("eng");
+      const a = asking(w);
+      await expect(runJob(a.with_({ hear: ASK }, step))).rejects.toThrow("crash");
+      expect(w.status).toBe("extracting");
+      await runJob(a.with_({ hear: ASK }), 2);
+      expect(a.mem.sent).toHaveLength(1);
+      expect(w).toMatchObject({ status: "extracted", queued: [] });
+      expect(w.finished.every((f) => f.summarized)).toBe(true);
+    });
+
+    it("money and a question in one note: the payment is booked and the summary replies", async () => {
+      const w = world("eng");
+      const a = asking(w);
+      const text = "sold soap 10,000 how much did I sell this week";
+      await runJob(a.with_({ hear: { text, segments: null }, answer: said([{ ...tx("10,000", "10000", "sold soap 10,000"), direction: "in" }]) }));
+      expect(a.mem.sent).toEqual([]);
+      expect(w.written[0]!.filter((o) => o.op === "insert")).toHaveLength(1);
+      expect(w.queued).toEqual([{ queue: "notify", type: WA_SUMMARY }]);
+    });
+
+    it.each([["question_about_books", "help"], ["other", "help"], ["correction", "correction"]] as const)(
+      "the model says %s: the %s reply, once, and no summary (D9)", async (intent, copy) => {
+        const w = world("eng");
+        const a = asking(w);
+        await runJob(a.with_({ hear: { text: "eh what is with the books", segments: null }, answer: { ...said([]), intent } }));
+        expect(w.llm).toHaveLength(1);
+        expect(a.mem.sent.map((m) => m.body)).toEqual([QUESTION_COPY[copy]]);
+        expect(w.finished).toEqual([{ waitingFor: null, summarized: true }]);
+        expect(w).toMatchObject({ status: "extracted", error: null, queued: [] });
+      });
+
+    it("a number disconnected while its note is read hears nothing (B23)", async () => {
+      const w = { ...world("eng"), cut: true };
+      const a = asking(w);
+      await runJob(a.with_({ hear: ASK, answer: { ...said([]), intent: "question_about_books" } }));
+      expect(a.mem.sent).toEqual([]);
+      expect(a.order.some((o) => o.startsWith("facts"))).toBe(false);
+      expect(w.status).toBe("extracted");
+    });
   });
 
   it("a Sunbird refusal that would repeat fails the note at once, with no model call", async () => {

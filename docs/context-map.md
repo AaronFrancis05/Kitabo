@@ -55,7 +55,7 @@
 | B28 | ADR-0006; aip §9; thr TB11; SEC-23, SEC-41 (`requireAdmin`, `admin:grant` from B23), SEC-42, SEC-48 | 1, 13 |
 | B29 | ADR-0027, ADR-0028; thr §6; SEC-10 (`requireFreshSession`), SEC-31, SEC-49; V136, V137, V138, Q51, Q67; the privacy notice promises a person for WhatsApp requests | 12, 13 |
 | B30 | SEC-14 | 12 |
-| B31 | dom §2, §4, §10; flo §2, §10; ADR-0010, ADR-0018, ADR-0050; SEC-14, SEC-20, SEC-26; V201, V214, Q1, Q62, Q102; [research](research/prototype-2-features.md); plan [B31](../plans/B31-owner-questions.md) | 1, 3, 4, 5, 8, 10, 12, 14 |
+| B31 | dom §2, §4, §10; flo §2, §10; ADR-0010, ADR-0018, ADR-0050; SEC-14, SEC-20, SEC-26; V201, V214, Q1, Q62, Q102; code `system/questions/`, `ug/questions.json`, SQL `owner_facts`, `period_facts`; [research](research/prototype-2-features.md); plan [B31](../plans/B31-owner-questions.md) | 1, 3, 4, 5, 8, 10, 12, 14 |
 | B32 | dom §1, §4, §7, §9, §10; flo §3; ADR-0008, ADR-0017, ADR-0019 (its own ADR comes first); SEC-13, SEC-26, SEC-31; V217, V222, V223, Q103, Q104 | 1, 3, 5, 8, 9, 10, 12 |
 | B33 | aip §3, §4.2, §8; dom §1, §8; ADR-0008; V36, Q46, Q53; the B12 row's code | 3, 5, 7, 10 |
 | B34 | dom §2, §10; SEC-10, SEC-13; V224, Q105 | 1, 3, 12 |

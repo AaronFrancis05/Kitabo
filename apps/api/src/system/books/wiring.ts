@@ -2,7 +2,7 @@
 // of wa.ingest, over the real store, Storage, Graph media fetcher, pgmq and Messenger. Built by
 // system/index.ts only; tests build the same deps with fakes (test/system/db/books-*.test.ts).
 import { unavailableImageExtractor, validateCategoryPack, type AiDeps } from "@kitabo/ai";
-import { ugCategories } from "@kitabo/country-packs";
+import { ugCategories, ugQuestions } from "@kitabo/country-packs";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Logger } from "../../log.ts";
 import { createAiDeps, createSpeechDeps } from "../ai.ts";
@@ -20,6 +20,9 @@ import { createBooksStore } from "./store.ts";
 import { sendVoiceLanguageAsk, sendVoiceNoAmount } from "./voice.ts";
 import { createReviewStore, makeWaReviewJob, type ReviewDeps } from "./review-loop.ts";
 import { makeWaSummaryJob } from "./summary.ts";
+import type { QuestionDeps } from "../questions/answer.ts";
+import { validateQuestionPack } from "../questions/match.ts";
+import { createQuestionStore } from "../questions/store.ts";
 import { createWeeklyStore } from "../weekly/store.ts";
 
 /** D11: sent once per business per Kampala day when the spend cap delays reading. */
@@ -86,8 +89,13 @@ export function buildBooksWiring(x: BooksWiringInput): BooksWiring {
   const files = new SupabaseFileStore(x.db);
   const queue = new PgmqQueue(x.db);
   const { speech } = x;
+  const pack = validateCategoryPack(ugCategories);
+  const questions: QuestionDeps = {
+    store: createQuestionStore(x.db), business: (id) => store.business(id), send: x.send, now: x.now,
+    pack: validateQuestionPack(ugQuestions), categories: pack,
+  };
   const extractDeps: BooksExtractDeps = {
-    store, files, queue,
+    store, files, queue, questions,
     // Built per job so usage and cap logs carry the job's logger (source_id).
     ai: (log): AiDeps => createAiDeps({ env: x.ai, db: x.db, log, now: x.now }),
     speech: speech && ((log) => createSpeechDeps({ env: x.ai, db: x.db, log, now: x.now, speech })),
@@ -98,10 +106,10 @@ export function buildBooksWiring(x: BooksWiringInput): BooksWiring {
     pepper: x.wa.PHONE_HASH_PEPPER,
   };
   const password: PasswordDeps = { books: extractDeps, send: x.send };
-  const review: ReviewDeps = { store: createReviewStore(x.db), send: x.send, queue, pack: validateCategoryPack(ugCategories) };
+  const review: ReviewDeps = { store: createReviewStore(x.db), send: x.send, queue, pack };
   const uploads: UploadDeps | undefined = x.media
     ? {
-        store, files, queue, send: x.send, password, review,
+        store, files, queue, send: x.send, password, review, questions,
         weekly: { store: createWeeklyStore(x.db), review, send: x.send },
         voice: speech !== undefined, // D7: without Sunbird, voice notes are kept as before
         media: new MediaFetcher({ accessToken: x.wa.WHATSAPP_ACCESS_TOKEN, graphVersion: x.wa.WHATSAPP_GRAPH_VERSION, allowedHosts: x.media.WA_MEDIA_HOSTS }),
