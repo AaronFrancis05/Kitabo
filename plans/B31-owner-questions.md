@@ -1,6 +1,6 @@
 # B31 · Answers to owner questions in chat
 
-Status: in-progress
+Status: done
 
 <!-- review → approved → in-progress → done, or dropped. Only the user approves. -->
 
@@ -138,8 +138,8 @@ Your latest record is from 22 Dec.
 - [x] 7. Voice and model-labelled messages in the job (check: matched transcript → no model call, one answer, no summary; the crash points above; "other" and "correction"; a voice note with money and a question is still booked)
 - [x] 8. `test:api-db` over the production wiring: SMS booked → "how much did I sell today" → the same figure; staff number → refusal
 - [x] 9. Full checks and the breaks below; flo §2 and the context map updated
-- [ ] 10. Live, asking before each part: migration to Frankfurt, Preview, then 4 typed questions and 1 voice question from the owner's phone, compared with a hand sum
-- [ ] 11. Close-out
+- [x] 10. Live, asking before each part: migration to Frankfurt, Preview, then 4 typed questions and 1 voice question from the owner's phone, compared with a hand sum
+- [x] 11. Close-out
 
 ## Files
 
@@ -181,18 +181,27 @@ Your latest record is from 22 Dec.
 - 2026-12-24 · session 202 · planned; no code written. **Plan approved by the user, defaults D1–D11 unchanged; build in a fresh session once B24 is merged.**
 - 2026-12-24 · session 204 · steps 1–8 built on a branch from `main`, nothing live. Lint, typecheck, api build 0; unit 123 files / 1,997; `pnpm db:test` 38 / 1,300 PASS, on a database made only from this branch's migrations and on the shared local one; `test:api-db` 19 / 79 with the new `questions-e2e`. Breaks, each FAIL → restore → PASS: (a) 2, (b) 2, (c) 2 pgTAP tests; (d) 5, (e) 21 unit tests. `finish` before `writeBatch` is safe: `wa_source_finish(…, false)` keeps `summarized_at`.
 - **`main` merged in (user, s204):** it now holds B24 and Stage D. On the merged code: lint, typecheck, api build 0; unit 127 files / 2,092; `pnpm db:test` 39 / 1,410 PASS, with `120` unchanged; `test:api-db` 20 / 80, with `weekly-e2e` and `questions-e2e`; docker `/health` 200. `weekly_facts` reading `period_facts` needs its own new migration; not done.
-- **Step 10, part 1 (user's yes, s204):** `20261224130001` pushed to Frankfurt; local = remote (33). `owner_facts` runs for service_role only, `period_facts` for none of the API roles. Security advisors: INFO and the known Auth WARN. Still open: Meta's alias, the phone test.
+- **Step 10, part 1 (user's yes, s204):** `20261224130001` pushed to Frankfurt; local = remote (33). `owner_facts` runs for service_role only, `period_facts` for none of the API roles. Security advisors: INFO and the known Auth WARN. Meta's alias and the phone test: part 3.
+- **Step 10, part 3 (user's yes, s204):** Meta's alias moved from B24's `dpl_8a14iMp1JoXg15ps45PT5VdQfdZa` to `dpl_F85sJrS2hgHn952fvRz3pjRkVDqQ`; handshake 200, unsigned POST 401. From the owner's phone: 4 typed questions → 4 answers, each about 2 s, all `read`, equal to a separate sum over the books (sales this week, costs this month, airtime last month, earned this month; the figures are the shop's own, so they stay out of this public repo). 0 transactions added, 0 new job failures. **The voice question got no answer:** Sunbird timed out at 20 s (Q48) and the retry needs the drain, which is off. The user chose to close B31 without repeating it.
 - **Step 10, part 2 (user's yes, s204):** loss wording changed by the user to "Your costs were more than your sales". Preview `dpl_F85sJrS2hgHn952fvRz3pjRkVDqQ` (`kitabo-12zz9bemm`, commit `b20256a`): `/health` 200 `preview` `fra1`, 302 without the bypass, `/v1` 401, unsigned webhook 401, wrong verify token 403, unsigned drain 401. Meta's alias still on B24's `kitabo-q3o6qt7rc`. Queues empty, drain off, 3 old job failures.
 - **For the rest of step 10:** check B24's weekly queue before turning the drain on (its cron can queue from 28 Dec).
 
 ## Result
 
-Filled at close-out.
+**Done on 2026-12-24 (s204), closed by the user.** Owners can ask in chat for sales, costs, one cost category or what they earned, and get one answer with the dates, what is waiting and the latest record. Staff and accountants are refused. Checks on the code merged with `main` are under Progress.
+
+**Not verified live:** a spoken question. The unit tests cover it (transcript matched, no model call, one answer, crash points), but no live transcript has reached the matcher. The timed-out note is still in Frankfurt's `extract` queue (msg 32): the next WhatsApp message runs its retry, so its answer may arrive then.
+
+**Left for later:** `weekly_facts` reading `period_facts` (its own migration, when B24 resumes); Luganda phrases (Q102).
+
+**Spent:** USD 0.00097 of AI (one timed-out transcription), 4 WhatsApp replies.
 
 ## What we learned
 
-Filled at close-out.
+- A STABLE SQL function can't see a row inserted by the statement that calls it, so a pgTAP helper inserts first and calls in a second statement.
+- With the drain off, a failed job isn't retried until the next webhook. Turn the drain on for any live test that includes a voice note, because Sunbird's first call often times out (Q48).
+- Two sessions in one folder clash. Check `git worktree list` and the running sessions before a merge or a push.
 
 ## Next session
 
-"Build B31 from plans/B31-owner-questions.md on a new branch `b31-owner-questions` from `main`. First check that B24 is merged. Build steps 1–9; ask before step 10 (live)."
+B25 needs this code from its step 4, so merge B31's PR first. To repeat the voice test: "Turn the drain on for B31's voice test (plans/B31-owner-questions.md, Result), then off."
