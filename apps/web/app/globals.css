@@ -1,0 +1,65 @@
+/* Weakest first: this file, then the generated tokens and type classes, then CSS Modules (no layer). */
+@layer base, tokens;
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  * {
+    margin: 0;
+  }
+
+  html {
+    --type-family: var(--font-literata-ext), var(--font-literata), Georgia, serif;
+    font-family: var(--type-family);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    background: var(--color-bg-page);
+    color: var(--color-text-primary);
+    font-size: var(--type-body-m-size);
+    line-height: var(--type-body-m-line-height);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font: inherit;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  img,
+  svg,
+  video {
+    display: block;
+    max-width: 100%;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* A tap during a view transition must reach the page under it (V132). */
+  ::view-transition {
+    pointer-events: none;
+  }
+}

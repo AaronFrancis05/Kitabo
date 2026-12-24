@@ -89,11 +89,19 @@ export function toTs(s: Snapshot): string {
   const durations = Object.fromEntries(
     Object.entries(group(s, "Motion")).filter(([n]) => n.startsWith("duration/")).map(([n, v]) => [n.slice("duration/".length), v]),
   );
+  const colors = Object.fromEntries(Object.keys(group(s, "Color")).map((n) => [n, `var(--color-${kebab(n)})`]));
+  const typeClasses = Object.fromEntries(Object.keys(s.textStyles).map((n) => [n, `type-${kebab(n)}`]));
   return [
     `// ${HEADER}`,
     "",
     "/** A state is never shown by colour alone: it has a word, an icon and a border (DESIGN.md). */",
     `export const signals = ${JSON.stringify(signals, null, 2)} as const;`,
+    "",
+    "/** For SVG attributes, where a class can't reach: <rect fill={colors[\"chart/main\"]} />. */",
+    `export const colors = ${JSON.stringify(colors, null, 2)} as const;`,
+    "",
+    "/** Figma text style → class in tokens.css. */",
+    `export const typeClasses = ${JSON.stringify(typeClasses, null, 2)} as const;`,
     "",
     "/** Milliseconds, for code that must wait for a CSS animation. */",
     `export const durations = ${JSON.stringify(durations, null, 2)} as const;`,
