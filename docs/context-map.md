@@ -56,7 +56,9 @@
 | B29 | ADR-0027, ADR-0028; thr §6; SEC-10 (`requireFreshSession`), SEC-31, SEC-49; V136, V137, V138, Q51, Q67; the privacy notice promises a person for WhatsApp requests | 12, 13 |
 | B30 | SEC-14 | 12 |
 
-## Stage F: frontend (after Gate D2; rules: design.md)
+## Stage F: frontend (Gate D2 passed 2026-12-24; rules: design.md)
+Every F plan also reads its lines in the [accessibility spec](../design/review/a11y-spec.md) and in the report's [still open, by feature](../design/review/report.md#still-open-by-feature).
+
 | ID | Read | Invariants |
 |---|---|---|
 | F01 | Figma variables from D3 + the `Motion` collection (ADR-0025); SEC-12, SEC-46; V130 (browser test: equal-length Money amounts have equal widths with `tabular-nums`) | — |

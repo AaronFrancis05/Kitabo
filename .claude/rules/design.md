@@ -13,7 +13,7 @@ paths:
 This file loads on its own only when a matching file is opened. **Figma work opens no repo file**, so Stage D sessions read it by hand first (CLAUDE.md → Gates).
 
 ## Gates and skills
-- **Gate D1:** passed 2026-12-22, direction A (ADR-0024). **Gate D2:** no `apps/web` UI, tokens or components until the user approves the Figma screens. memory.md shows both gates.
+- **Gate D1:** passed 2026-12-22, direction A (ADR-0024). **Gate D2:** passed 2026-12-24 (Figma version "Gate D2: screens approved 2026-12-24"). Changing an approved screen takes the user's yes.
 - **Read [DESIGN.md](../../DESIGN.md) first:** tokens, layout, the question each screen answers, motion. When a skill disagrees with an ADR, DESIGN.md or PRODUCT.md, the project wins.
 - **Skills by step** (s99 audit; load only the ones for the step):
   - D5: `figma-use` + `figma-generate-library`; `dataviz` for charts.

@@ -30,7 +30,7 @@ Each kind of knowledge has one home. Elsewhere, link to it and never copy it, be
 ## Gates (hard stops)
 - **Gate A:** passed 2026-12-14; every ADR marked accepted in [the index](docs/adr/README.md) is in force. Changing an accepted decision takes a new ADR that supersedes it.
 - **Gate D1:** passed 2026-12-22, direction A (The counter book, ADR-0024; C, ADR-0029, superseded).
-- **Gate D2:** **no frontend code** (`apps/web` UI, tokens, components) until the user approves the Figma screens.
+- **Gate D2:** passed 2026-12-24, so frontend code may start, with F01. Build what the approved Figma screens show; changing one takes the user's yes.
 - Design work (Stage D and F) starts by reading [.claude/rules/design.md](.claude/rules/design.md). Figma work opens no repo file, so the rule won't load on its own.
 
 ## Context and progress
@@ -54,7 +54,7 @@ Each responsibility has one owner. Ask before moving one.
 - **AI:** `packages/ai` is the only caller of a model (Claude or Groq, chosen by `AI_PROVIDER`, ADR-0016). Prompts live in `packages/ai/prompts/<purpose>/v<N>.md` (ADR-0012). Note: `plans/` at the root holds feature plans, not AI prompts.
 - **Jobs:** pgmq queues, drained by `waitUntil` plus pg_cron (ADR-0003).
 - **Platform:** adapters `Runtime`, `Queue`, `FileStore`, `Messenger`, `SpeechToText`, `PaymentProvider`, `LLM`. The VPS move swaps adapters, not business code (ADR-0002).
-- **UI (after Gate D2):** `apps/web`, with tokens in `packages/tokens` and icons in `packages/icons`, all from Figma.
+- **UI:** `apps/web`, with tokens in `packages/tokens` and icons in `packages/icons`, all from Figma.
 - **Imports:** the allowed-imports table in ADR-0001, enforced by ESLint.
 
 ## Invariants

@@ -1,6 +1,6 @@
 # D-review · Critique and accessibility review (Gate D2)
 
-Status: in-progress
+Status: done
 
 <!-- review → approved → in-progress → done, or dropped. Only the user approves. -->
 
@@ -112,8 +112,8 @@ USD 0 of Kitabo's AI budget, 0 WhatsApp sends, 0 Figma AI calls. Two sub-agents,
 
 **Part 3: fix and decide**
 - [x] 8. Save a Figma version. Fix the chosen faults in the library part first, then the frames; list every approved screen that changed, with before and after pictures (check: all page audits 0, all five `check-*.mjs` scripts and `check-figma.mjs` exit 0, B's script rerun with the chosen faults gone)
-- [ ] 9. **Stop: Gate D2.** One list of every page with its link: approve, or say what to change
-- [ ] 10. Close out: the gate's answer in memory.md, CLAUDE.md and design.md; the plan's Result; the history entry; the prompt for F01
+- [x] 9. **Stop: Gate D2.** One list of every page with its link: approve, or say what to change (approved by the user, 2026-12-24)
+- [x] 10. Close out: the gate's answer in memory.md, CLAUDE.md and design.md; the plan's Result; the history entry; the prompt for F01
 
 ## Files
 
@@ -150,10 +150,23 @@ USD 0 of Kitabo's AI budget, 0 WhatsApp sends, 0 Figma AI calls. Two sub-agents,
 - 2026-12-23 · session 117 · planned, then approved by the user, defaults included. The build starts in a new session (user). No step started; Figma was only read.
 - 2026-12-24 · session 118 · steps 1–6 done, stopped at step 7. [Report](../design/review/report.md): 12 P1, 21 P2, 7 P3, no P0; 161 frames looked at and 4 measured only (165). [Tests for the code](../design/review/a11y-spec.md). Figma version before the step 2 changes: `2436165881028816814`. Also fixed: the accountant's floating bottom bar. **Next:** the user picks the faults for step 8.
 - 2026-12-24 · session 118 · step 8 done: the 19 chosen faults are fixed, with 5 new frames (170 in all). [What changed, with pictures](../design/review/report.md#fixed-in-step-8-2026-12-24). Page audits 0 on all 8 pages; `check-figures` 959 figures, 0 wrong; the five offline scripts and `check-figma` exit 0 after page 17 was read back; two breaks caught and restored (a wrong total in the data; an accountant page made too short). Reviewer B's script again: every control has a focus version, and nothing is cut at 320 px or on the large-text frame. It still lists "Technical details", because it looks for a known part name; the row is 44 px with a focus ring. Undo point: Figma version `2436406120018832640`. **Next:** step 9, Gate D2.
+- 2026-12-24 · session 118 · steps 9–10: the user approved the screens; closed out.
 
 ## Result
+Done 2026-12-24 (s118). **Gate D2 passed:** "approve the screens and close out the D-review". The approved state is the Figma version "Gate D2: screens approved 2026-12-24".
+
+- **Reviewed:** 165 frames, 161 looked at and 4 measured only. No P0, 12 P1, 21 P2, 7 P3 ([report](../design/review/report.md)).
+- **Fixed:** the 19 faults the user chose, with 5 new frames; 170 frames in all.
+- **Drawn:** Settings for staff and accountants (4 frames).
+- **Left as they are:** the other faults, listed [by feature](../design/review/report.md#still-open-by-feature). Faults 10, 11 and 12 still need the user's decision; approving the screens didn't answer them.
+- **For the code:** [the accessibility spec](../design/review/a11y-spec.md), one test list per F feature. None has passed yet. Its error sentences are new wording, mostly not drawn.
+
+**Not verified:** no shop owner, loan officer or screen reader user has tried the screens. The scores (25/40, 24/40, 24/36) are from before the fixes.
 
 ## What we learned
+- Check the finished work against the user's picked list, not against memory of it. Fault 18 was changed without being chosen, and was found and put back only at the end.
+- Look at the finished picture as well as the audit. Home's doubled card edge passed every check.
+- A fixed sample year pays off: when the voice-note share grew to the whole period, the checks showed every screen it touched.
 
 ## Next session
-"Build the D-review from plans/D-review.md in the worktree `.claude/worktrees/d1-research-moodboard`. The plan is approved. Read this worktree's .claude/rules/design.md and DESIGN.md first, then start at step 1 (the label fixes and the Settings frames for staff and accountants). Two sub-agents are approved for step 5. Run the check scripts at the same time, not one after another. Stop at step 7 with the report."
+"Plan F01 (tokens, fonts and icons). Gate D2 passed on 2026-12-24. Check first that the Stage D branch d1-research-moodboard is on main, then work on branch f01-tokens-fonts-icons. Read .claude/rules/design.md, DESIGN.md and the F01 row of docs/context-map.md. Stop for approval before building."

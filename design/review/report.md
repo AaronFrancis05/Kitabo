@@ -73,6 +73,28 @@ You chose 1–9, 13, 14, 15, 17, 19, 20, 25, 27, 29 and 30. The rest is unchange
 
 **The sample data grew:** the voice-note share is now 62%, for 1 Jul to 20 Dec. It was 63%, for four weeks. Like the rest of the sample shop, it is invented.
 
+## Still open, by feature
+You approved the screens on 2026-12-24 with these left as they are. Each F plan asks about its own before it builds.
+
+| Feature | Faults |
+|---|---|
+| F02 parts, shop menu | 11 (help: which contact?), 31 (small phones), 35 (small grey text, look at it outdoors) |
+| F03 Landing | 11, 23 (receipt photos, until B14 works), 28 (free to start: Q18) |
+| F04 Sign-in and setup | 21 (connecting from a computer), 23, 26 (Luganda earlier) |
+| F05 Home, F06 Transactions | 31, 35 |
+| F07 Proof | 32 (receipt picture, "Open page 2") |
+| F08 Needs your help | 11, 12 (hidden numbers, "I'm not sure"), 16 (17 choices), 33 (needs a bot change), 34 (ending with the new total), 36 (wide cards), 37 (small slips) |
+| F09 Reports | 31 |
+| F10 Tax | 18 (wording above the limit; domain.md §12 changes too) |
+| F11 Loan pack | 35, 38 (one icon for working and stopped links) |
+| F12 Team | 24 (change a role, cancel an invitation) |
+| F13 Settings | 11, 26 |
+| F14 Billing | 10 (amount, stop date, how to pay: Q12, Q18), 11, 22 (dates that disagree), 36 |
+| F15 Admin | 39 (amount and period on "Mark as paid") |
+| F16 Lender page | 11 |
+
+Fault 40 (large titles) is left as it is: you approved the proof sheet in s106.
+
 ## P1: fix before the screen is built
 
 ### 1. Nothing shows that a number opens to its proof

@@ -1407,4 +1407,5 @@
 - **Put back:** the wording of Tax / Above the limit, changed by mistake (fault 18 wasn't chosen).
 - **Decided by the user:** which faults to fix. Faults 10–12 wait for their answers.
 - **Spent:** 0 USD AI, 0 WhatsApp sends, 0 Figma AI calls.
-- **Next:** D-review step 9, Gate D2.
+- **Then: Gate D2 passed.** The user: "approve the screens and close out the D-review". Approved state saved as a Figma version. CLAUDE.md, design.md, the context map and memory.md updated; the faults left open are listed by feature in the report. Faults 10–12 weren't answered.
+- **Next:** Stage D's branch on `main` (needs the user's yes), then plan F01.
