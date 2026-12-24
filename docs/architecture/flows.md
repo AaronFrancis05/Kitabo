@@ -345,6 +345,36 @@ stateDiagram-v2
 - The job is `weekly.summary {business_id, week_start}` on the `scheduled` queue. Delivery after `sent` is tracked on `outbound_messages`, as for every message.
 - **STOP** and **START**, typed by the owner, set `businesses.weekly_summary_enabled` (audited). The **Answer now** button starts the review loop (§3).
 
+## 15. Monthly report and comment state machines (B25, ADR-0051)
+**The report.** One row per shop, type, period and `inputs_hash`.
+```mermaid
+stateDiagram-v2
+  [*] --> rendering: someone asks, and no row has this hash (report_begin)
+  rendering --> rendering: a retry finds the same row and path
+  rendering --> ready: the PDF is stored (report_ready)
+  ready --> [*]
+```
+- Asking again with the same figures returns the `ready` row and its file. Changed figures start a new row; the old one stays `ready`.
+- Two requests at once: the unique key lets one row win, and both serve it.
+- A `rendering` row is never served. Delivery on WhatsApp is tracked on `outbound_messages`, as for every message.
+
+**The comment.** One row per shop and month. It exists only while `REPORT_COMMENT_ENABLED` is on.
+```mermaid
+stateDiagram-v2
+  [*] --> submitting: the 1st of the month, for the month just finished (report_comment_begin)
+  submitting --> submitted: the batch exists and its id is saved (report_comment_submitted)
+  submitting --> failed: the batch can't be created
+  submitted --> ready: the text passes every check in code (report_comment_finish)
+  submitted --> rejected: refused, cut off, invalid, a digit or an unknown placeholder
+  submitted --> failed: the batch errored, was canceled or expired
+  ready --> [*]
+  rejected --> [*]
+  failed --> [*]
+```
+- Over the AI spend cap, the job waits until 00:00 Kampala (ADR-0013) and no row is written yet.
+- There is no second attempt. A report whose figures no longer match the comment's `facts_hash` has no comment.
+- Only the `private.report_*` functions move either row.
+
 ## Open questions raised here
 - **Q17:** the function time budget for `/internal/jobs/drain` on Vercel (max duration on the current plan), which sets the drain batch size.
 - **Q18:** trial length, price in UGX, grace period and reminder schedule.

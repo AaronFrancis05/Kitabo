@@ -1,6 +1,6 @@
 # B25 · Monthly profit and cash-flow PDF
 
-Status: approved
+Status: in-progress
 
 <!-- review → approved → in-progress → done, or dropped. Only the user approves. -->
 
@@ -159,7 +159,7 @@ No phone number, customer name or tax figure appears.
 ## Steps
 
 **Session 1: design (stops for approval)**
-- [ ] 1. ADR-0051, flows §15, domain §10 and §3 wording (check: links resolve; the ADR index has it)
+- [x] 1. ADR-0051, flows §15, domain §10 and §3 wording (check: links resolve; the ADR index has it)
 - [ ] 2. Figma page `18 Report PDF`, A4, four frames from the sample shop: a full month with last month beside it; a month so far with waiting items; a first month with unknown balances; a loss with the longest shop name and 9-digit amounts. The comment appears on one frame (check: figures agree with `design/d6`; text contrast ≥ 4.5:1; **the user approves**)
 
 **Session 2: figures and PDF**
@@ -222,6 +222,8 @@ No phone number, customer name or tax figure appears.
 ## Progress
 
 - 2026-12-24 · planned on `b24-monday-summary`, in the worktree `.claude/worktrees/b25-plan`; no code written. Waiting for the user's review.
+- 2026-12-24 · session 203 · The start check failed: nothing was on `main`. The user chose to merge B24 (#33) and Stage D (#34) and to start without B31, whose code is first needed at step 4. `b25-monthly-pdf` starts from `55e464b`. **B31 must be on `main` before step 4.**
+- Step 1 done: ADR-0051 and its index row; flows §15 (report and comment); domain §3, §10 and the ERD; a note in aip §5.1. Links: 436 checked, 1 broken, the eval baseline B17 deferred.
 
 ## Result
 

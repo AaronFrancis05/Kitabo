@@ -36,7 +36,8 @@
 
 - `kind`: `mobile_money | cash | bank`. `provider`: `mtn_momo | airtel_money | null`.
 - During onboarding, a business gets one `cash` account plus one account per wallet the owner registers.
-- The first statement for a wallet sets the opening balance: the balance before its first line becomes `opening_balance_minor`, and its date becomes `opening_balance_date`.
+- The first **reconciled** statement for a wallet sets the opening balance: the balance before its first line becomes `opening_balance_minor`, and its date becomes `opening_balance_date`. An older reconciled statement that arrives later moves both back. Built in B25; statements read before then set nothing.
+- A wallet with no opening balance has no computed balance. `cash` never gets one from a statement. Reports then show what moved and "Starting balance not known", never a made-up figure.
 - **Computed balance** = opening + Σ in − Σ out over `confirmed` and `needs_review` transactions dated on or after the opening date. `rejected` and `merged` are excluded.
 - Each statement line stores `balance_after_minor`, which is used for reconciliation (§8).
 
@@ -147,7 +148,10 @@ Outcome:
 - **P&L for a period:** Sales = Σ `sale` in − Σ `sale` out (refunds). Other income = Σ `other_income`. Costs = Σ `stock_purchase` + `expense` + `fee`, net of reversed-direction refunds. Profit = Sales + Other income − Costs.
 - **Cash flow for a period**, per account and in total: opening balance, operating (P&L kinds), financing (`drawing`, `capital_in`, `loan_*`), transfers (shown per account; they net to 0 in the total), closing balance.
 - **Inclusion:** only `confirmed` rows count. A report shows "N items still need your answer (UGX X)" if any `needs_review` rows fall in the period. Those items aren't silently included.
-- `reports` rows are **snapshots**: `figures jsonb`, `inputs_hash`, `domain_version` and `generated_at`. Changing a transaction in a reported period marks the report `stale` and offers to regenerate it. A shared loan pack keeps its original snapshot, since that's what the lender saw.
+- **Waiting rows in the cash flow:** `needs_review` rows get their own lines, "waiting, money in" and "waiting, money out", so that opening + operating + financing + transfers + waiting in − waiting out = closing (§3 counts them in the balance). They stay out of the profit.
+- **A balance is shown only if it can be trusted:** the wallet has an opening balance, and Kitabo's running balance equals the last one printed on its statement. If they differ, a statement is probably missing: the report says so and hides the balance. The total shows balances only when every wallet has one.
+- `reports` rows are **snapshots, checked when asked for** ([ADR-0051](../adr/0051-monthly-report-snapshots-and-comment.md)): `figures jsonb`, `inputs_hash`, `domain_version`, `layout_version` and `generated_at`. Each request works out the figures again and hashes them. The same hash serves the stored PDF; a different one makes a new row, and the old row stays. Nothing marks a row `stale`. A shared loan pack keeps its original snapshot, since that's what the lender saw.
+- The **monthly report** (B25) holds the P&L and the cash flow of one month in one PDF, so its `type` is `monthly`.
 
 ## 11. Loan pack and share links
 - A loan pack is a report bundle: 6 or 12 months of P&L and cash flow, the reconciliation status per month, and the tax estimate, generated as a PDF snapshot.
@@ -231,6 +235,7 @@ erDiagram
   SOURCES ||--o{ TRANSACTION_SOURCES : proves
   BUSINESSES ||--o{ CATEGORIZATION_RULES : learns
   BUSINESSES ||--o{ REPORTS : generates
+  BUSINESSES ||--o{ REPORT_COMMENTS : has
   REPORTS ||--o{ SHARE_LINKS : shared_via
   SHARE_LINKS ||--o{ SHARE_LINK_ACCESS : logs
   BUSINESSES ||--o{ TAX_ESTIMATES : estimates
@@ -334,11 +339,25 @@ erDiagram
   }
   REPORTS {
     uuid id PK
-    text type "pnl|cashflow|loan_pack"
-    daterange period
+    text type "monthly|loan_pack"
+    date period_start
+    date period_end
     jsonb figures
-    text inputs_hash
-    bool stale
+    text inputs_hash "unique per shop, type and period"
+    text domain_version
+    text layout_version
+    text status "rendering|ready"
+    text storage_path
+    timestamptz generated_at
+  }
+  REPORT_COMMENTS {
+    uuid business_id PK, FK
+    date month_start PK
+    text facts_hash
+    text status "submitting|submitted|ready|rejected|failed"
+    text batch_id
+    text prompt_version
+    jsonb sentences
   }
   SHARE_LINKS {
     uuid id PK

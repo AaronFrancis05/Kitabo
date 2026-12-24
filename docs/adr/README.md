@@ -12,7 +12,7 @@ Each ADR records one decision, the options weighed and how we'll know it held. N
 | [0006](0006-payment-provider-adapter-manual-pilot.md) | `PaymentProvider` adapter; manual confirmation in the pilot | accepted 2026-12-14 | B27, B28 | flows.md §5; SEC-22, SEC-23 |
 | [0007](0007-data-region-eu-frankfurt.md) | Data in Supabase Frankfurt (`eu-central-1`), API next to it | accepted 2026-12-14 | B01, B02 | BUILD_PLAN §2 |
 | [0008](0008-integer-money-minor-units.md) | Money as `bigint` minor units; strings in JSON | accepted 2026-12-14 | B04, B05, B06, B13 | domain.md §1, §12 |
-| [0009](0009-model-routing-haiku-first.md) | Haiku first; Sonnet only for invalid output; refusals to review (P5) | accepted 2026-12-14; model names amended by 0016 | B08 | ai-pipeline.md §5.1 |
+| [0009](0009-model-routing-haiku-first.md) | Haiku first; Sonnet only for invalid output; refusals to review (P5) | accepted 2026-12-14; model names amended by 0016; `report_comment` amended by 0051 | B08 | ai-pipeline.md §5.1 |
 | [0010](0010-confidence-from-code-checked-signals.md) | Confidence from code-checked signals, integer bp (P2, P3, P7) | accepted 2026-12-14 | B15, B17 | ai-pipeline.md §7 |
 | [0011](0011-receipt-image-size-high-res-tier.md) | Receipts sized to Claude's high-resolution limits (P1) | accepted 2026-12-14 | B14 | ai-pipeline.md §4.1; BUILD_PLAN §5 |
 | [0012](0012-prompt-layout-and-data-minimisation.md) | Shared system prompt; minimum personal data in prompts (P4, P6) | accepted 2026-12-14 | B08, B12–B15 | ai-pipeline.md §5.3, §5.4 |
@@ -35,6 +35,7 @@ Each ADR records one decision, the options weighed and how we'll know it held. N
 | [0029](0029-visual-direction-turned-page.md) | Visual direction C, The turned page (Bricolage Grotesque, cobalt on sand, folded-corner motif); D3+ in a Figma Design file, FigJam board kept for research and directions | direction superseded by 0024; Design-file part accepted 2026-12-22 | D2 (D3–D7, F01–F16) | PRODUCT.md; design.md; FigJam 39-1808 |
 | [0030](0030-whole-feature-sessions-fewer-stops.md) | One session builds a whole feature, fewer stops and questions, local commit per step, evidence in the plan, number blocks for parallel branches (amends 0014) | accepted 2026-12-23 | every session | CLAUDE.md; memory.md; plans/TEMPLATE.md |
 | [0050](0050-messages-kitabo-starts.md) | Any message Kitabo starts goes through one SQL gate (owner's link, opt-in, that message's own switch), checked again at send time | accepted 2026-12-23 | B24 (B27) | flows.md §14; SEC-48; facts V200–V211 |
+| [0051](0051-monthly-report-snapshots-and-comment.md) | Monthly reports are snapshots checked by hash when asked for (no `stale` flag); the Sonnet comment is prepared by batch, writes no numbers, gets one attempt and ships switched off (amends 0009) | accepted 2026-12-24 | B25 (B26, F09) | domain.md §3, §10; flows.md §15; facts V08, V229 |
 
 ## Open conflicts
 - None open.
