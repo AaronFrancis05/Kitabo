@@ -163,7 +163,7 @@ No phone number, customer name or tax figure appears.
 - [x] 2. Figma page `18 Report PDF`, A4, four frames from the sample shop: a full month with last month beside it; a month so far with waiting items; a first month with unknown balances; a loss with the longest shop name and 9-digit amounts. The comment appears on one frame (check: figures agree with `design/d6`; text contrast ≥ 4.5:1; **the user approves**)
 
 **Session 2: figures and PDF**
-- [ ] 3. PDFKit and fonts, as a throwaway test first (check: `tnum` gives every digit the same width; ŋ prints; pdfjs reads the text back; it runs in the built bundle and in Docker; the added bundle size is recorded)
+- [x] 3. PDFKit and fonts, as a throwaway test first (check: `tnum` gives every digit the same width; ŋ prints; pdfjs reads the text back; it runs in the built bundle and in Docker; the added bundle size is recorded) → digits all 6.111 pt wide at 10.5 pt; ŋ and every amount read back; the bundled renderer gives the same 31,171 bytes on Windows and, offline, in the API's Linux image; adds 200 kB of fonts to the bundle and 11.1 MB of packages
 - [x] 4. `periodCashFlow` (check: dom §4 examples; the three rules above as property tests; unknown balances stay `null`) → `packages/domain` 332 tests pass, 300 random months
 - [x] 5. Migration and pgTAP `140` (check: `pnpm db:test` PASS) → `pnpm db:test`: 40 files, 1,601 tests, PASS (`140`: 191)
 - [x] 6. Starting balance from a reconciled statement (check: airtel-01 sets it, locally; an unreconciled statement doesn't; an older statement moves it back; a resend changes nothing) → `books-extract.test.ts` 12 of 12 on the local stack, airtel-01 included: its last printed balance agrees
