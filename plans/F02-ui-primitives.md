@@ -141,7 +141,7 @@ AI: USD 0. WhatsApp sends: 0. Figma: read-only. New runtime dependencies: none. 
 - [x] 8. Shell: Nav, AppBar, ShopMenu, PageFrame (check: owner, staff and accountant sets; "Get help" shows only with an address set; counts read as "Needs your help, 3 items"; a focused row is never under a bar; no split word at 320 px) **✓** `shell.spec.ts` 17 passed; Get help pictures in design/f02.
 - [x] 9. `not-found`, `error`, `global-error` (check: a preview page that throws shows our page with 0 CSP errors and a working "Try again", also with JavaScript off) **✓** `errors.spec.ts`. With JavaScript off a crashed page stays blank (D25).
 - [x] 10. Stress and comparison (check: 320, 360, 390 and 1280 px, text at 200%, wider text spacing, labels 40% longer: no sideways scroll except filter chips, no cut amount; screenshots beside the Figma frames, differences listed and fixed) **✓** `stress.spec.ts` 6 of 6 after 9 fixes; pictures in design/f02.
-- [ ] 11. Speed: `scripts/lighthouse.mjs` and a busy list of 50 rows inside the shell (check: median of 3 ≥ 90; if not, shorten layout work first, for example with `content-visibility`, then the page length)
+- [x] 11. Speed: `scripts/lighthouse.mjs` and a busy list of 50 rows inside the shell (check: median of 3 ≥ 90; if not, shorten layout work first, for example with `content-visibility`, then the page length) **✓** `node scripts/lighthouse.mjs preview/busy`: 97, 96, 86, median 96, on mains power.
 - [ ] 12. Break tests, full checks, close-out
 
 ## Files
