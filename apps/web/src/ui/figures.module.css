@@ -1,0 +1,79 @@
+.quiet {
+  color: var(--color-text-secondary);
+}
+
+.good {
+  color: var(--color-state-match-fg);
+}
+
+.bad {
+  color: var(--color-state-error-fg);
+}
+
+.change {
+  display: block;
+}
+
+.by {
+  font-variant-numeric: tabular-nums;
+  line-height: 1; /* the line keeps the caption's height */
+}
+
+.group {
+  display: grid;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-card);
+}
+
+/* The padding is a margin inside, so the figure's container is as wide as the text (money.module.css). */
+.tile {
+  padding: var(--space-4);
+}
+
+.tile + .tile {
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.values {
+  display: grid;
+  gap: var(--space-1);
+  container-type: inline-size;
+  margin-top: var(--space-1);
+}
+
+@media (min-width: 56em) {
+  .group {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+
+  .tile + .tile {
+    border-top: 0;
+    border-left: 1px solid var(--color-border-subtle);
+  }
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--size-control);
+  padding: var(--space-2) var(--space-4);
+}
+
+/* The label wraps; the money stays whole. */
+.line dt {
+  flex: 1 1 6rem;
+  min-width: 0;
+}
+
+.line dd {
+  max-width: 100%;
+}
+
+.total {
+  border-top: 1px solid var(--color-border-strong);
+}

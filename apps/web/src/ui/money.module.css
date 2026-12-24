@@ -1,0 +1,41 @@
+.money {
+  position: relative;
+}
+
+.part {
+  white-space: nowrap;
+}
+
+.quiet {
+  color: var(--color-text-secondary);
+}
+
+/* The widest a figure gets, in em, measured in Literata SemiBold with tabular figures (V231). */
+.money[data-length="7"] {
+  --figure-em: 4;
+}
+
+.money[data-length="9"] {
+  --figure-em: 5;
+}
+
+.money[data-length="11"] {
+  --figure-em: 6;
+}
+
+.money[data-length="16"] {
+  --figure-em: 9;
+}
+
+/* cqi: the width of the nearest container, such as a stat tile. Without one, the screen's. */
+.xl {
+  --fitted: min(var(--type-money-xl-size), 100cqi / var(--figure-em));
+
+  font-size: var(--fitted);
+}
+
+.l {
+  --fitted: min(var(--type-money-l-size), 100cqi / var(--figure-em));
+
+  font-size: var(--fitted);
+}
