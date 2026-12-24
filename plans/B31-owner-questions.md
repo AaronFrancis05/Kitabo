@@ -95,7 +95,7 @@ Money out: UGX 1,758,000
 Loans, your own money and transfers are left out.
 Your latest record is from 22 Dec.
 ```
-- Loss: "More went out than came in: UGX 81,000, 1 to 24 Dec." as in B24.
+- Loss: "Your costs were more than your sales: UGX 81,000, 1 to 24 Dec." as in B24.
 - Nothing confirmed: "I have no confirmed records for 21 to 24 Dec." plus the waiting and latest lines. Never "Sales: UGX 0".
 - Help: "I can tell you your sales, costs and what you earned. Try: How much did I sell this week? Or: How much did I spend on transport last month?"
 - Correction: "I can't change a saved payment from chat yet." · Staff: "Only the shop's owner can ask for sales and profit here." · Tax: "Your tax estimate isn't ready yet. I can tell you your sales and what you earned."

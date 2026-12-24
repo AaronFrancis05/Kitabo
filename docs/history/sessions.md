@@ -1173,6 +1173,13 @@
 - **Done:** ADR-0051, flows §15, domain §3, §10 and the ERD, a note in aip §5.1. Figma page `18 Report PDF` with four frames, and `design/b25/` with their data and checker.
 - **Found:** under plan decision D9 no report can show a cash balance or a total for all wallets, while the approved Reports screens show both. F09 needs the same answer.
 - **NOT verified:** the frames as a printed page or on a real phone (Q109). Figma can't show the lined-up digits (V130).
-- **Approved by the user on 2026-12-24, with all three choices:** cash and "All wallets" balances say "Not known"; a month so far has no column for the month before; a loss on the report reads "Your costs were more than your sales". The B24 message, B31's answers and the D6 and D7 screens keep "More went out than came in".
+- **Approved by the user on 2026-12-24, with all three choices:** cash and "All wallets" balances say "Not known"; a month so far has no column for the month before; a loss on the report reads "Your costs were more than your sales". See the next entry for the other places.
 - **Cleaned up:** the merge had copied four entries of this file (sessions 200 to 202 and the B25 planning entry); the exact second copies are gone.
 - **Next:** B25 step 3 in a fresh session. B31 must be on `main` before step 4.
+
+## 2026-12-24 · session 203, continued · one wording for a loss
+
+- **Why:** the user asked for "Your costs were more than your sales" everywhere, not only on the report. The old "More went out than came in" is wrong when the owner puts in or borrows money.
+- **Done:** B24's Monday message and its tests. In Figma: Home and Reports for a new shop, and the Monday chat with its frame, note and flow name (versions: before `2436477914689722263`, after `2436466347813373412`). The D6 and D7 data, checkers, read-backs, copy review and plans. The template at Meta doesn't change, because the result line is a value.
+- **Verified:** `check-figures.mjs` and `check-figma.mjs` failed on the old read-backs and pass on the new ones (959 figures, 33 chats). Three changed frames: 0 clipped, overlapping or low-contrast texts. A search of all 17 Figma pages finds the old wording nowhere.
+- **Not changed:** B31's answer, which lives on its own branch; the dated screenshots in `design/d6` and `design/d7`, which show the screens as they were.

@@ -69,7 +69,7 @@ This counts only what you sent and answered. Loans, your own money and transfers
 ```
 Footer: `Reply STOP to end this Monday summary.` · Quick reply: `Answer now`.
 
-- week "14 Dec to 20 Dec"; result "You earned UGX 652,000", or in a loss week "More went out than came in: UGX 81,000"; in and out are amounts.
+- week "14 Dec to 20 Dec"; result "You earned UGX 652,000", or in a loss week "Your costs were more than your sales: UGX 81,000"; in and out are amounts.
 - waiting "3 items still need your answer (UGX 143,000)", "1 item still needs your answer (UGX 80,000)" or "Nothing needs your answer". The button stays every week, because the template is fixed.
 - The body doesn't start or end with a parameter (V202), every value is one line, and the longest filled text stays under 600 characters.
 

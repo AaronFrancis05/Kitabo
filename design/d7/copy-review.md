@@ -37,7 +37,7 @@ Readers: shop owners in Kampala, often reading on a small phone between customer
 |---|---|
 | Weekly, the one template | Your week, {{week}} / {{result}} / Money in: {{in}} / Money out: {{out}} / {{waiting}} / This counts only what you sent and answered. Loans, your own money and transfers are left out. |
 | A normal week | You earned UGX 652,000 · 3 items still need your answer (UGX 143,000) |
-| More went out than came in | More went out than came in: UGX 81,000 · 1 item still needs your answer (UGX 80,000) |
+| Costs more than sales | Your costs were more than your sales: UGX 81,000 · 1 item still needs your answer (UGX 80,000) |
 | Nothing waiting | Nothing needs your answer (no full stop, because it is a value) |
 | Footer of the weekly message | Reply STOP to end this Monday summary. |
 | Button | Answer now |
@@ -53,7 +53,7 @@ Readers: shop owners in Kampala, often reading on a small phone between customer
 - The reminders give the date and what happens next. They never say "renew" (V144).
 
 **One template, final text (chosen by the user on 2026-12-23, relayed from the B24 session; B24 uses the same).** One fixed template with the same lines and the same button every week, and typed STOP only, with no stop button.
-- The whole result line is one value, so a week with a loss says "More went out than came in" and never "You earned nothing".
+- The whole result line is one value, so a week with a loss says "Your costs were more than your sales" and never "You earned nothing".
 - The last line is the same every week. It says that cash the owner never sent, and items still waiting, aren't in the figures, and that loans, the owner's own money and transfers never count as earnings. It also keeps the message from ending in a value, which Meta refuses.
 - The footer and the reply name the Monday summary, because STOP doesn't end payment reminders.
 - The landing page (approved) shows every line except that last one.

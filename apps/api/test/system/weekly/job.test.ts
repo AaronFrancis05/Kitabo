@@ -24,7 +24,7 @@ describe("the words (D4, D15)", () => {
   });
   it("a loss week, with one item waiting", () => {
     expect(values(facts([["sale", "in", "19000"], ["expense", "out", "100000"]], 1, "80000"))).toMatchObject({
-      result: "More went out than came in: UGX 81,000", waiting: "1 item still needs your answer (UGX 80,000)",
+      result: "Your costs were more than your sales: UGX 81,000", waiting: "1 item still needs your answer (UGX 80,000)",
     });
   });
   it("nothing waiting, only waiting, break-even, and more refunds than sales", () => {
@@ -32,7 +32,7 @@ describe("the words (D4, D15)", () => {
     expect(values(facts([], 2, "10"))).toMatchObject({ result: "No sales or costs confirmed", in: "UGX 0", out: "UGX 0" });
     expect(values(facts([["loan_in", "in", "10"]])).result).toBe("No sales or costs confirmed");
     expect(values(facts([["sale", "in", "5"], ["fee", "out", "5"]])).result).toBe("The same amount came in and went out");
-    expect(values(facts([["sale", "out", "20000"]]))).toMatchObject({ in: "-UGX 20,000", result: "More went out than came in: UGX 20,000" });
+    expect(values(facts([["sale", "out", "20000"]]))).toMatchObject({ in: "-UGX 20,000", result: "Your costs were more than your sales: UGX 20,000" });
   });
   it("amounts above 2^53 stay exact", () => expect(values(facts([["sale", "in", "9007199254740993"]])).in).toBe("UGX 9,007,199,254,740,993"));
   it("weeks across a month and a year", () => {

@@ -3,7 +3,7 @@
  "new_words": {
   "weekly_template": "Your week, {{week}}\n{{result}}\nMoney in: {{in}}\nMoney out: {{out}}\n{{waiting}}\nThis counts only what you sent and answered. Loans, your own money and transfers are left out.",
   "weekly": "Your week, 14 Dec to 20 Dec\nYou earned UGX 652,000\nMoney in: UGX 1,120,500\nMoney out: UGX 468,500\n3 items still need your answer (UGX 143,000)\nThis counts only what you sent and answered. Loans, your own money and transfers are left out.",
-  "weekly_loss": "Your week, 14 Dec to 20 Dec\nMore went out than came in: UGX 81,000\nMoney in: UGX 375,000\nMoney out: UGX 456,000\n1 item still needs your answer (UGX 80,000)\nThis counts only what you sent and answered. Loans, your own money and transfers are left out.",
+  "weekly_loss": "Your week, 14 Dec to 20 Dec\nYour costs were more than your sales: UGX 81,000\nMoney in: UGX 375,000\nMoney out: UGX 456,000\n1 item still needs your answer (UGX 80,000)\nThis counts only what you sent and answered. Loans, your own money and transfers are left out.",
   "weekly_clear": "Your week, 14 Dec to 20 Dec\nYou earned UGX 669,000\nMoney in: UGX 1,200,500\nMoney out: UGX 531,500\nNothing needs your answer\nThis counts only what you sent and answered. Loans, your own money and transfers are left out.",
   "weekly_footer": "Reply STOP to end this Monday summary.",
   "weekly_button": "Answer now",
@@ -695,14 +695,14 @@
     }
    ]
   },
-  "Monday / More went out": {
+  "Monday / Costs more than sales": {
    "items": [
     {
      "day": "Mon 21 Dec"
     },
     {
      "from": "Kitabo",
-     "text": "Your week, 14 Dec to 20 Dec\nMore went out than came in: UGX 81,000\nMoney in: UGX 375,000\nMoney out: UGX 456,000\n1 item still needs your answer (UGX 80,000)\nThis counts only what you sent and answered. Loans, your own money and transfers are left out.",
+     "text": "Your week, 14 Dec to 20 Dec\nYour costs were more than your sales: UGX 81,000\nMoney in: UGX 375,000\nMoney out: UGX 456,000\n1 item still needs your answer (UGX 80,000)\nThis counts only what you sent and answered. Loans, your own money and transfers are left out.",
      "time": "08:00",
      "footer": "Reply STOP to end this Monday summary."
     },

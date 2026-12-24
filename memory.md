@@ -23,7 +23,7 @@ One sequence again. Next free: **ADR-0052, V231, Q110, session 204**. ADR-0051 i
 - 5 MTN + 5 Airtel statements (Q10), 20 receipt photos (Q11), a check of the Luganda number words (Q36).
 
 ## Last session
-**2026-12-24 · session 203 · B24 and Stage D on `main` (#33, #34); B25 steps 1–2.** ADR-0051 written, report frames approved. **Next:** B31 on `main`, then B25 step 3.
+**2026-12-24 · session 203 · B24 and Stage D on `main` (#33, #34); B25 steps 1–2.** ADR-0051 written, report frames approved, one wording for a loss everywhere (B31 still has to change its answer). **Next:** B31 on `main`, then B25 step 3.
 
 ## Feature registry
 
