@@ -84,7 +84,7 @@ AI: USD 0. WhatsApp sends: 0. Figma: read-only calls. New runtime dependencies: 
 - [x] 7. Lint: `style` prop, `dangerouslySetInnerHTML`, raw hex colours, and the import rules for both packages (check: fixtures fail and pass as expected)
 - [x] 8. `/preview`, compared with Figma at 390 and 1280 px (check: screenshots; differences listed; 404 without the flag)
 - [ ] 9. CI job for the browser tests, then the full checks and the break tests below
-- [ ] 10. Close out: facts, SEC-12 and SEC-46 rows, design.md, context map, memory.md, history
+- [x] 10. Close out: facts, SEC-12 and SEC-46 rows, design.md, context map, memory.md, history
 
 ## Files
 
@@ -115,7 +115,7 @@ AI: USD 0. WhatsApp sends: 0. Figma: read-only calls. New runtime dependencies: 
 
 ## Progress
 
-2026-12-24 · session 205 · plan written after reading Figma live and measuring the fonts in headless Chrome. Approved by the user; steps 1–8 done and committed. Step 9: all checks and breaks pass but the Docker build (network). Step 10: written, but for the edits to CLAUDE.md, design.md and the context map, which wait for the user's yes.
+2026-12-24 · session 205 · plan written after reading Figma live and measuring the fonts in headless Chrome. Approved by the user; steps 1–8 done and committed. Step 9: all checks and breaks pass but the Docker build (network). Step 10 done; the user approved the edits to CLAUDE.md, design.md and the context map, and the push.
 
 ## Result
 
