@@ -7,9 +7,9 @@ const next = "node node_modules/next/dist/bin/next start";
 const server = (port: number, env: Record<string, string>) => ({
   command: `${next} -p ${port}`,
   cwd: "apps/web",
-  port,
+  url: `http://localhost:${port}/`, // a page, not only the port: a cold server's first answer is slow
   env: { NEXT_PUBLIC_API_URL: API_URL, NEXT_TELEMETRY_DISABLED: "1", ...env },
-  timeout: 30_000,
+  timeout: 60_000,
 });
 
 export default defineConfig({

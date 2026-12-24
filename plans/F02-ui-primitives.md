@@ -76,6 +76,18 @@ Also out: any API call, any real data, keeping data for offline use (F05), trans
 - **D16 `/preview` becomes six short pages:** Foundations (F01's page), Controls, Data, States, Overlays, Shell. Each returns 404 without `KITABO_PREVIEW=1`. An extra empty page is the budget's zero point, and a busy list is for the speed test.
 - **D17 Lighthouse runs through a pinned `pnpm dlx`,** like the Supabase CLI, not as a dependency. Its own Chrome launcher failed on this machine, so the script starts Chrome through Playwright.
 
+**Decided while building**
+- **D18 Payment rows are a list, not a table.** Each row is one link that says everything. The column names on desktop are for the eye only; day headings stay as headings.
+- **D19 A sheet and the shop menu block the page on a phone only.** On desktop the page beside them stays usable. The page behind is held still only on touch screens, so no scrollbar jumps.
+- **D20 After closing, the focus goes to the opener, else the next row, else the page's title.** A sheet opened by its own address gives it to the title.
+- **D21 The payment list has columns only when it is 58 rem wide.** Measured on the list, not the screen, so large text and narrow places get the stacked rows instead of cut names.
+- **D22 Accountants have the owner's four places and the staff menu.** Staff have two places.
+- **D23 Client code stays small by three habits:** icons are marked so the bundler drops unused ones; the server draws the Offline banner and hands it over; the "Something went wrong" page uses a plain link, because it is sent with every page.
+- **D24 The shop menu needs JavaScript.** Everything else in the shell works without it.
+- **D25 Shortfall against D15: a crashed page is blank when JavaScript is off.** Next sends an empty body and nothing of ours can fill it (V241); the only way round would hide working pages from the same readers. With JavaScript our page shows. The 404 page and a failed block's "Try again" work without it.
+- **D26 At 150,000,000 the lead figure may break after "UGX" in a narrow tile** (allowed by D10).
+- **D27 A speed score counts only on mains power.** On battery the same page got 74 instead of 96, so the script prints the computer's speed too.
+
 ## Context
 
 - Invariants touched: 3 (money on screen), 7 (words, not percentages), 12 (masked phones shown as they arrive), 14 (`Tax` tiles always carry the estimate label). `apps/web` still holds no secret (2).
@@ -128,7 +140,7 @@ AI: USD 0. WhatsApp sends: 0. Figma: read-only. New runtime dependencies: none. 
 - [x] 7. Sheet, ConfirmDialog, Toast (check: focus goes to the title, or to "Keep it" in a dialog; stays inside; Escape and Close shut it; focus returns to the opener, or to the next row if that is gone; the toast waits while focused; reduced motion) **✓** `overlays.spec.ts`; the page adds 4.7 KB.
 - [x] 8. Shell: Nav, AppBar, ShopMenu, PageFrame (check: owner, staff and accountant sets; "Get help" shows only with an address set; counts read as "Needs your help, 3 items"; a focused row is never under a bar; no split word at 320 px) **✓** `shell.spec.ts` 17 passed; Get help pictures in design/f02.
 - [x] 9. `not-found`, `error`, `global-error` (check: a preview page that throws shows our page with 0 CSP errors and a working "Try again", also with JavaScript off) **✓** `errors.spec.ts`. With JavaScript off a crashed page stays blank (D25).
-- [ ] 10. Stress and comparison (check: 320, 360, 390 and 1280 px, text at 200%, wider text spacing, labels 40% longer: no sideways scroll except filter chips, no cut amount; screenshots beside the Figma frames, differences listed and fixed)
+- [x] 10. Stress and comparison (check: 320, 360, 390 and 1280 px, text at 200%, wider text spacing, labels 40% longer: no sideways scroll except filter chips, no cut amount; screenshots beside the Figma frames, differences listed and fixed) **✓** `stress.spec.ts` 6 of 6 after 9 fixes; pictures in design/f02.
 - [ ] 11. Speed: `scripts/lighthouse.mjs` and a busy list of 50 rows inside the shell (check: median of 3 ≥ 90; if not, shorten layout work first, for example with `content-visibility`, then the page length)
 - [ ] 12. Break tests, full checks, close-out
 
