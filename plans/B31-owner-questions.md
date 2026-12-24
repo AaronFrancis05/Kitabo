@@ -190,11 +190,13 @@ Your latest record is from 22 Dec.
 
 **Done on 2026-12-24 (s204), closed by the user.** Owners can ask in chat for sales, costs, one cost category or what they earned, and get one answer with the dates, what is waiting and the latest record. Staff and accountants are refused. Checks on the code merged with `main` are under Progress.
 
-**Not verified live:** a spoken question. The unit tests cover it (transcript matched, no model call, one answer, crash points), but no live transcript has reached the matcher. The timed-out note is still in Frankfurt's `extract` queue (msg 32): the next WhatsApp message runs its retry, so its answer may arrive then.
+**Voice, verified live after the close (s204):** the user sent a new English voice note: transcribed, answered in about 6 s, `read`, no language model call, 0 transactions added. The first note timed out twice (20 s, Q48) and is still in Frankfurt's `extract` queue (msg 32), so a later WhatsApp message may bring its answer too.
+
+**Merged:** [PR #35](https://github.com/AaronFrancis05/Kitabo/pull/35), `c78cf01`, all checks green.
 
 **Left for later:** `weekly_facts` reading `period_facts` (its own migration, when B24 resumes); Luganda phrases (Q102).
 
-**Spent:** USD 0.00097 of AI (one timed-out transcription), 4 WhatsApp replies.
+**Spent:** USD 0.0029 of AI (three transcriptions, two of them timed out), 6 WhatsApp replies.
 
 ## What we learned
 
@@ -204,4 +206,4 @@ Your latest record is from 22 Dec.
 
 ## Next session
 
-B25 needs this code from its step 4, so merge B31's PR first. To repeat the voice test: "Turn the drain on for B31's voice test (plans/B31-owner-questions.md, Result), then off."
+B25 session 1 (plans/B25-monthly-pdf.md); the code it needs from B31 is on `main`.

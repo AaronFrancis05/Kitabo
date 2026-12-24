@@ -5,7 +5,7 @@
 ## Now
 - **Stage D done** (D1–D7, D-review; [PR #34](https://github.com/AaronFrancis05/Kitabo/pull/34)). Direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)); **Gate D2 passed 2026-12-24.** Screens are in the [Figma Design file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA), pages `10`–`17`. **Next: F01.** Faults left open are listed [by feature](design/review/report.md#still-open-by-feature).
 - **Backend:** B23 is live on Preview and Frankfurt; its screens are F04 and F13. **B24 on hold** (user, 2026-12-24; [PR #33](https://github.com/AaronFrancis05/Kitabo/pull/33)): built, on Frankfurt, no live send yet. Its Monday cron queues from 28 Dec: check the queue before turning the drain on.
-- **B31** (owner questions) done (s204) on its branch, `main` merged in, **not pushed**; migration on Frankfurt (33). Not seen live: a spoken question (Sunbird timeout, Q48; drain off), and that note still waits in the `extract` queue. B25 needs it from step 4. **B25** ([plan](plans/B25-monthly-pdf.md)): session 1 starts once #33 and #34 are merged.
+- **B31** (owner questions) done and merged (s204, [PR #35](https://github.com/AaronFrancis05/Kitabo/pull/35)); migration on Frankfurt (33); typed and voice answers seen live. One old voice note still waits in the `extract` queue (drain off). B25 needs it from step 4. **B25** ([plan](plans/B25-monthly-pdf.md)): session 1 starts once #33 and #34 are merged.
 - **Meta** (V201, V212): replies cost money beyond 1,000 a month per number; LIMITED until business verification.
 - **B23 follow-ups, now due:** remove `TERMS_URL`/`PRIVACY_URL` from Vercel; a migration to drop 10 unused B19 function pairs (ask first). Before outside sign-ups: Q51, Q52, a CAPTCHA and a contact address for "delete my data" (L4).
 - **Bot bug found in D7:** an unbalanced statement's summary asks for answers Kitabo never asks for ([change 1](design/d7/copy-review.md)); not fixed.
@@ -74,7 +74,7 @@ One sequence again. Next free: **ADR-0052, V231, Q110, session 205**. ADR-0051 i
 | B28 | Admin API | todo | — | — |
 | B29 | Delete my data | todo | — | — |
 | B30 | Sentry + PostHog + uptime | todo | — | — |
-| B31 | Owner questions | done | [plan](plans/B31-owner-questions.md) | s204: unit 2,092, `pnpm db:test` 1,410, `test:api-db` 80, docker `/health` 200; breaks (a)–(e) FAIL → restore → PASS; live: 4/4 typed answers equal a separate sum; voice not seen live; not pushed |
+| B31 | Owner questions | done | [plan](plans/B31-owner-questions.md) | s204: unit 2,092, `pnpm db:test` 1,410, `test:api-db` 80, docker `/health` 200; breaks (a)–(e) FAIL → restore → PASS; live: 4/4 typed answers equal a separate sum, 1 voice answer; PR #35 merged `c78cf01` |
 | B32–B40 | Prototype 2 ([list and order](docs/BUILD_PLAN.md), [why](docs/research/prototype-2-features.md)) | todo | — | no plans yet |
 
 ### Stage F: frontend (all `todo`; add a table row when one starts)
