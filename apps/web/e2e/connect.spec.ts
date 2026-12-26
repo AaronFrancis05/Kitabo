@@ -87,6 +87,19 @@ test("a new code takes the place of the old one, and is said", async ({ page, ba
   await expect(button).toBeFocused();
 });
 
+test("a form that names someone else's shop still gets a code for the person's own", async ({ page, baseURL }) => {
+  await open(page, baseURL, {}, false);
+  const other = crypto.randomUUID();
+  await newPerson({ shops: [{ ...SHOP, business_id: other }] });
+  const button = page.getByRole("button", { name: "Get a code" });
+  await button.evaluate((el, id) => {
+    const field = Object.assign(document.createElement("input"), { type: "hidden", name: "business_id", value: id });
+    (el as HTMLButtonElement).form!.append(field);
+  }, other);
+  await button.click();
+  await expect(shown(page)).toBeVisible(); // the API answers 404 for a shop that isn't theirs
+});
+
 test("the end of a code is said, with a new one a tap away", async ({ page, baseURL }) => {
   const person = await newPerson({ shops: [SHOP], connect: { id: "", status: "expired", left: 5 } });
   await signedIn(page.context(), baseURL!, person.email);
