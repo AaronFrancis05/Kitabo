@@ -12,7 +12,7 @@
 - **Open:** Q46 (payments in non-statement PDFs are dropped; PDF rows carry no currency, so fix that first; plan it with Q53), Q48, Q49 (needs the eval gate). Sunbird is on Preview only until Q19. Meta's alias points at the B25 preview (`kitabo-lsccd41k7`). B17's baseline waits for a paid key.
 
 ## Numbers
-B25's block, next free: **ADR-0053, V244, Q111**. F03's: ADR-0055, V260, Q118, sessions 213–219.
+B25's block, next free: **ADR-0053, V244, Q111**. F03's: ADR-0055, V261, Q118, sessions 214–219.
 
 ## Waiting on the user
 - **B24, when it resumes:** `weekly_summary_v1` is pending at Meta, which moved it to marketing (V213): ask for a review, reword or accept. Then the live send, a yes for each part. Meta business verification needs a registration document (L5).
@@ -23,7 +23,7 @@ B25's block, next free: **ADR-0053, V244, Q111**. F03's: ADR-0055, V260, Q118, s
 - 5 MTN + 5 Airtel statements (Q10), 20 receipt photos (Q11), a check of the Luganda number words (Q36).
 
 ## Last session
-**2026-12-26 · session 212 · F04 merged and live.** **Next:** F03.
+**2026-12-26 · session 213 · F03 planned and approved, no code.** **Next:** build F03 from step 1.
 
 ## Feature registry
 
@@ -82,7 +82,7 @@ B25's block, next free: **ADR-0053, V244, Q111**. F03's: ADR-0055, V260, Q118, s
 |---|---|---|---|---|
 | F01 | Tokens, fonts, icons | done | [plan](plans/F01-tokens-fonts-icons.md) | PR #36 |
 | F02 | UI primitives + preview route | done | [plan](plans/F02-ui-primitives.md) | PR #37 |
-| F03 | Landing page | todo | [notes](plans/F03-landing.md) | media later |
+| F03 | Landing page | todo | [plan](plans/F03-landing.md) | approved, not started |
 | F04 | Sign-in, setup, Connect | done | [plan](plans/F04-sign-in.md) | PR #40; live |
 
 F05 home · F06 transactions · F07 transaction detail + proof viewer · F08 needs-your-help queue · F09 reports · F10 tax · F11 loan pack + sharing · F12 team · F13 settings, language, delete data · F14 billing · F15 admin · F16 lender share page

@@ -1296,3 +1296,11 @@
 - **Merged with the user's yes:** PR #40, `3b2c9c2`. Password and Google sign-in work on the public site. The reset link there waits for the hourly email limit.
 - **Then:** the user chose F03 next, with photos and video to come later, in a new session. Findings are in [its plan](../../plans/F03-landing.md); no code.
 - **Next step:** try that link (Q117), then plan F03.
+
+## Session 213 · 2026-12-26 · F03 planned
+- **Result:** the [plan](../../plans/F03-landing.md) is approved. No code.
+- **Decided by the user:** the approved words go live as they are, although six claims don't work yet; Unsplash photos for now; no line about invitations; signed-in people go straight to their shop; build in a new session.
+- **On the way:** a stranger can't finish signing up today (mailer, Google's test mode, WhatsApp test number); it is in the plan's risks.
+- **NOT verified:** the reset link on the public address (Q117); no Unsplash photo has been looked at.
+- **Spent:** USD 0 AI; 0 WhatsApp sends.
+- **Next step:** build F03 from step 1.

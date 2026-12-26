@@ -1,32 +1,135 @@
 # F03 · Landing page
 
-Status: review
+Status: approved
 
-<!-- Notes for the plan, not the plan yet: the next session finishes it and stops for the user's yes. No code is written. -->
+<!-- review → approved → in-progress → done, or dropped. Only the user approves. -->
+<!-- Approved by the user 2026-12-26 (s213), to build in a new session, with four changes: D1, D2, D3 and D5 below are the user's answers. -->
 
-**Request:** "Develop it, i mages and video will come in later" (2026-12-26, after being told that F03 waited for photos and film), then "From a new session".
+**Request:** "Develop it, i mages and video will come in later" (2026-12-26), then "Plan and build F03 (landing page), branch f03-landing. […] Photos and video come later. Stop for my yes on the plan before any code."
 **Builds on:** F01, F02, F04 (merged, PR #40) · **Gate:** D2 (passed 2026-12-24) · **Branch:** `f03-landing`, cut from `f04-close-out`, so its pull request also carries F04's closing records (`b5c59ee`)
 
 ## Goal
 
-Someone who opens `kitabo-web.vercel.app` learns what Kitabo does and can create an account or sign in. Today `/` shows only the word "Kitabo", with no way to Sign in. The page is complete without the photos, video and film, and each one can be added later without touching the layout.
+Someone who opens `kitabo-web.vercel.app` learns what Kitabo does, sees the sample shop's weekly message and one number with its proof, and can create an account or sign in. Today `/` shows only the word "Kitabo". The page follows the approved Figma screens and words, with Unsplash photos until Kitabo's own photos, video and film exist. Swapping one later means changing one file and one line.
 
-## Found so far (session 212)
+## Out of scope
 
-- **Design, approved in s115:** Figma `NzSyyzAwgFzot9Ou5fzCCA`, page `16 Landing`: W 1440 `155:775` (7,504 high), P 390 `155:1047` (9,171), S 360 `155:1283`; `Media slot` `155:774`. Words: [landing-copy.md](../design/d6/landing-copy.md), which also has the browser title, the video rules and the shot list.
-- **Don't deal a new look** with design-taste-frontend: use its gate only (`inspect.mjs --allow still-page`, ADR-0025).
-- **In code already:** `Button`, `TransactionRow`, `Day`, `Money`, `StateBadge`, `AppLink`. **Not yet:** the proof viewer (F07's), the WhatsApp chat frame, a media slot, a landing top bar and footer. `TransactionRow` is always a link; the landing's sample row has nothing to open.
-- **Tests that use `/`:** `fonts.spec.ts` expects its `h1` at 28/36 px, but the design has Display sizes; `security.spec.ts` looks for `</h1>`. `/` is not in `OPEN_PAGES` (`e2e/pages.ts`), so axe, tap size, page weight and stress don't check it yet.
-- **CSP:** no `media-src`, so a video must come from our own address (`default-src 'self'`).
-- **`sharp` can't be loaded from `apps/web` on this machine.** Check what Next 16.5.3's bundled docs say about image optimising before relying on `next/image`.
-- `maybeSignedIn()` and `landingFor()` (`src/server/guard.ts`) already tell where a signed-in person belongs. Terms and Privacy are the API's `/legal` pages, as on Set up.
+- The background video, "Pause video", the film and "Play the film": they come with their files.
+- The proof viewer an owner opens (F07). The landing page has a still example of it.
+- An app icon and a picture for shared links: neither is drawn yet.
+- Making sign-up work for everyone: it needs a domain (Q51), Google's approval and a real WhatsApp number (L5).
 
-## To settle in the plan
+## Decisions
 
-1. **Claims that aren't true yet (the user's call).** The site is public now, and the copy deck lists what each claim waits for: receipt photos (B14), the weekly message (B24, on hold), the lender link (B26), the tax estimate, MTN samples (Q10), voice notes (Q19), team limits, delete in Settings, the price. Recommended: show only what works today, keep the rest in the deck, and add each back with its feature. Review faults 11, 23 and 28 touch the same lines.
-2. **What stands in a picture's place until it comes.** The shooting notes never show on the live page. "Play the film" and "Pause video" have nothing to act on, so they should wait for their files. Dropping or restyling a slot changes an approved screen: the user's yes.
-3. **What `/` does for someone who is signed in:** the landing page with a link to their shop, or straight to where they belong.
+**The user's answers (2026-12-26):**
+
+- **D1 The approved words go live as they are.** I had recommended leaving out what doesn't work yet; the user chose the approved words. The "Must be true before launch" list in the [copy deck](../design/d6/landing-copy.md) stays the L5 check: receipt photos (B14), the weekly message (B24), opening a proof (F07), the lender link (B26), the tax estimate (Q1), delete in Settings (B29).
+- **D2 Unsplash photos fill the picture places for now.** See "Photos" under Design for which ones may be used.
+- **D3 No line about invitations** under the button. Search engines are still asked not to list the site until launch (L5).
+- **D4 Someone signed in goes straight to their shop,** as on Sign in and Create account. If the API can't be reached, they see the landing page.
+
+**Defaults picked:**
+
+- **D5 The two video places show a photo,** with no "Pause video" and no "Play the film", because there is nothing to play. The sentence that introduces the film stays: it is approved wording, and the three steps under it tell the same story.
+- **D6 The payment row in the proof section links to the proof beside it** (`#proof-example`). So its arrow is honest, `TransactionRow` is used as it is, and on a phone the tap scrolls to the proof. "Technical details" is left out, because there is nothing to unfold.
+- **D7 The one moving scene is CSS only** (ADR-0025): as the proof comes into view, the band wipes across the matched statement line. It is driven by scrolling where the browser supports it. Elsewhere, and with reduced motion, the band is simply there.
+- **D8 "Get help" appears in the footer only when `NEXT_PUBLIC_SUPPORT_EMAIL` is set** (fault 11), as in the shop menu (F02 D4).
+- **D9 The price answer keeps its approved words.** "It's free to start" (fault 28) waits for Q18.
+- **D10 No client code of our own on this page.** Links and CSS do everything.
+
+## Context
+
+- Invariants touched: 3 (money through `Money`), 12 (the sample phone is masked), 14 (the tax text carries "Estimate, not tax advice").
+- ADRs: 0024, 0025, 0052, 0054.
+- Facts and questions: V236, V239, V260 (Unsplash's licence); Q18, Q51, Q117.
+- Rules: `.claude/rules/design.md`. Words, motion and layout: [DESIGN.md](../DESIGN.md). Imagery rule: PRODUCT.md, "Brand Commitments". Faults: 11, 23, 28 in the [review](../design/review/report.md).
+- Design: Figma `NzSyyzAwgFzot9Ou5fzCCA`, page `16 Landing`: W 1440 `155:775`, P 390 `155:1047`, S 360 `155:1283`. Words, browser title, description and shot list: the copy deck. Sample data: `design/d6/strings.json` → `proofs.t43`, `home`.
+- Skills: `figma-design-to-code`; design-taste-frontend for its gate only (`inspect.mjs --allow still-page`), never a new look; impeccable `audit` and `polish`; `web-design-guidelines`.
+- Code read: `src/server/guard.ts` (`maybeSignedIn`, `landingFor`), `src/ui/transaction-list.tsx` (a row is always a link), `src/ui/app-link.tsx` (a `#` link is a plain one), `src/csp.ts` (`img-src 'self'`, no `style` attributes), `src/env.ts`, `app/setup/page.tsx` (how Terms and Privacy are linked), `e2e/pages.ts`, `e2e/fonts.spec.ts`, `e2e/security.spec.ts`, `test/styles.test.ts`.
+- There is no `apps/web/public`, no `assets/` folder and no image manifest yet.
+- `sharp` can't be loaded from `apps/web` on this machine, so don't count on Next's image optimiser. Unsplash's image server can probably send a photo already cut and compressed (not tried yet).
+
+## Design
+
+- **Principle:** the page is still HTML. The browser gets words first, one photo it needs at once, and everything else only when it is scrolled to.
+- **Data, contracts:** none.
+- **Flow:** `/` → signed in? [network call to our API, only when there is a session] → their shop, else the page.
+
+### Photos
+
+- **Which:** 11 places, from the deck's shot list. Real photos of East African or other African traders in their own shops first, in bright daylight, with the same person in more than one place when a photographer has a series. No studio stock, and no AI-generated people (PRODUCT.md).
+- **Licence:** only free Unsplash photos. Those marked **Unsplash+** (`/plus`, often by Getty Images) are a paid tier: don't use them.
+- **No false claim:** nothing on the page, `alt` text included, says or hints that the person uses Kitabo. Skip photos with a readable brand, number plate, phone number or child's face.
+- **The user picks:** step 2 shows a contact sheet with 2 or 3 candidates per place, before any go into the page.
+- **Where they live:** downloaded into the repo and served from our own address, because the CSP allows only that. Each is listed in `assets/images/manifest.json` with its page, photographer, licence and date (design.md).
+- **Weight:** WebP or AVIF, one phone size and one desktop size. The first photo loads at once, the others when scrolled to. Width and height are always set, so nothing jumps.
+- **Words on a photo** (first screen and close) must reach 4.5:1, measured on the real photo. If they don't, use a lighter photo or a light stone layer, never a dark one (deck).
+- A starting search: `unsplash.com/s/photos/african-shopkeeper`. Seen there, free: `iLv6fkrr6Jk` (a man in a small shop), `xpN74d8BRwA` (a shop doorway), `zlZnNIS7eDk` (a trader with tomatoes). Listed from their titles only; nobody has looked at them yet.
+
+### Parts
+
+- `src/landing/`: `words.ts` (every sentence), `landing.tsx` (the sections in the approved order), `picture.tsx` with `pictures.ts` (11 places: file, sizes, `alt`), `chat.tsx`, `proof-example.tsx`, and a stylesheet for each part.
+- Type sizes are the approved ones: on a phone the headline is Display L and section titles are Heading L; on desktop they are Display XL and Display L.
+- On a phone the top bar holds only Kitabo and Sign in.
+
+**Failure modes:** the API is down → a signed-in person sees the landing page. A photo doesn't load → its place keeps its size and stone colour, and the words stay readable. No JavaScript → the page is whole.
+
+**Trade-off:** photos kept in the repo make it a little larger, but they need no outside service and no CSP change. The strongest rejected option was to show them straight from Unsplash's address, which would send every visitor's IP address there.
+
+## Cost
+
+USD 0 AI, 0 WhatsApp sends, no new dependency or service. Nothing hosted changes until the merge.
+
+## Steps
+
+- [ ] 1. Top bar, first screen without its photo, footer, page title and description, no search listing, and the signed-in redirect. `/` joins `OPEN_PAGES`; tests that used the old `h1` move to a page that still has it. (check: `pnpm test:web landing fonts security`)
+- [ ] 2. Photo candidates on one contact sheet, and the user picks. Meanwhile go on with step 3. (check: the user's picks, written here)
+- [ ] 3. The problem, What you send, What you get, How it works, Ready when someone asks, Questions, Close. (check: every sentence equals the deck; every link leads somewhere)
+- [ ] 4. The chat, and the proof example with its scene. (check: figures equal `strings.json`; reduced motion shows the same end state)
+- [ ] 5. The chosen photos, their sizes and the manifest. (check: contrast of the words on both photos ≥ 4.5:1; page weight on a phone noted here)
+- [ ] 6. Compare with Figma at 390, 768 and 1440 px; list each difference here and fix it. (check: side-by-side screenshots)
+- [ ] 7. Close the page: `inspect.mjs --allow still-page`, impeccable audit and polish, `web-design-guidelines`, then Lighthouse. (check: axe 0; our own JavaScript 0 KB, or the figure explained; Lighthouse mobile ≥ 90)
+- [ ] 8. Full checks, records, and the user's look at it on this computer. (check: the commands under Verification)
+
+Push, pull request and merge each wait for the user's yes. The merge puts the page on the public site.
+
+## Files
+
+- Create: `apps/web/src/landing/*`, `apps/web/e2e/landing.spec.ts`, the photos (the folder is chosen from Next's bundled docs), `assets/images/manifest.json`.
+- Change: `apps/web/app/page.tsx`, `apps/web/app/layout.tsx` (no search listing), `apps/web/e2e/pages.ts`, `fonts.spec.ts`, `security.spec.ts`, `design/d6/landing-copy.md` (Unsplash for now), `docs/context-map.md`, `memory.md`, `docs/history/sessions.md`.
+
+## Acceptance criteria
+
+- WHEN someone without a session opens `/`, KITABO SHALL show the whole page, with Create your account and Sign in on the first screen.
+- WHEN someone signed in opens `/`, KITABO SHALL send them where Sign in would.
+- WHEN there is no video or film, KITABO SHALL show no button for it, and no shooting note.
+- WHEN a phone opens the page, KITABO SHALL load only the first photo before the visitor scrolls.
+- WHEN JavaScript is off or motion is reduced, KITABO SHALL show the same words and figures.
+
+## Verification
+
+- `pnpm lint && pnpm typecheck && pnpm test`; `pnpm test:web`; `node scripts/lighthouse.mjs /`; `node design/d6/check-figures.mjs`.
+- Screens at 390, 768 and 1440 px, beside the Figma frames.
+- A test compares the page's sentences with the copy deck. Proved once by changing a word.
+- Invariant 3: change one sample figure, and the test that compares it with `strings.json` fails. Then restore it. Invariant 14: remove the label under the tax text, and its test fails. Then restore it.
+
+## Risks and open questions
+
+- **The public page promises things that don't work yet** (D1). It matters most once strangers are invited.
+- **A stranger can't finish signing up today:** confirmation emails reach only our team's addresses (V113), Google sign-in admits only listed test users (Q51), and the bot is on a test number that answers only allowed phones (V92). Nothing on the page says so (D3).
+- The privacy notice says real customers' voice notes don't go to Sunbird until it confirms its terms (Q19), while the page offers voice notes. Settle it before L5.
+- Unsplash's licence page says nothing about the people or brands in a photo, so avoid close, recognisable faces beside a claim where a good alternative exists.
+- Q117: the reset link on the public address hasn't been tried.
+- A full-screen photo on a phone is the biggest risk to Lighthouse 90.
+
+## Progress
+
+2026-12-26 · session 213 · plan written, changed to the user's four answers and approved; no code. Next: step 1.
+
+## Result
+
+## What we learned
 
 ## Next session
 
-"Plan and build F03 (landing page), branch f03-landing. Read plans/F03-landing.md first: it holds the findings and three things to settle. Photos and video come later. Stop for my yes on the plan before any code. Also ask me whether the reset link opened on kitabo-web.vercel.app without Chrome's red page, and record it in Q117."
+"Build F03 (landing page), branch f03-landing. The plan plans/F03-landing.md is approved: start at step 1 and build every step. Show me the Unsplash candidates before they go in. Also ask me whether the reset link opened on kitabo-web.vercel.app without Chrome's red page, and record it in Q117."
