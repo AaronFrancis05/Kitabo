@@ -78,6 +78,13 @@ const goTo = (address: string, query: Record<string, string>): Reply => {
 };
 const trouble = (p?: Person) => (p?.auth === "busy" ? refuse(429, "over_request_rate_limit") : p?.auth === "down" ? refuse(503, "unexpected_failure") : null);
 
+/** The real rule, as local and hosted Auth answer it. */
+function badPassword(password = ""): Reply | null {
+  if (Buffer.byteLength(password) > 72) return refuse(400, "validation_failed");
+  const kinds = [/[a-z]/, /[A-Z]/, /[0-9]/, /[!@#$%^&*()_+\-=[\]{};'\\:"|<>?,./`~]/];
+  return password.length >= 8 && kinds.every((k) => k.test(password)) ? null : refuse(422, "weak_password");
+}
+
 type Body = Record<string, string | undefined>;
 
 function authCall(route: string, url: URL, body: Body, req: IncomingMessage): Reply {
@@ -111,7 +118,7 @@ function authCall(route: string, url: URL, body: Body, req: IncomingMessage): Re
     case "POST /signup": {
       if (p?.auth === "no-mail") return refuse(429, "over_email_send_rate_limit");
       if (trouble(p)) return trouble(p)!;
-      if ((body.password ?? "").length < 8) return refuse(422, "weak_password");
+      if (badPassword(body.password)) return badPassword(body.password)!;
       // As hosted Auth answers for a known address (Q52): 200, and no mail.
       if (p?.confirmed) return json(200, { ...userOf(p), id: randomUUID(), identities: [] });
       const made = p ?? person(body.email!, { confirmed: false, password: body.password });
@@ -155,7 +162,7 @@ function authCall(route: string, url: URL, body: Body, req: IncomingMessage): Re
       return json(200, userOf(who.person));
     case "PUT /user":
       if (body.password === who.person.password) return refuse(422, "same_password");
-      if ((body.password ?? "").length < 8) return refuse(422, "weak_password");
+      if (badPassword(body.password)) return badPassword(body.password)!;
       who.person.password = body.password!;
       for (const [sid, s] of sessions) if (s.email === who.person.email && sid !== who.sid) sessions.delete(sid);
       return json(200, userOf(who.person));

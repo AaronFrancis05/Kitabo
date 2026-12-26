@@ -79,6 +79,8 @@ This becomes **ADR-0054**, which replaces ADR-0023 §2 only. Rejected as well: s
 - **D19 The email shown on "Check your email" travels in an HttpOnly cookie** kept one hour and limited to that page, never in an address, where it would be logged (invariant 12).
 - **D20 Three exact addresses for coming back:** `/auth/callback/signup`, `/auth/callback/reset` and `/auth/callback/google`. Each failure can then say the right thing, and Supabase's list needs no wildcard.
 - **D21 `/signin?again=1` shows the form to someone already signed in.** Connect needs it for the 15-minute rule; without it they would bounce straight back.
+- **D22 "Send the link again" waits a minute, by our own clock.** Supabase's pause applies only to an address that has an account, so passing it on would give the account away (D9).
+- **D23 After a reset request the person sees "Check your email" too,** with words of its own: "If … has an account, look there for a link. It works for 1 hour, on this phone and in this browser." Figma has no frame for it, so it is shown at step 9.
 
 ## Context
 
@@ -142,7 +144,7 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 - [x] 3. Web server side: env, session cookie, refresh in the proxy, API client, page guard, CSP (check: cookie flags read from the response; a 429 on refresh keeps the cookie; a dead session clears it; no token, email or code in captured logs)
 - [x] 4. Test servers: a small stand-in for Auth and the API for `pnpm test:web`, so CI needs no Docker there (check: the F02 tests still pass)
 - [x] 5. Sign in, with "Show password" and Google (check: 25 KB client only after a tap; a tap before the JavaScript is ready never puts the password in the address; the wrong-password message is announced)
-- [ ] 6. Create account, Check your email, `/auth/callback` (check: new and known address give the same page; the link in a second browser; a used link)
+- [x] 6. Create account, Check your email, `/auth/callback` (check: new and known address give the same page; the link in a second browser; a used link)
 - [ ] 7. Reset and New password (check: an old session can't open New password; other sessions end after the change)
 - [ ] 8. Set up your shop (check: both error sentences; longest name; double tap; consent never ticked in advance)
 - [ ] 9. Connect: all states, reload, expiry, sign in again, computer version (check: a reload keeps the code; the code is read letter by letter; **stop: pictures of D5.3 and D5.4 for your yes**, then Figma)
@@ -188,6 +190,8 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 2026-12-26 · Steps 3 and 4 built before step 2 was ticked: Windows had reserved ports 54311–54410 after a restart, so local Supabase couldn't be reached. Step 2's code is written; its database test passed on 24 Dec before the last filter restore and must run once more. Step 3: 6 unit files, 236 passed. Step 4: `pnpm test:web` 103 passed.
 
 2026-12-26 · Step 5: `signin.spec.ts` 20 tests, plus axe, tap size and page weight on `/signin` (6.9 KB of our own; auth-js comes on first use of the form). Beside frames 103:44 and 103:229 at 390 px: the same, but for Google's label, 7 px narrower in Google's own font. The stand-in had to send `X-Supabase-Api-Version`, as the real Auth does; without it auth-js finds no error code. Run on ports 3110 and 3190 because another session was testing, so the whole `pnpm test:web` still has to run.
+
+2026-12-26 · Step 6: `signup.spec.ts` 10 tests, one without JavaScript; axe, tap size and weight on `/signup` (7.7 KB). Beside frame 103:470: the same. The rule for passwords, and the 72-character limit, were read from local Auth's own answers. Found on the way: Next hands a redirect back to a form as an error, so Sign in set "can't be reached" for a moment after a good sign-in; one shared `useForm` now passes redirects on.
 
 ## Result
 

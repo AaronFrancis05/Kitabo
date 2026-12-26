@@ -72,7 +72,7 @@ test("empty fields are named before anything is sent", async ({ page }) => {
   expect(sent).toBe(0);
 });
 
-for (const [auth, message] of [["busy", /Too many tries/], ["down", /can’t sign you in right now/]] as const) {
+for (const [auth, message] of [["busy", /Too many tries/], ["down", /can’t do that right now/]] as const) {
   test(`when Auth is ${auth}, it says so in an alert`, async ({ page }) => {
     const person = await newPerson({ auth });
     await page.goto("/signin");
@@ -143,7 +143,7 @@ test("a made-up session is not kept, and does not end the one that is there", as
     route.fulfill({ json: { access_token: "a.b.c", refresh_token: "made-up", token_type: "bearer", expires_in: 3600, expires_at: 4e9, user: { id: "x" } }, headers: { "Access-Control-Allow-Origin": "*" } }));
   await page.goto("/signin?next=%2Fconnect&again=1");
   await fillSignIn(page, person.email);
-  await expect(page.getByRole("alert").filter({ hasText: /can’t sign you in right now/ })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: /can’t do that right now/ })).toBeVisible();
   expect((await sessionCookie(page))!.value).toBe(kept);
   expect((await person.now()).sessions).toBe(1);
 });

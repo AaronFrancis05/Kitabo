@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { authClient, replacedSession } from "../server/auth.ts";
-import { rememberEmail } from "../server/email-cookie.ts";
+import { waitFor } from "../server/email-cookie.ts";
 import { landing } from "../server/guard.ts";
 import { paths, returnTo } from "./paths.ts";
 
@@ -27,6 +27,6 @@ export async function acceptSession(tokens: unknown, next: unknown): Promise<voi
 export async function waitForEmail(email: unknown): Promise<void> {
   const address = z.email().max(254).safeParse(email);
   if (!address.success) return;
-  await rememberEmail(address.data);
+  await waitFor({ email: address.data, for: "signup", sentAt: 0 });
   redirect(paths.checkEmail);
 }
