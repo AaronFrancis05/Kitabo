@@ -1,6 +1,6 @@
 # F03 · Landing page
 
-Status: approved
+Status: in-progress
 
 <!-- review → approved → in-progress → done, or dropped. Only the user approves. -->
 <!-- Approved by the user 2026-12-26 (s213), to build in a new session, with four changes: D1, D2, D3 and D5 below are the user's answers. -->
@@ -83,7 +83,10 @@ USD 0 AI, 0 WhatsApp sends, no new dependency or service. Nothing hosted changes
 ## Steps
 
 - [ ] 1. Top bar, first screen without its photo, footer, page title and description, no search listing, and the signed-in redirect. `/` joins `OPEN_PAGES`; tests that used the old `h1` move to a page that still has it. (check: `pnpm test:web landing fonts security`)
-- [ ] 2. Photo candidates on one contact sheet, and the user picks. Meanwhile go on with step 3. (check: the user's picks, written here)
+- [x] 2. Photo candidates on one contact sheet, and the user picks. Meanwhile go on with step 3. (check: the user's picks, written here)
+  - 2026-12-26, s214: 23 photos shown, cropped to their places. For the other eight places the user chose "Use all eight": problem `P1I-0jnT3cE` (Payam Moin Afshari), statement `cUbA4jspecE` (Ali Mkumbwa), receipt `iJMitgqRaZ8` (Michael Walter), voice note `6vIviOLmIQw` (Mugabi Owen), what you earned `7CWzZ_3Z04s` (Muhammad-Taha Ibrahim), film place `2WmVYrCwEKg` (Ivan Sabayuki), lender `PTranMqNl4M` (Ninthgrid), tax `or6XIv5fO3Q` (Ben Iwara).
+  - For the first screen and the close they answered "i like all of them", which picks none, so the recommended pair goes in: `NbElTfYBBho` (Andrew Itaga) on top, computer and phone; `lAlulR3mQyM` (Derrick Pare) at the close.
+  - Searched through Firecrawl's Unsplash search with `license=free` (145 credits, no AI spend).
 - [ ] 3. The problem, What you send, What you get, How it works, Ready when someone asks, Questions, Close. (check: every sentence equals the deck; every link leads somewhere)
 - [ ] 4. The chat, and the proof example with its scene. (check: figures equal `strings.json`; reduced motion shows the same end state)
 - [ ] 5. The chosen photos, their sizes and the manifest. (check: contrast of the words on both photos ≥ 4.5:1; page weight on a phone noted here)
