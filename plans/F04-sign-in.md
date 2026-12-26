@@ -146,7 +146,7 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 - [x] 5. Sign in, with "Show password" and Google (check: 25 KB client only after a tap; a tap before the JavaScript is ready never puts the password in the address; the wrong-password message is announced)
 - [x] 6. Create account, Check your email, `/auth/callback` (check: new and known address give the same page; the link in a second browser; a used link)
 - [x] 7. Reset and New password (check: an old session can't open New password; other sessions end after the change)
-- [ ] 8. Set up your shop (check: both error sentences; longest name; double tap; consent never ticked in advance)
+- [x] 8. Set up your shop (check: both error sentences; longest name; double tap; consent never ticked in advance)
 - [ ] 9. Connect: all states, reload, expiry, sign in again, computer version (check: a reload keeps the code; the code is read letter by letter; **stop: pictures of D5.3 and D5.4 for your yes**, then Figma)
 - [ ] 10. Plain Home, sign-out, where each role lands (check: Back after sign-out shows no signed-in page; `next=//evil.example` goes Home)
 - [ ] 11. Real chain on this machine: browser → web → API → local Supabase, with the confirmation email read from Mailpit (check: sign up to "Connected" in one test, added to CI's `db` job)
@@ -194,6 +194,8 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 2026-12-26 · Step 6: `signup.spec.ts` 10 tests, one without JavaScript; axe, tap size and weight on `/signup` (7.7 KB). Beside frame 103:470: the same. The rule for passwords, and the 72-character limit, were read from local Auth's own answers. Found on the way: Next hands a redirect back to a form as an error, so Sign in set "can't be reached" for a moment after a good sign-in; one shared `useForm` now passes redirects on.
 
 2026-12-26 · Step 7: `reset.spec.ts` 6 tests (890 s after the link opens New password, 901 s does not, and the time is checked again on saving); axe, tap size and weight on `/reset` (8.0 KB). Beside frames 103:507 and 103:546: the same, but for the agreed password hint.
+
+2026-12-26 · Step 8: `setup.spec.ts` 9 tests. Beside frames 104:219 and 205:42: the same. "Read the terms" opens in a new tab, so nothing typed is lost. Two of the nine failed once by running out of time while the machine was busy, then passed twice.
 
 ## Result
 

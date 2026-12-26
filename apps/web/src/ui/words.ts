@@ -12,6 +12,7 @@ export const words = {
   notFoundNext: "It may have moved, or the link may be old.",
   goHome: "Go to Kitabo",
   loading: "Loading",
+  newTab: "(opens in a new tab)",
   suggested: "Suggested:",
   skipToContent: "Skip to content",
 
