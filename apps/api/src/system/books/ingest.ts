@@ -1,7 +1,7 @@
 // B20 step 8 · An upload from an onboarded contact (plan flow step 1, D7, D9, D10). For one stored inbound
 // message whose contact is in first_upload/active: read the file (Graph media → allowlisted download,
 // media.ts) or build the D7 text object → check it (sniff.ts, SEC-32) → `source_create` (a duplicate
-// is answered here: "I already have this file") → upload to `<business_id>/<uuid>.<ext>` → received →
+// is answered here: "I already have this file"; a statement may also set its wallet's start, Q110) → upload to `<business_id>/<uuid>.<ext>` → received →
 // stored → queue `books.extract {source_id}`. Safe to run twice (invariant 8): `source_create` returns
 // the same source for the same inbound row, the upload is skipped once the object holds these bytes,
 // the move is compare-and-set, the job is keyed by the source, and replies have fixed keys.
@@ -24,6 +24,7 @@ import type { JobRef } from "./jobs.ts";
 import { answerPassword, type PasswordDeps, type PasswordOutcome } from "./password.ts";
 import { answerReview, type ReviewDeps, type ReviewOutcome } from "./review-loop.ts";
 import { answerQuestion, type AnswerOutcome, type QuestionDeps } from "../questions/answer.ts";
+import { shortDate } from "./review.ts";
 import type { SourceKind } from "./route.ts";
 import type { BooksStore } from "./store.ts";
 import { voiceLanguageAnswer, voiceLanguageSavedKey, voiceLanguageSavedText, type VoiceLanguage } from "./voice.ts";
@@ -31,6 +32,8 @@ import { voiceLanguageAnswer, voiceLanguageSavedKey, voiceLanguageSavedText, typ
 /** Owner-facing replies of the upload path, each under 600 characters (product rule). */
 export const UPLOAD_COPY = {
   duplicate: "I already have this file, so I haven't added anything again.",
+  /** Q110: the wallet has no starting balance and this statement can't give one. */
+  duplicateNoStart: "I already have this file, so I haven't added anything again. It can't tell me how much you started with. Please send your newest statement.",
   unsupported: "I can't read this kind of file. Please send a statement PDF, a photo of a receipt, or forward the MoMo SMS.",
   tooLarge: "This file is too big for me. Please send a PDF under 10 MB or a photo under 5 MB.",
   tooLong: "That message is too long for me. Please send one payment per message.",
@@ -40,11 +43,16 @@ export const UPLOAD_COPY = {
 } as const;
 type CopyKey = keyof typeof UPLOAD_COPY;
 
+const WALLET: Record<string, string> = { mtn_momo: "MTN", airtel_money: "Airtel" };
+/** Q110: the resent statement set the wallet's starting balance. No amount: staff send files but may not see reports. */
+export const startSetText = (provider: string | null, date: string): string =>
+  `I already have this file, so I haven't added its payments again. But I now know your ${WALLET[provider ?? ""] ?? "wallet's"} starting balance, from ${shortDate(date)}. Your reports will use it.`;
+
 /** The reply key of an upload message: one reply per inbound row, by row id (as B19's `ob:` keys). */
 export const uploadReplyKey = (inboundId: string) => `up:${inboundId}:0`;
 
 export interface UploadDeps {
-  store: Pick<BooksStore, "create" | "source" | "move" | "voiceLanguage" | "voiceLanguageSet">;
+  store: Pick<BooksStore, "create" | "source" | "startFromResent" | "move" | "voiceLanguage" | "voiceLanguageSet">;
   files: FileStore;
   /** MediaFetcher in production; tests pass a fake that returns bytes. */
   media: { fetch(mediaId: string): Promise<DownloadedMedia> };
@@ -152,8 +160,8 @@ async function prepareMedia(deps: UploadDeps, msg: InboundRow): Promise<Prep> {
   return { ok: true, file: { kind: KIND_OF[check.file.class], mime: check.file.mime, ext: check.file.ext, bytes: media.bytes, sha256: media.sha256 } };
 }
 
-async function reply(deps: UploadDeps, msg: InboundRow, key: CopyKey, log: Logger): Promise<void> {
-  const out = await sendText(deps.send, msg.wa_user_id, UPLOAD_COPY[key], uploadReplyKey(msg.id));
+async function reply(deps: UploadDeps, msg: InboundRow, text: string, log: Logger): Promise<void> {
+  const out = await sendText(deps.send, msg.wa_user_id, text, uploadReplyKey(msg.id));
   if (out.result === "outside_window") log.warn("books_upload_outside_window", { inbound_id: msg.id });
 }
 
@@ -237,7 +245,7 @@ export async function routeUpload(
       l.info("books_upload_ignored", { type: msg.type });
       return { upload: "ignored" };
     }
-    await reply(deps, msg, prep.refuse, l);
+    await reply(deps, msg, UPLOAD_COPY[prep.refuse], l);
     l.info("books_upload_refused", { type: msg.type, reason: prep.reason });
     return { upload: "refused", reason: prep.reason };
   }
@@ -248,8 +256,12 @@ export async function routeUpload(
     bytes: f.bytes.length, sha256: f.sha256, path: sourcePath(businessId, f.ext),
   });
   if (created.duplicate) {
-    await reply(deps, msg, "duplicate", l);
-    l.info("books_upload_duplicate", { source_id: created.source_id, kind: f.kind });
+    // Q110: a statement read before B25 set no starting balance. Sent again, the lines it left in the books do.
+    const start = f.kind === "momo_statement" && created.duplicate_of !== null
+      ? await deps.store.startFromResent(businessId, created.duplicate_of) : null;
+    await reply(deps, msg, start?.result === "set" ? startSetText(start.provider, start.date)
+      : start?.result === "unusable" ? UPLOAD_COPY.duplicateNoStart : UPLOAD_COPY.duplicate, l);
+    l.info("books_upload_duplicate", { source_id: created.source_id, kind: f.kind, start: start?.result ?? "none" });
     return { upload: "duplicate", source_id: created.source_id };
   }
 

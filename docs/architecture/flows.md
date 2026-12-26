@@ -289,6 +289,7 @@ stateDiagram-v2
   duplicate --> [*]
   purged --> [*]
 ```
+- `duplicate` adds no payment and moves no other source. When the first copy is a statement that balanced, its stored lines may set the wallet's starting balance, and the reply says so (Q110, domain.md §3).
 
 ## 11. Job state machine (pgmq message)
 ```mermaid

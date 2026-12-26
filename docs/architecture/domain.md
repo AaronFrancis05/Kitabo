@@ -36,7 +36,7 @@
 
 - `kind`: `mobile_money | cash | bank`. `provider`: `mtn_momo | airtel_money | null`.
 - During onboarding, a business gets one `cash` account plus one account per wallet the owner registers.
-- The first **reconciled** statement for a wallet sets the opening balance: the balance before its first line becomes `opening_balance_minor`, and its date becomes `opening_balance_date`. An older reconciled statement that arrives later moves both back. Built in B25; statements read before then set nothing.
+- The first **reconciled** statement for a wallet sets the opening balance: the balance before its first line becomes `opening_balance_minor`, and its date becomes `opening_balance_date`. An older reconciled statement that arrives later moves both back. Built in B25. A statement read before then set nothing; sent again, its stored lines set the start (Q110, `private.statement_start_set`), with no new payment, no AI and no password. The earliest start wins, even across a gap between statements, so balances after the gap are hidden until the missing statement comes (Q111).
 - A wallet with no opening balance has no computed balance. `cash` never gets one from a statement. Reports then show what moved and "Starting balance not known", never a made-up figure.
 - **Computed balance** = opening + Σ in − Σ out over `confirmed` and `needs_review` transactions dated on or after the opening date. `rejected` and `merged` are excluded.
 - Each statement line stores `balance_after_minor`, which is used for reconciliation (§8).
