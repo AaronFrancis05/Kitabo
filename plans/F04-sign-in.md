@@ -76,6 +76,9 @@ This becomes **ADR-0054**, which replaces ADR-0023 §2 only. Rejected as well: s
 - **D17 The proxy refreshes with one plain request, not with auth-js,** which deletes the session when Supabase is busy and retries for 30 s when it is down (V253). The cookie holds tokens only, no name or email (`encode: "tokens-only"`).
 - **D18 The web app reads its settings when it runs,** so one build serves both kinds of browser test. It refuses to start unless the Supabase key begins with `sb_publishable_`.
 - **D16 Password sign-in needs JavaScript.** Google, sign-up, reset and setup work without it. The page says so when it is off.
+- **D19 The email shown on "Check your email" travels in an HttpOnly cookie** kept one hour and limited to that page, never in an address, where it would be logged (invariant 12).
+- **D20 Three exact addresses for coming back:** `/auth/callback/signup`, `/auth/callback/reset` and `/auth/callback/google`. Each failure can then say the right thing, and Supabase's list needs no wildcard.
+- **D21 `/signin?again=1` shows the form to someone already signed in.** Connect needs it for the 15-minute rule; without it they would bounce straight back.
 
 ## Context
 
@@ -104,7 +107,7 @@ This becomes **ADR-0054**, which replaces ADR-0023 §2 only. Rejected as well: s
 - **Principle:** keep the credential where scripts can't reach it, and let each limit count the right person.
 - **Data:** no migration.
 - **Contracts:** `MeResponse { shops: [{ business_id, name, role }], whatsapp: { connected, phone_masked } }`.
-- **Addresses:** `/signin`, `/signup` (already in the bot's replies), `/check-email`, `/reset`, `/new-password`, `/setup`, `/connect`, `/home`; routes `/auth/google`, `/auth/callback`, `/connect/status`.
+- **Addresses:** `/signin`, `/signup` (already in the bot's replies), `/check-email`, `/reset`, `/new-password`, `/setup`, `/connect`, `/home`; routes `/auth/google`, `/auth/callback/<signup, reset or google>`, `/connect/status`.
 - **Where:** `apps/web/src/server/` holds the session, the API client and the page guard, marked `server-only`, so a browser part that imports them fails the build. `apps/web/src/account/` holds the forms.
 - **API client:** one function takes a path and a contract schema, adds the person's token, waits at most 10 s, and returns data or a known error code. `zod` stays on the server.
 - **Page guard:** every signed-in page and every action checks the session itself. The proxy only refreshes. Next warns that a proxy alone can be bypassed when a page moves.
@@ -138,7 +141,7 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 - [ ] 2. API: `GET /v1/me` and the two sign-in kinds (check: owner, staff, person with no shop, and another shop's member, on local Supabase; a real email-link session passes the 15-minute rule, and one 15 min + 1 s old doesn't)
 - [x] 3. Web server side: env, session cookie, refresh in the proxy, API client, page guard, CSP (check: cookie flags read from the response; a 429 on refresh keeps the cookie; a dead session clears it; no token, email or code in captured logs)
 - [x] 4. Test servers: a small stand-in for Auth and the API for `pnpm test:web`, so CI needs no Docker there (check: the F02 tests still pass)
-- [ ] 5. Sign in, with "Show password" and Google (check: 25 KB client only after a tap; a tap before the JavaScript is ready never puts the password in the address; the wrong-password message is announced)
+- [x] 5. Sign in, with "Show password" and Google (check: 25 KB client only after a tap; a tap before the JavaScript is ready never puts the password in the address; the wrong-password message is announced)
 - [ ] 6. Create account, Check your email, `/auth/callback` (check: new and known address give the same page; the link in a second browser; a used link)
 - [ ] 7. Reset and New password (check: an old session can't open New password; other sessions end after the change)
 - [ ] 8. Set up your shop (check: both error sentences; longest name; double tap; consent never ticked in advance)
@@ -183,6 +186,8 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 2026-12-24 · session 210 · F02 confirmed on `main` (PR #37, merged during this session); frames read; Auth's email links tried on local Supabase (V252); plan written, approved by the user the same session, all of D1–D5.
 
 2026-12-26 · Steps 3 and 4 built before step 2 was ticked: Windows had reserved ports 54311–54410 after a restart, so local Supabase couldn't be reached. Step 2's code is written; its database test passed on 24 Dec before the last filter restore and must run once more. Step 3: 6 unit files, 236 passed. Step 4: `pnpm test:web` 103 passed.
+
+2026-12-26 · Step 5: `signin.spec.ts` 20 tests, plus axe, tap size and page weight on `/signin` (6.9 KB of our own; auth-js comes on first use of the form). Beside frames 103:44 and 103:229 at 390 px: the same, but for Google's label, 7 px narrower in Google's own font. The stand-in had to send `X-Supabase-Api-Version`, as the real Auth does; without it auth-js finds no error code. Run on ports 3110 and 3190 because another session was testing, so the whole `pnpm test:web` still has to run.
 
 ## Result
 

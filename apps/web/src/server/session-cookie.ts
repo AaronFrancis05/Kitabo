@@ -13,6 +13,9 @@ const PREFIX = "base64-";
 /** HttpOnly: no script can read it. */
 export const COOKIE = { httpOnly: true, secure: true, sameSite: "lax", path: "/" } as const;
 
+/** Where to go after Google, kept for the few minutes that takes. */
+export const NEXT_COOKIE = "kitabo-next";
+
 const Session = z.object({ access_token: z.string().min(1), refresh_token: z.string().min(1), expires_at: z.number() });
 export type Session = z.infer<typeof Session>;
 

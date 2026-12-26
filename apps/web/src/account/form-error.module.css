@@ -1,0 +1,4 @@
+/* Out of the way while it is empty, so it takes no gap. It stays in the page: a reader must know it before it speaks. */
+.alert:empty {
+  position: absolute;
+}

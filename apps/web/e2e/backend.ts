@@ -228,7 +228,11 @@ async function readBody(req: IncomingMessage): Promise<unknown> {
 async function handle(req: IncomingMessage, res: ServerResponse) {
   const url = new URL(req.url ?? "/", "http://localhost");
   // The browser sends the password here from another origin, as it does to Supabase.
-  const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "*" };
+  // Like Supabase, it names its API version and lets the browser read that: without it auth-js finds no error code.
+  const cors = {
+    "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "*",
+    "Access-Control-Expose-Headers": "X-Supabase-Api-Version", "X-Supabase-Api-Version": "2024-01-01",
+  };
   let reply: Reply;
   if (req.method === "OPTIONS") reply = { status: 204 };
   else {

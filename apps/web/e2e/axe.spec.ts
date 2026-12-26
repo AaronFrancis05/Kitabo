@@ -1,8 +1,8 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { PREVIEW_PAGES } from "./pages.ts";
+import { OPEN_PAGES, PREVIEW_PAGES } from "./pages.ts";
 
-for (const path of PREVIEW_PAGES) {
+for (const path of [...PREVIEW_PAGES, ...OPEN_PAGES]) {
   test(`axe finds nothing on ${path}, on a phone and on desktop`, async ({ page }) => {
     test.setTimeout(60_000);
     await page.goto(path, { waitUntil: "networkidle" });

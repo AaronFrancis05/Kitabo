@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { PREVIEW_PAGES } from "./pages.ts";
+import { OPEN_PAGES, PREVIEW_PAGES } from "./pages.ts";
 
 // a11y-spec "Every screen", on every preview page.
-for (const path of PREVIEW_PAGES) {
+for (const path of [...PREVIEW_PAGES, ...OPEN_PAGES]) {
   test(`every tap target on ${path} is at least 44 × 44`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(path, { waitUntil: "networkidle" });

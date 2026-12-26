@@ -1,0 +1,91 @@
+.brand,
+.page {
+  padding-inline: max(var(--space-4), env(safe-area-inset-left)) max(var(--space-4), env(safe-area-inset-right));
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+}
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  max-width: 34rem;
+  margin-inline: auto;
+  padding-block: var(--space-4) var(--space-8);
+}
+
+/* The announcer takes no room while it has nothing to say. */
+.page > [role="status"]:empty {
+  position: absolute;
+}
+
+.heading,
+.actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.sections,
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.sections {
+  gap: var(--space-6);
+}
+
+.heading h1 {
+  overflow-wrap: break-word;
+}
+
+.quiet {
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.note {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-tile);
+}
+
+.or {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  color: var(--color-text-secondary);
+}
+
+.or::before,
+.or::after {
+  flex: 1;
+  height: 1px;
+  background: var(--color-border-subtle);
+  content: "";
+}
+
+@media (min-width: 56em) {
+  .brand {
+    max-width: 1008px;
+    min-height: 64px;
+    margin-inline: auto;
+    padding-inline: var(--space-4);
+  }
+
+  .page {
+    width: 27.5rem;
+    margin-block: var(--space-8) var(--space-12);
+    padding: var(--space-8);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-card);
+  }
+}
