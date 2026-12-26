@@ -151,6 +151,12 @@ AI: USD 0; no model is called. WhatsApp: 2 replies to messages the owner sends a
   - `pnpm lint`, `pnpm typecheck`, api build → 0; `pnpm test` → 140 files / 2,847 passed, 6 skipped; `pnpm db:test` → 41 / 1,634 PASS; `test:api-db` (two halves side by side) → 22 files / 87 passed, 1 skipped.
   - Breaks, in rolled-back transactions: (a) 2, (b) 5, (c) 2, (d) 1 pgTAP cases FAIL; the real function 33 of 33.
   - The local database is shared with the F04 session: the migration went in with `supabase migration up`, not a reset, with 5432x changed to 5532x in `config.jsonc` for the run only.
+  - **Step 6, first three parts (the user's yes):**
+    - Queues before: one `wa.summary` in `notify`, nothing else.
+    - Frankfurt: `20261226100001` applied, 35 migrations; both functions run as service_role only; no new advisor warnings.
+    - Preview `dpl_HymFk28rgWcGSTNnFtqvKkvr48xB` (`kitabo-x2s7j1puh`, commit `6484b8e`): `/health` 200 in fra1, 302 without the bypass, no sign-in 401, unsigned webhook 401, wrong token 403, handshake 200, unsigned drain 401.
+    - Meta's alias moved from B25's `dpl_FnpduDL1kFndUmAeFqiBLCHHpmfG` (the one to go back to) to it; the same checks pass through the alias.
+    - Left: the owner sends December's statement, "report December", November's statement, "report November", "report December".
 
 ## Result
 
