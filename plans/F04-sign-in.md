@@ -83,6 +83,8 @@ This becomes **ADR-0054**, which replaces ADR-0023 §2 only. Rejected as well: s
 - **D23 After a reset request the person sees "Check your email" too,** with words of its own: "If … has an account, look there for a link. It works for 1 hour, on this phone and in this browser." Figma has no frame for it, so it is shown at step 9.
 - **D24 The plain Home is the approved "Home / P Nothing yet"** (79:713), without the receipts row (D5.2). Its button is "Connect your WhatsApp" until a number is connected. "Open WhatsApp" after that waits for F05: only the API knows the bot's number.
 - **D25 The other places say "This page isn't ready yet"**, from one component, `src/shell/coming-page.tsx`, with a small page for each, so no menu link leads to "not found". A feature replaces its own small page. Someone whose role has no such place goes to where they land. An accountant can't connect a number, so Connect sends them to Home.
+- **D26 The web reaches the API preview through Vercel's Trusted Sources** (user, 2026-12-26; V258). `callApi` passes on the short-lived pass that Vercel puts on each request, so `apps/web` still holds no secret and the API preview stays closed. Rejected: the bypass key (a secret in the web app) and an open preview.
+- **D27 The web app names its region, `fra1`, in `apps/web/vercel.json`.** Without it Vercel would run it in Washington, and ADR-0054 counts on both apps being in Frankfurt.
 
 ## Context
 
