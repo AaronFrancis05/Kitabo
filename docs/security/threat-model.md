@@ -31,7 +31,7 @@
 |---|---|---|
 | TB1 | Meta → `api /webhooks/whatsapp` | inbound messages, button replies, status updates |
 | TB2 | Browser → `apps/web` → `apps/api` | owner, accountant and admin sessions |
-| TB3 | Browser ↔ Supabase Auth (sign-up, sign-in, reset); browser → `api /v1/account/setup`, `/v1/whatsapp/connect*` ↔ the number's WhatsApp (ADR-0023) | web accounts, Connect WhatsApp |
+| TB3 | Browser → Supabase Auth (password only); browser ↔ web server ↔ Supabase Auth and `api /v1/*` (ADR-0054); `/v1/whatsapp/connect*` ↔ the number's WhatsApp (ADR-0023) | web accounts, Connect WhatsApp |
 | TB4 | Payment provider ↔ api/worker | request-to-pay, callbacks, status checks |
 | TB5 | api/worker → Postgres | the RLS boundary (user-scoped vs service role) |
 | TB6 | api/worker → Storage | raw files and proof crops |

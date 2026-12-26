@@ -3,7 +3,7 @@
 > Imported into every session by [CLAUDE.md](CLAUDE.md). **Current status only, under 8 KB.** A finished item leaves "Now". The Evidence cell is one short line; the full evidence is in the plan's Result. Status: `todo` · `in-progress` · `done` · `blocked`. Branch: `<id>-<slug>`.
 
 ## Now
-- **Frontend started.** Stage D is on `main`; direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)), screens on pages `10`–`17` of the [Figma file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA). F01 and F02 are on `main`; **F04 is planned** (F03 waits for the photos). Faults left open are listed [by feature](design/review/report.md#still-open-by-feature).
+- **Frontend started.** Stage D is on `main`; direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)), screens on pages `10`–`17` of the [Figma file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA). F01 and F02 are on `main`; **F04 in progress** (F03 waits for photos). Faults left open are listed [by feature](design/review/report.md#still-open-by-feature).
 - **Backend:** B23 is live on Preview and Frankfurt; its screens are F04 and F13. **B24 on hold** (user, 2026-12-24; [PR #33](https://github.com/AaronFrancis05/Kitabo/pull/33)): built, on Frankfurt, no live send yet. Its Monday cron queues from 28 Dec: check the queue before turning the drain on.
 - **B31** is live; one old voice note still waits in the `extract` queue (drain off). **B25** ([plan](plans/B25-monthly-pdf.md)): session 1 can start.
 - **Meta** (V201, V212): replies cost money beyond 1,000 a month per number; LIMITED until business verification.
@@ -23,7 +23,7 @@ One sequence again. F04's block: ADR-0054, V250–V259, Q115–Q119, sessions 21
 - 5 MTN + 5 Airtel statements (Q10), 20 receipt photos (Q11), a check of the Luganda number words (Q36).
 
 ## Last session
-**2026-12-24 · session 210 · F04 planned.** **Next:** build F04.
+**2026-12-24 · session 210 · F04 planned.** **Next:** F04.
 
 ## Feature registry
 
@@ -82,7 +82,7 @@ One sequence again. F04's block: ADR-0054, V250–V259, Q115–Q119, sessions 21
 |---|---|---|---|---|
 | F01 | Tokens, fonts, icons | done | [plan](plans/F01-tokens-fonts-icons.md) | PR #36 |
 | F02 | UI primitives + preview route | done | [plan](plans/F02-ui-primitives.md) | PR #37 |
-| F04 | Sign-in, setup, Connect | todo | [plan](plans/F04-sign-in.md) | plan in review |
+| F04 | Sign-in, setup, Connect | in-progress | [plan](plans/F04-sign-in.md) | approved |
 
 F03 landing · F05 home · F06 transactions · F07 transaction detail + proof viewer · F08 needs-your-help queue · F09 reports · F10 tax · F11 loan pack + sharing · F12 team · F13 settings, language, delete data · F14 billing · F15 admin · F16 lender share page
 

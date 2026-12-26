@@ -36,6 +36,7 @@ Each ADR records one decision, the options weighed and how we'll know it held. N
 | [0030](0030-whole-feature-sessions-fewer-stops.md) | One session builds a whole feature, fewer stops and questions, local commit per step, evidence in the plan, number blocks for parallel branches (amends 0014) | accepted 2026-12-23 | every session | CLAUDE.md; memory.md; plans/TEMPLATE.md |
 | [0050](0050-messages-kitabo-starts.md) | Any message Kitabo starts goes through one SQL gate (owner's link, opt-in, that message's own switch), checked again at send time | accepted 2026-12-23 | B24 (B27) | flows.md §14; SEC-48; facts V200–V211 |
 | [0052](0052-page-speed-budget.md) | At most 20 KB of our own gzipped JavaScript per dashboard page, plus Lighthouse mobile ≥ 90 as the real bar; the framework's share is recorded, not capped | accepted 2026-12-24 | F02 (F03–F16) | design.md; PRODUCT.md; BUILD_PLAN §6; facts V234, V236–V239 |
+| [0054](0054-web-server-calls-the-api.md) | The web server calls the API and keeps the session in an HttpOnly cookie; only the password goes from the browser to Supabase (replaces 0023 §2) | accepted 2026-12-24 | F04 (F05–F16) | flows.md §4; SEC-09, SEC-21; facts V250–V254 |
 
 ## Open conflicts
 - None open.

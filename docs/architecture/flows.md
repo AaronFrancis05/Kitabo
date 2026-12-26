@@ -118,17 +118,21 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
   autonumber
-  participant B as Browser (apps/web)
+  participant B as Browser
+  participant W as Web server (apps/web)
   participant A as Supabase Auth
   participant API as api (REST)
   participant O as Owner's WhatsApp
   participant M as Meta Cloud API
-  B->>A: signUp(email, password) or signInWithOAuth(google)
-  A-->>B: email → confirmation mail → confirm → session; Google → session (HttpOnly cookies via @supabase/ssr)
-  B->>API: POST /v1/account/setup {consent version, shop name, wallets}
+  B->>W: sign up (email, password), or Continue with Google
+  W->>A: signUp, or a redirect to Google (PKCE; the verifier stays in a cookie)
+  A-->>W: the mailed link or Google comes back to /auth/callback with a code → session, HttpOnly cookie
+  Note over B,A: Later sign-ins: the browser sends the password to Auth and hands the session to W, which checks and stores it (ADR-0054)
+  B->>W: shop name, wallets, consent
+  W->>API: POST /v1/account/setup {consent version, shop name, wallets}
   API->>API: verify JWT → one transaction: profile (no phone), shop, owner membership, 4 consents, wallets + cash, audit
-  B->>API: POST /v1/whatsapp/connect {business_id} (sign-in < 15 min, owner or staff, no number yet)
-  API-->>B: code XXXX-XXXX (hash stored, valid 10 min), wa.me link "Connect XXXX-XXXX"
+  W->>API: POST /v1/whatsapp/connect {business_id} (sign-in < 15 min, owner or staff, no number yet)
+  API-->>W: code XXXX-XXXX (hash stored, valid 10 min), wa.me link "Connect XXXX-XXXX"
   B->>O: open wa.me (or type the code)
   O->>M: owner sends it
   M->>API: webhook (signature verified first)
@@ -143,9 +147,9 @@ sequenceDiagram
   else unknown, expired, used or declined code
     API->>M: one uniform "That code didn't work. Get a new one on the Kitabo web page."
   end
-  B->>API: GET /v1/whatsapp/connect/{id} → waiting / confirming / connected / declined / expired
-  B->>API: later requests with the access token → verify JWT (JWKS) → user-scoped DB client
-  Note over B,API: Sensitive actions need a sign-in < 15 min (amr password, oauth or otp), else sign in again. Admin routes need aal2 (TOTP), the admin role and TOTP < 8 h
+  W->>API: GET /v1/whatsapp/connect/{id}, while the page is on screen → waiting / confirming / connected / declined / expired
+  W->>API: later requests with the access token → verify JWT (JWKS) → user-scoped DB client
+  Note over B,API: Sensitive actions need a sign-in < 15 min (amr password, oauth or a mailed link), else sign in again. Admin routes need aal2 (TOTP), the admin role and TOTP < 8 h
 ```
 Accounts are created **only** on the web, by Supabase Auth with Confirm email on (ADR-0023). The bot never creates accounts. A number with no link gets only a signup link (§8). Email goes through Supabase's built-in mailer (team addresses only, V113) until Kitabo has a domain and custom SMTP (Q51); Google sign-up sends no email.
 

@@ -44,10 +44,10 @@ A session has room for a whole feature: Claude Code compacts on its own near 370
 
 ## Who owns what
 Each responsibility has one owner. Ask before moving one.
-- **Identity:** Supabase Auth accounts made on the web (email + password with Confirm email on, Google); a WhatsApp number is linked by Connect (code from the phone + Yes, one number per person, ADR-0023); the bot never creates accounts. The browser uses Supabase Auth for sign-in only.
+- **Identity:** Supabase Auth accounts made on the web (email + password with Confirm email on, Google); a WhatsApp number is linked by Connect (code from the phone + Yes, one number per person, ADR-0023); the bot never creates accounts. The web server holds the session in an HttpOnly cookie; the browser contacts Supabase Auth only to send a password (ADR-0054).
 - **Tenancy and roles:** `memberships` (owner, staff, accountant, sacco_viewer) plus RLS through `is_member(business_id, roles[])` (ADR-0004).
 - **Data:** Postgres on Supabase (region in ADR-0007). Migrations and pgTAP tests live in `supabase/`.
-- **HTTP:** `apps/api` (Hono) only. `apps/web` holds no secrets and calls only `apps/api`; the browser never queries Postgres. Privileged code lives in `apps/api/src/system/**`.
+- **HTTP:** `apps/api` (Hono) only. `apps/web` holds no secrets. Its server calls `apps/api` as the signed-in person; the browser calls neither the API nor Postgres (ADR-0054). Privileged code lives in `apps/api/src/system/**`.
 - **Web ↔ API contract:** `packages/contracts` (Zod) is the only coupling.
 - **Money, dates, ledger and tax maths:** `packages/domain` (pure).
 - **Country rules:** `packages/country-packs/<cc>/`, dated by when each rule applies.

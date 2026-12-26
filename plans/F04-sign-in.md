@@ -1,6 +1,6 @@
 # F04 · Sign-in, shop setup and Connect WhatsApp
 
-Status: review
+Status: in-progress
 
 **Request:** "Plan F04 (sign-in). F02 is done on branch f02-ui-primitives; check first that it is on main. Read .claude/rules/design.md, DESIGN.md, the F04 row of docs/context-map.md, the F02 plan's Decisions and the parts in apps/web/src/ui. Settle first whether the browser or our web server calls the API. Stop for approval before building."
 **Builds on:** B23 (API and accounts), F01, F02 · **Gate:** D2 (passed 2026-12-24) · **Branch:** `f04-sign-in`, cut from `main` with F02 on it (PR #37, `0e40b4e`)
@@ -49,7 +49,7 @@ This becomes **ADR-0054**, which replaces ADR-0023 §2 only. Rejected as well: s
 
 ## Decisions
 
-**Needs your yes**
+**Confirmed by the user (2026-12-24)**
 - **D1** The answer above, as ADR-0054.
 - **D2 New dependencies in `apps/web`:** `@supabase/ssr` 0.12.7 and `@supabase/supabase-js` 2.120.0 on the server, `@supabase/auth-js` 2.120.0 in the browser. The last two are the versions the API already uses. All MIT.
 - **D3 A new API route, `GET /v1/me`:** the person's shops (id, name, role) and whether a WhatsApp number is connected (masked). Every signed-in page needs it, and nothing answers it today. It reads as the user under the existing RLS; no migration.
@@ -132,7 +132,7 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 
 ## Steps
 
-- [ ] 1. ADR-0054 and its index row; flows §4, BUILD_PLAN and CLAUDE.md "Identity" and "HTTP" lines; SEC-09 and SEC-21 rows (check: no living document still says the browser calls the API)
+- [x] 1. ADR-0054 and its index row; flows §4, BUILD_PLAN and CLAUDE.md "Identity" and "HTTP" lines; SEC-09 and SEC-21 rows (check: no living document still says the browser calls the API)
 - [ ] 2. API: `GET /v1/me` and the two sign-in kinds (check: owner, staff, person with no shop, and another shop's member, on local Supabase; a real email-link session passes the 15-minute rule, and one 15 min + 1 s old doesn't)
 - [ ] 3. Web server side: env, session cookie, refresh in the proxy, API client, page guard, CSP (check: cookie flags read from the response; a 429 on refresh keeps the cookie; a dead session clears it; no token, email or code in captured logs)
 - [ ] 4. Test servers: a small stand-in for Auth and the API for `pnpm test:web`, so CI needs no Docker there (check: the F02 tests still pass)
@@ -178,7 +178,7 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 
 ## Progress
 
-2026-12-24 · session 210 · F02 confirmed on `main` (PR #37, merged during this session); frames read; Auth's email links tried on local Supabase (V252); plan written, waiting for approval. No code.
+2026-12-24 · session 210 · F02 confirmed on `main` (PR #37, merged during this session); frames read; Auth's email links tried on local Supabase (V252); plan written, approved by the user the same session, all of D1–D5.
 
 ## Result
 
