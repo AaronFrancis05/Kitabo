@@ -156,7 +156,10 @@ AI: USD 0; no model is called. WhatsApp: 2 replies to messages the owner sends a
     - Frankfurt: `20261226100001` applied, 35 migrations; both functions run as service_role only; no new advisor warnings.
     - Preview `dpl_HymFk28rgWcGSTNnFtqvKkvr48xB` (`kitabo-x2s7j1puh`, commit `6484b8e`): `/health` 200 in fra1, 302 without the bypass, no sign-in 401, unsigned webhook 401, wrong token 403, handshake 200, unsigned drain 401.
     - Meta's alias moved from B25's `dpl_FnpduDL1kFndUmAeFqiBLCHHpmfG` (the one to go back to) to it; the same checks pass through the alias.
-    - Left: the owner sends December's statement, "report December", November's statement, "report November", "report December".
+    - First try (04:08 UTC): the owner sent another PDF, 2 KB with no payments (first sent 23 December), so the plain duplicate reply was right.
+    - **December, checked in SQL (04:14 UTC):** the 67,112-byte statement was recognised as a duplicate and Airtel now starts on 2026-12-02. In the new report (`f77cc2e1`) the Airtel closing balance equals the start plus the 57 rows since, and the last printed balance (14 December); the opening is blank because the start is after the 1st; the totals are the same as before. No transaction or proof row was added or changed. Queues empty.
+    - Sends: 5 of 5 used (2 duplicate replies, 1 old summary, 2 reports), all free service messages.
+    - Left: November's statement, not received by 04:16 UTC. Its reply is a 6th send, so it needs the user's yes. Then check the start is 2026-11-02 and no row was added.
 
 ## Result
 
