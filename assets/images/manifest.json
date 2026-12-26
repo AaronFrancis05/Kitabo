@@ -1,0 +1,210 @@
+{
+  "note": "Every photo on the site. Stand-ins until Kitabo has its own (F03 D2). Nobody in them is known to use Kitabo, so no text may say so. `rect` is the part of the original that was kept: x,y,width,height.",
+  "licence": "https://unsplash.com/license (V260)",
+  "landing": {
+    "folder": "apps/web/src/landing/photos",
+    "used_in": "apps/web/src/landing/pictures.ts",
+    "photos": [
+      {
+        "place": "hero",
+        "photographer": "Andrew Itaga",
+        "page": "https://unsplash.com/photos/NbElTfYBBho",
+        "licence": "Unsplash License (free)",
+        "downloaded": "2026-12-26",
+        "original": "https://images.unsplash.com/photo-1719086497567-30f38ae24f2f",
+        "files": {
+          "phone": {
+            "file": "hero-phone.webp",
+            "size": "780x1560",
+            "rect": "2080,0,2080,4160"
+          },
+          "wide": {
+            "file": "hero-wide.webp",
+            "size": "1920x1094",
+            "rect": "0,459,4618,2631"
+          }
+        }
+      },
+      {
+        "place": "problem",
+        "photographer": "Payam Moin Afshari",
+        "page": "https://unsplash.com/photos/P1I-0jnT3cE",
+        "licence": "Unsplash License (free)",
+        "downloaded": "2026-12-26",
+        "original": "https://images.unsplash.com/photo-1668875438804-5f472c3bf565",
+        "files": {
+          "phone": {
+            "file": "problem-phone.webp",
+            "size": "720x644",
+            "rect": "319,0,3305,2956"
+          },
+          "wide": {
+            "file": "problem-wide.webp",
+            "size": "1200x900",
+            "rect": "1,0,3941,2956"
+          }
+        }
+      },
+      {
+        "place": "statement",
+        "photographer": "Ali Mkumbwa",
+        "page": "https://unsplash.com/photos/cUbA4jspecE",
+        "licence": "Unsplash License (free)",
+        "downloaded": "2026-12-26",
+        "original": "https://images.unsplash.com/photo-1709719263407-0ffdff9f7ef6",
+        "files": {
+          "phone": {
+            "file": "statement-phone.webp",
+            "size": "720x482",
+            "rect": "0,96,5520,3695"
+          },
+          "wide": {
+            "file": "statement-wide.webp",
+            "size": "900x662",
+            "rect": "84,0,5241,3855"
+          }
+        }
+      },
+      {
+        "place": "receipt",
+        "photographer": "Michael Walter",
+        "page": "https://unsplash.com/photos/iJMitgqRaZ8",
+        "licence": "Unsplash License (free)",
+        "downloaded": "2026-12-26",
+        "original": "https://images.unsplash.com/photo-1545941962-1b6654eb8072",
+        "files": {
+          "phone": {
+            "file": "receipt-phone.webp",
+            "size": "720x482",
+            "rect": "0,1115,3840,2571"
+          },
+          "wide": {
+            "file": "receipt-wide.webp",
+            "size": "720x692",
+            "rect": "0,555,3840,3691"
+          }
+        }
+      },
+      {
+        "place": "voice",
+        "photographer": "Mugabi Owen",
+        "page": "https://unsplash.com/photos/6vIviOLmIQw",
+        "licence": "Unsplash License (free)",
+        "downloaded": "2026-12-26",
+        "original": "https://images.unsplash.com/photo-1768830444394-5e1c6532c06f",
+        "files": {
+          "phone": {
+            "file": "voice-phone.webp",
+            "size": "720x482",
+            "rect": "0,997,4000,2678"
+          },
+          "wide": {
+            "file": "voice-wide.webp",
+            "size": "580x806",
+            "rect": "0,132,4000,5559"
+          }
+        }
+      },
+      {
+        "place": "earned",
+        "photographer": "Muhammad-Taha Ibrahim",
+        "page": "https://unsplash.com/photos/7CWzZ_3Z04s",
+        "licence": "Unsplash License (free)",
+        "downloaded": "2026-12-26",
+        "original": "https://images.unsplash.com/photo-1761370980657-22586ea44093",
+        "files": {
+          "phone": {
+            "file": "earned-phone.webp",
+            "size": "780x800",
+            "rect": "0,495,1898,1947"
+          },
+          "wide": {
+            "file": "earned-wide.webp",
+            "size": "1000x1220",
+            "rect": "0,292,1898,2316"
+          }
+        }
+      },
+      {
+        "place": "how",
+        "photographer": "Ivan Sabayuki",
+        "page": "https://unsplash.com/photos/2WmVYrCwEKg",
+        "licence": "Unsplash License (free)",
+        "downloaded": "2026-12-26",
+        "original": "https://images.unsplash.com/photo-1759344114577-b6c32e4d68c8",
+        "files": {
+          "phone": {
+            "file": "how-phone.webp",
+            "size": "720x724",
+            "rect": "586,0,3437,3456"
+          },
+          "wide": {
+            "file": "how-wide.webp",
+            "size": "1800x906",
+            "rect": "0,512,4608,2319"
+          }
+        }
+      },
+      {
+        "place": "lender",
+        "photographer": "Ninthgrid",
+        "page": "https://unsplash.com/photos/PTranMqNl4M",
+        "licence": "Unsplash License (free)",
+        "downloaded": "2026-12-26",
+        "original": "https://images.unsplash.com/photo-1739298061758-f950267d6d75",
+        "files": {
+          "phone": {
+            "file": "lender-phone.webp",
+            "size": "720x482",
+            "rect": "9,0,4063,2720"
+          },
+          "wide": {
+            "file": "lender-wide.webp",
+            "size": "1200x766",
+            "rect": "0,35,4080,2604"
+          }
+        }
+      },
+      {
+        "place": "tax",
+        "photographer": "Ben Iwara",
+        "page": "https://unsplash.com/photos/or6XIv5fO3Q",
+        "licence": "Unsplash License (free)",
+        "downloaded": "2026-12-26",
+        "original": "https://images.unsplash.com/photo-1764805201852-ca925cd642b7",
+        "files": {
+          "phone": {
+            "file": "tax-phone.webp",
+            "size": "720x482",
+            "rect": "0,1045,4000,2678"
+          },
+          "wide": {
+            "file": "tax-wide.webp",
+            "size": "900x818",
+            "rect": "0,614,4000,3636"
+          }
+        }
+      },
+      {
+        "place": "close",
+        "photographer": "Derrick Pare",
+        "page": "https://unsplash.com/photos/lAlulR3mQyM",
+        "licence": "Unsplash License (free)",
+        "downloaded": "2026-12-26",
+        "original": "https://images.unsplash.com/photo-1761168026167-2309a979e1c8",
+        "files": {
+          "phone": {
+            "file": "close-phone.webp",
+            "size": "780x1280",
+            "rect": "477,0,3047,5000"
+          },
+          "wide": {
+            "file": "close-wide.webp",
+            "size": "1300x932",
+            "rect": "0,128,4000,2868"
+          }
+        }
+      }
+    ]
+  }
+}

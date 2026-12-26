@@ -1,0 +1,422 @@
+/*
+ * Three widths: a phone, 40em (pictures side by side, still phone type), and 64em (the 1440 frame).
+ * Text sizes are the approved ones for each; the type-* classes hold the ones that never change.
+ */
+.headline,
+.closing {
+  font-size: var(--type-display-l-size);
+  font-weight: 500;
+  line-height: var(--type-display-l-line-height);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.title {
+  font-size: var(--type-heading-l-size);
+  font-weight: 500;
+  line-height: var(--type-heading-l-line-height);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.sub {
+  font-size: var(--type-heading-s-size);
+  font-weight: 500;
+  line-height: var(--type-heading-s-line-height);
+}
+
+.lead {
+  max-width: 40rem;
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line-height);
+}
+
+.headline,
+.closing,
+.title,
+.sub {
+  overflow-wrap: break-word;
+}
+
+/* Sections */
+
+.section,
+.words {
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: max(var(--space-4), env(safe-area-inset-left)) max(var(--space-4), env(safe-area-inset-right));
+}
+
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  padding-block: var(--space-12);
+}
+
+/* The colour reaches the edges of a screen wider than the column. */
+.tile {
+  background: var(--color-bg-tile);
+  box-shadow: 0 0 0 100vmax var(--color-bg-tile);
+  clip-path: inset(0 -100vmax);
+}
+
+.heading,
+.point,
+.problems,
+.answers,
+.answer,
+.shown,
+.steps,
+.ways,
+.stories,
+.problem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+
+.heading,
+.point {
+  gap: var(--space-2);
+}
+
+.problem,
+.ways,
+.stories {
+  gap: var(--space-8);
+}
+
+.problems,
+.answers,
+.steps {
+  gap: var(--space-6);
+}
+
+.answer {
+  gap: var(--space-1);
+}
+
+.shown {
+  gap: var(--space-4);
+}
+
+.point > p {
+  max-width: 35rem;
+}
+
+.point > .estimate {
+  margin-top: var(--space-1);
+  color: var(--color-text-secondary);
+}
+
+/* Words over a photo: the first screen and the close */
+
+.over {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  isolation: isolate;
+}
+
+/* At most the drawn height, and never taller than the screen, so the button is on it. */
+.hero {
+  min-height: min(780px, 100svh);
+  padding-top: 60px;
+}
+
+.close {
+  min-height: 640px;
+}
+
+.over .behind {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+
+/*
+ * A light layer, never a dark one, only where words are. It grows with them, so it holds at any text size.
+ * e2e/landing.spec.ts measures 4.5:1 over the real photo.
+ */
+.over {
+  --veil: color-mix(in srgb, var(--color-bg-page) 86%, transparent);
+}
+
+.hero .behind::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, var(--veil), transparent 120px);
+  content: "";
+}
+
+.words {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  width: 100%;
+  padding-block: var(--space-20) var(--space-8);
+  background: linear-gradient(to bottom, transparent, var(--veil) var(--space-20));
+}
+
+.close .words {
+  padding-bottom: var(--space-12);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+/* What you really earned */
+
+.earnedPhoto {
+  height: 400px;
+}
+
+.earnedWords {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  padding: var(--space-8) max(var(--space-4), env(safe-area-inset-right)) var(--space-12) max(var(--space-4), env(safe-area-inset-left));
+}
+
+/* Proof */
+
+.proof {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.example {
+  margin-block: var(--space-2);
+}
+
+/* Heights of the photos on a phone */
+
+.problemPhoto {
+  height: 320px;
+}
+
+.wayPhoto,
+.storyPhoto {
+  height: 240px;
+}
+
+.film {
+  height: 360px;
+}
+
+@media (min-width: 40em) {
+  .section,
+  .words {
+    padding-inline: var(--space-8);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .ways,
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+
+  .stories,
+  .questions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-6);
+  }
+
+  .questions > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .earned {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 8fr);
+  }
+
+  .earnedPhoto {
+    height: auto;
+    min-height: 100%;
+  }
+
+  .earnedWords {
+    align-content: center;
+    padding: var(--space-12) var(--space-8);
+  }
+
+  .problemPhoto,
+  .film {
+    height: 420px;
+  }
+}
+
+@media (min-width: 64em) {
+  .headline {
+    font-size: var(--type-display-xl-size);
+    line-height: var(--type-display-xl-line-height);
+  }
+
+  .title {
+    font-size: var(--type-display-l-size);
+    line-height: var(--type-display-l-line-height);
+    letter-spacing: -0.02em;
+  }
+
+  .sub {
+    font-size: var(--type-heading-m-size);
+    line-height: var(--type-heading-m-line-height);
+    letter-spacing: -0.01em;
+  }
+
+  .lead {
+    font-size: var(--type-body-l-size);
+    line-height: var(--type-body-l-line-height);
+  }
+
+  .section,
+  .words {
+    padding-inline: var(--space-16);
+  }
+
+  .section {
+    gap: var(--space-12);
+    padding-block: var(--space-20);
+  }
+
+  .heading {
+    gap: var(--space-4);
+  }
+
+  .hero {
+    min-height: min(820px, 100svh);
+    padding-top: 76px;
+  }
+
+  .words,
+  .close .words {
+    gap: var(--space-6);
+    padding-bottom: var(--space-16);
+  }
+
+  /* The words move beside the person, so the light comes from the left, where the words start. */
+  .words {
+    background: none;
+  }
+
+  .over {
+    --start: max(0px, 50% - 45rem); /* where the 90rem column begins */
+  }
+
+  .hero .behind::after {
+    background:
+      linear-gradient(to right, var(--veil) calc(var(--start) + 45rem), transparent calc(var(--start) + 58rem)),
+      linear-gradient(to bottom, var(--veil), transparent 130px);
+  }
+
+  .hero img {
+    object-position: 5% 35%;
+  }
+
+  .over.close .behind {
+    inset-inline-start: max(38%, var(--start) + 36rem);
+  }
+
+  .close img {
+    object-position: 35% 20%;
+  }
+
+  .close .behind::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, var(--color-bg-page), var(--veil) 9rem, transparent 22rem);
+    content: "";
+  }
+
+  .problem {
+    grid-template-columns: minmax(0, 25fr) minmax(0, 14fr);
+    gap: var(--space-16);
+    align-items: center;
+  }
+
+  .problems {
+    gap: var(--space-10);
+  }
+
+  .problemPhoto {
+    height: 600px;
+  }
+
+  .ways {
+    grid-template-columns: minmax(0, 17fr) minmax(0, 13fr) minmax(0, 9fr);
+    gap: var(--space-8);
+  }
+
+  .wayPhoto {
+    height: 400px;
+  }
+
+  .earned {
+    min-height: 820px;
+  }
+
+  .earnedWords {
+    gap: var(--space-8);
+    max-width: 48rem;
+    padding: var(--space-20) var(--space-16) var(--space-20) var(--space-20);
+  }
+
+  /* The words, the row and the note stay together in the middle, beside the proof. */
+  .proof {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    grid-template-rows: 1fr auto auto auto 1fr;
+    gap: var(--space-8) var(--space-20);
+  }
+
+  .proof > :first-child {
+    grid-row: 2;
+  }
+
+  .proof .title {
+    max-width: 32.5rem;
+  }
+
+  .example {
+    grid-row: 1 / -1;
+    grid-column: 2;
+    align-self: center;
+    margin-block: 0;
+  }
+
+  .film {
+    height: 660px;
+  }
+
+  .steps {
+    gap: var(--space-8);
+  }
+
+  .stories {
+    grid-template-columns: minmax(0, 47fr) minmax(0, 33fr);
+    gap: var(--space-8);
+  }
+
+  .storyPhoto {
+    height: 480px;
+  }
+
+  .questions {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) minmax(0, 3fr);
+  }
+
+  .questions > :first-child {
+    grid-column: auto;
+  }
+}

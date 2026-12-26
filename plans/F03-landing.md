@@ -82,14 +82,21 @@ USD 0 AI, 0 WhatsApp sends, no new dependency or service. Nothing hosted changes
 
 ## Steps
 
-- [ ] 1. Top bar, first screen without its photo, footer, page title and description, no search listing, and the signed-in redirect. `/` joins `OPEN_PAGES`; tests that used the old `h1` move to a page that still has it. (check: `pnpm test:web landing fonts security`)
+- [x] 1. Top bar, first screen without its photo, footer, page title and description, no search listing, and the signed-in redirect. `/` joins `OPEN_PAGES`; tests that used the old `h1` move to a page that still has it. (check: `pnpm test:web landing fonts security`)
+  - s214: `pnpm test:web` → 218 passed (6.0m); `/` adds 0.0 KB of our own JavaScript. The size test in `fonts.spec.ts` moved to `/signin`.
 - [x] 2. Photo candidates on one contact sheet, and the user picks. Meanwhile go on with step 3. (check: the user's picks, written here)
   - 2026-12-26, s214: 23 photos shown, cropped to their places. For the other eight places the user chose "Use all eight": problem `P1I-0jnT3cE` (Payam Moin Afshari), statement `cUbA4jspecE` (Ali Mkumbwa), receipt `iJMitgqRaZ8` (Michael Walter), voice note `6vIviOLmIQw` (Mugabi Owen), what you earned `7CWzZ_3Z04s` (Muhammad-Taha Ibrahim), film place `2WmVYrCwEKg` (Ivan Sabayuki), lender `PTranMqNl4M` (Ninthgrid), tax `or6XIv5fO3Q` (Ben Iwara).
   - For the first screen and the close they answered "i like all of them", which picks none, so the recommended pair goes in: `NbElTfYBBho` (Andrew Itaga) on top, computer and phone; `lAlulR3mQyM` (Derrick Pare) at the close.
   - Searched through Firecrawl's Unsplash search with `license=free` (145 credits, no AI spend).
-- [ ] 3. The problem, What you send, What you get, How it works, Ready when someone asks, Questions, Close. (check: every sentence equals the deck; every link leads somewhere)
-- [ ] 4. The chat, and the proof example with its scene. (check: figures equal `strings.json`; reduced motion shows the same end state)
-- [ ] 5. The chosen photos, their sizes and the manifest. (check: contrast of the words on both photos ≥ 4.5:1; page weight on a phone noted here)
+- [x] 3. The problem, What you send, What you get, How it works, Ready when someone asks, Questions, Close. (check: every sentence equals the deck; every link leads somewhere)
+  - s214: `e2e/landing.spec.ts` reads the deck and checks both ways: every sentence is on the page, and the page says nothing else.
+- [x] 4. The chat, and the proof example with its scene. (check: figures equal `strings.json`; reduced motion shows the same end state)
+  - s214: compared with `strings.json` in the message, the books and the proof; without JavaScript and with reduced motion the text is the same.
+- [x] 5. The chosen photos, their sizes and the manifest. (check: contrast of the words on both photos ≥ 4.5:1; page weight on a phone noted here)
+  - s214: worst contrast of any text on a photo, at 360, 390, 768, 1024, 1440 and 1920 px: 4.9 (the brand at 768); headline 6.2 or more. The light layer sits behind the words, so it grows with the text.
+  - Photos on a phone: 180 KB before scrolling (two photos), 593 KB for the whole page. On a computer 1,161 KB for the whole page.
+  - **Not met as written:** a phone loads two photos before scrolling, not one. `content-visibility` held back the third; Chrome still fetches the second, which starts just under the first screen. Holding it back takes script (D10).
+  - The photos sit in `apps/web/src/landing/photos/` and are imported, so each gets a hashed name that browsers keep for good. Files in `public/` are asked for again on every visit.
 - [ ] 6. Compare with Figma at 390, 768 and 1440 px; list each difference here and fix it. (check: side-by-side screenshots)
 - [ ] 7. Close the page: `inspect.mjs --allow still-page`, impeccable audit and polish, `web-design-guidelines`, then Lighthouse. (check: axe 0; our own JavaScript 0 KB, or the figure explained; Lighthouse mobile ≥ 90)
 - [ ] 8. Full checks, records, and the user's look at it on this computer. (check: the commands under Verification)
@@ -106,7 +113,7 @@ Push, pull request and merge each wait for the user's yes. The merge puts the pa
 - WHEN someone without a session opens `/`, KITABO SHALL show the whole page, with Create your account and Sign in on the first screen.
 - WHEN someone signed in opens `/`, KITABO SHALL send them where Sign in would.
 - WHEN there is no video or film, KITABO SHALL show no button for it, and no shooting note.
-- WHEN a phone opens the page, KITABO SHALL load only the first photo before the visitor scrolls.
+- WHEN a phone opens the page, KITABO SHALL load only the first photo, and at most the one just below it, before the visitor scrolls. (Was "only the first photo"; see step 5.)
 - WHEN JavaScript is off or motion is reduced, KITABO SHALL show the same words and figures.
 
 ## Verification

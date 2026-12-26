@@ -87,7 +87,7 @@ test("a 9-digit amount at the largest app size fits a card on a 360 px phone", a
 });
 
 test("text doubles when the reader doubles their text size", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/signin"); // its title is the size of an app page
   const size = () => page.locator("h1").evaluate((el) => [getComputedStyle(el).fontSize, getComputedStyle(el).lineHeight]);
   expect(await size()).toEqual(["28px", "36px"]);
   await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
