@@ -118,6 +118,8 @@ const txns = (biz: string) => count(`select count(*) from public.transactions wh
 const proofs = (biz: string) => count(`select count(*) from public.transaction_sources where business_id = '${biz}'`);
 const unproven = (biz: string) => count(`select count(*) from public.transactions t where t.business_id = '${biz}'
   and t.status <> 'merged' and not exists (select 1 from public.transaction_sources p where p.transaction_id = t.id)`);
+/** "date balance" of a wallet's starting balance; "none 0" when no statement has set it (B25 D9). */
+const startOf = (account: string) => one(`select coalesce(opening_balance_date::text, 'none') || ' ' || opening_balance_minor from public.accounts where id = '${account}'`);
 const status = (src: string) => one(`select status from public.sources where id = '${src}'`);
 
 beforeAll(() => {
@@ -163,6 +165,25 @@ describe("books.extract (local stack)", { timeout: 30_000 }, () => {
     expect(status(again)).toBe("extracted");
     expect(txns(biz)).toBe(n);
     expect(count(`select count(*) from public.transaction_sources where source_id = '${again}'`)).toBe(3);
+  });
+
+  it("B25 D9: a reconciled statement sets the starting balance, an older one moves it back, a resend changes nothing", async () => {
+    const { biz, airtel } = business("ob");
+    const send = async (tag: string, header = BASE_HEADER, rows = BASE_ROWS) => {
+      const src = pdfSource(biz, new TextEncoder().encode(`%PDF-1.4 fixture ${RUN} ob ${tag}`));
+      await runJob(job(pages(airtelPages(header, rows))), src);
+      expect(status(src)).toBe("extracted");
+    };
+    await send("bad", { ...BASE_HEADER, totalIn: "900" }); // doesn't add up
+    expect(startOf(airtel)).toBe("none 0");
+    await send("dec");
+    expect(startOf(airtel)).toBe("2026-12-02 10000");
+    await send("dec again");
+    expect(startOf(airtel)).toBe("2026-12-02 10000");
+    const nov = BASE_ROWS.map((r) => ({ ...r, date: r.date.replace("/12/", "/11/"), id: `2${r.id.slice(1)}` }));
+    await send("nov", BASE_HEADER, nov);
+    expect(startOf(airtel)).toBe("2026-11-02 10000");
+    expect(one(`select opening_balance_minor from public.accounts where business_id = '${biz}' and kind = 'cash'`)).toBe("0");
   });
 
   it("B21: stores each counterparty once, and a learned rule decides kind + category (category_source business_rule)", async () => {
@@ -352,6 +373,11 @@ describe.skipIf(!existsSync(sample))("airtel-01 sample (local)", () => {
                    where t.business_id = '${biz}' and t.account_id = '${airtel}'`)).toBe(57);
     expect(unproven(biz)).toBe(0);
     const n = txns(biz);
+    // B25 D9, D10: the starting balance is set, and it leads to the last balance the statement prints.
+    const start = startOf(airtel);
+    expect(start).toMatch(/^\d{4}-\d{2}-\d{2} \d+$/);
+    const end = one(`select max(business_date) from public.transactions where business_id = '${biz}'`);
+    expect(one(`select public.report_facts('${biz}', date_trunc('month', '${end}'::date)::date, '${end}') #>> '{wallets,0,agrees}'`)).toBe("true");
 
     // Same bytes under a new source id can't exist (unique sha256), so resend as a copy with one trailing byte.
     const copy = new Uint8Array(bytes.length + 1);
@@ -362,5 +388,6 @@ describe.skipIf(!existsSync(sample))("airtel-01 sample (local)", () => {
     expect(status(again)).toBe("extracted");
     expect(txns(biz)).toBe(n);
     expect(count(`select count(*) from public.transaction_sources where source_id = '${again}'`)).toBe(57);
+    expect(startOf(airtel)).toBe(start);
   }, 60_000);
 });

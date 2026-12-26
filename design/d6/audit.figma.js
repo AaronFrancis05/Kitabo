@@ -148,7 +148,7 @@ for (const frame of frames) {
   const words = all.filter((n) => n.type === 'TEXT').map((n) => n.characters);
   if (words.some((w) => /\btax\b/i.test(w) && !/^Estimate, not tax advice$/.test(w)) && words.some((w) => /UGX/.test(w)) && !words.includes('Estimate, not tax advice')) add('tax label', frame, frame);
   if (/Staff/.test(frame.name) && all.some((n) => n.type === 'TEXT' && !meta.get(n).under && /^(Team|Billing)$/.test(n.characters))) add('staff sees team or billing', frame, frame);
-  if (/Staff/.test(frame.name) && words.some((w) => /you earned|profit|went out than came in/i.test(w))) add('staff sees profit', frame, frame);
+  if (/Staff/.test(frame.name) && words.some((w) => /you earned|profit|costs were more than/i.test(w))) add('staff sees profit', frame, frame);
 
   // A staff member is asked only about what they sent. On anything else the row says "Waiting for the owner" (Q64).
   if (/Staff/.test(frame.name)) for (const r of all.filter((n) => /^Transaction row · /.test(n.name) && !STAFF_SENT.includes(n.name.split(' · ')[1]))) if (r.findOne((x) => x.type === 'TEXT' && x.characters === 'Needs your help')) add('staff badge', frame, r);

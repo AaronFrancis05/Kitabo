@@ -7,6 +7,7 @@ export const ErrorCode = z.enum([
   "reauth_required", // 401: a guarded action needs a sign-in from the last 15 minutes (B23)
   "forbidden", // 403: a member without the role, or a cross-site write
   "not_found", // 404: also for a business the caller is not a member of
+  "no_records", // 404: nothing is confirmed in the month, so there is no report (B25)
   "already_set_up", // 409: the person already owns a shop (B23 setup); nothing was written
   "already_connected", // 409: the person already has a WhatsApp number (B23 Connect); disconnect it first
   "payload_too_large", // 413

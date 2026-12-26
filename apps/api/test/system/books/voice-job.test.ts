@@ -263,6 +263,7 @@ describe("books.extract on a voice note (B22 step 8)", () => {
         store: { async ownerFacts(user, inbound) { order.push(`facts:${user}:${inbound}`); return FACTS; } },
         business: async () => ({ timezone: "Africa/Kampala" }), now: () => NOW,
         pack: validateQuestionPack(ugQuestions), categories: validateCategoryPack(ugCategories),
+        reports: { sender: async () => { throw new Error("no report in this test"); } } as unknown as QuestionDeps["reports"],
         send: {
           messenger: mem,
           store: {

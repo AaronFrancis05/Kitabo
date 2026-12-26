@@ -23,6 +23,8 @@ import { makeWaSummaryJob } from "./summary.ts";
 import type { QuestionDeps } from "../questions/answer.ts";
 import { validateQuestionPack } from "../questions/match.ts";
 import { createQuestionStore } from "../questions/store.ts";
+import { createReportStore } from "../reports/store.ts";
+import { reportMaker } from "../reports/wiring.ts";
 import { createWeeklyStore } from "../weekly/store.ts";
 
 /** D11: sent once per business per Kampala day when the spend cap delays reading. */
@@ -69,8 +71,10 @@ export interface BooksWiringInput {
   media: MediaEnv | undefined;
   /** Sunbird settings (B22); without them voice notes are kept and wait. */
   speech?: SpeechEnv | undefined;
-  /** Texts and reply buttons (B21 review questions). */
-  send: SendDeps<"sendText" | "sendButtons">;
+  /** Texts, reply buttons (B21 review questions) and the monthly report (B25). */
+  send: SendDeps<"sendText" | "sendButtons" | "sendDocument">;
+  /** REPORT_COMMENT_ENABLED (B25): print the month's AI comment when one is ready. */
+  comments?: boolean;
   log: Logger;
   now: () => number;
 }
@@ -90,9 +94,11 @@ export function buildBooksWiring(x: BooksWiringInput): BooksWiring {
   const queue = new PgmqQueue(x.db);
   const { speech } = x;
   const pack = validateCategoryPack(ugCategories);
+  const reports = createReportStore(x.db);
   const questions: QuestionDeps = {
     store: createQuestionStore(x.db), business: (id) => store.business(id), send: x.send, now: x.now,
     pack: validateQuestionPack(ugQuestions), categories: pack,
+    reports: { sender: (u, inbound) => reports.sender(u, inbound), make: reportMaker(x.db, x.comments ?? false), send: x.send },
   };
   const extractDeps: BooksExtractDeps = {
     store, files, queue, questions,

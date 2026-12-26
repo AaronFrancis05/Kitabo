@@ -7,16 +7,21 @@ const SECRET_PREFIX = ["sb", "secret", ""].join("_");
 
 describe("loadEnv", () => {
   it("applies defaults", () => {
-    expect(loadEnv(TEST_ENV_SOURCE)).toEqual({ ...TEST_ENV_SOURCE, PORT: 3000, GIT_SHA: "dev", CONSENT_VERSION: "2026-12-draft-4" });
+    expect(loadEnv(TEST_ENV_SOURCE)).toEqual({ ...TEST_ENV_SOURCE, PORT: 3000, GIT_SHA: "dev", CONSENT_VERSION: "2026-12-draft-5" });
   });
 
   it("takes GIT_SHA from VERCEL_GIT_COMMIT_SHA", () => {
     expect(loadEnv({ ...TEST_ENV_SOURCE, KITABO_ENV: "preview", VERCEL_GIT_COMMIT_SHA: "f00d" }).GIT_SHA).toBe("f00d");
+    expect(loadEnv({ ...TEST_ENV_SOURCE, GIT_SHA: "", VERCEL_GIT_COMMIT_SHA: "f00d" }).GIT_SHA).toBe("f00d");
+  });
+
+  it("boots when Vercel sends an empty commit SHA (a deploy from a git worktree)", () => {
+    expect(loadEnv({ ...TEST_ENV_SOURCE, KITABO_ENV: "preview", VERCEL_GIT_COMMIT_SHA: "" }).GIT_SHA).toBe("dev");
   });
 
   it("takes a plain CONSENT_VERSION and refuses anything else (B19 D5)", () => {
     expect(loadEnv({ ...TEST_ENV_SOURCE, CONSENT_VERSION: "2027-03" }).CONSENT_VERSION).toBe("2027-03");
-    expect(loadEnv({ ...TEST_ENV_SOURCE, CONSENT_VERSION: "" }).CONSENT_VERSION).toBe("2026-12-draft-4");
+    expect(loadEnv({ ...TEST_ENV_SOURCE, CONSENT_VERSION: "" }).CONSENT_VERSION).toBe("2026-12-draft-5");
     expect(() => loadEnv({ ...TEST_ENV_SOURCE, CONSENT_VERSION: "v 1; <b>" })).toThrow(/CONSENT_VERSION/);
   });
 

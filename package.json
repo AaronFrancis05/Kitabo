@@ -11,7 +11,7 @@
     "typecheck": "pnpm -r --no-bail typecheck && tsc -p tsconfig.tooling.json",
     "test": "vitest run",
     "test:web": "node scripts/test-web.mjs",
-    "db:start": "pnpm dlx supabase@3.6.0 start -x realtime,storage-api,imgproxy,studio,postgres-meta,edge-runtime,logflare,vector,supavisor",
+    "db:start": "pnpm dlx supabase@3.6.0 start -x realtime,imgproxy,studio,postgres-meta,edge-runtime,logflare,vector,supavisor",
     "db:stop": "pnpm dlx supabase@3.6.0 stop",
     "db:reset": "pnpm dlx supabase@3.6.0 db reset",
     "db:test": "pnpm dlx supabase@3.6.0 test db",

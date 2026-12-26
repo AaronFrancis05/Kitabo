@@ -1,7 +1,7 @@
 // B19 D5: the draft privacy notice, served as plain text at GET /legal/privacy. L4 writes the real
 // text and bumps CONSENT_VERSION. It must stay true to what the code does: ADR-0018 (identity),
 // ADR-0023 (accounts, Connect, the 7-day purge), ADR-0007 (region), ADR-0021 (Sunbird), ADR-0050 (the
-// Monday summary), invariant 12 (personal data).
+// Monday summary), ADR-0051 (monthly reports), invariant 12 (personal data).
 
 export function privacyText(version: string): string {
   return `KITABO PRIVACY NOTICE
@@ -42,6 +42,10 @@ money in, money out, the difference, and how much still needs your answer. Kitab
 whether the message was sent. Send STOP to end this summary and START to get it again; Kitabo records
 the change. STOP doesn't end the answers you get when you write to Kitabo.
 
+When the shop's owner asks for a monthly report, Kitabo makes a PDF with the shop's name and that month's
+totals, and sends it to the owner's connected number. Kitabo keeps a copy of each report it makes, so
+the same report can be opened again.
+
 3. If you write to Kitabo without connecting
 Kitabo checks your message only for a connect code, then deletes what it says. It does not download any
 photo, file or voice note. It may reply with a link to sign up. It keeps your WhatsApp user ID, the two
@@ -50,7 +54,8 @@ deleted 7 days after your first message, in a clean-up that runs once a night.
 
 4. Who processes your data
 - Meta (WhatsApp) carries the messages between you and Kitabo, including the Monday
-  summary and the totals in it.
+  summary and the totals in it. A report sent to you on WhatsApp is uploaded to Meta first, and Meta
+  keeps that upload for 30 days.
 - Supabase runs the sign-in accounts, sends the emails that confirm your address or reset your
   password, and stores Kitabo's data, in Frankfurt, Germany.
 - Google, only if you choose to sign in with Google, confirms who you are.

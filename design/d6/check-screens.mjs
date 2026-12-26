@@ -130,7 +130,7 @@ same("new shop week out", nWeek.out, minor(N.last_week.money_out_minor, "new sho
 same("new shop week result", nWeek.profit, minor(N.last_week.profit_minor, "new shop", true));
 const nFirst = nConf[0].date, nTax = est(sum(nConf, (r) => turnoverEffect(r.ledger).minor), nFirst);
 if (nTax.kind !== N.tax_kind || nTax.daysElapsed !== N.tax_days) fail(`new shop tax: ${nTax.kind}, ${nTax.daysElapsed} days`);
-const result = (p) => ({ label: p.profit < 0n ? "More went out than came in" : "You earned", amount: plain(abs(p.profit)), money_in: plain(p.inn), money_out: plain(p.out) });
+const result = (p) => ({ label: p.profit < 0n ? "Your costs were more than your sales" : "You earned", amount: plain(abs(p.profit)), money_in: plain(p.inn), money_out: plain(p.out) });
 
 // 5b. The new shop's report: its months (both in part), its costs and its one wallet.
 const nNov = pl(between(nConf, nFirst, addDays(dec.from, -1))), nCats = byCategory(between(nConf, dec.from, dec.to)), nCash = cash.find((c) => c.name === accountNameOf(N.account));

@@ -86,6 +86,8 @@ sequenceDiagram
   WK->>M: one reply ≤ 600 chars (+ up to 3 buttons for unsure items)
   M->>U: "I read 1 upload and found 27 payments. Your statement balances: the opening and closing balances match the payments. 1 payment needs your answer before it goes in your books."
 ```
+**Reports (B25):** "report November" is matched with the questions below. The owner gets the month's PDF (§15) with the profit in its caption; a replay sends nothing, and staff are refused.
+
 **Questions (B31):** a typed question is matched in code before anything is stored. A voice note is matched on its transcript, before the model. When the model labels a message `question_about_books` or `other`, the owner gets the help reply, and `correction` gets its own reply; the label only picks fixed words (invariant 10). A message with an amount or any unknown word is never a question, so it is booked as usual. Staff and accountants get a refusal with no figure.
 
 The reply above is the bot's real wording. The copy review is [copy-review.md](../../design/d7/copy-review.md), and every reply can be clicked through on Figma page [`17 Prototypes`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-42) (D7).
@@ -350,6 +352,37 @@ stateDiagram-v2
 - `weekly_summaries(business_id, week_start)` holds the row, and only the `private.weekly_*` functions move it. The figures are stored before the first send, so a retry sends the same numbers.
 - The job is `weekly.summary {business_id, week_start}` on the `scheduled` queue. Delivery after `sent` is tracked on `outbound_messages`, as for every message.
 - **STOP** and **START**, typed by the owner, set `businesses.weekly_summary_enabled` (audited). The **Answer now** button starts the review loop (§3).
+
+## 15. Monthly report and comment state machines (B25, ADR-0051)
+**The report.** One row per shop, type, period and `inputs_hash`.
+```mermaid
+stateDiagram-v2
+  [*] --> rendering: someone asks, and no row has this hash (report_begin)
+  rendering --> rendering: a retry finds the same row and path
+  rendering --> ready: the PDF is stored (report_ready)
+  ready --> [*]
+```
+- Asking again with the same figures returns the `ready` row and its file. Changed figures start a new row; the old one stays `ready`.
+- Two requests at once: the unique key lets one row win, and both serve it.
+- A `rendering` row is never served. Delivery on WhatsApp is tracked on `outbound_messages`, as for every message.
+
+**The comment.** One row per shop and month. It exists only while `REPORT_COMMENT_ENABLED` is on.
+```mermaid
+stateDiagram-v2
+  [*] --> submitting: the 1st of the month, for the month just finished (report_comment_begin)
+  submitting --> submitted: the batch exists and its id is saved (report_comment_submitted)
+  submitting --> failed: the batch can't be created
+  submitted --> ready: the text passes every check in code (report_comment_finish)
+  submitted --> rejected: refused, cut off, invalid, a digit, an unknown placeholder or a refused word, or the figures changed
+  submitted --> failed: the batch errored, was canceled or expired, or no answer came in 48 hours
+  ready --> [*]
+  rejected --> [*]
+  failed --> [*]
+```
+- Over the AI spend cap, the job waits until 00:00 Kampala (ADR-0013) and no row is written yet.
+- Two jobs move the row: `reports.comment_submit`, then `reports.comment_collect`, which looks every 30 minutes. While the switch is off they have no handler, so they wait. Nothing queues the first one yet (ADR-0051 §5).
+- There is no second attempt. A report whose figures no longer match the comment's `facts_hash` has no comment.
+- Only the `private.report_*` functions move either row.
 
 ## Open questions raised here
 - **Q17:** the function time budget for `/internal/jobs/drain` on Vercel (max duration on the current plan), which sets the drain batch size.

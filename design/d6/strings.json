@@ -573,13 +573,13 @@
   "new_shop": {
     "week": {
       "range": "14 Dec to 20 Dec",
-      "label": "More went out than came in",
+      "label": "Your costs were more than your sales",
       "amount": "UGX 81,000",
       "money_in": "UGX 375,000",
       "money_out": "UGX 456,000"
     },
     "december": {
-      "label": "More went out than came in",
+      "label": "Your costs were more than your sales",
       "amount": "UGX 281,000",
       "money_in": "UGX 905,000",
       "money_out": "UGX 1,186,000"

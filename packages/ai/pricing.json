@@ -1,11 +1,12 @@
 {
   "unit": "integer micro-USD per million tokens",
-  "notes": "Dated data (D7, invariant 14 spirit). A price change is a new entry with a later effective_from, never an edit. Tiers apply by total input (uncached + cache read + cache write), Q31. Groq: cache_write = input (no premium), cache_read = 50% (V68).",
+  "notes": "Dated data (D7, invariant 14 spirit). A price change is a new entry with a later effective_from, never an edit. Tiers apply by total input (uncached + cache read + cache write), Q31. Groq: cache_write = input (no premium), cache_read = 50% (V68). batch_percent: what the Message Batches API charges, in percent (V08).",
   "models": {
     "claude-haiku-5-5": [
       {
         "effective_from": "2026-12-12",
-        "source": "docs/facts.md V05, V09",
+        "source": "docs/facts.md V05, V08, V09",
+        "batch_percent": 50,
         "tiers": [
           { "max_total_input_tokens": 100000, "input": 100000, "output": 500000, "cache_read": 10000, "cache_write": 125000 },
           { "max_total_input_tokens": null, "input": 500000, "output": 2500000, "cache_read": 50000, "cache_write": 625000 }
@@ -15,7 +16,8 @@
     "claude-sonnet-5-5": [
       {
         "effective_from": "2026-12-12",
-        "source": "docs/facts.md V06, V09",
+        "source": "docs/facts.md V06, V08, V09",
+        "batch_percent": 50,
         "tiers": [
           { "max_total_input_tokens": null, "input": 2000000, "output": 10000000, "cache_read": 100000, "cache_write": 2500000 }
         ]

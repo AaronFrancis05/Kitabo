@@ -145,6 +145,8 @@ type Candidate = {
 5. sends Sonnet calls with the server-side refusal fallback: beta `server-side-fallback-2026-07-01` with `fallbacks: "default"`, which routes by refusal category. `ai_usage.model_used` records the model that actually answered (it's billed at that model's price);
 6. writes one `ai_usage` row per attempt, including failed ones (§9.3).
 
+**One exception, from B25 ([ADR-0051](../adr/0051-monthly-report-snapshots-and-comment.md)):** the monthly report comment goes straight to `claude-sonnet-5-5` through the Message Batches API: one attempt, no refusal fallback (a batch can't set it, V229), and any failure means a report without a comment. `submitBatch` and `collectBatch` sit beside `run()` in `packages/ai` and share its cap check, prompt lookup, output check and `ai_usage` row. It ships switched off.
+
 ### 5.2 Request settings (verified against the claude-api skill)
 | Setting | Value | Why |
 |---|---|---|

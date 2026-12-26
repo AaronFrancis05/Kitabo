@@ -34,7 +34,7 @@ function amount(m: Money): string {
 }
 
 export interface AnswerInput {
-  question: Exclude<Question, { type: "tax" }>;
+  question: Exclude<Question, { type: "tax" | "report" }>;
   facts: BooksFacts;
   range: DateRange;
   today: BusinessDate;

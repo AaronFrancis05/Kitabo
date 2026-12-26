@@ -82,7 +82,7 @@ const frames = {
   "Monday / Question 2": { items: [O("Yes", "08:05"), K(q42.yes_reply, "08:05"), K(q45.body, "08:05"), btn(...q45.buttons)] },
   "Monday / Question 3": { items: [O("Yes", "08:05"), K(q45.yes_reply, "08:05"), K(q48.body, "08:05"), btn(...q48.buttons)] },
   "Monday / All answered": { items: [K(q48.body, "08:05"), btn(...q48.buttons), O("Yes", "08:06"), K(q48.yes_reply, "08:06")] },
-  "Monday / More went out": { items: [MON, K(NEW.weekly_loss, t.weekly, NEW.weekly_footer), btn(NEW.weekly_button)] },
+  "Monday / Costs more than sales": { items: [MON, K(NEW.weekly_loss, t.weekly, NEW.weekly_footer), btn(NEW.weekly_button)] },
   "Monday / Nothing waiting": { items: [MON, K(NEW.weekly_clear, t.weekly, NEW.weekly_footer), btn(NEW.weekly_button)] },
   "Monday / Stopped": { items: [MON, K(NEW.weekly_clear, t.weekly, NEW.weekly_footer), btn(NEW.weekly_button), O("STOP", "08:06"), K(NEW.stopped, "08:06")] },
   "Payment / Free time ends": { items: [MON, K(NEW.free_ends, "09:00"), btn(NEW.billing_button)] },

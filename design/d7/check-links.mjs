@@ -26,8 +26,8 @@ const flows = {
     starts: ["Question / Asked", "Question / Rule offer"],
   },
   "4 Monday": {
-    frames: { "Monday / Weekly message": 0, "Monday / Question 1": 0, "Monday / Question 2": 0, "Monday / Question 3": 0, "Monday / All answered": 0, "Monday / More went out": 0, "Monday / Nothing waiting": 0, "Monday / Stopped": 0 },
-    starts: ["Monday / Weekly message", "Monday / More went out", "Monday / Nothing waiting"],
+    frames: { "Monday / Weekly message": 0, "Monday / Question 1": 0, "Monday / Question 2": 0, "Monday / Question 3": 0, "Monday / All answered": 0, "Monday / Costs more than sales": 0, "Monday / Nothing waiting": 0, "Monday / Stopped": 0 },
+    starts: ["Monday / Weekly message", "Monday / Costs more than sales", "Monday / Nothing waiting"],
   },
   "5 Payment": {
     frames: { "Payment / Free time ends": 0, "Web / Billing, free time": "124:1363", "Payment / Late": 0, "Web / Billing, payment late": "124:1647", "Web / Billing, checking the payment": "124:1569", "Payment / Received": 0 },
@@ -98,7 +98,7 @@ const ends = {
 };
 const idle = {
   "Monday / Question 1": ["No, change", "Not mine"], "Monday / Question 2": ["No, change", "Not mine"], "Monday / Question 3": ["No, change", "Not mine"],
-  "Monday / More went out": ["Answer now"], "Monday / Nothing waiting": ["Answer now"],
+  "Monday / Costs more than sales": ["Answer now"], "Monday / Nothing waiting": ["Answer now"],
 };
 
 const notes = {
@@ -120,7 +120,7 @@ const notes = {
     "Kitabo offers a rule after the same answer twice for the same customer or supplier.",
   ],
   "4 Monday": [
-    "Three starts: Weekly message, More went out, and Nothing waiting. This shop is busier than the one in flows 1 to 3.",
+    "Three starts: Weekly message, Costs more than sales, and Nothing waiting. This shop is busier than the one in flows 1 to 3.",
     "Only “Answer now” and “Yes” work, and “Answer now” works only on Weekly message. “No, change” and “Not mine” are shown in full in flow 3.",
     "On Nothing waiting, tap the message box to send STOP. The totals there include the three answers.",
     "The weekly message goes to owners only, because it shows profit. It is one fixed template with one button, so only the values change from week to week. When nothing is waiting, “Answer now” gets a short reply (B24).",

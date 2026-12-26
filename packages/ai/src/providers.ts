@@ -18,3 +18,6 @@ export const ROUTES: Readonly<Record<Provider, { first: ModelStep; retry: ModelS
     retry: { model: "openai/gpt-oss-120b", effort: "medium", serverFallback: false },
   },
 };
+
+/** What a batch runs on (ADR-0051 §4): one attempt on Claude's stronger model. A batch can't set the refusal fallback (V229). */
+export const BATCH_STEP: ModelStep = { ...ROUTES.anthropic.retry, serverFallback: false };

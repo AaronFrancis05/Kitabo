@@ -5,6 +5,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import type { MessageCreateParamsNonStreaming as BetaParams } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import type { MessageCreateParamsNonStreaming } from "@anthropic-ai/sdk/resources/messages/messages";
+import type { BatchLLM, BatchRead } from "./batch.ts";
 import type { Usage } from "./cost.ts";
 import { AiTransportError } from "./errors.ts";
 import { REQUEST_TIMEOUT_MS, SDK_MAX_RETRIES, type BilledPart, type LLM, type LLMRequest, type LLMResponse, type StopKind } from "./llm.ts";
@@ -108,7 +109,7 @@ export function toTransportError(err: unknown): unknown {
   return err;
 }
 
-export class AnthropicLLM implements LLM {
+export class AnthropicLLM implements LLM, BatchLLM {
   readonly provider = "anthropic" as const;
   readonly capabilities = { pdfInput: true, imageInput: true } as const;
   readonly #client: Anthropic;
@@ -123,6 +124,32 @@ export class AnthropicLLM implements LLM {
         ? await this.#client.beta.messages.create(buildAnthropicFallbackRequest(req))
         : await this.#client.messages.create(buildAnthropicRequest(req));
       return mapAnthropicResponse(msg as unknown as AnthropicMessageLike, req.model);
+    } catch (err) {
+      throw toTransportError(err);
+    }
+  }
+
+  /** V229. `maxRetries: 0`: after a timeout the batch may exist, and a retry would pay for another. */
+  async createBatch(customId: string, req: LLMRequest): Promise<string> {
+    try {
+      const batch = await this.#client.messages.batches.create({ requests: [{ custom_id: customId, params: buildAnthropicRequest(req) }] }, { maxRetries: 0 });
+      return batch.id;
+    } catch (err) {
+      throw toTransportError(err);
+    }
+  }
+
+  async readBatch(batchId: string, customId: string, requestedModel: string): Promise<BatchRead> {
+    try {
+      const batch = await this.#client.messages.batches.retrieve(batchId);
+      if (batch.processing_status !== "ended") return { state: "running" };
+      const tookMs = batch.ended_at === null ? 0 : Date.parse(batch.ended_at) - Date.parse(batch.created_at);
+      for await (const { custom_id, result } of await this.#client.messages.batches.results(batchId)) {
+        if (custom_id !== customId) continue; // results come in any order (V229)
+        if (result.type !== "succeeded") return { state: "ended", tookMs, result: { type: result.type } };
+        return { state: "ended", tookMs, result: { type: "succeeded", response: mapAnthropicResponse(result.message as unknown as AnthropicMessageLike, requestedModel) } };
+      }
+      return { state: "ended", tookMs, result: { type: "missing" } };
     } catch (err) {
       throw toTransportError(err);
     }

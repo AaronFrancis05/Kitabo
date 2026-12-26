@@ -1,0 +1,45 @@
+{
+  "_note": "Invented figures for the four B25 report frames (Figma page 18 Report PDF). No real shop. Frames 1 to 3 add to design/d5 and design/d6 and must agree with them; check-report.mjs proves it and writes strings.json. Amounts are whole shillings as strings.",
+  "october": {
+    "_note": "Splits D6's October costs (3,249,000) by category.",
+    "costs": { "stock": "2842500", "rent": "250000", "utilities": "62000", "communication": "25000", "transport": "52500", "mobile_money_charges": "17000" }
+  },
+  "november_1_to_22": {
+    "_note": "Splits D6's 1 to 22 November (sales 4,468,000; costs 2,357,500; drawings 2,100,000) by wallet and category. The D5 rows add 23 to 30 November.",
+    "opening": { "mtn": "637000", "airtel": "145000", "cash": "362500" },
+    "sales": { "mtn": "1415500", "airtel": "310000", "cash": "2742500" },
+    "costs": {
+      "mtn": { "stock": "1180000", "mobile_money_charges": "12500" },
+      "airtel": { "communication": "20000" },
+      "cash": { "stock": "805000", "rent": "250000", "utilities": "55000", "transport": "35000" }
+    },
+    "own_money": { "cash": "-2100000" },
+    "transfers": { "mtn": "-100000", "airtel": "-300000", "cash": "400000" }
+  },
+  "comment": {
+    "_note": "What the model would write: placeholders only, no digits (ADR-0051). Code fills them in.",
+    "sentences": [
+      "You earned {profit_change}.",
+      "Sales were {sales_change}.",
+      "{biggest_cost} was your biggest cost, at {biggest_cost_amount}."
+    ]
+  },
+  "stress": {
+    "_note": "Layout case, not the sample shop: the longest shop name, 9-digit amounts, every cost line, a loss, and a wallet whose balance disagrees with its statement (plan D10).",
+    "shop": "Kikuubo Packaging Supplies and Hardware",
+    "from": "2027-03-01", "to": "2027-03-31", "made": "2027-04-01",
+    "sales": "148250000", "other_income": "1750000",
+    "costs": { "stock": "96400000", "rent": "12500000", "wages": "18750000", "transport": "6320000", "communication": "1145000", "utilities": "2860000", "shop_supplies": "1985000", "repairs": "3400000", "licences_taxes": "7250000", "marketing": "2200000", "software": "640000", "loan_interest": "4375000", "mobile_money_charges": "1912500", "bank_charges": "385000", "uncategorised": "1127500" },
+    "before": {
+      "sales": "171300000", "other_income": "900000",
+      "costs": { "stock": "104200000", "rent": "12500000", "wages": "18750000", "transport": "5940000", "communication": "1090000", "utilities": "2715000", "shop_supplies": "2240000", "marketing": "1500000", "software": "640000", "loan_interest": "4510000", "mobile_money_charges": "2036500", "bank_charges": "385000" }
+    },
+    "wallets": {
+      "mtn": { "opening": "9875000", "operating": "-102400000", "own_money": "120000000", "transfers": "52000000", "waiting_in": "3150000", "waiting_out": "0" },
+      "airtel": { "opening": null, "why": "mismatch", "operating": "31650000", "own_money": "0", "transfers": "0", "waiting_in": "0", "waiting_out": "0" },
+      "cash": { "opening": null, "why": "cash", "operating": "59500000", "own_money": "-4500000", "transfers": "-52000000", "waiting_in": "0", "waiting_out": "-1840000" }
+    },
+    "waiting_items": 24,
+    "sales_by_proof": { "statements": "112670000", "receipts": "5930000", "messages": "29650000" }
+  }
+}

@@ -18,7 +18,7 @@ const BIZ = "0b6d2f5e-3c1a-4e8b-9f2d-6a7c8e9f0a1b";
 const SRC = "5f2a1c3d-7e6b-4a9c-8d0e-1f2a3b4c5d6e";
 const USER = "UG.wiring.1";
 
-function sendDeps(): SendDeps<"sendText" | "sendButtons"> & { mem: MemoryMessenger; keys: string[] } {
+function sendDeps(): SendDeps<"sendText" | "sendButtons" | "sendDocument"> & { mem: MemoryMessenger; keys: string[] } {
   const rows = new Map<string, string | null>();
   const keys: string[] = [];
   const mem = new MemoryMessenger("wamid.wiring");

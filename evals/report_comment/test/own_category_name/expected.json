@@ -1,0 +1,12 @@
+{
+  "must_use": [
+    [
+      "profit",
+      "profit_change"
+    ],
+    [
+      "top_cost_name",
+      "costs_change"
+    ]
+  ]
+}

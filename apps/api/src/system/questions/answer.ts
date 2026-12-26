@@ -5,6 +5,7 @@
 import type { CategoryPack } from "@kitabo/ai";
 import { businessDate, resolvePeriod } from "@kitabo/domain";
 import type { Logger } from "../../log.ts";
+import { replyWithReport, type ReportOutcome, type ReportReplyDeps } from "../reports/reply.ts";
 import { sendText, type SendDeps } from "../whatsapp/send.ts";
 import { answerText, QUESTION_COPY } from "./compose.ts";
 import { matchQuestion, type Question, type QuestionPack } from "./match.ts";
@@ -18,6 +19,8 @@ export interface QuestionDeps {
   now: () => number;
   pack: QuestionPack;
   categories: CategoryPack;
+  /** B25: "report November" gets the month's PDF. */
+  reports: ReportReplyDeps;
 }
 
 /** The message being answered. */
@@ -27,7 +30,7 @@ export interface Asker {
   businessId: string;
 }
 
-export type AnswerOutcome = "answered" | "nothing_confirmed" | keyof typeof QUESTION_COPY;
+export type AnswerOutcome = "answered" | "nothing_confirmed" | ReportOutcome | keyof typeof QUESTION_COPY;
 
 export const answerKey = (inboundId: string) => `qa:${inboundId}`;
 
@@ -43,6 +46,7 @@ async function answer(deps: QuestionDeps, to: Asker, question: Question, log: Lo
   }
   const { timezone } = await deps.business(to.businessId);
   const today = businessDate(new Date(deps.now()), timezone);
+  if (question.type === "report") return replyWithReport(deps.reports, to, question.period, today, log);
   const range = resolvePeriod(question.period, today);
   if (range === null) { // "sales in January 2030": nothing to report yet
     await reply(deps, to, QUESTION_COPY.help, log);

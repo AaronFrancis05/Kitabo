@@ -4,15 +4,15 @@
 
 ## Now
 - **Frontend started.** Stage D is on `main`; direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)), screens on pages `10`–`17` of the [Figma file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA). F01 and F02 are on `main`; **next: plan F04** (F03 waits for the photos). Faults left open are listed [by feature](design/review/report.md#still-open-by-feature).
-- **Backend:** B23 is live on Preview and Frankfurt; its screens are F04 and F13. **B24 on hold** (user, 2026-12-24; [PR #33](https://github.com/AaronFrancis05/Kitabo/pull/33)): built, on Frankfurt, no live send yet. Its Monday cron queues from 28 Dec: check the queue before turning the drain on.
-- **B31** is live; one old voice note still waits in the `extract` queue (drain off). **B25** ([plan](plans/B25-monthly-pdf.md)): session 1 can start.
+- **Backend:** B23 is live on Preview and Frankfurt; its screens are F04 and F13. **B24 on hold** (user): built, on Frankfurt, no live send yet. Its Monday cron queues from 28 Dec: check the queue before turning the drain on.
+- **B31** is live. **B25** is live on Preview and Frankfurt, PR #38 open; its AI comment is off. **Before B26:** a resent old statement sets the starting balance (Q110: decided, not built). One `wa.summary` waits in `notify` for the next message.
 - **Meta** (V201, V212): replies cost money beyond 1,000 a month per number; LIMITED until business verification.
-- **B23 follow-ups, now due:** remove `TERMS_URL`/`PRIVACY_URL` from Vercel; a migration to drop 10 unused B19 function pairs (ask first). Before outside sign-ups: Q51, Q52, a CAPTCHA and a contact address for "delete my data" (L4).
+- **B23 follow-ups, now due:** remove `TERMS_URL`/`PRIVACY_URL` from Vercel; a migration to drop 10 unused B19 function pairs (ask first). Before outside sign-ups: Q51, Q52, CAPTCHA and a contact address for "delete my data" (L4).
 - **Bot bug found in D7:** an unbalanced statement's summary asks for answers Kitabo never asks for ([change 1](design/d7/copy-review.md)); not fixed.
-- **Open:** Q46 (payments in non-statement PDFs are dropped; PDF rows carry no currency, so fix that first; plan it with Q53), Q48, Q49 (needs the eval gate). Sunbird is on Preview only until Q19. The Vault drain URL is empty (drain off). Meta's alias points at the B31 preview (`kitabo-12zz9bemm`, holds B24's code too). B17's baseline waits for a paid key.
+- **Open:** Q46 (payments in non-statement PDFs are dropped; PDF rows carry no currency, so fix that first; plan it with Q53), Q48, Q49 (needs the eval gate). Sunbird is on Preview only until Q19. Meta's alias points at the B25 preview (`kitabo-lsccd41k7`). B17's baseline waits for a paid key.
 
 ## Numbers
-One sequence again. Next free: **ADR-0053, V242, Q110, session 208**. ADR-0051 is B25's, ADR-0052 F02's.
+B25's block, next free: **ADR-0053, V244, Q111** (sessions used up). F04's starts at ADR-0054, V250, Q115, session 210.
 
 ## Waiting on the user
 - **B24, when it resumes:** `weekly_summary_v1` is pending at Meta, which moved it to marketing (V213): ask for a review, reword or accept. Then the live send, a yes for each part. Meta business verification needs a registration document (L5).
@@ -23,7 +23,7 @@ One sequence again. Next free: **ADR-0053, V242, Q110, session 208**. ADR-0051 i
 - 5 MTN + 5 Airtel statements (Q10), 20 receipt photos (Q11), a check of the Luganda number words (Q36).
 
 ## Last session
-**2026-12-24 · session 207 · F02 built.** **Next:** plan F04.
+**2026-12-26 · session 209 · B25 PR #38 opened.** **Next:** plan F04.
 
 ## Feature registry
 
@@ -68,7 +68,7 @@ One sequence again. Next free: **ADR-0053, V242, Q110, session 208**. ADR-0051 i
 | B22 | Voice notes via Sunbird | done | [plan](plans/B22-voice-notes.md) | PR #31; live |
 | B23 | Web accounts, Connect WhatsApp, admin TOTP | done | [plan](plans/B23-auth-otp.md) | PR #32; live; no web screens yet (F04, F13) |
 | B24 | Monday summary job | blocked | [plan](plans/B24-monday-summary.md) | PR #33; steps 1–10 done; on hold before the live send |
-| B25 | Monthly P&L + cash-flow PDF | todo | [plan](plans/B25-monthly-pdf.md) | plan approved |
+| B25 | Monthly P&L + cash-flow PDF | done | [plan](plans/B25-monthly-pdf.md) | PR #38 open; live |
 | B26 | Loan pack + share links | todo | — | — |
 | B27 | Billing + PaymentProvider | todo | — | — |
 | B28 | Admin API | todo | — | — |

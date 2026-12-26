@@ -4,6 +4,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { z } from "zod";
+import { REPORT_COMMENT } from "../src/report-comment.ts";
 import {
   CategoriseExpected,
   CategoriseInput,
@@ -176,7 +177,7 @@ export function loadCases(root: string, opts: LoadOptions): EvalCase[] {
   const wanted = opts.purposes ?? PURPOSES;
 
   for (const name of listDirs(root)) {
-    if (name === "samples" || name === "results") continue;
+    if (name === "samples" || name === "results" || name === REPORT_COMMENT) continue; // the comment has its own run (report-comment.ts)
     if (!(PURPOSES as readonly string[]).includes(name)) problems.push(`${name}: unknown purpose folder (known: ${PURPOSES.join(", ")})`);
   }
   for (const purpose of PURPOSES) {

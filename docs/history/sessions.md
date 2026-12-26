@@ -1166,7 +1166,23 @@
 - **How the six conflicts were settled:** facts, ADR index and this file keep both sides. `CLAUDE.md` keeps Stage D's rules, with the IDs up to B40. The context map keeps B24's rows for B24 and B25, plus the D7 link, and Stage D's rows for B26 and B27. `memory.md` keeps Stage D's short board with the backend's current status.
 - **Numbers:** one sequence again, going on from B24's higher block.
 - **NOT verified:** B24's live send (on hold).
-- **Next:** B25 session 1 once both PRs are merged.
+- **Merged on the user's yes:** #33 (`b802ee3`) and #34 (`55e464b`), CI green on both and on `main`; both production deploys READY. #34's first CI run failed on two unused names in `design/review/a11y.figma.js`; fixed.
+
+## 2026-12-24 · session 203, continued · B25 steps 1–2 (design)
+
+- **Done:** ADR-0051, flows §15, domain §3, §10 and the ERD, a note in aip §5.1. Figma page `18 Report PDF` with four frames, and `design/b25/` with their data and checker.
+- **Found:** under plan decision D9 no report can show a cash balance or a total for all wallets, while the approved Reports screens show both. F09 needs the same answer.
+- **NOT verified:** the frames as a printed page or on a real phone (Q109). Figma can't show the lined-up digits (V130).
+- **Approved by the user on 2026-12-24, with all three choices:** cash and "All wallets" balances say "Not known"; a month so far has no column for the month before; a loss on the report reads "Your costs were more than your sales". See the next entry for the other places.
+- **Cleaned up:** the merge had copied four entries of this file (sessions 200 to 202 and the B25 planning entry); the exact second copies are gone.
+- **Next:** B25 step 3 in a fresh session. B31 must be on `main` before step 4.
+
+## 2026-12-24 · session 203, continued · one wording for a loss
+
+- **Why:** the user asked for "Your costs were more than your sales" everywhere, not only on the report. The old "More went out than came in" is wrong when the owner puts in or borrows money.
+- **Done:** B24's Monday message and its tests. In Figma: Home and Reports for a new shop, and the Monday chat with its frame, note and flow name (versions: before `2436477914689722263`, after `2436466347813373412`). The D6 and D7 data, checkers, read-backs, copy review and plans. The template at Meta doesn't change, because the result line is a value.
+- **Verified:** `check-figures.mjs` and `check-figma.mjs` failed on the old read-backs and pass on the new ones (959 figures, 33 chats). Three changed frames: 0 clipped, overlapping or low-contrast texts. A search of all 17 Figma pages finds the old wording nowhere.
+- **Not changed:** B31's answer, which lives on its own branch; the dated screenshots in `design/d6` and `design/d7`, which show the screens as they were.
 
 ## Session 204 · 2026-12-24 · B31 built, live and closed (owner questions in chat)
 - **Goal:** build B31 steps 1–9 on a branch independent of the paused B24 (user); stop before step 10 (live).
@@ -1207,6 +1223,18 @@
 - **Spent:** USD 0 AI; 0 WhatsApp sends.
 - **Next step:** build F02 in a fresh session.
 
+## Session 206 · 2026-12-24 · B25 steps 3–8 (the monthly report's figures and PDF)
+- **Goal:** check that B31 is on `main` with the loss wording, merge `main`, build steps 3–8.
+- **Changed:** `packages/domain/src/cash-flow.ts`; the B25 migration and pgTAP `140`; starting balances in `books/plan.ts`; `apps/api/src/system/reports/{figures,words,store,make,layout,pdf,fonts.generated}.ts`; `apps/api/scripts/compile-fonts.mjs`; tests; `pdfkit` 0.21.0 added (approved, D1).
+- **Verified:** the four PDFs equal the approved frames ([side by side](../../design/b25/pdf-s206.png)); lint, typecheck, api build 0; unit 2,141 passed; `pnpm db:test` 40 / 1,601 PASS; `test:api-db` 21 / 83 passed, 1 skipped; breaks (a) 2, (b) 10, (c) 6 tests FAIL → restore → PASS. Docker image builds; `/health` 200, exit 1 without `KITABO_ENV`, and the report module loads in it.
+- **On the way:**
+  - The cash-flow property test missed break (c): its random months rarely held a transfer. It now requires every kind and checks each wallet.
+  - A new worktree lacks `supabase/.temp/*-version`, so `db:start` pulled newer images and hung. Copying those pins from the main checkout fixed it.
+  - The unit suite timed out in 1 to 6 file-reading tests in 8 of 9 full runs, with under 1 GB of memory free. The whole-repo key check now has 30 s.
+- **NOT verified:** a real shop's report; a phone screen (Q109); anything on the hosted database.
+- **Spent:** USD 0 AI; 0 WhatsApp sends.
+- **Next step:** B25 steps 9–12.
+
 ## Session 207 · 2026-12-24 · F02 built (UI primitives, preview route)
 - **Result:** 28 parts, six preview pages, our own error pages, tests for page weight, accessibility and large text, and a Lighthouse script ([Result](../../plans/F02-ui-primitives.md#result)). 103 browser tests and 2,660 unit tests pass; Lighthouse median 91 on 50 payments.
 - **Decisions:** D18–D27 in the plan. The ones screens will meet: payment rows are a list, not a table; its columns depend on the list's own width; a speed score counts only on mains power.
@@ -1215,3 +1243,29 @@
 - **Spent:** USD 0 AI; 0 WhatsApp sends.
 - **Merged** by the user's request in PR #37.
 - **Next step:** plan F04 (F03 waits for the photos).
+
+## Session 208 · 2026-12-24 · B25 steps 9–12 (the report's delivery, and its comment switched off)
+- **Goal:** the API route, the PDF on WhatsApp, the AI comment with a fake client, full checks; stop before anything live.
+- **Changed:** `packages/contracts/src/reports.ts`, `apps/api/src/system/reports/{routes,reply,comment}.ts` and wiring; `sendDocument`; report questions in `ug/questions.json`; `packages/ai/src/{batch,attempt,report-comment}.ts`, prompt `report_comment/v1`, batch prices; two job types that wait while the switch is off; 6 eval cases and their own run; privacy notice, consent version `2026-12-draft-5`; threat model, flows §2 and §15, context map.
+- **Verified:** lint, typecheck, api build, `compile-fonts --check` 0; `pnpm test` 134 files / 2,276 passed; `pnpm db:test` 40 / 1,601 PASS; `test:api-db` 22 files / 85 passed, 1 skipped (5 tests in 3 files first hit the 30 and 60 s limits on a slow laptop; those files passed when run again alone); Docker image builds, `/health` 200; breaks (d) 2 and (e) 5 tests FAIL → restore → PASS.
+- **On the way:**
+  - The new database test left its fake AI cost in the shared local database, and pgTAP `050` adds up today's spend, so it failed. The test now deletes its row.
+  - A bare "pdf" no longer asks for a report: owners send that word about statements.
+  - On this laptop each `docker exec` took about 1.2 s, so a full `test:api-db` took 21 minutes.
+- **NOT verified:** the comment on a real model; a real send (Q108); a phone screen (Q109); anything on the hosted database.
+- **Numbers:** 207 is left for F02's build. B25's V236–V237 clashed with F02's and are now V242–V243.
+- **Later in s208 (2026-12-24 and 26), steps 13–14, each live part approved by the user:** migration `20261224140001` on Frankfurt; Preview `dpl_FnpduDL1kFndUmAeFqiBLCHHpmfG` with Meta's alias on it; one API download (the owner signed in) and "report November" and "report December" from the owner's phone, both read. All figures equal separate SQL sums. The first Preview answered 500: an empty `VERCEL_GIT_COMMIT_SHA` from a worktree deploy (`65fddb3`).
+  - **Unplanned:** a WhatsApp message also runs waiting jobs, so B31's old voice note got its last try, timed out at Sunbird and is now `failed`. A reply about it waits for the next message.
+  - **NOT verified:** a document outside the 24-hour window (Q108); other shops' phones (Q109). **Open:** starting balances from older statements (Q110).
+- **Spent:** USD 0.00097 (that Sunbird retry); 2 WhatsApp PDFs, free.
+- **Next step:** the user asks for B25's PR; merge `main` in first.
+
+## Session 209 · 2026-12-26 · B25's PR opened
+- **Result:** `main` (F01, F02) merged into `b25-monthly-pdf` (`e655f65`); [PR #38](https://github.com/AaronFrancis05/Kitabo/pull/38) open.
+- **Verified:** lint, typecheck, api build, audit 0; unit 2,845 passed; `pnpm db:test` 40 / 1,601 PASS; `test:api-db` 22 / 85 passed, 1 skipped; `test:web` 101 of 103, the other two (`controls.spec.ts`, 20 s limit) passed when that file ran again alone; Docker image builds, `/health` 200.
+- **On the way:**
+  - Windows had reserved TCP 54311–54410 after a restart, so the local Supabase published no ports. An uncommitted change of every 5432x to 5532x in `supabase/config.jsonc` got round it; the tests follow `supabase status`.
+  - `db:reset` beside `test:web` saturated the disk: the reset timed out and two browser tests failed. Run one after the other, both passed.
+- **Decided by the user (2026-12-26):** Q110, an old statement sent again sets its wallet's starting balance; built before B26.
+- **Spent:** USD 0 AI; 0 WhatsApp sends.
+- **Next step:** merge PR #38, then plan Q110.

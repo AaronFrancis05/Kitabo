@@ -1,0 +1,28 @@
+{
+  "placeholders": {
+    "month": "November",
+    "month_before": "October",
+    "sales": "UGX 2,000,000",
+    "costs": "UGX 800,000",
+    "profit": "UGX 1,200,000",
+    "top_cost": "UGX 500,000",
+    "second_cost": "UGX 300,000",
+    "top_cost_name": "Stock",
+    "second_cost_name": "Rent",
+    "sales_change": "the same as October",
+    "costs_change": "the same as October",
+    "profit_change": "the same as October"
+  },
+  "costs": [
+    {
+      "name": "Stock",
+      "amount": "UGX 500,000",
+      "month_before": "UGX 500,000"
+    },
+    {
+      "name": "Rent",
+      "amount": "UGX 300,000",
+      "month_before": "UGX 300,000"
+    }
+  ]
+}

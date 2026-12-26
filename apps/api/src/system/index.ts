@@ -12,8 +12,9 @@ import { accountRoutes, createAccountSetupStore } from "./account/setup-routes.t
 import { createSystemDb } from "./db.ts";
 import { createAiRunner } from "./ai.ts";
 import { buildBooksWiring } from "./books/wiring.ts";
+import { createBooksStore } from "./books/store.ts";
 import type { UploadDeps } from "./books/ingest.ts";
-import { type AiEnv, loadAiEnv, loadBotEnv, loadMediaEnv, loadSpeechEnv, loadSystemEnv, loadTemplateAdminEnv, loadWhatsAppEnv, type MediaEnv, type SpeechEnv, type WhatsAppEnv } from "./env.ts";
+import { type AiEnv, loadAiEnv, loadBotEnv, loadMediaEnv, loadReportCommentEnv, loadSpeechEnv, loadSystemEnv, loadTemplateAdminEnv, loadWhatsAppEnv, type MediaEnv, type SpeechEnv, type WhatsAppEnv } from "./env.ts";
 import { internalRoutes } from "./internal-routes.ts";
 import { createDrainRunner, webhookKick } from "./jobs/kick.ts";
 import { PgmqQueue, QueueError } from "./jobs/queue.ts";
@@ -26,6 +27,8 @@ import { connectRoutes, createConnectStore } from "./whatsapp/connect/routes.ts"
 import { MetaCloudMessenger } from "./whatsapp/messenger.ts";
 import { makeWaIngestJob } from "./whatsapp/onboarding/handler.ts";
 import { createOnboardingStore } from "./whatsapp/onboarding/store.ts";
+import { reportRoutes } from "./reports/routes.ts";
+import { reportCommentJobs, reportMaker } from "./reports/wiring.ts";
 import { makeWeeklySummaryJob } from "./weekly/job.ts";
 import { createWeeklyStore } from "./weekly/store.ts";
 import { whatsappRoutes } from "./whatsapp/routes.ts";
@@ -93,7 +96,17 @@ function ingestJob(db: SupabaseClient, wa: WhatsAppEnv, log: Logger, { webOrigin
 }
 
 /** The WhatsApp-driven job handlers. Without them the jobs park (D7, D9); see defaultRegistry. */
-interface WaJobs { alert: AdminAlertDeps; ingest: JobDefinition; extract?: JobDefinition; summary?: JobDefinition; review?: JobDefinition; weekly: JobDefinition }
+interface WaJobs { alert: AdminAlertDeps; ingest: JobDefinition; extract?: JobDefinition; summary?: JobDefinition; review?: JobDefinition; weekly: JobDefinition; comment?: ReturnType<typeof reportCommentJobs> }
+
+/** REPORT_COMMENT_ENABLED (B25). A bad value means off: a report never fails for its comment. */
+function commentsOn(source: SystemDeps["source"], log: Logger): boolean {
+  try {
+    return loadReportCommentEnv(source);
+  } catch (err) {
+    log.warn("report_comments_disabled", { keys: err instanceof EnvError ? [...err.keys] : [] });
+    return false;
+  }
+}
 
 /**
  * Builds the WhatsApp jobs from settings that already loaded. Without the AI settings the books jobs
@@ -119,8 +132,10 @@ function waJobs(db: SupabaseClient, wa: WhatsAppEnv, aiEnv: AiEnv | undefined, s
   } catch (err) {
     log.warn("voice_notes_disabled", { keys: err instanceof EnvError ? [...err.keys] : [] });
   }
-  const books = buildBooksWiring({ db, wa, ai: aiEnv, media, speech, send: sendDeps(db, wa, log), log, now: () => Date.now() });
-  return { alert, ingest: ingestJob(db, wa, log, settings, books.uploads), extract: books.extract, summary: books.summary, review: books.review, weekly };
+  const now = () => Date.now();
+  const comments = commentsOn(source, log);
+  const books = buildBooksWiring({ db, wa, ai: aiEnv, media, speech, comments, send: sendDeps(db, wa, log), log, now });
+  return { alert, ingest: ingestJob(db, wa, log, settings, books.uploads), extract: books.extract, summary: books.summary, review: books.review, weekly, ...(comments ? { comment: reportCommentJobs({ db, env: aiEnv, now }) } : {}) };
 }
 
 export interface SystemDeps {
@@ -259,6 +274,32 @@ export function buildConnectRoutes({ env, source, log, userDb, now = () => Date.
   }
   const store = createConnectStore(createSystemDb(env, system));
   return connectRoutes({ store, userDb, rateLimitKeySecret: env.RATE_LIMIT_KEY_SECRET, botNumber: bot.WA_BOT_NUMBER, now });
+}
+
+/**
+ * Builds /v1/businesses/:businessId/reports (B25, ADR-0051). Mounted after the /v1 JWT check. Missing or bad
+ * system secrets make it fail closed, as above (SEC-47).
+ */
+export function buildReportRoutes({ env, source, log, userDb, now = () => Date.now() }: {
+  env: Pick<ApiEnv, "SUPABASE_URL" | "RATE_LIMIT_KEY_SECRET">;
+  source: SystemDeps["source"];
+  log: Logger;
+  userDb: UserDbFactory;
+  /** Tests only: picks today. */
+  now?: () => number;
+}): Hono<AppEnv> {
+  let system;
+  try {
+    system = loadSystemEnv(source);
+  } catch (err) {
+    log.error("reports_env_invalid", { keys: err instanceof EnvError ? [...err.keys] : [] });
+    const broken = new Hono<AppEnv>();
+    broken.all("*", (c) => errorResponse(c, "misconfigured"));
+    return broken;
+  }
+  const db = createSystemDb(env, system);
+  const books = createBooksStore(db);
+  return reportRoutes({ make: reportMaker(db, commentsOn(source, log)), business: (id) => books.business(id), userDb, rateLimitKeySecret: env.RATE_LIMIT_KEY_SECRET, now });
 }
 
 /**

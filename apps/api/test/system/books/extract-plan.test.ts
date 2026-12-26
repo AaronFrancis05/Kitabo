@@ -199,7 +199,7 @@ describe("an Airtel statement PDF (deterministic parser)", () => {
     const first = await run(pdf(), fakeLlm("groq"));
     const again = await run(pdf(), fakeLlm("groq"), stored(first.plan.ops));
     expect(inserts(again.plan.ops)).toHaveLength(0);
-    expect(again.plan.ops.every((o) => o.op === "attach")).toBe(true);
+    expect(again.plan.ops.map((o) => o.op)).toEqual(["attach", "attach", "attach", "opening"]); // the writer keeps the earliest opening
     expect(again.plan.counts).toMatchObject({ inserted: 0, attached: 3 });
   });
 
@@ -212,6 +212,33 @@ describe("an Airtel statement PDF (deterministic parser)", () => {
       expect(o.txn.status).toBe("needs_review");
       expect(o.txn.confidence_signals.hard_rules).toContain("reconciliation_failed");
     }
+  });
+
+  describe("the starting balance (domain.md §3, B25 D9)", () => {
+    const opening = (ops: BookOp[]) => ops.filter((o) => o.op === "opening");
+    const page = (rows = BASE_ROWS, header = BASE_HEADER) => pdf(airtelPages(header, rows));
+    it("a reconciled statement gives its wallet the balance before the first line, on that line's day", async () => {
+      const { plan } = await run(pdf(), fakeLlm("groq"));
+      expect(opening(plan.ops)).toEqual([{ op: "opening", account_id: AIRTEL, balance_minor: "10000", date: "2026-12-02" }]);
+    });
+    it("one that doesn't reconcile gives none (invariant 7)", async () => {
+      expect(opening((await run(page(BASE_ROWS, { ...BASE_HEADER, totalIn: "900" }), fakeLlm("groq"))).plan.ops)).toEqual([]);
+    });
+    it("nor does a guessed wallet: none of that provider, or two", async () => {
+      const second = { ...ACCOUNTS[1]!, id: uuid(13) };
+      for (const accounts of [[ACCOUNTS[0]!, ACCOUNTS[2]!], [...ACCOUNTS, second]]) {
+        expect(opening((await run(pdf(), fakeLlm("groq"), [], ctx({ accounts }))).plan.ops)).toEqual([]);
+      }
+    });
+    it("nor one whose first line isn't the earliest, or lies in the future", async () => {
+      const swapped = [{ ...BASE_ROWS[0]!, date: "05/12/26" }, ...BASE_ROWS.slice(1)];
+      const future = BASE_ROWS.map((r) => ({ ...r, date: r.date.replace("/26", "/27") }));
+      for (const rows of [swapped, future]) {
+        const { plan } = await run(page(rows), fakeLlm("groq"));
+        expect(plan.reconciled).toBe(true);
+        expect(opening(plan.ops)).toEqual([]);
+      }
+    });
   });
 
   it("with no Airtel wallet the rows land on cash, in review, marked account_ambiguous (D8)", async () => {
@@ -422,5 +449,6 @@ describe.skipIf(!existsSync(sample))("airtel-01 sample (local)", () => {
     const again = await run(input, fakeLlm("groq"), stored(plan.ops));
     expect(inserts(again.plan.ops)).toHaveLength(0);
     expect(again.plan.counts.attached).toBe(57);
+    expect(plan.ops.filter((o) => o.op === "opening")).toHaveLength(1); // B25 D9
   });
 });

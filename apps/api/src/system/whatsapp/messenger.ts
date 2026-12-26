@@ -11,6 +11,15 @@ export interface Messenger {
   sendButtons(to: string, body: string, buttons: readonly ReplyButton[]): Promise<{ wa_message_id: string }>;
   /** Sends an approved template (V204), the only kind of message allowed outside the 24-hour window (V85). Refuses what checkTemplate refuses. */
   sendTemplate(to: string, template: TemplateMessage): Promise<{ wa_message_id: string }>;
+  /** Uploads one PDF and sends it by its media id (V228). Refuses what checkDocument refuses. */
+  sendDocument(to: string, doc: DocumentMessage): Promise<{ wa_message_id: string }>;
+}
+
+/** One PDF with the words under it. */
+export interface DocumentMessage {
+  filename: string;
+  caption: string;
+  bytes: Uint8Array;
 }
 
 /** An approved template with its values. */
@@ -63,6 +72,20 @@ export function checkTemplate(t: TemplateMessage): string | null {
     if (NOT_ONE_LINE.test(p.text)) return "parameter line break";
   }
   if (new Set(t.params.map((p) => p.name)).size !== t.params.length) return "duplicate parameter";
+  return null;
+}
+
+/** Our own limit for a document we send; Meta takes 100 MB (V228). */
+export const DOCUMENT_MAX_BYTES = 10 * 1024 * 1024;
+/** Meta's limit for a caption (V228). */
+export const CAPTION_MAX = 1024;
+
+/** Why this document can't be sent, or null when it is fine. */
+export function checkDocument(d: DocumentMessage): string | null {
+  if (!/^[A-Za-z0-9][A-Za-z0-9 _.-]{0,99}\.pdf$/.test(d.filename)) return "document name";
+  if (d.caption.trim() === "" || chars(d.caption) > CAPTION_MAX) return "caption length";
+  if (d.bytes.length > DOCUMENT_MAX_BYTES) return "document size";
+  if (Buffer.from(d.bytes.subarray(0, 5)).toString("latin1") !== "%PDF-") return "document type";
   return null;
 }
 
@@ -142,7 +165,8 @@ type Message =
         language: { code: string };
         components: { type: "body"; parameters: { type: "text"; parameter_name: string; text: string }[] }[];
       };
-    };
+    }
+  | { type: "document"; document: { id: string; caption: string; filename: string } };
 
 export class MetaCloudMessenger implements Messenger {
   readonly #o: Required<Omit<MetaCloudMessengerOptions, "log">> & { log: Logger | null };
@@ -187,6 +211,19 @@ export class MetaCloudMessenger implements Messenger {
     });
   }
 
+  async sendDocument(to: string, d: DocumentMessage): Promise<{ wa_message_id: string }> {
+    if (!isBsuid(to)) throw new Error("messenger: recipient must be a BSUID");
+    const bad = checkDocument(d);
+    if (bad !== null) throw new Error(`messenger: ${bad}`);
+    const form = new FormData();
+    form.set("messaging_product", "whatsapp");
+    form.set("file", new Blob([new Uint8Array(d.bytes)], { type: "application/pdf" }), d.filename);
+    const { json, status } = await this.#call("media", form);
+    const id = (json as { id?: unknown } | null)?.id;
+    if (typeof id !== "string" || id.length < 1 || id.length > 256) throw new MessengerError(status, "no_id");
+    return this.#send(to, { type: "document", document: { id, caption: d.caption, filename: d.filename } });
+  }
+
   /** Sends by BSUID; on 131030 to a dev-listed BSUID, retries once by phone (D1). */
   async #send(to: string, message: Message): Promise<{ wa_message_id: string }> {
     try {
@@ -209,13 +246,21 @@ export class MetaCloudMessenger implements Messenger {
   }
 
   async #post(payload: Record<string, unknown>): Promise<{ wa_message_id: string }> {
-    const url = `${GRAPH_BASE}/${this.#o.graphVersion}/${this.#o.phoneNumberId}/messages`;
+    const { json, status } = await this.#call("messages", JSON.stringify({ messaging_product: "whatsapp", ...payload }));
+    const id = (json as { messages?: { id?: unknown }[] } | null)?.messages?.[0]?.id;
+    if (typeof id !== "string" || id.length < 1 || id.length > 256) throw new MessengerError(status, "no_id");
+    return { wa_message_id: id };
+  }
+
+  /** One POST under our own number: a JSON string, or a form whose content type fetch sets itself. */
+  async #call(path: "messages" | "media", body: string | FormData): Promise<{ json: unknown; status: number }> {
+    const url = `${GRAPH_BASE}/${this.#o.graphVersion}/${this.#o.phoneNumberId}/${path}`;
     let res: Response;
     try {
       res = await this.#o.fetch(url, {
         method: "POST",
-        headers: { Authorization: `Bearer ${this.#o.accessToken}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ messaging_product: "whatsapp", ...payload }),
+        headers: { Authorization: `Bearer ${this.#o.accessToken}`, ...(typeof body === "string" ? { "Content-Type": "application/json" } : {}) },
+        body,
         signal: AbortSignal.timeout(this.#o.timeoutMs),
         redirect: "error",
       });
@@ -238,15 +283,13 @@ export class MetaCloudMessenger implements Messenger {
         cleanDetails(e?.error_data?.details) ?? cleanDetails(e?.message),
       );
     }
-    const id = (json as { messages?: { id?: unknown }[] } | null)?.messages?.[0]?.id;
-    if (typeof id !== "string" || id.length < 1 || id.length > 256) throw new MessengerError(res.status, "no_id");
-    return { wa_message_id: id };
+    return { json, status: res.status };
   }
 }
 
 /** Records sends in memory. For tests and local runs without Meta keys. */
 export class MemoryMessenger implements Messenger {
-  readonly sent: { to: string; body: string; wa_message_id: string; buttons?: ReplyButton[]; template?: TemplateMessage }[] = [];
+  readonly sent: { to: string; body: string; wa_message_id: string; buttons?: ReplyButton[]; template?: TemplateMessage; document?: { filename: string; bytes: Uint8Array } }[] = [];
   readonly #prefix: string;
   /** `prefix` keeps wamids unique across instances when they share one outbound log (DB tests). */
   constructor(prefix = "wamid.memory") {
@@ -273,6 +316,15 @@ export class MemoryMessenger implements Messenger {
     if (bad !== null) throw new Error(`messenger: ${bad}`);
     const wa_message_id = `${this.#prefix}.${this.sent.length + 1}`;
     this.sent.push({ to, body: "", wa_message_id, template: { name: t.name, language: t.language, params: t.params.map((p) => ({ name: p.name, text: p.text })) } });
+    return { wa_message_id };
+  }
+  /** `body` is the caption. */
+  async sendDocument(to: string, d: DocumentMessage) {
+    if (!isBsuid(to)) throw new Error("messenger: recipient must be a BSUID");
+    const bad = checkDocument(d);
+    if (bad !== null) throw new Error(`messenger: ${bad}`);
+    const wa_message_id = `${this.#prefix}.${this.sent.length + 1}`;
+    this.sent.push({ to, body: d.caption, wa_message_id, document: { filename: d.filename, bytes: d.bytes.slice() } });
     return { wa_message_id };
   }
 }

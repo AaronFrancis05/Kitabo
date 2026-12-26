@@ -40,6 +40,7 @@ function world(facts: OwnerFacts = OK) {
     store: { async ownerFacts(user, inbound, range) { reads.push({ user, inbound, range }); return facts; } },
     business: async () => ({ timezone: "Africa/Kampala" }), send, now: () => NOW,
     pack: validateQuestionPack(ugQuestions), categories: validateCategoryPack(ugCategories),
+    reports: { sender: async () => { throw new Error("no report in this test"); } } as unknown as QuestionDeps["reports"],
   };
   const stored = () => { throw new Stop("the upload path ran"); };
   const deps = {
