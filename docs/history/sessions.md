@@ -1294,4 +1294,5 @@
 - **Spent:** USD 0 AI; 2 WhatsApp replies (Connect); 2 reset emails.
 - **Later the same day:** three Production settings added (two for the web app, `WA_BOT_NUMBER` for the API), then the push and the pull request, each with the user's yes.
 - **Merged with the user's yes:** PR #40, `3b2c9c2`. Password and Google sign-in work on the public site. The reset link there waits for the hourly email limit.
-- **Next step:** try that link (Q117), then F05.
+- **Then:** the user chose F03 next, with photos and video to come later, in a new session. Findings are in [its plan](../../plans/F03-landing.md); no code.
+- **Next step:** try that link (Q117), then plan F03.

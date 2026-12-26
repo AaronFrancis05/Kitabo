@@ -277,4 +277,4 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 
 ## Next session
 
-"Start F05 (Home). First ask me whether the reset link opened on kitabo-web.vercel.app without Chrome's red page, and record the answer in Q117."
+F03, the landing page: the prompt is in [its plan](F03-landing.md).
