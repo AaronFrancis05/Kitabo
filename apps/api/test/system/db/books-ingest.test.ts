@@ -9,7 +9,14 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { loadEnv } from "../../../src/env.ts";
 import { localStack } from "../../db/helpers.ts";
 import { memoryLog } from "../../helpers.ts";
-import { UPLOAD_COPY, uploadReplyKey, type UploadDeps } from "../../../src/system/books/ingest.ts";
+import { unavailableImageExtractor, validateCategoryPack, type LLM, type PdfTextPage } from "@kitabo/ai";
+import { ugCategories } from "@kitabo/country-packs";
+import { startSetText, UPLOAD_COPY, uploadReplyKey, type UploadDeps } from "../../../src/system/books/ingest.ts";
+import { makeBooksExtractJob } from "../../../src/system/books/jobs.ts";
+import { lockedPdf } from "../../../../../packages/ai/test/locked-pdf.ts";
+import { fakeOk } from "../../../../../packages/ai/src/fake-llm.ts";
+import { airtelPages, BASE_HEADER, BASE_ROWS } from "../../../../../packages/ai/test/airtel-fixtures.ts";
+import { memoryLog as aiLog, MemoryUsageStore } from "../../../../../packages/ai/test/helpers.ts";
 import { opusNote } from "../files/opus-fixture.ts";
 import { createBooksStore } from "../../../src/system/books/store.ts";
 import { createSystemDb } from "../../../src/system/db.ts";
@@ -195,6 +202,67 @@ describe("wa.ingest → books upload (local stack)", { timeout: 30_000 }, () => 
     await handleIngest(w.deps, again, log);
     expect(w.mem.sent).toHaveLength(1);
     expect(one(`select count(*) from private.outbound_messages where idempotency_key = '${uploadReplyKey(again)}'`)).toBe("1");
+  });
+
+  // ---- Q110: a statement read before B25 left its wallet with no starting balance
+  /** A shop with cash and an Airtel wallet that sent `bytes`, read into the books as `pages`; its wallet's start is then cleared. */
+  async function readBefore(tag: string, bytes: Uint8Array, pages: PdfTextPage[]) {
+    const w = world();
+    const { log } = memoryLog();
+    const { bsuid, biz } = onboarded(tag, "active");
+    sql(`insert into public.accounts (business_id, kind, provider, display_name) values ('${biz}', 'cash', null, 'Cash')`);
+    const airtel = one(`insert into public.accounts (business_id, kind, provider, display_name) values ('${biz}', 'mobile_money', 'airtel_money', 'Airtel') returning id`);
+    sql(`select private.seed_categories('${biz}', $j$${JSON.stringify(validateCategoryPack(ugCategories).seed)}$j$::jsonb)`);
+    for (const id of ["m-1", "m-2"]) w.media.files.set(id, { bytes, mime: "application/pdf" });
+    await handleIngest(w.deps, receive(bsuid, { media: "document", id: "m-1" }), log);
+    const llm: LLM = {
+      provider: "groq", capabilities: { pdfInput: false, imageInput: false },
+      complete: async (req) => fakeOk(req.model, { rows: [], flags: { instructions_seen: false } }),
+    };
+    const extract = makeBooksExtractJob({
+      store: books, files: w.files, queue: w.queue, readPdf: async () => ({ status: "ok", pages }), imageExtractor: unavailableImageExtractor,
+      notify: { async capDelayed() {}, async passwordNeeded() {}, async voiceLanguage() {}, async voiceNoAmount() {} },
+      now: () => Date.parse("2026-12-15T09:00:00Z"), pepper: "q110-test-pepper-0123456789abcdef",
+      ai: () => ({ llm, usage: new MemoryUsageStore(), caps: { businessDailyMicroUsd: 500_000n, globalDailyMicroUsd: 20_000_000n }, log: aiLog(), now: () => Date.now(), rand: () => 0.5 }),
+    });
+    const [job] = extractJobs(w.queue);
+    await extract.handle!(job!.payload as { source_id: string }, { log, queue: "extract", msgId: 1, readCt: 1, now: () => Date.now() });
+    const start = () => one(`select coalesce(opening_balance_date::text, 'none') || ' ' || opening_balance_minor from public.accounts where id = '${airtel}'`);
+    const rows = () => one(`select count(*) || ' ' || (select count(*) from public.transaction_sources where business_id = '${biz}') from public.transactions where business_id = '${biz}'`);
+    const byExtract = start();
+    sql(`update public.accounts set opening_balance_date = null, opening_balance_minor = 0 where id = '${airtel}'`);
+    return { w, log, bsuid, biz, start, rows, byExtract };
+  }
+
+  it("Q110: a locked statement sent again sets the start books.extract would have, adds nothing and asks no password", async () => {
+    const t = await readBefore("rs", lockedPdf("pw", [[100, 700, `Resent ${RUN}`]]), airtelPages(BASE_HEADER, BASE_ROWS));
+    expect(t.byExtract).toBe("2026-12-02 10000");
+    expect(t.start()).toBe("none 0");
+    const before = t.rows();
+    const again = receive(t.bsuid, { media: "document", id: "m-2" });
+
+    // The first run dies after the start is set and before the reply; the retry still says it was set (invariant 8).
+    const dies: IngestDeps = { ...t.w.deps, uploads: { ...t.w.deps.uploads!, store: { ...books, startFromResent: async (b, s) => { await books.startFromResent(b, s); throw new Error("process died"); } } } };
+    await expect(handleIngest(dies, again, t.log)).rejects.toThrow("process died");
+    expect(t.w.mem.sent).toHaveLength(0);
+    expect(await handleIngest(t.w.deps, again, t.log)).toEqual({ outcome: "upload", upload: "duplicate", inbound: "processed" });
+    expect(t.start()).toBe(t.byExtract);
+    expect(t.rows()).toBe(before);
+    expect(t.w.mem.sent.map((s) => s.body)).toEqual([startSetText("airtel_money", "2026-12-02")]);
+    expect(extractJobs(t.w.queue)).toHaveLength(1);
+    expect(one(`select count(*) from private.wa_pending_password where wa_user_id = '${t.bsuid}'`)).toBe("0");
+
+    // The same message run once more: still one reply.
+    sql(`update private.inbound_messages set status = 'received' where id = '${again}'`);
+    await handleIngest(t.w.deps, again, t.log);
+    expect(t.w.mem.sent).toHaveLength(1);
+  });
+
+  it("Q110: a statement that doesn't add up sets nothing, and the reply says what to send", async () => {
+    const t = await readBefore("rb", pdf("resent bad"), airtelPages({ ...BASE_HEADER, totalIn: "900" }, BASE_ROWS));
+    await handleIngest(t.w.deps, receive(t.bsuid, { media: "document", id: "m-2" }), t.log);
+    expect(t.start()).toBe("none 0");
+    expect(t.w.mem.sent.map((s) => s.body)).toEqual([UPLOAD_COPY.duplicateNoStart]);
   });
 
   it("parked rows: taken once the contact can upload, dropped from a number that isn't connected (B23)", async () => {

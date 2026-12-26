@@ -166,6 +166,14 @@ export interface NewSource {
 const Created = z.object({ source_id: Uuid, duplicate: z.boolean(), duplicate_of: Uuid.nullable() });
 export type Created = z.infer<typeof Created>;
 
+/** Q110: what a resent statement's stored lines gave its wallet. The balance itself never leaves the database. */
+const ResentStart = z.discriminatedUnion("result", [
+  z.object({ result: z.literal("set"), provider: z.string().nullable(), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
+  z.object({ result: z.literal("unusable") }),
+  z.object({ result: z.null() }),
+]);
+export type ResentStart = z.infer<typeof ResentStart>;
+
 const Claim = z.discriminatedUnion("status", [
   z.object({ status: z.literal("busy") }),
   z.object({ status: z.literal("empty") }),
@@ -189,6 +197,11 @@ export interface BooksStore extends SummaryStore {
   /** A `received` source + its link, or a `duplicate` row when the business holds these bytes. Idempotent per inbound row. */
   create(s: NewSource): Promise<Created>;
   source(id: string): Promise<SourceRow | null>;
+  /**
+   * Q110: a statement already in the books was sent again; its stored lines set the wallet's starting balance if it has
+   * none or a later one (domain.md §3). Adds no payment; a rerun answers the same (invariant 8).
+   */
+  startFromResent(businessId: string, sourceId: string): Promise<ResentStart>;
   business(businessId: string): Promise<BusinessRow>;
   accounts(businessId: string): Promise<BookAccount[]>;
   categories(businessId: string): Promise<CategoryRow[]>;
@@ -251,6 +264,11 @@ export function createBooksStore(db: SupabaseClient): BooksStore {
       });
       const p = Created.safeParse(data);
       if (!p.success) throw new BooksStoreError("source_create", "shape");
+      return p.data;
+    },
+    async startFromResent(businessId, sourceId) {
+      const p = ResentStart.safeParse(await rpc("statement_start_set", { p_business: businessId, p_source: sourceId }));
+      if (!p.success) throw new BooksStoreError("statement_start_set", "shape");
       return p.data;
     },
     async source(id) {
