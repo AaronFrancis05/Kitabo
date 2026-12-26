@@ -1304,3 +1304,11 @@
 - **NOT verified:** the reset link on the public address (Q117); no Unsplash photo has been looked at.
 - **Spent:** USD 0 AI; 0 WhatsApp sends.
 - **Next step:** build F03 from step 1.
+
+## Session 214 · 2026-12-26 · F03 built, nothing pushed
+- **Result:** the landing page works on this computer: approved words, ten Unsplash photos, the weekly message and one payment with its proof, no script of ours. Lighthouse mobile 97. Evidence is in the [plan](../../plans/F03-landing.md), Result.
+- **Decided by the user:** all eight recommended photos; "all of them" for the top and the close, so the recommended pair went in.
+- **On the way:** the contrast test first passed on a photo that wasn't showing; the card stood above its heading on desktop until the frames were laid beside the page. Before scrolling, a phone fetches three photos (213 KB), not one as the plan asked.
+- **NOT verified:** a real phone, Safari, Firefox, a screen reader, anything hosted; the reset link on the public address (Q117, not tried yet).
+- **Spent:** USD 0 AI; 0 WhatsApp sends; about 145 Firecrawl credits for the photo search.
+- **Next step:** the user's look, then push, pull request and merge.

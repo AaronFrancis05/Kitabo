@@ -3,8 +3,8 @@
 > Imported into every session by [CLAUDE.md](CLAUDE.md). **Current status only, under 8 KB.** A finished item leaves "Now". The Evidence cell is one short line; the full evidence is in the plan's Result. Status: `todo` · `in-progress` · `done` · `blocked`. Branch: `<id>-<slug>`.
 
 ## Now
-- **Frontend started.** Stage D is on `main`; direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)), screens on pages `10`–`17` of the [Figma file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA). F01, F02 and F04 are on `main`; **sign-in is live** on `kitabo-web.vercel.app`. To check: the reset link there (Q117). Faults left open are listed [by feature](design/review/report.md#still-open-by-feature).
-- **Backend:** B23 is live on Preview and Frankfurt; its screens are F04 and F13. **B24 on hold** (user): built, on Frankfurt, no live send yet. Its Monday cron queues from 28 Dec: check the queue before turning the drain on.
+- **Frontend started.** Direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)), screens on pages `10`–`17` of the [Figma file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA). F01, F02 and F04 are on `main`; **sign-in is live** on `kitabo-web.vercel.app`. To check: the reset link there (Q117). **F03 is built, not pushed.** Open faults: [by feature](design/review/report.md#still-open-by-feature).
+- **Backend:** B23 is live; its screens are F04 and F13. **B24 on hold** (user): built, on Frankfurt, no live send yet. Its Monday cron queues from 28 Dec: check the queue before turning the drain on.
 - **B31** is live. **B25** is live on Preview and Frankfurt, PR #38 merged; its AI comment is off. **Before B26:** a resent old statement sets the starting balance (Q110: decided, not built). One `wa.summary` waits in `notify` for the next message.
 - **Meta** (V201, V212): replies cost money beyond 1,000 a month per number; LIMITED until business verification.
 - **B23 follow-ups, now due:** remove `TERMS_URL`/`PRIVACY_URL` from Vercel; a migration to drop 10 unused B19 function pairs (ask first). Before outside sign-ups: Q51, Q52, CAPTCHA and a contact address for "delete my data" (L4).
@@ -12,18 +12,18 @@
 - **Open:** Q46 (payments in non-statement PDFs are dropped; PDF rows carry no currency, so fix that first; plan it with Q53), Q48, Q49 (needs the eval gate). Sunbird is on Preview only until Q19. Meta's alias points at the B25 preview (`kitabo-lsccd41k7`). B17's baseline waits for a paid key.
 
 ## Numbers
-B25's block, next free: **ADR-0053, V244, Q111**. F03's: ADR-0055, V261, Q118, sessions 214–219.
+B25's block, next free: **ADR-0053, V244, Q111**. F03's: ADR-0055, V261, Q118, sessions 215–219.
 
 ## Waiting on the user
 - **B24, when it resumes:** `weekly_summary_v1` is pending at Meta, which moved it to marketing (V213): ask for a review, reword or accept. Then the live send, a yes for each part. Meta business verification needs a registration document (L5).
 - Report faults 10 (payment: Q12, Q18) before F14, 12 (hidden numbers) before F08.
-- D6: photos and film for the landing page, from its [shot list](design/d6/landing-copy.md).
+- F03: a look at it, then a yes each for push, PR, merge. Later: own photos and film ([shot list](design/d6/landing-copy.md)).
 - D7: click through [the six flows](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-42), above all flow 6.
 - A domain for the support address (F02 D4), email and for publishing the Google app (Q51); a lawyer for Q9 and Q67 (L4); a paid Anthropic or Groq key (B17).
 - 5 MTN + 5 Airtel statements (Q10), 20 receipt photos (Q11), a check of the Luganda number words (Q36).
 
 ## Last session
-**2026-12-26 · session 213 · F03 planned and approved, no code.** **Next:** build F03 from step 1.
+**2026-12-26 · session 214 · F03 built, nothing pushed.** **Next:** merge F03, then plan F05.
 
 ## Feature registry
 
@@ -82,7 +82,7 @@ B25's block, next free: **ADR-0053, V244, Q111**. F03's: ADR-0055, V261, Q118, s
 |---|---|---|---|---|
 | F01 | Tokens, fonts, icons | done | [plan](plans/F01-tokens-fonts-icons.md) | PR #36 |
 | F02 | UI primitives + preview route | done | [plan](plans/F02-ui-primitives.md) | PR #37 |
-| F03 | Landing page | todo | [plan](plans/F03-landing.md) | approved, not started |
+| F03 | Landing page | in-progress | [plan](plans/F03-landing.md) | built; Lighthouse 97 |
 | F04 | Sign-in, setup, Connect | done | [plan](plans/F04-sign-in.md) | PR #40; live |
 
 F05 home · F06 transactions · F07 transaction detail + proof viewer · F08 needs-your-help queue · F09 reports · F10 tax · F11 loan pack + sharing · F12 team · F13 settings, language, delete data · F14 billing · F15 admin · F16 lender share page

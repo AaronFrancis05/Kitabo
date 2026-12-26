@@ -106,6 +106,7 @@ USD 0 AI, 0 WhatsApp sends, no new dependency or service. Nothing hosted changes
   - Fixed after the detectors and guidelines: the colour bands no longer use a page-wide shadow; a skip link (`ui/skip-link.tsx`, shared with `PageFrame`); no paragraph ends on a single word.
   - `inspect.mjs --allow still-page` still names these, kept because the approved frames draw them or the plan allows them: the outlined chat, bubble and list, the line under the chat's top, the card colour, the light layer behind words, no video yet. `literataExt` "not loaded" is a false alarm: that file loads only for letters such as ŋ (V232). The guidelines' Title Case rule is skipped (design.md).
 - [ ] 8. Full checks, records, and the user's look at it on this computer. (check: the commands under Verification)
+  - s214: checks and records done (Result). Left: the user’s look.
 
 Push, pull request and merge each wait for the user's yes. The merge puts the page on the public site.
 
@@ -142,10 +143,28 @@ Push, pull request and merge each wait for the user's yes. The merge puts the pa
 
 2026-12-26 · session 213 · plan written, changed to the user's four answers and approved; no code. Next: step 1.
 
+2026-12-26 · session 214 · steps 1 to 7 built and committed on `f03-landing`; nothing pushed. Left: the user's look, then push, pull request and merge, each with a yes.
+
 ## Result
+
+**2026-12-26, session 214.** The landing page is built on this computer: nine sections with the approved words, ten Unsplash photos, the sample shop's weekly message, and one payment beside its proof. It is plain HTML with no script of ours. Nothing is pushed or deployed.
+
+**Evidence:** `pnpm lint` and `pnpm typecheck` exit 0; `pnpm test` 146 files / 2,907 passed; `pnpm test:web` 220 passed (7.9m), with `/` at 0.0 KB of our own JavaScript; `node scripts/lighthouse.mjs /` median 97; `node design/d6/check-figures.mjs` 959 figures, 0 wrong.
+
+**Guards proved by breaking them** (one build, then restored): a changed deck word, a changed sample figure (invariant 3) and a removed tax label (invariant 14) each failed its own test.
+
+**Not checked:** a real phone, Safari and Firefox, a screen reader, a slow real network, and anything hosted.
 
 ## What we learned
 
+- **A contrast test can pass on a missing photo.** The first version gave exactly 10.9 at every width, because the photo's place had no height and the test measured plain stone. It now first checks that the photo fills its section.
+- **Tests that only look for words don't see order.** On desktop the payment card stood above its heading while every test passed. Only the frames side by side showed it.
+- CSS Modules don't promise an order between files: two classes of equal weight from two files can win either way. A class that must beat a part's own style needs a stronger selector (`.over .behind`).
+- `loading="lazy"` alone fetches photos far ahead. With `content-visibility: auto` on a place of fixed size, Chrome waits until about a screen and a half.
+- Unsplash's image server cuts and compresses a photo from its address (`rect`, `w`, `h`, `fm=webp`, `q`), so no image tool is needed here. Twenty requests at once time out on this network; three at a time work.
+
 ## Next session
 
-"Build F03 (landing page), branch f03-landing. The plan plans/F03-landing.md is approved: start at step 1 and build every step. Show me the Unsplash candidates before they go in. Also ask me whether the reset link opened on kitabo-web.vercel.app without Chrome's red page, and record it in Q117."
+If it isn't merged yet: "Close F03 (landing page), branch f03-landing. It is built; the plan is plans/F03-landing.md. Ask me for the push, the pull request and the merge, one at a time, then check / on kitabo-web.vercel.app. Also ask about the reset link (Q117)."
+
+After the merge: "Plan F05 (home), branch f05-home. Stop for my yes on the plan before any code."

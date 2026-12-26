@@ -140,6 +140,7 @@ Each place on the frames has a note that says what to shoot. The notes are for w
 
 - One real shop and one real owner in every shot, with written consent. Never AI-generated people (PRODUCT.md). No real customer's number, name or message in a recording.
 - Each file goes into `assets/images/manifest.json` with its source, licence and photographer.
+- **For now (F03, 2026-12-26)** the page shows free Unsplash photos in these places, and no video or film. The people in them don't use Kitabo, so no text may say so. To swap one, see `apps/web/src/landing/pictures.ts`.
 
 ## For the browser (F03)
 - Title: Kitabo: know your real profit
