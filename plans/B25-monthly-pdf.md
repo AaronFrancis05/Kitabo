@@ -1,6 +1,6 @@
 # B25 · Monthly profit and cash-flow PDF
 
-Status: approved
+Status: done
 
 <!-- review → approved → in-progress → done, or dropped. Only the user approves. -->
 
@@ -35,12 +35,26 @@ Defaults; change any at approval:
 - **D6 On WhatsApp, only the owner gets a report.** On the API, the owner and the accountant do (domain §2). Staff get B31's refusal.
 - **D7 One PDF holds both parts,** so `reports.type` is `monthly`, not `pnl` and `cashflow` as in the ERD.
 - **D8 A report is a snapshot that is checked when asked for.** Kitabo recomputes the figures and hashes them. Same hash: the stored PDF. Different: a new one, and the old row stays. No trigger marks rows `stale`, so nothing can miss an edit. This changes the wording of domain §10.
-- **D9 Starting balances come from reconciled statements, from now on.** domain §3 says the first statement sets them, but no code does it today. B25 adds it. A wallet without one, and cash always, shows what moved and "Starting balance not known", never a made-up balance.
+- **D9 Starting balances come from reconciled statements, from now on.** domain §3 says the first statement sets them, but no code does it today. B25 adds it. A wallet without one, and cash always, shows what moved and "Not known" for the balance, never a made-up one. "All wallets" says "Not known" too, because it includes cash (approved with the frames, step 2).
 - **D10 A wallet's balance is shown only if it agrees with the statement.** If Kitabo's running balance differs from the last printed one, a statement is probably missing, so the PDF says that and hides the balance.
 - **D11 The comment is prepared ahead.** A batch can take up to 24 hours (V229), and an owner who asks can't wait. When on, a job on the 1st prepares last month's comments. A report asked for earlier, or whose figures have changed since, has no comment.
 - **D12 The model writes no numbers.** It writes placeholders such as `{profit}`, and code fills them in. A comment containing a digit or an unknown placeholder is thrown away.
 - **D13 Low profit from missing cash sales (Q62):** the PDF shows "You earned" with the warning that D6 drew, when the month has no cash income. This follows the approved screens; the final Q62 answer applies here too.
 - **D14 ADR-0051** records D8, D11 and D12, plus "one Sonnet attempt, by batch" as an exception to ADR-0009's Haiku-first rule. It is written as step 1, after this plan is approved.
+
+Made while building steps 3–8 (session 206):
+
+- **Agreement check (D10):** the last statement line with a printed balance, compared at the end of that line or that day. After that line, a balance comes only from payments Kitabo knows about.
+- **"Statements that balance"** means the payment was first read from a statement whose lines add up (`balance_reconciled`).
+- **Last month's column** appears only for a whole month, and only if the shop has records from the 1st of the month before or earlier.
+- **"Made on"** is the Kampala date of the row's `created_at`, so a file served again keeps its date.
+- **Order and rounding:** costs biggest first, ties in the category pack's order; shares by largest remainder, so they add up to 100.
+- **Wallet names:** MTN, Airtel, Bank, Cash; numbered if a shop has two of one kind.
+- **Long data:** an amount too wide for its column shrinks; more than four wallets go to a second table; a Profit table taller than a sheet continues on the next. Nothing is cut.
+- **Literata Medium** was missing from the font list; the frames' headings use it.
+- **Digits of equal width** in amounts only. This is the one visible difference from the frames, where the digits are proportional.
+- **One new sentence, not on an approved frame,** for a wallet no statement has reached: "Kitabo doesn’t know how much was in MTN. Send a statement that covers this month." Approved by the user on 2026-12-24.
+- **No comment is passed to a report yet;** step 11 connects it.
 
 ## Context
 
@@ -63,9 +77,9 @@ Defaults; change any at approval:
 ### What the PDF says (A4, one page for a normal month)
 
 1. Shop name, "November 2026", the exact dates, and the day it was made.
-2. **You earned UGX …**, or "More went out than came in: UGX …".
+2. **You earned UGX …**, or "Your costs were more than your sales: UGX …".
 3. The comment, when there is one, labelled "Written by AI from the figures on this page".
-4. **Profit:** sales, other income, each cost category, total costs, you earned. A second column shows the month before, only when that whole month has confirmed records.
+4. **Profit:** sales, other income, each cost category, total costs, you earned. A second column shows the month before, only when that whole month has confirmed records. A month so far has no second column.
 5. **Cash flow** per wallet and in total, in D6's words: money on the 1st, from the shop, your own money and loans, moved between your wallets, waiting (in and out), money on the last day. The total shows balances only when every wallet has one.
 6. "3 items still need your answer (UGX 143,000), so they aren't in the profit."
 7. **Where the sales come from:** the share backed by reconciled statements, by receipts, and by messages the owner sent.
@@ -159,26 +173,26 @@ No phone number, customer name or tax figure appears.
 ## Steps
 
 **Session 1: design (stops for approval)**
-- [ ] 1. ADR-0051, flows §15, domain §10 and §3 wording (check: links resolve; the ADR index has it)
-- [ ] 2. Figma page `18 Report PDF`, A4, four frames from the sample shop: a full month with last month beside it; a month so far with waiting items; a first month with unknown balances; a loss with the longest shop name and 9-digit amounts. The comment appears on one frame (check: figures agree with `design/d6`; text contrast ≥ 4.5:1; **the user approves**)
+- [x] 1. ADR-0051, flows §15, domain §10 and §3 wording (check: links resolve; the ADR index has it)
+- [x] 2. Figma page `18 Report PDF`, A4, four frames from the sample shop: a full month with last month beside it; a month so far with waiting items; a first month with unknown balances; a loss with the longest shop name and 9-digit amounts. The comment appears on one frame (check: figures agree with `design/d6`; text contrast ≥ 4.5:1; **the user approves**)
 
 **Session 2: figures and PDF**
-- [ ] 3. PDFKit and fonts, as a throwaway test first (check: `tnum` gives every digit the same width; ŋ prints; pdfjs reads the text back; it runs in the built bundle and in Docker; the added bundle size is recorded)
-- [ ] 4. `periodCashFlow` (check: dom §4 examples; the three rules above as property tests; unknown balances stay `null`)
-- [ ] 5. Migration and pgTAP `140` (check: `pnpm db:test` PASS)
-- [ ] 6. Starting balance from a reconciled statement (check: airtel-01 sets it, locally; an unreconciled statement doesn't; an older statement moves it back; a resend changes nothing)
-- [ ] 7. `reports/figures.ts`, `make.ts` (check: same data → same row; one corrected payment → a new row; two at once → one row)
-- [ ] 8. `reports/pdf.ts` from the approved frames (check: pdfjs reads the PDF back and every amount equals the stored figures; the four sample PDFs are shown to the user next to the frames)
+- [x] 3. PDFKit and fonts, as a throwaway test first (check: `tnum` gives every digit the same width; ŋ prints; pdfjs reads the text back; it runs in the built bundle and in Docker; the added bundle size is recorded) → digits all 6.111 pt wide at 10.5 pt; ŋ and every amount read back; the bundled renderer gives the same 31,171 bytes on Windows and, offline, in the API's Linux image; adds 200 kB of fonts to the bundle and 11.1 MB of packages
+- [x] 4. `periodCashFlow` (check: dom §4 examples; the three rules above as property tests; unknown balances stay `null`) → `packages/domain` 332 tests pass, 300 random months
+- [x] 5. Migration and pgTAP `140` (check: `pnpm db:test` PASS) → `pnpm db:test`: 40 files, 1,601 tests, PASS (`140`: 191)
+- [x] 6. Starting balance from a reconciled statement (check: airtel-01 sets it, locally; an unreconciled statement doesn't; an older statement moves it back; a resend changes nothing) → `books-extract.test.ts` 12 of 12 on the local stack, airtel-01 included: its last printed balance agrees
+- [x] 7. `reports/figures.ts`, `make.ts` (check: same data → same row; one corrected payment → a new row; two at once → one row) → 4 approved frames word for word, 28 unit tests; `reports.test.ts` 3 of 3 on the local stack
+- [x] 8. `reports/pdf.ts` from the approved frames (check: pdfjs reads the PDF back and every amount equals the stored figures; the four sample PDFs are shown to the user next to the frames) → `pdf.test.ts` 11 of 11; [frames and PDFs side by side](../design/b25/pdf-s206.png)
 
 **Session 3: delivery and comment**
-- [ ] 9. API route and contract (check: owner and accountant get a URL; staff 403; another shop 404; the URL is refused after 60 s)
-- [ ] 10. `sendDocument` and "report …" in `routeUpload` (check: a replay sends nothing; "report of sales 300k" is still read as a record; staff refused; `test:api-db` from an SMS to a PDF with the same figure)
-- [ ] 11. Comment: batch calls, prompt, checks, jobs, all with a fake client (check: ready, refused, expired, a digit, an unknown placeholder, over the cap, and a crash at each point; with the switch off no job exists and no call is made; 6 eval cases written, not run)
-- [ ] 12. Full checks and the breaks below; privacy notice, threat model (SEC-15 → B34, SEC-40 in part) and context map
+- [x] 9. API route and contract (check: owner and accountant get a URL; staff 403; another shop 404; the URL is refused after 60 s) → `routes.test.ts` 6 of 6; `reports-route.test.ts` 1 of 1 on the local stack with real Storage: the link opens the PDF, and is refused after 61.5 s
+- [x] 10. `sendDocument` and "report …" in `routeUpload` (check: a replay sends nothing; "report of sales 300k" is still read as a record; staff refused; `test:api-db` from an SMS to a PDF with the same figure) → `reply.test.ts` 9 of 9, `document.test.ts` 5 of 5, 12 report questions and 11 near-misses in `match.test.ts`; `questions-e2e.test.ts` on the local stack: SMS → "report this month", delivered twice → one PDF whose page says the SMS's UGX 35,000; staff get the refusal
+- [x] 11. Comment: batch calls, prompt, checks, jobs, all with a fake client (check: ready, refused, expired, a digit, an unknown placeholder, over the cap, and a crash at each point; with the switch off no job exists and no call is made; 6 eval cases written, not run) → `comment.test.ts` 38 of 38, `batch.test.ts` and `report-comment.test.ts` in `packages/ai`; `reports.test.ts` 4 of 4 on the local stack: submitted twice → one batch, paid at half price, printed in the report; with the switch off the jobs have no handler and a ready comment isn't printed; the 6 cases load and were scored only on a fake model
+- [x] 12. Full checks and the breaks below; privacy notice, threat model (SEC-15 → B34, SEC-40 in part) and context map → all checks pass, breaks (a)–(e) proven; see Progress, session 208
 
 **Live and close-out**
-- [ ] 13. Ask before each part: migration to Frankfurt; Preview; then "report" for two months from the owner's phone and one API download, compared with a hand sum
-- [ ] 14. Close-out
+- [x] 13. Ask before each part: migration to Frankfurt; Preview; then "report" for two months from the owner's phone and one API download, compared with a hand sum → all four parts done, every figure equal (Progress, 2026-12-26)
+- [x] 14. Close-out
 
 ## Files
 
@@ -222,15 +236,70 @@ No phone number, customer name or tax figure appears.
 ## Progress
 
 - 2026-12-24 · planned on `b24-monday-summary`, in the worktree `.claude/worktrees/b25-plan`; no code written. Waiting for the user's review.
+- 2026-12-24 · session 203 · The start check failed: nothing was on `main`. The user chose to merge B24 (#33) and Stage D (#34) and to start without B31, whose code is first needed at step 4. `b25-monthly-pdf` starts from `55e464b`. **B31 must be on `main` before step 4.**
+- Step 1 done: ADR-0051 and its index row; flows §15 (report and comment); domain §3, §10 and the ERD; a note in aip §5.1. Links: 436 checked, 1 broken, the eval baseline B17 deferred.
+- Step 2 done, **approved by the user on 2026-12-24:** Figma page [`18 Report PDF`](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=218-541), four frames on five sheets (the loss runs over two). [Screenshot](../design/b25/report-s203.png). Versions: before `2436466348343204043`, for approval `2436462362614373964`, approved `2436462362075330907`.
+  - `node design/b25/check-report.mjs` exit 0: the figures add up and equal D5 and D6; 333 texts on the frames equal the data. Breaks: UGX 500 in October's costs, UGX 1,000 moved between wallets, one changed word: each fails, then restored. Audit in Figma: 0 faults, lowest contrast 6.16.
+  - **Layout for step 8:** A4 is 794 × 1123 px, so 1 px = 0.75 pt. Side margins 64, top and bottom 48. Rows are 14 px (10.5 pt), 24 high. White page, because it is printed. The notice and the comment sit beside the answer. Amounts carry no "UGX"; the column name says it. A line that is 0 in every wallet, or a cost that is 0 in both months, is left out. A section is never split: if it doesn't fit, it moves whole to the next sheet, which repeats the shop and the month.
+  - **Choices the user confirmed:** (1) D9 means cash, and so "All wallets", never shows a balance, unlike the approved Reports screens (`12 Reports`), which show both; (2) a month so far has no column for the month before, because 20 days beside 30 would look like a fall; (3) a loss reads "Your costs were more than your sales", because D6's "More went out than came in" is wrong in a month with a large loan. The user then had it changed everywhere (2026-12-24): B24's message, the D6 and D7 screens and their checks on this branch; B31's answer has to change on its own branch. After the change, `check-report.mjs` exits 0 again (333 texts, 0 wrong).
+  - With the comment on **and** items waiting, a busy month can run onto a second sheet.
+
+- 2026-12-24 · session 206 · **Steps 3–8 built.** B31 was on `main` with the right loss wording; `main` merged in (`e0c2b38`). Nothing pushed; nothing on the hosted database.
+  - Breaks: (a) reports policy open to every role → pgTAP 2 not ok (staff, viewer); (b) waiting rows in the profit → 10 tests fail; (c) a transfer counted as trade → 6 fail. Each restored, all pass. Break (c) first slipped past the property test, whose random months rarely held a transfer; it now checks each wallet and requires every kind.
+  - Full checks: lint, typecheck, api build, `compile-fonts --check` 0; `pnpm db:test` 40 / 1,601 PASS; `pnpm test:api-db` 21 / 83 passed, 1 skipped; `pnpm test` 2,141 passed.
+  - `pnpm test` timed out in 1 to 6 file-reading tests in 8 of 9 full runs on this laptop (under 1 GB of memory free). The same stalls came in the 3 runs without B25's tests, which passed. The whole-repo key check now has 30 s; `packages/ai/test/evals/load.test.ts` can still time out.
+  - Docker image builds; `/health` 200, exit 1 without `KITABO_ENV`, and the report module loads in it.
+
+- 2026-12-24 · session 208 · **Steps 9–12 built.** Nothing pushed; nothing on the hosted database; USD 0 of AI.
+  - Breaks: (d) a random send key → 2 tests fail, two documents instead of one; (e) a digit let through the comment check → 5 tests fail, "a made-up amount" among them. Each restored, all pass.
+  - Full checks: lint, typecheck, api build, `compile-fonts --check` 0; `pnpm test` 134 files / 2,276 passed; `pnpm db:test` 40 / 1,601 PASS; `test:api-db` 22 files / 85 passed, 1 skipped (5 tests in 3 files first hit the 30 and 60 s limits on a slow laptop; those files passed when run again alone); Docker image builds, `/health` 200.
+  - The comment has never run on a model. Before switching it on: a paid Claude key, a pass on `pnpm evals --purpose report_comment` with a person reading the sentences, a job on the 1st that queues `reports.comment_submit`, a line in the privacy notice, and the user's yes.
+
+Made while building steps 9–12 (session 208):
+
+- **Direction words are code's too.** A comment is also thrown away for a number in words ("half"), for saying itself that a figure rose or fell, or for naming tax, loans or guarantees. The model writes `{sales_change}` and code writes "UGX 390,000 less than October". Sentences may hold only letters, spaces and ordinary punctuation.
+- **The model never sees a category name the shop typed** (ADR-0012). It sees Kitabo's own name, or "another cost"; code prints the shop's name.
+- **No `{waiting}` placeholder.** The report's own notice already says what is waiting.
+- **A corrected payment drops the comment.** The hash covers everything the model was shown.
+- **While off, the two job types stay known and wait** (`PARKABLE`), so switching off with batches in flight loses nothing. A bad `REPORT_COMMENT_ENABLED` means off, with a warning. Nothing queues the first job yet (ADR-0051 §5): switching on needs that, a Claude key and a pass on the evals.
+- **`batch_percent`** sits beside each dated price. A model without one is counted in full.
+- **The comment's evals run alone** (`pnpm evals --purpose report_comment`), on Claude only; CI's Groq run skips them.
+- **"pdf" alone doesn't ask for a report,** because owners send that word about statements.
+
+- **Privacy notice:** says what a report holds, that Kitabo keeps a copy, and that Meta keeps the upload for 30 days (V228). The consent version moves to `2026-12-draft-5`, as B24 did. It says nothing about the comment, which is off: add a line before switching it on.
+
+- 2026-12-24 · session 208 · **Step 13 under way; the user approved all four parts** (the migration, the Preview with Meta's alias, "report" for two months with at most 5 PDFs, one API download).
+  - Part 1, Frankfurt: `20261224140001` applied, 34 migrations local = remote. RLS on `reports` and `report_comments`, bucket private, the 7 report functions run as service_role only (anon 0, authenticated 0), no new advisor warnings.
+  - Part 2, Preview: the first deploy answered 500 to everything. Vercel sends `VERCEL_GIT_COMMIT_SHA` as an empty string when the CLI deploys from a git worktree, and the boot check refused it. Fixed with a test (`65fddb3`). `dpl_FnpduDL1kFndUmAeFqiBLCHHpmfG` is healthy: `/health` 200 in fra1, draft-5 served, no sign-in 401, unsigned webhook 401, wrong token 403, handshake 200, unsigned drain 401.
+  - Meta's alias stays on the B31 preview until one PDF made on Vercel has been checked (part 4 first).
+  - Part 4, the API: the owner signed in from their own terminal. November → 200 in 5.7 s; again → 0.8 s and the same id; a shop that isn't theirs → 404. The PDF equals a sum made in SQL before it was opened: sales, costs, profit and all three wallets. Meta's alias then moved to the new preview, and every outside check passed through it.
+- 2026-12-26 · session 208 · **Step 13 done.** Part 3, WhatsApp: "report November" and "report December" from the owner's phone, both `read`, free service replies, 0 send errors. The PDF left 11 s after the first message (cold start) and 6 s after the second. November reused the API's report; December was new, "up to the 26th". December's stored PDF equals a fresh SQL sum: sales, other income, three costs, profit and all three wallets. The owner says both are easy to read on the phone.
+  - **A side effect I didn't foresee.** Every WhatsApp message also runs the waiting jobs, even with the drain off (`WEBHOOK_KICK_QUEUES`). The first "report" gave B31's old voice note its third and last try: Sunbird timed out after 20 s (Q48), so the note is now `failed`, with no payment recorded (the user chose to leave it), and USD 0.00097 was logged. Its "couldn't read" reply waits in `notify` for the next message. The admin alert had no address on Preview (`no_admin_address`).
 
 ## Result
 
-Filled at close-out.
+**Done on 2026-12-26 (s208).** An owner writes "report November" and gets that month's PDF on WhatsApp in 6 to 11 s. The same report downloads through `POST /v1/businesses/:businessId/reports/monthly` for F09. It shows profit, money in each wallet, and what each sale is proved by. Staff and other shops are refused. Asking again with nothing changed gives the same file.
+
+**Live:** Frankfurt has `20261224140001`. Preview `dpl_FnpduDL1kFndUmAeFqiBLCHHpmfG` serves it, and Meta's alias points there. Two WhatsApp PDFs and one API download equal separate SQL sums. Production has nothing yet.
+
+**Switched off:** the AI comment. It has never run on a model. Progress (session 208) lists what it needs first.
+
+**Not verified:** a document outside the 24-hour window (Q108); reading on other shops' phones (Q109); a staff member's refusal on the live system (tests only).
+
+**Left for later:** F09 builds the web screen. **Before B26 (Q110, decided by the user 2026-12-26): an old statement sent again sets its wallet's starting balance.** What it needs, from reading the code:
+- `ingest.ts` stops at `created.duplicate`. For a statement already `extracted` whose wallet has no starting date, it would read the resent bytes again for the opening balance only.
+- `books_write_batch` returns `already` for an `extracted` source and writes nothing, so this takes a new SQL function that only sets the opening (none set, or an earlier date), and so a migration on Frankfurt.
+- It must add no payments, work only for a statement that balances, make no AI call, and give an honest reply in place of "I haven't added anything again". Password-locked files need a decision.
+
+**Spent:** USD 0.00097, one Sunbird retry of an older voice note, against a plan of USD 0. B25's own code called no model. 2 WhatsApp PDFs of the 5 allowed, both free.
 
 ## What we learned
 
-Filled at close-out.
+- Vercel sends `VERCEL_GIT_COMMIT_SHA` as an empty string when the CLI deploys from a git worktree. Treat an empty variable as missing, and pass `--env GIT_SHA=$(git rev-parse HEAD)` so `/health` still names the commit.
+- "Drain off" stops only the timer. Every WhatsApp message runs whatever waits in `ingest`, `notify` and `extract`, so look in the queues before a live test and say what will run.
+- Make the comparison sums before opening the PDF, or the PDF teaches you what to expect.
+- A database test that writes `ai_usage` must delete its rows, because pgTAP `050` adds up today's spend.
 
 ## Next session
 
-"B25 session 1 (design): read plans/B25-monthly-pdf.md. First check that B24, B31 and Stage D are on `main`, then create `b25-monthly-pdf`. Do steps 1 and 2 only: ADR-0051 and the docs, then the four Figma frames. Stop for my approval of the frames."
+[PR #38](https://github.com/AaronFrancis05/Kitabo/pull/38) is open (session 209, `main` merged in). Once it is merged: "Plan Q110: an old statement sent again sets its wallet's starting balance. Start from 'Left for later' in plans/B25-monthly-pdf.md." B26 (loan pack + share links) comes after it.

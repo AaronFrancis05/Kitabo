@@ -1,7 +1,7 @@
 import type { Me, MemberRole, RateLimitResult, TransactionRow, UserDb, UserDbFactory } from "../src/db.ts";
 
 /** An in-memory UserDb: roles by business, fixed-window counters, optional failures. */
-export function fakeDb(opts: { roles?: Record<string, MemberRole>; me?: Me; failRateLimit?: boolean; txns?: TransactionRow[] } = {}) {
+export function fakeDb(opts: { roles?: Record<string, MemberRole>; me?: Me; failRateLimit?: boolean; txns?: TransactionRow[]; reportUrl?: UserDb["reportUrl"] } = {}) {
   const counts = new Map<string, number>();
   const keys: string[] = [];
   const db: UserDb = {
@@ -21,6 +21,7 @@ export function fakeDb(opts: { roles?: Record<string, MemberRole>; me?: Me; fail
     async transaction(businessId, id) {
       return opts.txns?.find((t) => t.business_id === businessId && t.id === id) ?? null;
     },
+    reportUrl: opts.reportUrl ?? (async () => { throw new Error("this test did not inject a report url"); }),
   };
   const factory: UserDbFactory = () => db;
   return { db, factory, keys, nextWindow: () => counts.clear() };

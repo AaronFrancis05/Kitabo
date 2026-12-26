@@ -43,7 +43,7 @@ export function weeklyMessage(weekStart: string, f: WeeklyFigures): TemplateMess
   const profit = BigInt(f.profit);
   const result =
     profit > 0n ? `You earned ${amount(f.profit)}`
-    : profit < 0n ? `More went out than came in: ${amount((-profit).toString())}`
+    : profit < 0n ? `Your costs were more than your sales: ${amount((-profit).toString())}`
     : BigInt(f.income) === 0n ? "No sales or costs confirmed" // only loans, own money, transfers or waiting items
     : "The same amount came in and went out";
   const waiting =

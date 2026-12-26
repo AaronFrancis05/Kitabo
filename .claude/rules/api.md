@@ -49,3 +49,6 @@ Specs: flows.md §1–7 and threat-model TB1–TB4 and TB9. Decisions: ADR-0002,
 - Vercel runs `bundle/vercel.js` (esbuild, `pnpm --filter @kitabo/api build`), because it can't run workspace `.ts` at runtime (V64). A new runtime dependency goes in `apps/api/package.json` `dependencies`, or it gets inlined.
 - A new workspace package that `apps/api` imports needs its `package.json` copied in the deps stage of `infra/docker/api.Dockerfile`, or the CI `docker` job fails with `ERR_MODULE_NOT_FOUND` (B08).
 - A job type whose handler comes later goes in `PARKABLE` (`jobs/registry.ts`); the drain parks it for 15 min instead of dead-lettering. `admin_alert` never throws, because a throw would loop through the DLQ (B18).
+- "Drain off" stops only the timer: every WhatsApp message still runs what waits in `ingest`, `notify` and `extract` (`WEBHOOK_KICK_QUEUES`), so check those queues before a live test (B25).
+- A Vercel CLI deploy from a git worktree has no commit id: add `--env GIT_SHA=$(git rev-parse HEAD)`, or `/health` says `dev` (B25).
+- PDF text picks its font per run (`reports/pdf.ts`): Literata's `latin` file lacks ŋ and `latin-ext` lacks the basic letters (V242). Fonts are a generated module; change them with `scripts/compile-fonts.mjs`, never by hand (B25).

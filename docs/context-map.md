@@ -49,8 +49,8 @@
 | B22 | aip §4.3, §7.2, §11; dom §6; thr TB8; ADR-0010, 0013, 0018, 0021; V100–V107, Q19, Q36, Q47–Q49 | 1, 2, 5, 7, 8, 10, 12, 15 |
 | B23 | ADR-0023 (supersedes 0022 and B19's WhatsApp-first accounts); flo §4, §8; thr TB3; SEC-04, SEC-09, SEC-10, SEC-14, SEC-19, SEC-21, SEC-41; facts V85, V90, V112–V121, Q51, Q52 | 1, 2, 8, 11, 12, 13 |
 | B24 | dom §2 (roles), §10, §14; BP Context, problem 5 (24-hour window); flo §7, §8; ADR-0003, ADR-0018, ADR-0019; SEC-07, SEC-26, SEC-48; facts V200–V208, Q100; D7 prototype [`17` / 4 Monday](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-46); exact words, STOP rule and owners-only rule in design/d7/copy-review.md | 1, 3, 4, 5, 8, 9, 12, 13 |
-| B25 | [plan](../plans/B25-monthly-pdf.md); dom §2, §3, §10; aip §9.1–9.2 (Batches comment); B31 plan; ADR-0009, 0013, 0018; V08, V122, V201, V227–V230, Q62, Q108, Q109; SEC-26, SEC-30, SEC-40 (SEC-15 moves to B34) | 1, 3, 4, 5, 6, 8, 9, 10, 12, 14, 15 |
-| B26 | ADR-0026, ADR-0028; dom §11; flo §6, §13; thr TB10; SEC-10 (`requireFreshSession`), SEC-37, SEC-38, SEC-39, SEC-40, SEC-49 | 1, 12 |
+| B25 | [plan](../plans/B25-monthly-pdf.md); dom §2, §3, §10; aip §9.1–9.2 (Batches comment); B31 plan; ADR-0009, 0013, 0018; V08, V122, V201, V227–V230, Q62, Q108, Q109; SEC-26, SEC-30, SEC-40 (SEC-15 moves to B34); flo §15; ADR-0051; code `system/reports/`, `packages/ai/src/{batch,report-comment}.ts` | 1, 3, 4, 5, 6, 8, 9, 10, 12, 14, 15 |
+| B26 | ADR-0026, ADR-0028, ADR-0051 (snapshots); code `system/reports/`; dom §11; flo §6, §13; thr TB10; SEC-10 (`requireFreshSession`), SEC-37, SEC-38, SEC-39, SEC-40, SEC-49 | 1, 12 |
 | B27 | ADR-0006; dom §13; flo §5, §12; thr TB4; SEC-22, SEC-23; D7 prototype [`17` / 5 Payment](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-47); reminder words in design/d7/copy-review.md; Q68 | 8, 9, 11 |
 | B28 | ADR-0006; aip §9; thr TB11; SEC-23, SEC-41 (`requireAdmin`, `admin:grant` from B23), SEC-42, SEC-48 | 1, 13 |
 | B29 | ADR-0027, ADR-0028; thr §6; SEC-10 (`requireFreshSession`), SEC-31, SEC-49; V136, V137, V138, Q51, Q67; the privacy notice promises a person for WhatsApp requests | 12, 13 |
@@ -79,7 +79,7 @@ Every F plan also reads its lines in the [accessibility spec](../design/review/a
 | F06 | dom §4, §5; D6 frames [`10 Core` / Transactions](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=80-1235) | 3, 6 |
 | F07 | dom §6; flo §9; SEC-30; ADR-0025 (the signature move, own URL, Back closes at once, V132); skill vercel-react-view-transitions; D6 frames [`10 Core` / Transaction and proof](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=91-3428); D7 prototype [`17` / 6 A number opens its proof](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=172-48) (Figma uses one curve; the app uses two) | 5, 12 |
 | F08 | flo §3; dom §5; D6 frames [`10 Core` / Needs your help](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=94-5901) (`P Saved`: toast with Undo) | 7, 9 |
-| F09 | dom §10; D6 frames [`12 Reports` / Reports](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=105-43) (`P Numbers`, `W Month pointed at`: the chart's figures) | 3 |
+| F09 | dom §10; ADR-0051; contract `reports.ts` (B25); D6 frames [`12 Reports` / Reports](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=105-43) (`P Numbers`, `W Month pointed at`: the chart's figures) | 3 |
 | F10 | dom §12; D6 frames [`12 Reports` / Tax](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=112-1445) | 14 |
 | F11 | dom §11; flo §13; SEC-39; D6 frames [`12 Reports` / Loan pack](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=113-2174) | 12 |
 | F12 | ADR-0026; dom §2; SEC-10 (`requireFreshSession`), SEC-18; D6 frames [`13 Manage` / Team](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA?node-id=123-43) | 1 |

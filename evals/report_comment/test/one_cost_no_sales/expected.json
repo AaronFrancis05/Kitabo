@@ -1,0 +1,9 @@
+{
+  "must_use": [
+    [
+      "loss",
+      "costs",
+      "top_cost"
+    ]
+  ]
+}

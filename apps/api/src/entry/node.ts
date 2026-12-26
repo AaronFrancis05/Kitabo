@@ -6,7 +6,7 @@ import { supabaseUserDb } from "../db.ts";
 import { createLogger } from "../log.ts";
 import { remoteJwks } from "../middleware/auth.ts";
 import type { Runtime } from "../runtime.ts";
-import { buildAccountRoutes, buildConnectRoutes, buildInternalRoutes, buildWebhookRoutes } from "../system/index.ts";
+import { buildAccountRoutes, buildConnectRoutes, buildInternalRoutes, buildReportRoutes, buildWebhookRoutes } from "../system/index.ts";
 
 let env: ApiEnv;
 try {
@@ -33,7 +33,8 @@ const webhooks = buildWebhookRoutes({ env, source: process.env, runtime, log });
 const userDb = supabaseUserDb(env);
 const account = buildAccountRoutes({ env, source: process.env, log, userDb });
 const whatsapp = buildConnectRoutes({ env, source: process.env, log, userDb });
-const app = createApp({ env, runtime, log, jwks: remoteJwks(env.SUPABASE_URL), userDb, internal, webhooks, account, whatsapp });
+const reports = buildReportRoutes({ env, source: process.env, log, userDb });
+const app = createApp({ env, runtime, log, jwks: remoteJwks(env.SUPABASE_URL), userDb, internal, webhooks, account, whatsapp, reports });
 const server = serve({ fetch: app.fetch, port: env.PORT }, (info) => {
   console.log(`kitabo api listening on :${info.port} (${env.KITABO_ENV})`);
 });

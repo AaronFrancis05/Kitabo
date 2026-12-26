@@ -4,7 +4,8 @@ import type { AppEnv } from "../context.ts";
 import { ApiError } from "../errors.ts";
 import { LIMITS, rateKey, type Limit } from "../limits.ts";
 
-async function hit(c: Context<AppEnv>, keyHash: string, l: Limit): Promise<void> {
+/** Spends one from a budget through the caller's own database handle; throws 429 when it is empty. */
+export async function hit(c: Context<AppEnv>, keyHash: string, l: Limit): Promise<void> {
   let result;
   try {
     result = await c.get("db").rateLimitHit(keyHash, l.limit, l.windowS);

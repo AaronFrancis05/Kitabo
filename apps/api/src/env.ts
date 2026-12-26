@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** B19 D5: the consent version until L4 writes the real terms. */
-export const DEFAULT_CONSENT_VERSION = "2026-12-draft-4";
+export const DEFAULT_CONSENT_VERSION = "2026-12-draft-5";
 
 const ApiEnv = z.object({
   KITABO_ENV: z.enum(["development", "test", "preview", "production"]),
@@ -36,7 +36,8 @@ export function loadEnv(source: Readonly<Record<string, string | undefined>>): A
   const result = ApiEnv.safeParse({
     KITABO_ENV: source.KITABO_ENV,
     PORT: source.PORT,
-    GIT_SHA: source.GIT_SHA ?? source.VERCEL_GIT_COMMIT_SHA,
+    // Empty counts as missing: Vercel sets VERCEL_GIT_COMMIT_SHA to "" on a CLI deploy from a git worktree (B25).
+    GIT_SHA: source.GIT_SHA || source.VERCEL_GIT_COMMIT_SHA || undefined,
     VERCEL_REGION: source.VERCEL_REGION,
     SUPABASE_URL: source.SUPABASE_URL,
     SUPABASE_PUBLISHABLE_KEY: source.SUPABASE_PUBLISHABLE_KEY,

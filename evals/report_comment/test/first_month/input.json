@@ -1,0 +1,24 @@
+{
+  "placeholders": {
+    "month": "November",
+    "sales": "UGX 870,000",
+    "costs": "UGX 410,000",
+    "profit": "UGX 460,000",
+    "top_cost": "UGX 350,000",
+    "second_cost": "UGX 60,000",
+    "top_cost_name": "Stock",
+    "second_cost_name": "Transport"
+  },
+  "costs": [
+    {
+      "name": "Stock",
+      "amount": "UGX 350,000",
+      "month_before": null
+    },
+    {
+      "name": "Transport",
+      "amount": "UGX 60,000",
+      "month_before": null
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-// sendText / sendButtons (D8): window check + idempotency row → Graph → record the wamid.
+// sendText / sendButtons / sendDocument (D8): window check + idempotency row → Graph → record the wamid.
 // The same idempotency key never reaches Graph twice once a wamid is recorded (invariant 8).
 // Outside the 24-hour window no free-form message goes out (V85); B24 adds templates.
 import { checkButtons, type Messenger, type ReplyButton } from "./messenger.ts";
@@ -65,4 +65,16 @@ export async function sendButtons(
   // V90's limits, before an outbound row exists, so a bad button never leaves a pending row.
   if (checkButtons(body, buttons) !== null) throw new SendRefused("bad_buttons");
   return deliver(deps.store, to, body, idempotencyKey, () => deps.messenger.sendButtons(to, body, buttons));
+}
+
+/** A PDF with a caption (B25, V228); the same guarantees as sendText. The file is read only when it is really sent. */
+export async function sendDocument(
+  deps: SendDeps<"sendDocument">,
+  to: string,
+  doc: { filename: string; caption: string; load: () => Promise<Uint8Array> },
+  idempotencyKey: string,
+): Promise<SendResult> {
+  checkBody(doc.caption);
+  return deliver(deps.store, to, doc.caption, idempotencyKey, async () =>
+    deps.messenger.sendDocument(to, { filename: doc.filename, caption: doc.caption, bytes: await doc.load() }));
 }

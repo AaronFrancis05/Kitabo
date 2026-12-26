@@ -40,7 +40,7 @@ The user can click through what an owner goes through on WhatsApp: connect the n
 - **46 frames, not 45.** A second "Set up your shop" shows the consent box ticked, so the owner is seen ticking it. The consent rule in the audit skips exactly that frame.
 - **"Check your email" is skipped** between Create account and Set up; a note says so. It is drawn on page 11.
 - **"Payment received" stands alone in its chat,** because both reminders lead to it and an owner would have seen only one.
-- **The weekly message is one fixed template** with the same lines and the same button every week. The user agreed to this for D7 and B24 (relayed by another session on 2026-12-23), so the "More went out" and "Nothing waiting" chats were redrawn. It ends with a fixed line in place of the MTN-only warning.
+- **The weekly message is one fixed template** with the same lines and the same button every week. The user agreed to this for D7 and B24 (relayed by another session on 2026-12-23), so the "Costs more than sales" and "Nothing waiting" chats were redrawn. It ends with a fixed line in place of the MTN-only warning.
 - **The Monday text is final** (chosen by the user on 2026-12-23, relayed by the B24 session, which uses the same). The result line is one value, the last line also says that loans, own money and transfers are left out, and the footer and STOP reply name the Monday summary. Words: [copy-review.md](../design/d7/copy-review.md). With the longer text, Question 1 starts at the owner's "Answer now".
 - **In flow 6 the whole step uses the amount's curve** (`ease/move`), because Figma allows one curve per step. The app uses two (DESIGN.md).
 - **Flow 6 uses loose layers for the amount, the sheet and the band,** with the parts' own copies hidden, so Smart Animate has one layer of each name to match.
@@ -71,7 +71,7 @@ Web = a copy of a D6 screen. Each flow has a named starting point.
 | **1 Connect** (11) | Web: Create account · Set up your shop · Set up your shop, filled in · Connect, code waiting · Connect, connected. Chat: code typed · question · connected · declined · code didn't work · unknown number | Set up (tick consent) → code → Open WhatsApp → send → "Yes, connect" → connected → flow 2. "No" → "OK, not connected." Second start: an unknown number writes → sign-up link → Create account → Set up |
 | **2 Statement** (5) | statement sent · summary · statement doesn't add up · locked PDF asks for its password · password sent | sent → (short wait) → summary → (short wait) → flow 3. Second start: doesn't add up → asks for the original, no questions (ADR-0019). Third: locked → password → summary |
 | **3 One question** (11) | question · Yes · change · Sale · Loan · My own money · Not mine · old button tapped again · rule offer · rule yes · rule no | all 3 buttons and all 3 changes lead to the bot's real reply. Second start: the rule offer |
-| **4 Monday** (8) | weekly message · question 1, 2, 3 · all answered · more went out than came in · nothing waiting · STOP and its reply | message → "Answer now" → three questions, oldest first, one at a time → done. Other starts: the two variants, and STOP |
+| **4 Monday** (8) | weekly message · question 1, 2, 3 · all answered · costs more than sales · nothing waiting · STOP and its reply | message → "Answer now" → three questions, oldest first, one at a time → done. Other starts: the two variants, and STOP |
 | **5 Payment** (6) | free time ends · payment late · payment received. Web: Billing trial · Billing late · checking the payment | message → "Open billing" → Billing → Pay → checking → "Payment received". The price page isn't drawn (Q12); a note says so |
 | **6 A number opens its proof** (5) | Transactions · proof opening · proof open · the same start and end for reduced motion | tap Nile Wholesalers −UGX 190,000 → the amount moves up while the sheet rises (320 ms) → the band wipes across the line (200 ms) → Close (220 ms). Second start: a cross-fade, with the band already there |
 
@@ -83,7 +83,7 @@ Web = a copy of a D6 screen. Each flow has a named starting point.
 | Message | Kind | Text | Button |
 |---|---|---|---|
 | Weekly | template | Your week, 14 Dec to 20 Dec / You earned UGX 652,000 / Money in: UGX 1,120,500 / Money out: UGX 468,500 / 3 items still need your answer (UGX 143,000) | Answer now |
-| Weekly, more went out | template | … / More went out than came in: UGX 81,000 / … / This counts MTN only. Add your cash sales to see what you really earned. / 1 item still needs your answer (UGX 80,000) | Answer now |
+| Weekly, costs more than sales | template | … / Your costs were more than your sales: UGX 81,000 / … / This counts MTN only. Add your cash sales to see what you really earned. / 1 item still needs your answer (UGX 80,000) | Answer now |
 | Weekly, nothing waiting | template | … / Nothing needs your answer. | none |
 | Footer of all three | fixed text | Reply STOP to end these messages | |
 | After STOP | reply | OK, no more weekly messages. Send START to get them again. | |

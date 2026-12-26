@@ -2,6 +2,7 @@
 // failure or a harness error, else 0 (plan decision 7). Prints metrics and case IDs only, never case
 // text or model output (decision 10). Provider from AI_PROVIDER: anthropic | groq | fake.
 //   pnpm evals [--split test|dev|all] [--purpose p[,p]] [--max-calls n] [--root dir] [--write-baseline]
+//   pnpm evals --purpose report_comment     (B25: on its own, Claude or fake only; see report-comment.ts)
 //   pnpm evals --private [--samples dir]   (local real samples, report-only; see private.ts)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -10,10 +11,12 @@ import { AnthropicLLM } from "../src/anthropic-llm.ts";
 import type { Caps } from "../src/caps.ts";
 import { GroqLLM } from "../src/groq-llm.ts";
 import type { LLM } from "../src/llm.ts";
+import { REPORT_COMMENT } from "../src/report-comment.ts";
 import { evaluateGate, toBaseline, type GateResult } from "./gate.ts";
 import { formatReport } from "./report.ts";
 import { EvalCaseError, loadCases, type EvalCase } from "./load.ts";
 import { runPrivate } from "./private.ts";
+import { formatCommentReport, loadCommentCases, runCommentCases } from "./report-comment.ts";
 import { EmptyAnswerLLM, forbiddenKeysIn, runCases, type RunnerResult } from "./run.ts";
 import { Baseline, PURPOSES, type Purpose, type Split } from "./schemas.ts";
 import { scorePurpose, type CaseScore, type PurposeMetrics } from "./score.ts";
@@ -33,6 +36,8 @@ export interface CliArgs {
   writeBaseline: boolean;
   private: boolean;
   samples: string;
+  /** --purpose report_comment, alone. */
+  reportComment: boolean;
 }
 
 export function parseCliArgs(argv: readonly string[]): CliArgs {
@@ -51,12 +56,13 @@ export function parseCliArgs(argv: readonly string[]): CliArgs {
   });
   const split = values.split;
   if (split !== "test" && split !== "dev" && split !== "all") throw new Error(`--split must be test, dev or all (got ${split})`);
-  const purposes = values.purpose?.split(",").map((p) => p.trim());
+  const reportComment = values.purpose?.trim() === REPORT_COMMENT;
+  const purposes = reportComment ? undefined : values.purpose?.split(",").map((p) => p.trim());
   for (const p of purposes ?? []) if (!(PURPOSES as readonly string[]).includes(p)) throw new Error(`--purpose: unknown ${p} (known: ${PURPOSES.join(", ")})`);
   const maxCalls = values["max-calls"] === undefined ? DEFAULT_MAX_CALLS : Number(values["max-calls"]);
   if (!Number.isInteger(maxCalls) || maxCalls < 0) throw new Error("--max-calls must be a whole number ≥ 0");
   return { split, purposes: purposes as Purpose[] | undefined, maxCalls, root: resolve(values.root ?? join(REPO, "evals")), writeBaseline: values["write-baseline"],
-    private: values.private, samples: resolve(values.samples ?? join(REPO, "evals", "samples")) };
+    private: values.private, reportComment, samples: resolve(values.samples ?? join(REPO, "evals", "samples")) };
 }
 
 /** AI_PROVIDER and the chosen key from the shell, else from .env.local; nothing else is read from it. */
@@ -124,6 +130,15 @@ async function main(argv: readonly string[]): Promise<number> {
     const out = await runPrivate(args.samples, { llm, maxCalls: args.maxCalls, rpm, caps }, forbiddenKeysIn, provider);
     console.log(out.report);
     return 0;
+  }
+
+  if (args.reportComment) {
+    // Only Claude writes the comment (ADR-0051), so a Groq score would say nothing.
+    if (provider === "groq") throw new Error("report_comment runs on AI_PROVIDER=anthropic (or fake)");
+    const cases = loadCommentCases(args.root);
+    const out = await runCommentCases(cases, { llm, maxCalls: args.maxCalls, rpm, caps });
+    console.log(formatCommentReport(provider, out));
+    return out.pass ? 0 : 1;
   }
 
   const cases = loadCases(args.root, { split: args.split, purposes: args.purposes });

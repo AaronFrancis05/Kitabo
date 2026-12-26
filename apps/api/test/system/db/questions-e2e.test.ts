@@ -1,14 +1,16 @@
 // B31 step 8: an owner's question on the LOCAL stack, through the production wiring.
 // A forwarded SMS over Meta's signed webhook → booked by a pattern and the shop's own rule → "how much did I
 // sell today" → the same figure, read back from the books. A staff number asks the same and hears no figure.
-// Replaced at the HTTP edge only: Meta's Graph API (records sends) and Supabase Storage, which `pnpm db:start`
-// leaves out (kept in memory). Any other outside address is refused and
+// Replaced at the HTTP edge only: Meta's Graph API (records sends) and Supabase Storage
+// (kept in memory). Any other outside address is refused and
 // recorded, so no run can reach a model or a real phone. Run with `pnpm test:api-db` after `pnpm db:start`.
+// B25: then "report this month" → a PDF, uploaded to Meta and sent, that says the same figure; the staff number gets none.
 // Tenant rows and the profiles stay behind (audit_log is append-only).
 import { execFileSync } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { validateCategoryPack } from "@kitabo/ai";
+import { readPdfText } from "@kitabo/ai/pdf";
 import { ugCategories } from "@kitabo/country-packs";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createApp } from "../../../src/app.ts";
@@ -46,6 +48,7 @@ function secretKey(): string {
 }
 
 const sent = new Map<string, string>(); // the id Meta gave → the words
+const uploads = new Map<string, Uint8Array>(); // the media id Meta gave → the file
 const refused: string[] = [];
 const objects = new Map<string, Uint8Array<ArrayBuffer>>();
 const pending: Promise<unknown>[] = [];
@@ -60,13 +63,18 @@ beforeAll(() => {
   vi.stubGlobal("fetch", async (input: string | URL | Request, init?: RequestInit) => {
     const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
     if (url.origin === GRAPH_BASE) {
+      if (init?.body instanceof FormData) {
+        const media = `media.${RUN}.${uploads.size + 1}`;
+        uploads.set(media, new Uint8Array(await (init.body.get("file") as File).arrayBuffer()));
+        return Response.json({ id: media });
+      }
       const id = `wamid.qa.${RUN}.out${sent.size + 1}`;
-      const body = JSON.parse(String(init?.body)) as { text?: { body: string }; interactive?: { body: { text: string } } };
-      sent.set(id, body.text?.body ?? body.interactive?.body.text ?? "");
+      const body = JSON.parse(String(init?.body)) as { text?: { body: string }; interactive?: { body: { text: string } }; document?: { id: string; caption: string; filename: string } };
+      sent.set(id, body.text?.body ?? body.interactive?.body.text ?? (body.document ? `${body.document.filename} | ${body.document.id} | ${body.document.caption}` : ""));
       return Response.json({ messaging_product: "whatsapp", messages: [{ id }] });
     }
     if (url.origin === new URL(stack.url).origin) {
-      const object = /^\/storage\/v1\/object\/(sources\/.+)$/.exec(url.pathname)?.[1];
+      const object = /^\/storage\/v1\/object\/((?:sources|reports)\/.+)$/.exec(url.pathname)?.[1];
       if (object === undefined) return real(input, init);
       if ((init?.method ?? "GET") === "GET") {
         const held = objects.get(object);
@@ -143,8 +151,8 @@ async function says(from: typeof OWNER, body: string, again = false): Promise<st
   return wamid;
 }
 /** Every answer sent for one inbound message, found by its key (invariant 8). */
-const answersTo = (wamid: string) =>
-  sql(`select o.wa_message_id from private.outbound_messages o join private.inbound_messages i on o.idempotency_key = 'qa:' || i.id where i.wa_message_id = '${wamid}'`)
+const answersTo = (wamid: string, prefix = "qa") =>
+  sql(`select o.wa_message_id from private.outbound_messages o join private.inbound_messages i on o.idempotency_key = '${prefix}:' || i.id where i.wa_message_id = '${wamid}'`)
     .split("\n").filter(Boolean).map((id) => sent.get(id));
 const books = () => sql(`select (select count(*) from public.sources where business_id = '${shop}') || '/' || (select count(*) from public.transactions where business_id = '${shop}')`);
 
@@ -178,12 +186,27 @@ describe("an owner's question (B31)", { timeout: 120_000 }, () => {
     // 4. A staff member of the same shop, the same question: the refusal, and no figure.
     expect(answersTo(await says(STAFF, "how much did I sell today"))).toEqual([QUESTION_COPY.not_owner]);
 
-    // 5. Questions stored nothing, called no model, failed no job, and left no figure in a log.
+    // 5. The month's report: one PDF, also when Meta delivers the request twice, with the same figure on the page.
+    const wanted = await says(OWNER, "Send me the report for this month");
+    await says(OWNER, "Send me the report for this month", true);
+    const reports = answersTo(wanted, "rp");
+    expect(reports).toHaveLength(1);
+    const [file, media, caption] = reports[0]!.split(" | ") as [string, string, string];
+    expect(file).toMatch(/^Kitabo report \d{4}-\d{2}\.pdf$/);
+    expect(caption).toMatch(/^Your [A-Z][a-z]+ report(, up to the \d+[a-z]{2})?\. You earned UGX 35,000\.$/);
+    expect(uploads.size).toBe(1);
+    const page = await readPdfText(uploads.get(media)!.slice());
+    if (page.status !== "ok") throw new Error("the PDF can't be read");
+    expect(page.pages.flatMap((p) => p.items.map((i) => i.str)).join("").replace(/\s/g, "")).toContain("YouearnedUGX35,000");
+    expect(answersTo(await says(STAFF, "report this month"), "rp")).toEqual([QUESTION_COPY.not_owner]);
+    expect(uploads.size).toBe(1);
+
+    // 6. Questions stored nothing, called no model, failed no job, and left no figure in a log.
     expect(books()).toBe("1/1");
     expect(refused).toEqual([]);
     expect(sql(`select count(*) from private.job_failures where payload::text like '%${shop}%'`)).toBe("0");
     const logged = mem.lines.join("\n");
     expect(logged).toContain("question_answered");
-    expect(logged).not.toMatch(/35,?000|sell today|JANE/);
+    expect(logged).not.toMatch(/35,?000|sell today|JANE|media\./);
   });
 });

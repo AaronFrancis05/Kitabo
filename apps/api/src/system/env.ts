@@ -150,6 +150,17 @@ export function loadSpeechEnv(source: Readonly<Record<string, string | undefined
   return result.data;
 }
 
+/**
+ * B25, ADR-0051 §5: the AI comment on monthly reports. Off unless REPORT_COMMENT_ENABLED is exactly "true", and
+ * then AI_PROVIDER must be anthropic (it runs on Claude's batches). Throws EnvError naming the key (SEC-47).
+ */
+export function loadReportCommentEnv(source: Readonly<Record<string, string | undefined>>): boolean {
+  const raw = (source.REPORT_COMMENT_ENABLED ?? "").trim();
+  if (raw === "" || raw === "false") return false;
+  if (raw !== "true" || source.AI_PROVIDER !== "anthropic") throw new EnvError(["REPORT_COMMENT_ENABLED"]);
+  return true;
+}
+
 // B24 step 8: what the wa:template command needs. The API itself never reads the business account id.
 const TemplateAdminEnv = WhatsAppEnv.pick({ WHATSAPP_ACCESS_TOKEN: true, WHATSAPP_GRAPH_VERSION: true }).extend({
   WHATSAPP_BUSINESS_ACCOUNT_ID: z.string().regex(/^[0-9]{1,32}$/),

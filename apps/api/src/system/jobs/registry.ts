@@ -65,12 +65,15 @@ export const WA_SUMMARY = "wa.summary";
 export const WA_REVIEW = "wa.review";
 /** The Monday summary of one shop and week (B24, weekly/job.ts). Queued only by the SQL cron function. */
 export const WEEKLY_SUMMARY = "weekly.summary";
+/** Submits last month's report comment as a batch, then looks for its answer (B25, reports/comment.ts). Nothing queues the first yet (ADR-0051 §5). */
+export const REPORT_COMMENT_SUBMIT = "reports.comment_submit";
+export const REPORT_COMMENT_COLLECT = "reports.comment_collect";
 /**
  * Job types that wait (park) for a handler instead of dead-lettering (B18 D7). They get their
  * handler only when the WhatsApp settings exist (books.extract and wa.summary also need the AI
- * settings); without one they wait rather than dead-letter.
+ * settings, and the comment jobs their switch); without one they wait rather than dead-letter.
  */
-export const PARKABLE: ReadonlySet<string> = new Set([ADMIN_ALERT, WA_INGEST, BOOKS_EXTRACT, WA_SUMMARY, WA_REVIEW, WEEKLY_SUMMARY]);
+export const PARKABLE: ReadonlySet<string> = new Set([ADMIN_ALERT, WA_INGEST, BOOKS_EXTRACT, WA_SUMMARY, WA_REVIEW, WEEKLY_SUMMARY, REPORT_COMMENT_SUBMIT, REPORT_COMMENT_COLLECT]);
 
 const AdminAlertPayload = z.object({ failure_id: z.string().min(1).max(64) }).strict();
 
@@ -130,6 +133,11 @@ export const waReviewJob = defineJob({ type: WA_REVIEW, queue: "notify", payload
 export const WeeklySummaryPayload = z.object({ business_id: z.uuid(), week_start: z.iso.date() }).strict();
 export const weeklySummaryJob = defineJob({ type: WEEKLY_SUMMARY, queue: "scheduled", payload: WeeklySummaryPayload });
 
+/** `month_start` is the 1st of a finished month. Written only by trusted SQL or the submit job (SEC-26). */
+export const ReportCommentPayload = z.object({ business_id: z.uuid(), month_start: z.iso.date().regex(/-01$/) }).strict();
+export const reportCommentSubmitJob = defineJob({ type: REPORT_COMMENT_SUBMIT, queue: "scheduled", payload: ReportCommentPayload });
+export const reportCommentCollectJob = defineJob({ type: REPORT_COMMENT_COLLECT, queue: "scheduled", payload: ReportCommentPayload });
+
 /** A no-op job that proves the pipeline end to end. Idempotent: it only logs. */
 export const pingJob = defineJob({
   type: "system.ping",
@@ -146,16 +154,17 @@ export const pingJob = defineJob({
  * passed in so this module doesn't import the WhatsApp or books code.
  */
 export function defaultRegistry(
-  opts: { alert?: AdminAlertDeps; ingest?: JobDefinition; extract?: JobDefinition; summary?: JobDefinition; review?: JobDefinition; weekly?: JobDefinition } = {},
+  opts: { alert?: AdminAlertDeps; ingest?: JobDefinition; extract?: JobDefinition; summary?: JobDefinition; review?: JobDefinition; weekly?: JobDefinition; comment?: { submit: JobDefinition; collect: JobDefinition } } = {},
 ): Registry {
   if (opts.ingest && (opts.ingest.type !== WA_INGEST || opts.ingest.queue !== "ingest")) throw new Error("ingest must be the wa.ingest job");
   if (opts.extract && (opts.extract.type !== BOOKS_EXTRACT || opts.extract.queue !== "extract")) throw new Error("extract must be the books.extract job");
   if (opts.summary && (opts.summary.type !== WA_SUMMARY || opts.summary.queue !== "notify")) throw new Error("summary must be the wa.summary job");
   if (opts.review && (opts.review.type !== WA_REVIEW || opts.review.queue !== "notify")) throw new Error("review must be the wa.review job");
   if (opts.weekly && (opts.weekly.type !== WEEKLY_SUMMARY || opts.weekly.queue !== "scheduled")) throw new Error("weekly must be the weekly.summary job");
+  if (opts.comment && (opts.comment.submit.type !== REPORT_COMMENT_SUBMIT || opts.comment.collect.type !== REPORT_COMMENT_COLLECT)) throw new Error("comment must be the reports.comment_* jobs");
   return createRegistry([
     opts.alert ? makeAdminAlertJob(opts.alert) : adminAlertJob, pingJob, opts.ingest ?? waIngestJob,
     opts.extract ?? booksExtractJob, opts.summary ?? waSummaryJob, opts.review ?? waReviewJob,
-    opts.weekly ?? weeklySummaryJob,
+    opts.weekly ?? weeklySummaryJob, opts.comment?.submit ?? reportCommentSubmitJob, opts.comment?.collect ?? reportCommentCollectJob,
   ]);
 }

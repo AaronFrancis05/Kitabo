@@ -3,8 +3,8 @@
 // retry on the stronger model → one ai_usage row per attempt, written before any return or throw.
 // It throws only CapReached (handler → Defer) and AiTransportError (job backs off), plus
 // programming errors (unknown prompt, schema mismatch). Logs never carry prompt or output text.
+import { judge, priceOf, recordUsage, resolvePrompt } from "./attempt.ts";
 import { checkCaps, type AiLogger, type Caps, type UsageRow, type UsageStore } from "./caps.ts";
-import { costMicroUsd } from "./cost.ts";
 import type { LLM, LLMDocument, LLMImage, LLMResponse } from "./llm.ts";
 import type { OutputSchema } from "./output-schema.ts";
 import { PROMPTS } from "./prompts.generated.ts";
@@ -53,38 +53,10 @@ export type RunResult<T> =
   | { outcome: "ok"; data: T; attempts: 1 | 2; modelUsed: string | null; promptVersion: string }
   | { outcome: "invalid" | "refused" | "truncated"; attempts: 1 | 2; promptVersion: string };
 
-export class PromptMismatch extends Error {
-  constructor(reason: string) {
-    super(reason);
-    this.name = "PromptMismatch";
-  }
-}
-
-function resolvePrompt(prompts: Readonly<Record<string, CompiledPrompt>>, input: RunInput<unknown>): CompiledPrompt {
-  const p = prompts[input.promptId];
-  if (!p) throw new PromptMismatch(`unknown prompt ${input.promptId}`);
-  if (p.purpose !== input.purpose) throw new PromptMismatch(`prompt ${p.id} is for ${p.purpose}, not ${input.purpose}`);
-  if (p.schema !== input.schema.id) throw new PromptMismatch(`prompt ${p.id} expects schema ${p.schema}, got ${input.schema.id}`);
-  return p;
-}
-
-/** Our own check on every byte returned: JSON, then the Zod schema with its bounds (V12). */
-function judge<T>(resp: LLMResponse, schema: OutputSchema<T>): { outcome: Exclude<Outcome, "error">; data?: T } {
-  if (resp.stop === "refusal") return { outcome: "refused" };
-  if (resp.stop === "max_tokens") return { outcome: "truncated" };
-  if (resp.stop !== "complete" || resp.text === null) return { outcome: "invalid" };
-  let json: unknown;
-  try {
-    json = JSON.parse(resp.text);
-  } catch {
-    return { outcome: "invalid" };
-  }
-  const parsed = schema.zod.safeParse(json);
-  return parsed.success ? { outcome: "ok", data: parsed.data } : { outcome: "invalid" };
-}
+export { PromptMismatch } from "./attempt.ts";
 
 export async function run<T>(deps: AiDeps, input: RunInput<T>): Promise<RunResult<T>> {
-  const prompt = resolvePrompt(deps.prompts ?? PROMPTS, input as RunInput<unknown>);
+  const prompt = resolvePrompt(deps.prompts ?? PROMPTS, input);
   const route = ROUTES[deps.llm.provider];
   const base = {
     businessId: input.businessId,
@@ -97,20 +69,7 @@ export async function run<T>(deps: AiDeps, input: RunInput<T>): Promise<RunResul
     batch: false,
   };
 
-  const record = async (row: UsageRow) => {
-    deps.log.info("ai_attempt", {
-      purpose: row.purpose, attempt: row.attempt, model_requested: row.modelRequested, model_used: row.modelUsed,
-      outcome: row.outcome, stop_reason: row.stopReason, input_tokens: row.inputTokens, output_tokens: row.outputTokens,
-      cache_read_input_tokens: row.cacheReadInputTokens, cache_creation_input_tokens: row.cacheCreationInputTokens,
-      cost_micro_usd: row.costMicroUsd.toString(), latency_ms: row.latencyMs,
-    });
-    try {
-      await deps.usage.record(row);
-    } catch {
-      // Keep the paid-for answer; the Console spend limit backstops the missing row (plan failure modes).
-      deps.log.error("ai_usage_write_failed", { purpose: row.purpose, attempt: row.attempt });
-    }
-  };
+  const record = (row: UsageRow) => recordUsage(deps, row);
 
   const attempt = async (step: ModelStep, n: 1 | 2) => {
     await checkCaps({ store: deps.usage, caps: deps.caps, businessId: input.businessId, now: new Date(deps.now()), rand: deps.rand(), log: deps.log });
@@ -133,20 +92,10 @@ export async function run<T>(deps: AiDeps, input: RunInput<T>): Promise<RunResul
     }
     const verdict = judge(resp, input.schema);
     const at = new Date(deps.now());
-    let cost = 0n;
-    const tokens = { inputTokens: 0, outputTokens: 0, cacheReadInputTokens: 0, cacheCreationInputTokens: 0 };
-    for (const part of resp.billed) {
-      const c = costMicroUsd(part.model, part.usage, at);
-      if (!c.priceKnown) deps.log.warn("ai_price_unknown", { model: part.model });
-      cost += c.costMicroUsd;
-      tokens.inputTokens += part.usage.inputTokens;
-      tokens.outputTokens += part.usage.outputTokens;
-      tokens.cacheReadInputTokens += part.usage.cacheReadInputTokens;
-      tokens.cacheCreationInputTokens += part.usage.cacheCreationInputTokens;
-    }
+    const priced = priceOf(resp.billed, at, deps.log, { batch: false });
     await record({
-      ...base, ...tokens, attempt: n, modelRequested: step.model, modelUsed: resp.modelUsed, stopReason: resp.stopReason,
-      outcome: verdict.outcome, latencyMs: Math.max(0, at.getTime() - started), costMicroUsd: cost,
+      ...base, ...priced, attempt: n, modelRequested: step.model, modelUsed: resp.modelUsed, stopReason: resp.stopReason,
+      outcome: verdict.outcome, latencyMs: Math.max(0, at.getTime() - started),
     });
     return { verdict, modelUsed: resp.modelUsed };
   };
