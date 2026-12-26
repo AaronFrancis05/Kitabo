@@ -155,7 +155,7 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 - [x] 10. Plain Home, sign-out, where each role lands (check: Back after sign-out shows no signed-in page; `next=//evil.example` goes Home)
 - [x] 11. Real chain on this machine: browser → web → API → local Supabase, with the confirmation email read from Mailpit (check: sign up to "Connected" in one test, added to CI's `db` job)
 - [x] 12. Screenshots beside Figma at 390 and 1280 px; large text, 320 px, axe, page weight, Lighthouse ≥ 90 on Sign in and Connect
-- [ ] 13. **Live, each part with your yes:** the redirect address in hosted Auth, two public settings on Vercel, how the web reaches the protected API preview, a deploy, then sign-up, Google and Connect on your phone
+- [ ] 13. **Live, each part with your yes:** the redirect address in hosted Auth, two public settings on Vercel, how the web reaches the protected API preview, a deploy, then sign-up, Google and Connect on your phone. **Open:** new password, password sign-in and Connect (Q117)
 - [x] 14. Break tests, full checks, close-out (the Result waits for step 13)
 
 ## Files
@@ -235,8 +235,29 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 
 ## Result
 
+**So far (2026-12-26, session 212). Not finished: step 13 is open.** Sign-in is deployed on Preview from `f7806f1`; there is no pull request, and the public site is unchanged.
+
+| Live check | State |
+|---|---|
+| Three callback addresses in hosted Auth, others refused | works |
+| Web reaches the protected API with no stored key (D26) | works: Home shows the shop's name |
+| Google sign-in | works |
+| Reset email and its link | mail arrived, link accepted; Chrome's red page hid New password (Q117) |
+| New password, password sign-in | not checked live |
+| Connect WhatsApp from the web page | not checked live; the number is still connected |
+| Sign-up and shop setup | not checked live, by the user's choice of account; `pnpm test:chain` covers them |
+
+**Evidence:** lint and typecheck exit 0; `pnpm test` 146 files / 2,901 passed; `pnpm test:web` 193 passed; `pnpm test:chain` 1 passed; the rest is in Progress.
+
+**Before a merge:** a merge to `main` deploys the public `kitabo-web.vercel.app`. Production there lacks `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and the app won't start without them. Q110's branch (PR #39) also changes `docs/facts.md`, `memory.md` and `sessions.md`, so whoever merges second fixes those three.
+
 ## What we learned
+
+- Vercel lets one project into another's protected previews with a short-lived pass, so "no secrets in the web app" also holds on Preview (V258).
+- Every push deploys both apps, and a branch keeps one address (V259). Sign-in needs exactly that: a fixed address for hosted Auth's list.
+- A tester needs no Vercel account: a share link gets a phone past Vercel's login, on the pages Google and an email link return to as well.
+- Chrome can call a new sign-in page dangerous (Q117). Check for it on the first public address, before a shop owner sees it.
 
 ## Next session
 
-"F04 step 13 (plans/F04-sign-in.md), branch f04-sign-in: put sign-in live on Preview. Steps 1–12 and 14 are done, with main merged in; nothing is pushed. Ask me before each part: the three redirect addresses in hosted Auth, the two public settings on Vercel, how the web reaches the protected API preview, and the deploy. Then I sign up, use Google and connect on my phone."
+"F04 step 13, the rest (plans/F04-sign-in.md), branch f04-sign-in: finish the live check on Preview. Google sign-in works there. First ask me whether Chrome still shows its red warning (Q117). Then: new password by email, password sign-in, and, once those work, disconnect my number (approved) so I connect it again from the web. After that, ask me before each part: the push, the two Supabase settings on Production (needed before a merge), and the pull request."

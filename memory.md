@@ -3,7 +3,7 @@
 > Imported into every session by [CLAUDE.md](CLAUDE.md). **Current status only, under 8 KB.** A finished item leaves "Now". The Evidence cell is one short line; the full evidence is in the plan's Result. Status: `todo` · `in-progress` · `done` · `blocked`. Branch: `<id>-<slug>`.
 
 ## Now
-- **Frontend started.** Stage D is on `main`; direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)), screens on pages `10`–`17` of the [Figma file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA). F01 and F02 are on `main`; **F04 is built, not live**: its step 13 needs a yes for each part (F03 waits for photos). Faults left open are listed [by feature](design/review/report.md#still-open-by-feature).
+- **Frontend started.** Stage D is on `main`; direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)), screens on pages `10`–`17` of the [Figma file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA). F01 and F02 are on `main`; **F04 is on Preview, unmerged**: Google works; the rest waits on Chrome's red page (Q117). Production needs 2 settings before a merge. Faults left open are listed [by feature](design/review/report.md#still-open-by-feature).
 - **Backend:** B23 is live on Preview and Frankfurt; its screens are F04 and F13. **B24 on hold** (user): built, on Frankfurt, no live send yet. Its Monday cron queues from 28 Dec: check the queue before turning the drain on.
 - **B31** is live. **B25** is live on Preview and Frankfurt, PR #38 merged; its AI comment is off. **Before B26:** a resent old statement sets the starting balance (Q110: decided, not built). One `wa.summary` waits in `notify` for the next message.
 - **Meta** (V201, V212): replies cost money beyond 1,000 a month per number; LIMITED until business verification.
@@ -12,7 +12,7 @@
 - **Open:** Q46 (payments in non-statement PDFs are dropped; PDF rows carry no currency, so fix that first; plan it with Q53), Q48, Q49 (needs the eval gate). Sunbird is on Preview only until Q19. Meta's alias points at the B25 preview (`kitabo-lsccd41k7`). B17's baseline waits for a paid key.
 
 ## Numbers
-B25's block, next free: **ADR-0053, V244, Q111**. F04's: ADR-0054, V250–V259, Q115–Q119, sessions 210–219.
+B25's block, next free: **ADR-0053, V244, Q111**. F04's: V used up, Q118–Q119, sessions 213–219.
 
 ## Waiting on the user
 - **B24, when it resumes:** `weekly_summary_v1` is pending at Meta, which moved it to marketing (V213): ask for a review, reword or accept. Then the live send, a yes for each part. Meta business verification needs a registration document (L5).
@@ -23,7 +23,7 @@ B25's block, next free: **ADR-0053, V244, Q111**. F04's: ADR-0054, V250–V259, 
 - 5 MTN + 5 Airtel statements (Q10), 20 receipt photos (Q11), a check of the Luganda number words (Q36).
 
 ## Last session
-**2026-12-26 · session 211 · F04 built, `main` merged in, not pushed.** **Next:** F04 step 13.
+**2026-12-26 · session 212 · F04 on Preview.** **Next:** the rest of step 13.
 
 ## Feature registry
 
@@ -66,7 +66,7 @@ B25's block, next free: **ADR-0053, V244, Q111**. F04's: ADR-0054, V250–V259, 
 | B21 | Review loop + learned rules | done | [plan](plans/B21-review-loop.md) | PR #23; live |
 | Q44 | Reply latency | done | [plan](plans/Q44-reply-latency.md) | PR #25; 33.5 s live |
 | B22 | Voice notes via Sunbird | done | [plan](plans/B22-voice-notes.md) | PR #31; live |
-| B23 | Web accounts, Connect WhatsApp, admin TOTP | done | [plan](plans/B23-auth-otp.md) | PR #32; live; no web screens yet (F04, F13) |
+| B23 | Web accounts, Connect WhatsApp, admin TOTP | done | [plan](plans/B23-auth-otp.md) | PR #32; live |
 | B24 | Monday summary job | blocked | [plan](plans/B24-monday-summary.md) | PR #33; steps 1–10 done; on hold before the live send |
 | B25 | Monthly P&L + cash-flow PDF | done | [plan](plans/B25-monthly-pdf.md) | PR #38; live |
 | B26 | Loan pack + share links | todo | — | — |
@@ -82,7 +82,7 @@ B25's block, next free: **ADR-0053, V244, Q111**. F04's: ADR-0054, V250–V259, 
 |---|---|---|---|---|
 | F01 | Tokens, fonts, icons | done | [plan](plans/F01-tokens-fonts-icons.md) | PR #36 |
 | F02 | UI primitives + preview route | done | [plan](plans/F02-ui-primitives.md) | PR #37 |
-| F04 | Sign-in, setup, Connect | in-progress | [plan](plans/F04-sign-in.md) | steps 1–12, 14 done; live step 13 open |
+| F04 | Sign-in, setup, Connect | in-progress | [plan](plans/F04-sign-in.md) | step 13: Google live; password, Connect open |
 
 F03 landing · F05 home · F06 transactions · F07 transaction detail + proof viewer · F08 needs-your-help queue · F09 reports · F10 tax · F11 loan pack + sharing · F12 team · F13 settings, language, delete data · F14 billing · F15 admin · F16 lender share page
 

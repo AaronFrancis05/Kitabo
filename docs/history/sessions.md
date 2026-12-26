@@ -1285,3 +1285,11 @@
 - **NOT verified:** anything hosted: email links, Google and Connect on a real phone (step 13); mail apps on an iPhone (Q116); a screen reader; a cheap phone.
 - **Spent:** USD 0 AI; 0 WhatsApp sends.
 - **Next step:** step 13, each part with the user's yes.
+
+## Session 212 · 2026-12-26 · F04 on Preview (step 13, parts 1–4 and half of 5)
+- **Result:** Google sign-in works on the Preview of `f04-sign-in`, pushed at `f7806f1` with no pull request. Evidence is in the [plan](../../plans/F04-sign-in.md), Result.
+- **Decided by the user:** Vercel's Trusted Sources for the API preview (D26); the phone check uses their own account; their number may be disconnected once sign-in works; session closed with Chrome's warning unresolved.
+- **On the way:** the Preview's API address pointed to a build of 14 December; the web app would have run in Washington (D27); Chrome showed "Dangerous site" on the reset link (Q117).
+- **NOT verified:** New password, password sign-in and Connect live; sign-up and setup live; a real phone (the user checked on a computer).
+- **Spent:** USD 0 AI; 0 WhatsApp sends; 1 reset email.
+- **Next step:** see whether the warning is gone, then finish step 13.
