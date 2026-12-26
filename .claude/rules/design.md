@@ -48,7 +48,7 @@ This file loads on its own only when a matching file is opened. **Figma work ope
 
 ## Quality bar
 - Every screen meets WCAG AA and scores Lighthouse mobile ≥ 90 (median of 3, a busy shop's data), with at most 20 KB of our own gzipped JS per dashboard route on first load (ADR-0052).
-- Measure with `node scripts/lighthouse.mjs <path>`, on mains power, with nothing else running.
+- Measure with `node scripts/lighthouse.mjs <path>` (add `--signed-in` for a page behind sign-in), on mains power, with nothing else running.
 - Before presenting screens, run an impeccable critique and an accessibility review (D-review).
 
 ## Building from Figma (Stage F)

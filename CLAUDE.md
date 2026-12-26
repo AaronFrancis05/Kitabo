@@ -106,7 +106,7 @@ Never write against an API from memory. Check the installed version (`package.js
 pnpm lint && pnpm typecheck && pnpm test    # every code change (lint covers the import boundaries, SEC-24)
 pnpm db:start && pnpm db:test               # migrations and RLS: local Supabase + pgTAP (`pnpm db:reset` rebuilds it)
 pnpm test:api-db && pnpm --filter @kitabo/api build   # the API against the local database, then its Vercel bundle
-pnpm test:web                               # apps/web, tokens or icons changed: browser tests on a production build (--no-build reuses the last one)
+pnpm test:web                               # apps/web, tokens or icons changed: browser tests on a production build (--no-build reuses the last one); sign-in, setup or Connect changed: also `pnpm test:chain` (needs db:start)
 pnpm evals                                  # AI code or prompts changed (spends AI budget)
 docker build -f infra/docker/api.Dockerfile -t kitabo-api .   # Dockerfile or a new workspace package
 ```
