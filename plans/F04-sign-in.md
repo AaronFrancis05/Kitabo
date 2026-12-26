@@ -228,7 +228,7 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 
 2026-12-26 · session 212 · Step 13, part 4 done with the user's yes: `f04-sign-in` pushed at `f7806f1`, no pull request. Web `dpl_GDrsvY1CSrPQAQvuN2nF9P3CXDNP` and API `dpl_BprHDSBJb5o3eJeeDHzADWZrYkKb` READY, both `fra1`. Without a login both answer 302. API: `/health` 200 at that commit, `/v1/me` with no sign-in 401, unsigned webhook 401, foreign origin 403. `pnpm test:chain` 1 passed before the push. `/signin` 200 with its CSP; `/auth/google` returns to this branch's callback. **Still to prove:** the web reaching the API (needs a signed-in person), then the phone check.
 
-2026-12-26 · session 212 · Step 13, part 5 under way (the user's own account; disconnecting the number is approved **once sign-in works**, not done yet). The user gets past Vercel's login with a share link that ends 27 Dec, 04:08 UTC.
+2026-12-26 · session 212 · Step 13, part 5 under way (the user's own account, in Chrome on a computer, not a phone; disconnecting the number is approved **once sign-in works**, not done yet). The user gets past Vercel's login with a share link that ends 27 Dec, 04:08 UTC.
 - **Google sign-in works live,** and Home shows the shop's name, so the web reaches the protected API through Trusted Sources (D26 proven).
 - **Reset by email:** the mail arrived, and hosted Auth accepted the link at 05:22:43 UTC (a `recovery` session). But Chrome covered `/auth/callback/reset` with a red "Dangerous site" page (Q117), so New password was not seen. No warnings or errors in our logs.
 - **Left:** the warning, a new password, a password sign-in, then disconnect and Connect.
@@ -255,7 +255,7 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 
 - Vercel lets one project into another's protected previews with a short-lived pass, so "no secrets in the web app" also holds on Preview (V258).
 - Every push deploys both apps, and a branch keeps one address (V259). Sign-in needs exactly that: a fixed address for hosted Auth's list.
-- A tester needs no Vercel account: a share link gets a phone past Vercel's login, on the pages Google and an email link return to as well.
+- A tester needs no Vercel account: a share link gets a browser past Vercel's login (checked on a computer, not a phone), on the pages Google and an email link return to as well.
 - Chrome can call a new sign-in page dangerous (Q117). Check for it on the first public address, before a shop owner sees it.
 
 ## Next session
