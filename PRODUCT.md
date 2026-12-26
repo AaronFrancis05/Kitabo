@@ -36,7 +36,7 @@ What a neighbouring product can't truthfully copy:
 - Built and live in preview: WhatsApp webhook, statement/photo/voice/text capture, Airtel PDF parsing with reconciliation, categorising, de-duplication, the review loop with learned rules, voice notes through Sunbird (B18–B22).
 - Backend built and live in preview, screens still to come (F04, F13): web accounts (email + password, Google), shop setup on the web, Connect WhatsApp and admin TOTP (B23). It replaces both the WhatsApp onboarding (B19) and the earlier sign-in that started in WhatsApp (ADR-0022).
 - Planned: Monday summary, monthly P&L and cash-flow PDF, loan pack with share links, billing, admin, delete my data (B24–B29); the whole web UI (F01–F16, after Gate D2).
-- Web constraints: WCAG AA; Lighthouse mobile ≥ 90 on a 3G budget; about 150 KB gzipped JS or less per dashboard route; every data screen has loading, empty, error and offline states.
+- Web constraints: WCAG AA; Lighthouse mobile ≥ 90; at most 20 KB of our own gzipped JS per dashboard route (ADR-0052); every data screen has loading, empty, error and offline states.
 - Money is shown with tabular figures and formatted with `Intl.NumberFormat`; sample figures must add up and agree across screens.
 - Every tax figure is labelled **"estimate, not tax advice"**.
 - The bot does bookkeeping only (Meta policy); WhatsApp replies stay under 600 characters.

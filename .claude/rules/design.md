@@ -34,10 +34,12 @@ This file loads on its own only when a matching file is opened. **Figma work ope
 - Icons come from the Figma icon system (24 px grid, 1.5 px stroke, round caps) and are exported to `packages/icons`. The specification is BUILD_PLAN §6 D4.
 - Icons live on Figma page `01 Icons` as `Icon/<name>`, Size 16/20/24, recoloured through `text/*` or `state/*/fg`; export SVG with the Plugin/REST API, not `download_assets` (it adds a background rect).
 - Every image slot is listed in `assets/images/manifest.json` with its source, licence and photographer.
-- Money in the UI uses tabular figures (`font-variant-numeric: tabular-nums`). Figma doesn't show Literata's (V130), so mock-up columns are a few px off and F01 proves the column in a browser. UGX has no decimals (V36), so format with `Intl.NumberFormat` (V37), never by hand.
+- Money in the UI uses tabular figures (`font-variant-numeric: tabular-nums`). The `type-money-*` classes set them, and `pnpm test:web` proves the columns (V231); Figma can't show them (V130), so mock-ups are a few px off. UGX has no decimals (V36), so format with `Intl.NumberFormat` (V37), never by hand.
 - Every tax figure is labelled **"estimate, not tax advice"**.
 - **Direction A** (ADR-0024): Literata, three stones (page `#EEECEA`), charcoal ink `#333231`, grey-green `#5C6B54` on the button and the main chart data (`chart/main`) only, achromatic-ledger dashboard, no motif. D3+ lives in the Figma Design file `NzSyyzAwgFzot9Ou5fzCCA`; FigJam has no components.
 - What makes Kitabo stand out is designed in (BUILD_PLAN §6): proof behind every number, the "balances match" badge, zero-typing capture, expiring loan packs and dated tax rules.
+- **In code (F01):** CSS Modules with `var(--…)` from `@kitabo/tokens`, `type-*` classes for text, icons from `@kitabo/icons`. No `style` prop: the CSP blocks it, so size drawn shapes with SVG attributes. After a Figma change, update `packages/tokens/figma.json` (check with `read.figma.js`) or `packages/icons/svg`, then run that package's `build`.
+- **Parts (F02):** build screens from `apps/web/src/ui`. A page goes in `PageFrame`, a data block through `StateBlock`, an amount through `Money`; client code only where something reacts.
 
 ## Motion (ADR-0025)
 - CSS and React `ViewTransition` only, with no animation library. One signature move: a number opens into its proof. The full table is in DESIGN.md.
@@ -45,7 +47,8 @@ This file loads on its own only when a matching file is opened. **Figma work ope
 - Browser Back skips view transitions (V132), so the proof has its own URL and must close correctly with no animation.
 
 ## Quality bar
-- Every screen meets WCAG AA and scores Lighthouse mobile ≥ 90 on a 3G budget, with about 150 KB of gzipped JS or less per dashboard route.
+- Every screen meets WCAG AA and scores Lighthouse mobile ≥ 90 (median of 3, a busy shop's data), with at most 20 KB of our own gzipped JS per dashboard route on first load (ADR-0052).
+- Measure with `node scripts/lighthouse.mjs <path>`, on mains power, with nothing else running.
 - Before presenting screens, run an impeccable critique and an accessibility review (D-review).
 
 ## Building from Figma (Stage F)

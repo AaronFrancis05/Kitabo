@@ -1205,6 +1205,24 @@
 - **Spent:** USD 0.0029 AI; 6 WhatsApp sends.
 - **Next step:** B25 session 1.
 
+## Session 205 · 2026-12-24 · F01 planned and built (tokens, fonts, icons)
+- **Result:** the web app has its look in code; no owner-facing screen yet. Details and evidence: [plan](../../plans/F01-tokens-fonts-icons.md).
+- **Decisions (user):** plan approved; CSS Modules, no Tailwind; `@playwright/test` as a dev dependency.
+- **Found:** Literata's digits line up in a browser (V231, closes V130); Luganda's ŋ needs a second font file (V232); an empty page already downloads 140.6 KB of JavaScript (V234); Next's 404 page breaks a strict CSP (V235).
+- **Carried over:** B31's last docs commit, which hadn't reached `main`.
+- **NOT verified:** Safari and Firefox; a real phone; speed on a slow connection (F03).
+- **Spent:** USD 0 AI; 0 WhatsApp sends.
+- **Pushed (user's yes):** PR #36, all CI checks green. The push also made Vercel build previews of both projects.
+- **Next step:** F02's plan, or B25 session 1.
+
+## Session 206 · 2026-12-24 · F02 planned (UI primitives, preview route)
+- **Result:** [plan](../../plans/F02-ui-primitives.md) approved; no code. F01 confirmed on `main` (PR #36, `3bfc03a`).
+- **Found:** our pages carry 140.6 KB of framework JavaScript that no supported setting removes; the same JavaScript scores 94 on an empty page and 83–86 on `/preview`, so the limit must cover page speed as well as bytes (V236, V239); `zod` is 93 KB in a browser (V237); Next's own 500 page should break under our CSP (V241).
+- **Decisions (user):** 20 KB of our own JavaScript and Lighthouse ≥ 90 (ADR-0052, written in step 1); `@axe-core/playwright`; a 68 px bottom bar; "Get help" goes to a support email, once there is an address.
+- **NOT verified:** a real phone; Lighthouse ran 1 to 2 times per page.
+- **Spent:** USD 0 AI; 0 WhatsApp sends.
+- **Next step:** build F02 in a fresh session.
+
 ## Session 206 · 2026-12-24 · B25 steps 3–8 (the monthly report's figures and PDF)
 - **Goal:** check that B31 is on `main` with the loss wording, merge `main`, build steps 3–8.
 - **Changed:** `packages/domain/src/cash-flow.ts`; the B25 migration and pgTAP `140`; starting balances in `books/plan.ts`; `apps/api/src/system/reports/{figures,words,store,make,layout,pdf,fonts.generated}.ts`; `apps/api/scripts/compile-fonts.mjs`; tests; `pdfkit` 0.21.0 added (approved, D1).
@@ -1216,6 +1234,15 @@
 - **NOT verified:** a real shop's report; a phone screen (Q109); anything on the hosted database.
 - **Spent:** USD 0 AI; 0 WhatsApp sends.
 - **Next step:** B25 steps 9–12.
+
+## Session 207 · 2026-12-24 · F02 built (UI primitives, preview route)
+- **Result:** 28 parts, six preview pages, our own error pages, tests for page weight, accessibility and large text, and a Lighthouse script ([Result](../../plans/F02-ui-primitives.md#result)). 103 browser tests and 2,660 unit tests pass; Lighthouse median 91 on 50 payments.
+- **Decisions:** D18–D27 in the plan. The ones screens will meet: payment rows are a list, not a table; its columns depend on the list's own width; a speed score counts only on mains power.
+- **Not met:** a crashed page is blank with JavaScript off, because Next sends an empty body (D25, V241).
+- **NOT verified:** a real phone, sunlight, a screen reader, Safari and Firefox.
+- **Spent:** USD 0 AI; 0 WhatsApp sends.
+- **Merged** by the user's request in PR #37.
+- **Next step:** plan F04 (F03 waits for the photos).
 
 ## Session 208 · 2026-12-24 · B25 steps 9–12 (the report's delivery, and its comment switched off)
 - **Goal:** the API route, the PDF on WhatsApp, the AI comment with a fake client, full checks; stop before anything live.

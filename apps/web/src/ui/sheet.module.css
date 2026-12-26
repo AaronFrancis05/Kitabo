@@ -1,0 +1,21 @@
+/* Stays while the content scrolls under it. */
+.header {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding-top: var(--space-2);
+  background: var(--color-bg-card);
+}
+
+.header h2 {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.header h2:focus {
+  outline: none;
+}

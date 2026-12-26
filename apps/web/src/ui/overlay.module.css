@@ -1,0 +1,168 @@
+/* A page under a modal overlay doesn't scroll by touch. With a mouse, hiding its scrollbar would move it. */
+@media (hover: none) {
+  :root:has(.overlay:modal) {
+    overflow: hidden;
+  }
+}
+
+/* Closing takes the shorter time; opening sets its own below. */
+.overlay {
+  z-index: 3;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: var(--color-bg-card);
+  color: inherit;
+  overscroll-behavior: contain;
+  opacity: 0;
+  transition:
+    transform var(--duration-close) var(--ease-out),
+    opacity var(--duration-close) var(--ease-out),
+    display var(--duration-close) allow-discrete,
+    overlay var(--duration-close) allow-discrete;
+}
+
+.overlay::backdrop {
+  background: var(--color-overlay-scrim);
+  opacity: 0;
+  transition:
+    opacity var(--duration-close) var(--ease-out),
+    display var(--duration-close) allow-discrete,
+    overlay var(--duration-close) allow-discrete;
+}
+
+.overlay[open],
+.overlay[open]::backdrop {
+  opacity: 1;
+  transition-duration: var(--duration-open);
+}
+
+.panel {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.dialog {
+  width: 328px;
+  max-width: calc(100% - var(--space-8));
+  max-height: calc(100dvh - var(--space-8));
+  margin: auto;
+  overflow-y: auto;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--elevation-3);
+}
+
+.dialog .panel {
+  gap: var(--space-6);
+  padding: var(--space-6);
+}
+
+/* Phone: from the bottom, at most 796 high, then it scrolls under its header. */
+.sheet,
+.menu {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-height: min(796px, calc(100dvh - var(--space-12)));
+  margin: 0;
+  overflow-y: auto;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  box-shadow: var(--elevation-3);
+  opacity: 1;
+  transform: translateY(100%);
+}
+
+.sheet .panel,
+.menu .panel {
+  padding: 0 var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom));
+}
+
+.sheet[open],
+.menu[open] {
+  transform: none;
+}
+
+@media (min-width: 56em) {
+  .sheet {
+    inset: 0 0 0 auto;
+    width: 480px;
+    height: 100dvh;
+    max-height: none;
+    border-left: 1px solid var(--color-border-subtle);
+    border-radius: 0;
+    transform: translateX(100%);
+  }
+
+  .sheet .panel {
+    padding: var(--space-2) var(--space-6) var(--space-6);
+  }
+
+  /* 4 px under the shop's name. */
+  .menu {
+    position: absolute;
+    inset: calc(100% + var(--space-1)) 0 auto auto;
+    width: 360px;
+    max-height: calc(100dvh - 88px);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--elevation-2);
+    opacity: 0;
+    transform: none;
+  }
+
+  .menu[open] {
+    opacity: 1;
+  }
+
+  .menu .panel {
+    gap: 0;
+    padding: 0;
+  }
+}
+
+@starting-style {
+  .overlay[open],
+  .overlay[open]::backdrop {
+    opacity: 0;
+  }
+
+  .sheet[open],
+  .menu[open] {
+    opacity: 1;
+    transform: translateY(100%);
+  }
+
+  @media (min-width: 56em) {
+    .sheet[open] {
+      transform: translateX(100%);
+    }
+
+    .menu[open] {
+      opacity: 0;
+      transform: none;
+    }
+  }
+}
+
+/* Nothing slides: a cross-fade. */
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .menu {
+    opacity: 0;
+    transform: none;
+  }
+
+  .sheet[open],
+  .menu[open] {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .sheet[open],
+    .menu[open] {
+      opacity: 0;
+      transform: none;
+    }
+  }
+}

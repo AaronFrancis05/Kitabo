@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "typecheck": "pnpm -r --no-bail typecheck && tsc -p tsconfig.tooling.json",
     "test": "vitest run",
+    "test:web": "node scripts/test-web.mjs",
     "db:start": "pnpm dlx supabase@3.6.0 start -x realtime,imgproxy,studio,postgres-meta,edge-runtime,logflare,vector,supavisor",
     "db:stop": "pnpm dlx supabase@3.6.0 stop",
     "db:reset": "pnpm dlx supabase@3.6.0 db reset",
@@ -20,6 +21,8 @@
     "test:ai-live": "vitest run --config vitest.ai-live.config.ts --reporter=verbose --silent=false"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
     "eslint": "10.17.0",
     "tsx": "4.23.16",

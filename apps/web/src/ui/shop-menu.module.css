@@ -1,0 +1,62 @@
+.menu {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+.shop {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  min-width: 0;
+  min-height: var(--size-control);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+}
+
+.shop svg {
+  flex: none;
+}
+
+.name {
+  overflow: hidden;
+  font-size: var(--type-heading-s-size);
+  font-weight: 500;
+  line-height: var(--type-heading-s-line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wide {
+  display: none;
+}
+
+@media (min-width: 56em) {
+  .shop {
+    max-width: 240px;
+    padding: 0 var(--space-3);
+    border-radius: 0;
+  }
+
+  .name {
+    font-size: var(--type-label-m-size);
+    font-weight: 600;
+    line-height: var(--type-label-m-line-height);
+  }
+
+  .wide {
+    display: block;
+  }
+
+  .phone {
+    display: none;
+  }
+
+  /* The menu has the edge and the corners. */
+  .rows > ul {
+    border: 0;
+    border-radius: var(--radius-lg);
+  }
+}

@@ -41,10 +41,10 @@ describe("check-service-role (SEC-24)", () => {
     expect(findViolations(files)).toEqual(["supabase/migrations/20261214_x.sql:2", "supabase/config.toml:1"]);
   });
 
-  // It reads every file in the repo: 1 s alone, but over the 5 s default beside the full suite (s206).
-  it("passes on this repo", () => {
+  // Reads every file in the repo: about 5 s on Windows, more when the machine is busy.
+  it("passes on this repo", { timeout: 60_000 }, () => {
     const root = join(import.meta.dirname, "..", "..");
     const out = execFileSync("node", ["scripts/check-service-role.mjs"], { cwd: root, encoding: "utf8" });
     expect(out).toMatch(/no secret or service-role key outside/);
-  }, 30_000);
+  });
 });

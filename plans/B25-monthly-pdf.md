@@ -274,7 +274,7 @@ Made while building steps 9–12 (session 208):
   - Meta's alias stays on the B31 preview until one PDF made on Vercel has been checked (part 4 first).
   - Part 4, the API: the owner signed in from their own terminal. November → 200 in 5.7 s; again → 0.8 s and the same id; a shop that isn't theirs → 404. The PDF equals a sum made in SQL before it was opened: sales, costs, profit and all three wallets. Meta's alias then moved to the new preview, and every outside check passed through it.
 - 2026-12-26 · session 208 · **Step 13 done.** Part 3, WhatsApp: "report November" and "report December" from the owner's phone, both `read`, free service replies, 0 send errors. The PDF left 11 s after the first message (cold start) and 6 s after the second. November reused the API's report; December was new, "up to the 26th". December's stored PDF equals a fresh SQL sum: sales, other income, three costs, profit and all three wallets. The owner says both are easy to read on the phone.
-  - **A side effect I didn't foresee.** Every WhatsApp message also runs the waiting jobs, even with the drain off (`WEBHOOK_KICK_QUEUES`). The first "report" gave B31's old voice note its third and last try: Sunbird timed out after 20 s (Q48), so the note is now `failed`, with no payment recorded, and USD 0.00097 was logged. Its "couldn't read" reply waits in `notify` for the next message. The admin alert had no address on Preview (`no_admin_address`).
+  - **A side effect I didn't foresee.** Every WhatsApp message also runs the waiting jobs, even with the drain off (`WEBHOOK_KICK_QUEUES`). The first "report" gave B31's old voice note its third and last try: Sunbird timed out after 20 s (Q48), so the note is now `failed`, with no payment recorded (the user chose to leave it), and USD 0.00097 was logged. Its "couldn't read" reply waits in `notify` for the next message. The admin alert had no address on Preview (`no_admin_address`).
 
 ## Result
 
@@ -286,7 +286,10 @@ Made while building steps 9–12 (session 208):
 
 **Not verified:** a document outside the 24-hour window (Q108); reading on other shops' phones (Q109); a staff member's refusal on the live system (tests only).
 
-**Left for later:** starting balances from statements read before B25 (Q110). F09 builds the web screen.
+**Left for later:** F09 builds the web screen. **Before B26 (Q110, decided by the user 2026-12-26): an old statement sent again sets its wallet's starting balance.** What it needs, from reading the code:
+- `ingest.ts` stops at `created.duplicate`. For a statement already `extracted` whose wallet has no starting date, it would read the resent bytes again for the opening balance only.
+- `books_write_batch` returns `already` for an `extracted` source and writes nothing, so this takes a new SQL function that only sets the opening (none set, or an earlier date), and so a migration on Frankfurt.
+- It must add no payments, work only for a statement that balances, make no AI call, and give an honest reply in place of "I haven't added anything again". Password-locked files need a decision.
 
 **Spent:** USD 0.00097, one Sunbird retry of an older voice note, against a plan of USD 0. B25's own code called no model. 2 WhatsApp PDFs of the 5 allowed, both free.
 
