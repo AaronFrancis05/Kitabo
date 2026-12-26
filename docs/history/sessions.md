@@ -1277,3 +1277,11 @@
 - **NOT verified:** hosted Auth (the probe was local); email links on an iPhone (Q116).
 - **Spent:** USD 0 AI; 0 WhatsApp sends. 2 local test users made and deleted.
 - **Next step:** approval, then build F04.
+
+## Session 211 · 2026-12-24 to 26 · F04 built (steps 1–12 and 14), nothing hosted
+- **Result:** Sign in, Create account, Reset, Set up, Connect and a plain Home work on this computer, from the browser to local Supabase. `main` (B25) is merged into `f04-sign-in`. Nothing is pushed. Evidence is in the [plan](../../plans/F04-sign-in.md), Progress.
+- **Decided by the user:** Kitabo's number and a QR code on a computer; both text corrections; the three new pictures (now in Figma). They scanned the QR code with a phone.
+- **On the way:** the first full browser run found two faults that the runs per step had missed (V256, V257). A Lighthouse figure for Connect was wrong, because Sign in had been measured; the script now checks which page it measured.
+- **NOT verified:** anything hosted: email links, Google and Connect on a real phone (step 13); mail apps on an iPhone (Q116); a screen reader; a cheap phone.
+- **Spent:** USD 0 AI; 0 WhatsApp sends.
+- **Next step:** step 13, each part with the user's yes.

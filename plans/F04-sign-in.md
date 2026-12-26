@@ -154,7 +154,7 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 - [x] 11. Real chain on this machine: browser → web → API → local Supabase, with the confirmation email read from Mailpit (check: sign up to "Connected" in one test, added to CI's `db` job)
 - [x] 12. Screenshots beside Figma at 390 and 1280 px; large text, 320 px, axe, page weight, Lighthouse ≥ 90 on Sign in and Connect
 - [ ] 13. **Live, each part with your yes:** the redirect address in hosted Auth, two public settings on Vercel, how the web reaches the protected API preview, a deploy, then sign-up, Google and Connect on your phone
-- [ ] 14. Break tests, full checks, close-out
+- [x] 14. Break tests, full checks, close-out (the Result waits for step 13)
 
 ## Files
 
@@ -211,10 +211,16 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 
 2026-12-26 · Step 12: Lighthouse mobile, median of 3: Sign in 99 (99, 98, 99), Connect 92 (96, 92, 89, falling while another session loaded the computer; `node scripts/lighthouse.mjs connect --signed-in`). Connect loses its points on blocking time (230–440 ms). An earlier 98 for Connect was wrong: after run 1 the browser had lost the cookie and Sign in was measured. The script now signs in before each run, and fails when it ends on another page. Every new page is in the shared checks: large text, wide spacing and 40% longer words at 320 to 1280 px, axe, tap size (40 passed); weight in step 10. Pictures beside Figma at 390 and 1280 px were compared as each page was built.
 
+2026-12-26 · session 211 · `main` (B25) merged into this branch, locally; five files conflicted, all by both sides adding lines. The first full `pnpm test:web` found two faults that the per-step runs had missed, both fixed:
+- Google's button font was preloaded on every page (V256). It now has `preload: false`.
+- `app/[place]` caught every wrong address, and the not-found page was empty without JavaScript (V257). Each place now has a small page of its own (D25).
+
+2026-12-26 · Step 14, all on the merged code: lint and typecheck exit 0; `pnpm test` 146 files / 2,900 passed; `pnpm test:web` 193 passed; `pnpm test:api-db` 22 files / 91 passed; API build exit 0; `pnpm test:chain` 1 passed. **Breaks:** (a), (b), (d) and (e) in one build, 4 of 4 tests FAIL, each at its own check; (c) lint and `check-service-role.mjs` both exit 1; (f) in step 11. All restored. Break (b) had no test that could catch it, so `connect.spec.ts` got one: a form that names someone else's shop.
+
 ## Result
 
 ## What we learned
 
 ## Next session
 
-"Build F04 (plans/F04-sign-in.md), approved. Branch f04-sign-in. Check first whether B25 has merged; it also changes apps/api/src/app.ts and db.ts. Do every step in order, commit each one, and stop at step 9 for my yes on the pictures and at step 13 before anything hosted."
+"F04 step 13 (plans/F04-sign-in.md), branch f04-sign-in: put sign-in live on Preview. Steps 1–12 and 14 are done, with main merged in; nothing is pushed. Ask me before each part: the three redirect addresses in hosted Auth, the two public settings on Vercel, how the web reaches the protected API preview, and the deploy. Then I sign up, use Google and connect on my phone."
