@@ -50,7 +50,7 @@ function person(email: string, over: Partial<Person> = {}): Person {
 
 function newSession(p: Person, amr: string, sid: string = randomUUID(), at = nowS()) {
   const exp = nowS() + p.tokenS;
-  const access = `${b64({ alg: "ES256" })}.${b64({ sub: p.id, session_id: sid, exp, jti: randomUUID() })}.${randomBytes(12).toString("base64url")}`;
+  const access = `${b64({ alg: "ES256" })}.${b64({ sub: p.id, session_id: sid, exp, jti: randomUUID(), amr: [{ method: amr, timestamp: at - p.signedInAgoS }] })}.${randomBytes(12).toString("base64url")}`;
   const refresh = randomBytes(9).toString("base64url");
   sessions.set(sid, { email: p.email, refresh, access, amr, at });
   return { access_token: access, refresh_token: refresh, token_type: "bearer", expires_in: p.tokenS, expires_at: exp, user: userOf(p) };

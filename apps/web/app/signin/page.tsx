@@ -4,7 +4,7 @@ import { AccountPage, Or, Otherwise } from "../../src/account/account-page.tsx";
 import { GoogleButton } from "../../src/account/google-button.tsx";
 import { paths, returnTo } from "../../src/account/paths.ts";
 import { SignInForm } from "../../src/account/sign-in-form.tsx";
-import { type SignInNote, words } from "../../src/account/words.ts";
+import { noteFrom, words } from "../../src/account/words.ts";
 import { webEnv } from "../../src/server/env.ts";
 import { landingFor, maybeSignedIn } from "../../src/server/guard.ts";
 import { Button } from "../../src/ui/button.tsx";
@@ -20,7 +20,7 @@ export default async function SignIn({ searchParams }: Props) {
 
   const { NEXT_PUBLIC_SUPABASE_URL: url, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: key } = webEnv();
   return (
-    <AccountPage title={words.signInTitle} note={typeof note === "string" && Object.hasOwn(words.notes, note) ? words.notes[note as SignInNote] : undefined}>
+    <AccountPage title={words.signInTitle} note={noteFrom(words.notes, note)}>
       <GoogleButton next={returnTo(next)} />
       <Or>{words.or}</Or>
       <noscript><p className="type-body-m">{words.needsScript}</p></noscript>

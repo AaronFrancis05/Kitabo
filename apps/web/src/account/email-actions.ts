@@ -65,3 +65,15 @@ export async function sendAgain(): Promise<FormState> {
   await waitFor({ ...waiting, sentAt: Date.now() });
   return { done: words.sentAgain };
 }
+
+export async function askForReset(_: FormState, data: FormData): Promise<FormState> {
+  const typed = String(data.get("email") ?? "");
+  const email = Email.safeParse(typed);
+  const values = { email: typed };
+  if (!email.success) return { values, errors: { email: errors.email } };
+  const { error } = await (await authClient()).resetPasswordForEmail(email.data, { redirectTo: await callbackUrl("reset") });
+  const problem = emailProblem("reset", error);
+  if (problem) return { values, problem };
+  await waitFor({ email: email.data, for: "reset", sentAt: Date.now() });
+  redirect(paths.checkEmail);
+}

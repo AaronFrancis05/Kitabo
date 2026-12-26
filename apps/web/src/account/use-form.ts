@@ -6,6 +6,7 @@ import { words } from "./words.ts";
 export type FormState = {
   values?: Partial<Record<"email" | "shop", string>>;
   errors?: Partial<Record<"email" | "password" | "shop" | "consent", string>>;
+  wallets?: string[];
   /** Wrong with the whole form, not one field. */
   problem?: string;
   /** It worked, and the page stays. */
