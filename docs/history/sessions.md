@@ -1270,9 +1270,12 @@
 - **Spent:** USD 0 AI; 0 WhatsApp sends.
 - **Next step:** merge PR #38, then plan Q110.
 
-## Session 220 · 2026-12-26 · Q110 planned (a resent statement sets the starting balance)
-- **Result:** [plan](../../plans/Q110-resent-statement.md) in review, on `q110-resent-statement` (from `b25-monthly-pdf`). No code.
+## Session 220 · 2026-12-26 · Q110 planned and built (a resent statement sets the starting balance)
+- **Result:** [plan](../../plans/Q110-resent-statement.md) approved and steps 1–5 built, on `q110-resent-statement`: `private.statement_start_set`, the duplicate branch in `ingest.ts`, two replies. `main` (PR #38) merged in.
+- **Decided by the user:** D1, the earliest start wins even across a gap.
+- **Verified:** lint, typecheck, api build 0; unit 2,847 passed; pgTAP 41 / 1,634 PASS; `test:api-db` 22 / 87 passed, 1 skipped; breaks (a)–(d) FAIL → PASS.
 - **Found:** the stored lines already hold the starting balance, so no file is read again and locked PDFs need no password (read-only check on Frankfurt: both statements, 57 lines each, one answer each). The two statements have a gap between them, so using November's start hides December's balance: Q111.
-- **NOT verified:** nothing is built.
+- **NOT verified:** anything live; an AI-read statement with a separate fee (pgTAP rows only).
+- **Spent:** USD 0; 0 WhatsApp sends.
 - **Numbers:** 220 used because F04 holds 210–219.
-- **Next step:** the user answers D1 and approves; merge PR #38; build.
+- **Next step:** step 6, live, each part with the user's yes.

@@ -1,11 +1,11 @@
 # Q110 · An old statement sent again sets its wallet's starting balance
 
-Status: review
+Status: in-progress
 
 <!-- review → approved → in-progress → done, or dropped. Only the user approves. -->
 
 **Request:** "Plan Q110: an old statement sent again sets its wallet's starting balance. Start from 'Left for later' in plans/B25-monthly-pdf.md"
-**Builds on:** B20 (duplicate files), B25 (starting balances, D9–D10) · **Gate:** none · **Branch:** `q110-resent-statement`, from `b25-monthly-pdf` (PR #38 is still open; merge that first)
+**Builds on:** B20 (duplicate files), B25 (starting balances, D9–D10) · **Gate:** none · **Branch:** `q110-resent-statement`, from `b25-monthly-pdf`; PR #38 has since merged (`eb23a2f`) and `main` is merged in
 
 ## Goal
 
@@ -20,21 +20,19 @@ A shop owner whose statement was read before B25 sends the same file again. Kita
 
 ## Decisions
 
-Answered by the user (2026-12-26): sending the old statement again is what sets the balance, and it is built before B26.
+Answered by the user (2026-12-26): sending the old statement again is what sets the balance, and it is built before B26. Plan approved the same day.
 
-**To answer at approval:**
-
-- **D1 Two statements with a gap between them: the earliest one still wins (recommended).** This is B25's rule. It matters for the one affected shop: its statements cover 2–14 November and 2–14 December.
+- **D1 Two statements with a gap between them: the earliest one still wins (the user's choice).** This is B25's rule. It matters for the one affected shop: its statements cover 2–14 November and 2–14 December.
   - December sent again: December's report shows the Airtel balance.
   - November sent again after that: November's report shows its balance, and December's hides it and says a statement may be missing. That is true: 15 November to 1 December is missing. Sending that statement brings both back.
-  - The other choice is to refuse a start that would break a balance already shown. December stays, but November's report keeps asking for a statement the owner has already sent, which is the fault Q110 is about.
+  - Not chosen: refuse a start that would break a balance already shown. December stays, but November's report keeps asking for a statement the owner has already sent, which is the fault Q110 is about.
 
-Defaults; change any at approval:
+Defaults, approved with the plan:
 
 - **D2 The balance comes from the lines already stored, not from reading the file again.** This changes the approach in B25's "Left for later". Each stored line has its page, its line number, the printed balance after it, and the mark that its statement balanced. So Kitabo needs no PDF reading and no AI call.
 - **D3 Locked PDFs need no password.** This follows from D2: the duplicate is recognised by its hash, before anything is opened. It also works after the raw file is deleted at 30 days.
 - **D4 Replies** (no amount in them, because staff can send files but may not see reports):
-  - Start set: "I already have this file, so I haven't added its payments again. But I now know your Airtel starting balance, from 2 November 2026. Your reports will use it."
+  - Start set: "I already have this file, so I haven't added its payments again. But I now know your Airtel starting balance, from 2 Nov 2026. Your reports will use it." (Step 2: the short date that review questions already use.)
   - The wallet has no start and this file can't give one: "I already have this file, so I haven't added anything again. It can't tell me how much you started with. Please send your newest statement."
   - Anything else, including a wallet that already starts earlier: today's reply, unchanged.
 - **D5 The sum is done in SQL,** in the same transaction as the write, as B25's `report_facts` does. A test holds it to the same answer as `openingOp` in `plan.ts`.
@@ -103,15 +101,15 @@ AI: USD 0; no model is called. WhatsApp: 2 replies to messages the owner sends a
 
 ## Steps
 
-- [ ] 1. Migration and pgTAP `150_q110_resent_statement.test.sql` (check: `pnpm db:test` passes; breaks a–c below fail, then pass again)
-- [ ] 2. `store.startFromResent`, the duplicate branch in `ingest.ts`, the two replies (check: `pnpm test` passes; each reply is under 600 characters)
-- [ ] 3. Integration tests on the local stack (check: `pnpm test:api-db` passes):
+- [x] 1. Migration and pgTAP `150_q110_resent_statement.test.sql` (check: `pnpm db:test` passes; breaks a–c below fail, then pass again)
+- [x] 2. `store.startFromResent`, the duplicate branch in `ingest.ts`, the two replies (check: `pnpm test` passes; each reply is under 600 characters)
+- [x] 3. Integration tests on the local stack (check: `pnpm test:api-db` passes):
   - a statement is read, its start cleared, the same bytes sent again → the same start that `books.extract` had set, no new rows, the "set" reply;
   - the same message run twice → one reply;
   - a statement that doesn't balance → no start, the "can't tell me" reply;
   - a locked PDF → start set, no password question.
-- [ ] 4. Docs: domain §3, flows §10, context map, Q110 closed (check: `wc` budgets hold)
-- [ ] 5. Full checks (Verification)
+- [x] 4. Docs: domain §3, flows §10, context map, Q110 closed (check: `wc` budgets hold)
+- [x] 5. Full checks (Verification)
 - [ ] 6. **Live, each part needs the user's yes:**
   - look in the `ingest`, `extract` and `notify` queues first and say what will run: one `wa.summary` waits, and B24's Monday cron adds jobs from 28 December;
   - migration on Frankfurt **before** the code, then advisors;
@@ -139,17 +137,20 @@ AI: USD 0; no model is called. WhatsApp: 2 replies to messages the owner sends a
   - (a) remove the `business_id` filter → the other-shop pgTAP case fails (invariant 1);
   - (b) remove the `balance_reconciled` condition → the unbalanced case fails (invariant 7);
   - (c) remove the "none or later" condition → the later-statement case fails (domain §3);
-  - (d) return `set` only when something changed → the crash-and-retry test gets the wrong reply (invariant 8).
+  - (d) return `set` only when something changed → the rerun pgTAP case fails (invariant 8).
 
 ## Risks and open questions
 
 - **Q111 (new):** one start per wallet can't show balances on both sides of a gap. A loan pack covers many months, so decide this before B26.
 - Only Airtel statements exist in real data. AI-read statements with a separate fee are covered by pgTAP rows only.
-- PR #38's `evals` check is failing on GitHub. Not looked into here; this plan changes no AI code.
+- PR #38's `evals` check was failing on GitHub when it merged. Not looked into here; this plan changes no AI code.
 
 ## Progress
 
-- 2026-12-26 · session 220 · planned; no code written.
+- 2026-12-26 · session 220 · planned, approved, steps 1–5 built on the local stack. Stopped at step 6: each live part needs the user's yes.
+  - `pnpm lint`, `pnpm typecheck`, api build → 0; `pnpm test` → 140 files / 2,847 passed, 6 skipped; `pnpm db:test` → 41 / 1,634 PASS; `test:api-db` (two halves side by side) → 22 files / 87 passed, 1 skipped.
+  - Breaks, in rolled-back transactions: (a) 2, (b) 5, (c) 2, (d) 1 pgTAP cases FAIL; the real function 33 of 33.
+  - The local database is shared with the F04 session: the migration went in with `supabase migration up`, not a reset, with 5432x changed to 5532x in `config.jsonc` for the run only.
 
 ## Result
 
@@ -157,4 +158,4 @@ AI: USD 0; no model is called. WhatsApp: 2 replies to messages the owner sends a
 
 ## Next session
 
-"Build Q110 from plans/Q110-resent-statement.md, on branch q110-resent-statement. D1: <the answer>."
+"Q110 live check: step 6 of plans/Q110-resent-statement.md, on branch q110-resent-statement."
