@@ -13,6 +13,7 @@ import { auth, type JwksGetter } from "./middleware/auth.ts";
 import { originGuard } from "./middleware/origin-guard.ts";
 import { requestId } from "./middleware/request-id.ts";
 import { legalRoutes } from "./routes/legal.ts";
+import { meRoutes } from "./routes/me.ts";
 import { transactionRoutes } from "./routes/transactions.ts";
 import type { UserDbFactory } from "./db.ts";
 import type { Runtime } from "./runtime.ts";
@@ -97,6 +98,7 @@ export function createApp({ env, log, jwks, userDb, internal, webhooks, account,
   // Everything else under /v1 needs a verified user, before params are read or a query runs.
   app.use("/v1/*", auth(env.SUPABASE_URL, jwks));
   app.route("/v1", transactionRoutes(env, userDb));
+  app.route("/v1", meRoutes(env, userDb));
   if (account) app.route("/v1/account", account);
   if (whatsapp) app.route("/v1/whatsapp", whatsapp);
 

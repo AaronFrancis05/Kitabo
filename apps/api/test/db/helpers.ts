@@ -17,6 +17,8 @@ const DB_CONTAINER = process.env.KITABO_DB_CONTAINER ?? "supabase_db_kitabo";
 interface LocalStack {
   url: string;
   publishableKey: string;
+  /** Mailpit, which catches every mail local Auth sends. */
+  mail: string;
 }
 
 /** Reads the local stack's URL and publishable key from `supabase status`. Refuses non-local URLs. */
@@ -30,7 +32,7 @@ export function localStack(): LocalStack {
   const s = JSON.parse(out.slice(out.indexOf("{"))) as Record<string, string>;
   const url = s.API_URL ?? "";
   if (!/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(url)) throw new Error("integration tests run only against a local stack");
-  return { url, publishableKey: s.PUBLISHABLE_KEY ?? "" };
+  return { url, publishableKey: s.PUBLISHABLE_KEY ?? "", mail: s.MAILPIT_URL ?? "" };
 }
 
 /** The local stack's secret key, for the Auth admin calls below. Names built from pieces: SEC-24 scans tests. */
@@ -85,6 +87,43 @@ export async function passwordClient(stack: LocalStack, label: string): Promise<
   const web = createClient(stack.url, stack.publishableKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
   const { error } = await web.auth.signInWithPassword({ email, password });
   if (error) throw new Error(`passwordClient sign-in failed: ${error.code ?? error.status ?? "-"}`);
+  return web;
+}
+
+/** The newest mail's link for an address: `count` is how many mails it should have by now. */
+export async function mailedLink(stack: LocalStack, email: string, count = 1): Promise<string> {
+  for (let i = 0; i < 40; i += 1) {
+    const { messages } = (await (await fetch(`${stack.mail}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`)).json()) as { messages: { ID: string }[] };
+    if (messages.length >= count) {
+      const mail = (await (await fetch(`${stack.mail}/api/v1/message/${messages[0]!.ID}`)).json()) as { HTML: string };
+      const link = /href="([^"]*\/auth\/v1\/verify\?[^"]*)"/.exec(mail.HTML)?.[1];
+      if (!link) throw new Error("no link in the mail");
+      return link.replaceAll("&amp;", "&");
+    }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  throw new Error("no mail in Mailpit");
+}
+
+/** Signed in by a mailed link with PKCE, as the web does it: `amr` `email/signup` or `recovery` (V252). */
+export async function mailedClient(stack: LocalStack, kind: "signup" | "recovery"): Promise<SupabaseClient> {
+  const email = `mailed-${crypto.randomUUID()}@example.test`;
+  const store = new Map<string, string>();
+  const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) };
+  const web = createClient(stack.url, stack.publishableKey, { auth: { flowType: "pkce", storage, persistSession: true, autoRefreshToken: false, detectSessionInUrl: false } });
+  const follow = async (count: number) => {
+    const landed = await fetch(await mailedLink(stack, email, count), { redirect: "manual" });
+    const { error } = await web.auth.exchangeCodeForSession(new URL(landed.headers.get("location")!).searchParams.get("code")!);
+    if (error) throw new Error(`mailedClient ${kind}: ${error.code ?? "-"}`);
+  };
+  const made = await web.auth.signUp({ email, password: `Aa1-${crypto.randomUUID()}` });
+  if (made.error) throw new Error(`mailedClient sign-up: ${made.error.code ?? "-"}`);
+  await follow(1);
+  if (kind === "recovery") {
+    const asked = await web.auth.resetPasswordForEmail(email);
+    if (asked.error) throw new Error(`mailedClient reset: ${asked.error.code ?? "-"}`);
+    await follow(2);
+  }
   return web;
 }
 

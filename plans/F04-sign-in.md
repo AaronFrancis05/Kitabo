@@ -140,7 +140,7 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 ## Steps
 
 - [x] 1. ADR-0054 and its index row; flows §4, BUILD_PLAN and CLAUDE.md "Identity" and "HTTP" lines; SEC-09 and SEC-21 rows (check: no living document still says the browser calls the API)
-- [ ] 2. API: `GET /v1/me` and the two sign-in kinds (check: owner, staff, person with no shop, and another shop's member, on local Supabase; a real email-link session passes the 15-minute rule, and one 15 min + 1 s old doesn't)
+- [x] 2. API: `GET /v1/me` and the two sign-in kinds (check: owner, staff, person with no shop, and another shop's member, on local Supabase; a real email-link session passes the 15-minute rule, and one 15 min + 1 s old doesn't)
 - [x] 3. Web server side: env, session cookie, refresh in the proxy, API client, page guard, CSP (check: cookie flags read from the response; a 429 on refresh keeps the cookie; a dead session clears it; no token, email or code in captured logs)
 - [x] 4. Test servers: a small stand-in for Auth and the API for `pnpm test:web`, so CI needs no Docker there (check: the F02 tests still pass)
 - [x] 5. Sign in, with "Show password" and Google (check: 25 KB client only after a tap; a tap before the JavaScript is ready never puts the password in the address; the wrong-password message is announced)
@@ -196,6 +196,8 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 2026-12-26 · Step 7: `reset.spec.ts` 6 tests (890 s after the link opens New password, 901 s does not, and the time is checked again on saving); axe, tap size and weight on `/reset` (8.0 KB). Beside frames 103:507 and 103:546: the same, but for the agreed password hint.
 
 2026-12-26 · Step 8: `setup.spec.ts` 9 tests. Beside frames 104:219 and 205:42: the same. "Read the terms" opens in a new tab, so nothing typed is lost. Two of the nine failed once by running out of time while the machine was busy, then passed twice.
+
+2026-12-26 · Step 2: `pnpm test:api-db apps/api/test/db/` 11 passed, then `fresh-session` 4 passed once its mail port was set (15 in all). Another session keeps local Supabase on ports 5532x while Windows holds 5432x; no file changes: `SUPABASE_API_PORT=55321 SUPABASE_DB_PORT=55322 SUPABASE_LOCAL_SMTP_PORT=55324` before the command is enough.
 
 ## Result
 
