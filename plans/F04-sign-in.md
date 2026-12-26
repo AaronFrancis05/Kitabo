@@ -226,6 +226,8 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 - Checks: lint and typecheck exit 0; `pnpm test` 146 files / 2,901 passed; `pnpm test:web` 193 passed.
 - **For the phone check:** hosted Auth has 1 account (the user's), with a shop. A true sign-up needs a second address that is in the Supabase team (V113).
 
+2026-12-26 · session 212 · Step 13, part 4 done with the user's yes: `f04-sign-in` pushed at `f7806f1`, no pull request. Web `dpl_GDrsvY1CSrPQAQvuN2nF9P3CXDNP` and API `dpl_BprHDSBJb5o3eJeeDHzADWZrYkKb` READY, both `fra1`. Without a login both answer 302. API: `/health` 200 at that commit, `/v1/me` with no sign-in 401, unsigned webhook 401, foreign origin 403. `pnpm test:chain` 1 passed before the push. `/signin` 200 with its CSP; `/auth/google` returns to this branch's callback. **Still to prove:** the web reaching the API (needs a signed-in person), then the phone check.
+
 ## Result
 
 ## What we learned
