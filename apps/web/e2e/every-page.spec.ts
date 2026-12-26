@@ -1,9 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { OPEN_PAGES, PREVIEW_PAGES } from "./pages.ts";
+import { OPEN_PAGES, PREVIEW_PAGES, SHOP_PAGES } from "./pages.ts";
+import { ownerAt } from "./people.ts";
 
 // a11y-spec "Every screen", on every preview page.
-for (const path of [...PREVIEW_PAGES, ...OPEN_PAGES]) {
-  test(`every tap target on ${path} is at least 44 × 44`, async ({ page }) => {
+for (const path of [...PREVIEW_PAGES, ...OPEN_PAGES, ...SHOP_PAGES]) {
+  test(`every tap target on ${path} is at least 44 × 44`, async ({ page, baseURL }) => {
+    await ownerAt(path, page.context(), baseURL);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(path, { waitUntil: "networkidle" });
     const small = await page.locator("a[href], button, summary, label:has(input), input:not(label input)").evaluateAll((els) =>

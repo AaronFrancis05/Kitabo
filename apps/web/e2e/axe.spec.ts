@@ -1,7 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { OPEN_PAGES, PREVIEW_PAGES } from "./pages.ts";
-import { newPerson, SHOP, signedIn } from "./people.ts";
+import { OPEN_PAGES, PREVIEW_PAGES, SHOP_PAGES } from "./pages.ts";
+import { newPerson, ownerAt, SHOP, signedIn } from "./people.ts";
 
 async function check(page: Page) {
   for (const width of [390, 1280]) {
@@ -11,15 +11,16 @@ async function check(page: Page) {
   }
 }
 
-for (const path of [...PREVIEW_PAGES, ...OPEN_PAGES]) {
-  test(`axe finds nothing on ${path}, on a phone and on desktop`, async ({ page }) => {
+for (const path of [...PREVIEW_PAGES, ...OPEN_PAGES, ...SHOP_PAGES]) {
+  test(`axe finds nothing on ${path}, on a phone and on desktop`, async ({ page, baseURL }) => {
     test.setTimeout(60_000);
+    await ownerAt(path, page.context(), baseURL);
     await page.goto(path, { waitUntil: "networkidle" });
     await check(page);
   });
 }
 
-test("axe finds nothing on the pages behind a sign-in", async ({ page, baseURL }) => {
+test("axe finds nothing on Set up with its errors, or on Connect while it waits and confirms", async ({ page, baseURL }) => {
   test.setTimeout(90_000);
   const person = await newPerson();
   await signedIn(page.context(), baseURL!, person.email);

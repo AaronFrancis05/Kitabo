@@ -204,3 +204,9 @@ test("without a session it goes to Sign in and back; without a shop, to setup", 
   await open(page, baseURL, { shops: [] }, false);
   await expect(page).toHaveURL("/setup");
 });
+
+test("staff, who have no Home, go on to Transactions", async ({ page, baseURL }) => {
+  await open(page, baseURL, { shops: [{ ...SHOP, role: "staff" }], phone: "2567XXXXX123" }, false);
+  await expect(title(page, "You’re ready to start")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Go to Transactions" })).toHaveAttribute("href", "/transactions");
+});

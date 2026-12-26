@@ -81,6 +81,8 @@ This becomes **ADR-0054**, which replaces ADR-0023 §2 only. Rejected as well: s
 - **D21 `/signin?again=1` shows the form to someone already signed in.** Connect needs it for the 15-minute rule; without it they would bounce straight back.
 - **D22 "Send the link again" waits a minute, by our own clock.** Supabase's pause applies only to an address that has an account, so passing it on would give the account away (D9).
 - **D23 After a reset request the person sees "Check your email" too,** with words of its own: "If … has an account, look there for a link. It works for 1 hour, on this phone and in this browser." Figma has no frame for it, so it is shown at step 9.
+- **D24 The plain Home is the approved "Home / P Nothing yet"** (79:713), without the receipts row (D5.2). Its button is "Connect your WhatsApp" until a number is connected. "Open WhatsApp" after that waits for F05: only the API knows the bot's number.
+- **D25 The other places say "This page isn't ready yet"**, from one route, `app/[place]`, so no menu link leads to "not found". A feature takes its place off that list when it adds its own folder. Someone whose role has no such place goes to where they land. An accountant can't connect a number, so Connect sends them to Home.
 
 ## Context
 
@@ -148,7 +150,7 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 - [x] 7. Reset and New password (check: an old session can't open New password; other sessions end after the change)
 - [x] 8. Set up your shop (check: both error sentences; longest name; double tap; consent never ticked in advance)
 - [x] 9. Connect: all states, reload, expiry, sign in again, computer version (check: a reload keeps the code; the code is read letter by letter; **stop: pictures of D5.3 and D5.4 for your yes**, then Figma)
-- [ ] 10. Plain Home, sign-out, where each role lands (check: Back after sign-out shows no signed-in page; `next=//evil.example` goes Home)
+- [x] 10. Plain Home, sign-out, where each role lands (check: Back after sign-out shows no signed-in page; `next=//evil.example` goes Home)
 - [ ] 11. Real chain on this machine: browser → web → API → local Supabase, with the confirmation email read from Mailpit (check: sign up to "Connected" in one test, added to CI's `db` job)
 - [ ] 12. Screenshots beside Figma at 390 and 1280 px; large text, 320 px, axe, page weight, Lighthouse ≥ 90 on Sign in and Connect
 - [ ] 13. **Live, each part with your yes:** the redirect address in hosted Auth, two public settings on Vercel, how the web reaches the protected API preview, a deploy, then sign-up, Google and Connect on your phone
@@ -202,6 +204,8 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 2026-12-26 · Step 9 built, **not ticked: waiting for the user's yes** on `design/f04/connect-computer.png` (D5.3), `connect-get-a-code.png` (D5.4) and `check-email-after-reset.png` (D23). `connect.spec.ts` 12 tests; axe finds nothing on Set up and Connect (2 of 2 runs). Beside frames 104:472, 104:564, 104:615 and 104:676: the same, but for the agreed receipts text. This Chrome has no QR reader, so the QR code still has to be scanned once with a real phone. After the yes: draw the three in Figma. The four places in the bar answer 404 until step 10.
 
 2026-12-26 · Step 9 approved: the user said yes to all three pictures and scanned the QR code with a phone (it opened WhatsApp with "Connect 6RMK-JVNN"). In Figma, page `11 Account`: `Connect WhatsApp / W Waiting` 251:1069, `/ P Start` 251:1158, `Check your email / P After a reset` 251:1208. The Connect-code card (39:364) has two new variants, Start and Waiting on a computer. The password hint and the receipts text (D5.1, D5.2) are corrected on Create account, New password and Connected.
+
+2026-12-26 · Step 10: `home.spec.ts` 9 tests: each role lands where D14 says and every menu link opens; after Sign out, Back twice shows only Sign in, and another open tab stops working at its next tap. Axe, tap size, weight, Connect, Set up and Sign in again: 76 passed. Our own JavaScript: Home 6.5 KB, Connect 11.2 KB, Transactions 6.5 KB (limit 20).
 
 ## Result
 

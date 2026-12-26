@@ -35,8 +35,8 @@ export async function maybeSignedIn(): Promise<Person | null> {
   return answer.ok ? personFrom(answer.data) : null;
 }
 
-/** Where someone starts (D14). When that can't be told, Home, which says what is wrong. */
-export const landingFor = ({ shop }: Person): string => (shop ? paths.home : paths.setup);
+/** Where someone starts (D14): staff have no Home. When that can't be told, Home, which says what is wrong. */
+export const landingFor = ({ shop }: Person) => (!shop ? paths.setup : shop.role === "staff" ? paths.transactions : paths.home);
 
 /** The same, right after signing in: `me` may still hold the answer from before. */
 export async function landing(): Promise<string> {

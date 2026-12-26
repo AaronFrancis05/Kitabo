@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { BrowserContext, Page } from "@playwright/test";
 import { BACKEND } from "../../../playwright.config.ts";
 import type { Person } from "./backend.ts";
+import { SHOP_PAGES } from "./pages.ts";
 
 export const PASSWORD = "Kitabo-2026!";
 export const SHOP: Person["shops"][number] = { business_id: "0b8f7f3e-6a55-4c3e-9b54-3f6f0a1f8f10", name: "Sample Shop", role: "owner" };
@@ -49,6 +50,11 @@ export async function signedIn(context: BrowserContext, baseURL: string, email: 
   const value = `base64-${Buffer.from(JSON.stringify({ access_token, refresh_token, expires_at })).toString("base64url")}`;
   await context.addCookies([{ name: "kitabo-session", value, url: baseURL, httpOnly: true, secure: true, sameSite: "Lax" }]);
   return { access_token, refresh_token, expires_at };
+}
+
+/** Signs a new shop owner in, when the page is one of a shop's. */
+export async function ownerAt(path: string, context: BrowserContext, baseURL: string | undefined) {
+  if (SHOP_PAGES.includes(path)) await signedIn(context, baseURL!, (await newPerson({ shops: [SHOP] })).email);
 }
 
 export const sessionCookie = async (page: Page) => (await page.context().cookies()).find((c) => c.name === "kitabo-session");

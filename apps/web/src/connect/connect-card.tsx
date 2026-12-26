@@ -23,8 +23,8 @@ type Props = {
   question: string;
   /** For a wide screen: the QR code and Kitabo's number. */
   computer?: ReactNode;
-  /** Where "Do this later" goes. */
-  later: string;
+  /** Where "Do this later" goes, and what it is called once the number is connected. */
+  later: { href: string; done: string };
 };
 
 const LOOK: Record<Shown, { title: string; text: string; icon?: ReactNode }> = {
@@ -75,7 +75,7 @@ export function ConnectCard({ status: first, code, question, computer, later }: 
           )}
         </Stack>
       </section>
-      {status === "connected" ? <Button variant="secondary" href={later}>{words.goHome}</Button> : <Button variant="quiet" href={later}>{words.later}</Button>}
+      {status === "connected" ? <Button variant="secondary" href={later.href}>{later.done}</Button> : <Button variant="quiet" href={later.href}>{words.later}</Button>}
       <ConfirmDialog
         open={state.signInAgain === true && closed !== state}
         title={words.againTitle}

@@ -32,6 +32,7 @@ export const words = {
 
   later: "Do this later",
   goHome: "Go to Home",
+  goTransactions: "Go to Transactions",
 
   againTitle: "Sign in again to connect",
   againText: "You last signed in more than 15 minutes ago. Kitabo asks again before it connects a WhatsApp number.",

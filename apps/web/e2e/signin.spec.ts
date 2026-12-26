@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import { BACKEND } from "../../../playwright.config.ts";
 import { fillSignIn, newPerson, PASSWORD, sessionCookie, SHOP, signedIn } from "./people.ts";
 
-// Signing in (F04 step 5, SEC-09). /home and /setup come in later steps, so these look at the address only.
+// Signing in (F04 step 5, SEC-09).
 
 test("the right password goes to the shop, with a cookie no script can read", async ({ page }) => {
   const person = await newPerson({ shops: [SHOP] });
