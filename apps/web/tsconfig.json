@@ -5,9 +5,9 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
-    "types": ["node"],
+    "types": ["node", "next/image-types/global"],
     "plugins": [{ "name": "next" }]
   },
-  "include": ["next-env.d.ts", "app", "src", "test", "e2e", "proxy.ts", "next.config.ts", ".next/types/**/*.ts"],
+  "include": ["next-env.d.ts", "app", "src", "test", "e2e", "chain", "proxy.ts", "next.config.ts", ".next/types/**/*.ts"],
   "exclude": ["node_modules", ".next"]
 }

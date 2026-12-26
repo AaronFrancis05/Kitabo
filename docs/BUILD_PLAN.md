@@ -70,7 +70,7 @@ kitabo/
 4. Retries use backoff. A job that fails 3 times goes to a dead-letter queue, shows in the admin view, and sends you a WhatsApp alert.
 
 ### How frontend and backend connect
-- The browser **never** queries Postgres. It uses Supabase Auth only for sign-up and sign-in (email + password, Google; session held in cookies through `@supabase/ssr`).
+- The browser **never** queries Postgres. It sends passwords to Supabase Auth and nothing else; our web server keeps the session in HttpOnly cookies and calls the API (ADR-0054).
 - Web calls api with the user's access token. The API verifies the JWT against Supabase's signing keys, then queries the database **as that user**, so RLS still enforces tenant isolation even if API code has a bug.
 - The service-role key is used only in `apps/api/src/system/**` (webhooks, worker), and a lint rule blocks importing it anywhere else.
 

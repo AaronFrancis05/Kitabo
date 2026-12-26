@@ -26,10 +26,17 @@ export interface TransactionRow {
   confidence_bp: number;
 }
 
+/** The caller, as `GET /v1/me` reads them. */
+export interface Me {
+  shops: { business_id: string; name: string; role: MemberRole }[];
+  phoneMasked: string | null;
+}
+
 /** What routes may ask of the database. Unit tests swap in a fake. */
 export interface UserDb {
   /** The caller's role in the business, or null if not a member (RLS: own row only). */
   myRole(businessId: string): Promise<MemberRole | null>;
+  me(): Promise<Me>;
   rateLimitHit(keyHash: string, limit: number, windowS: number): Promise<RateLimitResult>;
   transaction(businessId: string, id: string): Promise<TransactionRow | null>;
   /** A short-lived link to one report PDF, signed as the user, so the bucket's own policy decides too (SEC-30). */
@@ -64,6 +71,21 @@ export function supabaseUserDb(env: Pick<ApiEnv, "SUPABASE_URL" | "SUPABASE_PUBL
           .maybeSingle();
         if (error) throw new DbError(`memberships: ${error.code}`);
         return (data?.role as MemberRole | undefined) ?? null;
+      },
+      async me() {
+        // Never `select *`: profiles also holds the phone's hash (invariant 12).
+        const [memberships, profile] = await Promise.all([
+          // An owner may read the shop's other memberships too, so the filter matters here.
+          client.from("memberships").select("business_id,role,businesses(name)").eq("profile_id", user.id).order("created_at"),
+          client.from("profiles").select("phone_masked").eq("id", user.id).maybeSingle(),
+        ]);
+        if (memberships.error) throw new DbError(`memberships: ${memberships.error.code}`);
+        if (profile.error) throw new DbError(`profiles: ${profile.error.code}`);
+        const rows = memberships.data as unknown as { business_id: string; role: MemberRole; businesses: { name: string } }[];
+        return {
+          shops: rows.map((r) => ({ business_id: r.business_id, name: r.businesses.name, role: r.role })),
+          phoneMasked: (profile.data?.phone_masked as string | null | undefined) ?? null, // no profile before setup
+        };
       },
       async rateLimitHit(keyHash, limit, windowS) {
         const { data, error } = await client.rpc("rate_limit_hit", { p_key_hash: keyHash, p_limit: limit, p_window_s: windowS });

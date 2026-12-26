@@ -1,0 +1,29 @@
+/* Google's Light theme (V131). Don't restyle it. Focus and Pressed are ours, because Google states none. */
+.google {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-control);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid #747775;
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  color: #1f1f1f;
+  font-family: var(--font-google), Arial, sans-serif;
+  font-size: var(--type-label-m-size);
+  font-weight: 500;
+  line-height: var(--type-label-m-line-height);
+  text-align: center;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--duration-press) var(--ease-out);
+}
+
+.google:active {
+  background: #f2f2f2;
+}
+
+.google img {
+  flex: none;
+}

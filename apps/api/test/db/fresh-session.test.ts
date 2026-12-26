@@ -1,17 +1,17 @@
 // B23 step 10: requireFreshSession on REAL local GoTrue sessions: an email + password sign-in (`amr`
-// `password`) and a mailed link (`amr` `otp`, as confirm-signup and recovery give, V120). A Google
+// `password`) and mailed links (`email/signup` and `recovery` with PKCE, as the web uses them, V252; `otp` without, V120). A Google
 // session (`oauth`) can't be made locally without a browser; step 14 checks it live. Run with `pnpm test:api-db` after `pnpm db:start`.
 import { beforeAll, describe, expect, it } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ErrorResponse } from "@kitabo/contracts";
 import { FRESH_SESSION_S, requireFreshSession } from "../../src/middleware/fresh-session.ts";
-import { authUser, localApp, localStack, passwordClient, signInClient } from "./helpers.ts";
+import { authUser, localApp, localStack, mailedClient, passwordClient, signInClient } from "./helpers.ts";
 
 const WEB = "http://localhost:3001";
 /** How far the fresh-session guard's clock runs ahead of the real one. */
 let clockAheadMs = 0;
 let app: ReturnType<typeof localApp>["app"];
-let sessions: Record<"password" | "otp", SupabaseClient>;
+let sessions: Record<"password" | "otp" | "email/signup" | "recovery", SupabaseClient>;
 
 beforeAll(async () => {
   const stack = localStack();
@@ -22,6 +22,8 @@ beforeAll(async () => {
   sessions = {
     password: await passwordClient(stack, "fresh-password"),
     otp: await signInClient(stack, (await authUser(stack, "fresh-session")).email),
+    "email/signup": await mailedClient(stack, "signup"),
+    recovery: await mailedClient(stack, "recovery"),
   };
 }, 120_000);
 
@@ -31,7 +33,7 @@ const amrOf = (accessToken: string) =>
   (JSON.parse(Buffer.from(accessToken.split(".")[1]!, "base64url").toString()) as { amr: { method: string; timestamp: number }[] }).amr;
 
 describe("requireFreshSession on a real GoTrue session", { timeout: 120_000 }, () => {
-  it.each(["password", "otp"] as const)("%s: passes a fresh sign-in, refuses it after 16 minutes, and a refresh doesn't make it fresh again", async (method) => {
+  it.each(["password", "otp", "email/signup", "recovery"] as const)("%s: passes a fresh sign-in, refuses it after 16 minutes, and a refresh doesn't make it fresh again", async (method) => {
     const web = sessions[method];
     const session = (await web.auth.getSession()).data.session!;
     expect(amrOf(session.access_token).map((a) => a.method)).toEqual([method]);

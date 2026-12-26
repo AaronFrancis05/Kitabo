@@ -38,7 +38,7 @@ A Kitabo account is a Supabase Auth account made on the web with email + passwor
    - TOTP MFA enrol and verify stay on (admin).
    - **Email sender:** Supabase's built-in mailer until Kitabo has a domain. That means team addresses only, at 2 per hour (V113), which is enough to test with the user's own address. Custom SMTP (Resend, V119) on that domain must be in place before the first outside person signs up with email (Q51, L5). Google sign-up sends no email, so it works for anyone from the start. Locally, all mail goes to Mailpit.
    - No CAPTCHA in B23, since it would be a new service. It comes back before public launch (F04/L1).
-2. **The browser** signs up and signs in through supabase-js directly: password sign-up, password sign-in, Google, password reset. The session lives in `@supabase/ssr` cookies (F04). Everything else goes through `apps/api` as the signed-in user (ADR-0004, unchanged).
+2. *(Replaced by [ADR-0054](0054-web-server-calls-the-api.md), 2026-12-24: our web server holds the session and calls the API.)* **The browser** signs up and signs in through supabase-js directly: password sign-up, password sign-in, Google, password reset. The session lives in `@supabase/ssr` cookies (F04). Everything else goes through `apps/api` as the signed-in user (ADR-0004, unchanged).
 3. **Setup** (`POST /v1/account/setup`, signed in, code under `system/**`):
    - It takes the consent version (terms, privacy, AI processing and WhatsApp messages, all required), the shop name (1–80 characters) and the wallets (MTN, Airtel, bank).
    - In one transaction it creates the profile (no phone yet), the shop, the owner membership, the consent rows, the wallet accounts plus cash, and the audit rows. The user id comes **only from the verified JWT**.

@@ -12,13 +12,15 @@ type Props = {
   /** What will happen, and when. */
   children: ReactNode;
   /** Both repeat the action in words, never Yes, No or OK. */
-  confirm: string;
   keep: string;
-  onConfirm: () => void;
   onKeep: () => void;
-};
+} & (
+  | { confirm: string; onConfirm: () => void }
+  /** Or it only goes somewhere, and destroys nothing. */
+  | { confirm: { label: string; href: string }; onConfirm?: undefined }
+);
 
-/** Before something that can't be undone. It starts on the safe button; Escape and the scrim are safe too. */
+/** Before something that can't be undone, or that needs one step first. It starts on the safe button; Escape and the scrim are safe too. */
 export function ConfirmDialog({ open, title, children, confirm, keep, onConfirm, onKeep }: Props) {
   const id = useId();
   const first = useRef<HTMLButtonElement>(null);
@@ -29,7 +31,7 @@ export function ConfirmDialog({ open, title, children, confirm, keep, onConfirm,
         <p id={`${id}-body`} className="type-body-m">{children}</p>
       </div>
       <div className={styles.actions}>
-        <Button variant="danger" onClick={onConfirm}>{confirm}</Button>
+        {typeof confirm === "string" ? <Button variant="danger" onClick={onConfirm}>{confirm}</Button> : <Button href={confirm.href}>{confirm.label}</Button>}
         <Button variant="secondary" ref={first} onClick={onKeep}>{keep}</Button>
       </div>
     </Overlay>

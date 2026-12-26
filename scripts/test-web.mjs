@@ -4,6 +4,7 @@
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { join } from "node:path";
+import { WEB_ENV } from "../playwright.config.ts";
 
 const root = join(import.meta.dirname, "..");
 const web = join(root, "apps", "web");
@@ -14,7 +15,7 @@ function run(script, args, cwd) {
   const { status } = spawnSync(process.execPath, [script, ...args], {
     cwd,
     stdio: "inherit",
-    env: { ...process.env, NEXT_PUBLIC_API_URL: "https://api.example.invalid", NEXT_TELEMETRY_DISABLED: "1" },
+    env: { ...process.env, ...WEB_ENV },
   });
   if (status !== 0) process.exit(status ?? 1);
 }

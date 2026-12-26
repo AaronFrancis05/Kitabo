@@ -21,10 +21,10 @@ const code = async (res: Response) => ErrorResponse.parse(await res.json()).code
 
 describe("requireFreshSession", () => {
   it("counts exactly these methods as a sign-in", () => {
-    expect([...SIGN_IN_METHODS].sort()).toEqual(["magiclink", "oauth", "otp", "password"]);
+    expect([...SIGN_IN_METHODS].sort()).toEqual(["email/signup", "magiclink", "oauth", "otp", "password", "recovery"]);
   });
 
-  it.each(["password", "oauth", "otp", "magiclink"])("%s: allows exactly 15 minutes, and refuses 15 minutes + 1 s with 401 reauth_required", async (method) => {
+  it.each(["password", "oauth", "otp", "magiclink", "email/signup", "recovery"])("%s: allows exactly 15 minutes, and refuses 15 minutes + 1 s with 401 reauth_required", async (method) => {
     expect((await call([{ method, timestamp: ago(60) }])).status).toBe(200);
     expect((await call([{ method, timestamp: ago(FRESH_SESSION_S) }])).status).toBe(200);
     const res = await call([{ method, timestamp: ago(FRESH_SESSION_S + 1) }]);

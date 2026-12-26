@@ -1269,3 +1269,28 @@
 - **Decided by the user (2026-12-26):** Q110, an old statement sent again sets its wallet's starting balance; built before B26.
 - **Spent:** USD 0 AI; 0 WhatsApp sends.
 - **Next step:** merge PR #38, then plan Q110.
+
+## Session 210 · 2026-12-24 · F04 planned (sign-in, shop setup, Connect WhatsApp)
+- **Result:** [plan](../../plans/F04-sign-in.md) in review on `f04-sign-in`; no code. F02 confirmed on `main` (PR #37, merged during the session). Numbers 208–209 are B25's.
+- **Found:** ADR-0023 §2 (the browser holds the session) and SEC-09 (HttpOnly) can't both hold. Password sign-in, refresh and code exchange share one allowance per IP (V250). Email links on the PKCE flow give `amr` `email/signup` and `recovery`, which the 15-minute rule refuses today (V252). Our plan locks the email templates (V251). `auth-js` drops the session on a 429 (V253).
+- **Proposed:** our web server calls the API and holds the session; only the password goes from the browser to Supabase (ADR-0054, written once approved).
+- **NOT verified:** hosted Auth (the probe was local); email links on an iPhone (Q116).
+- **Spent:** USD 0 AI; 0 WhatsApp sends. 2 local test users made and deleted.
+- **Next step:** approval, then build F04.
+
+## Session 211 · 2026-12-24 to 26 · F04 built (steps 1–12 and 14), nothing hosted
+- **Result:** Sign in, Create account, Reset, Set up, Connect and a plain Home work on this computer, from the browser to local Supabase. `main` (B25) is merged into `f04-sign-in`. Nothing is pushed. Evidence is in the [plan](../../plans/F04-sign-in.md), Progress.
+- **Decided by the user:** Kitabo's number and a QR code on a computer; both text corrections; the three new pictures (now in Figma). They scanned the QR code with a phone.
+- **On the way:** the first full browser run found two faults that the runs per step had missed (V256, V257). A Lighthouse figure for Connect was wrong, because Sign in had been measured; the script now checks which page it measured.
+- **NOT verified:** anything hosted: email links, Google and Connect on a real phone (step 13); mail apps on an iPhone (Q116); a screen reader; a cheap phone.
+- **Spent:** USD 0 AI; 0 WhatsApp sends.
+- **Next step:** step 13, each part with the user's yes.
+
+## Session 212 · 2026-12-26 · F04 on Preview (step 13)
+- **Result:** Google sign-in works on the Preview of `f04-sign-in`, pushed at `f7806f1` with no pull request. New password, password sign-in and Connect work from a build on this computer, with the real Auth, API and WhatsApp. Evidence is in the [plan](../../plans/F04-sign-in.md), Result.
+- **Decided by the user:** Vercel's Trusted Sources for the API preview (D26); the phone check uses their own account; their number may be disconnected once sign-in works; finish the check on `localhost`, because Chrome's warning covers the Preview address; two messages name the browser, not a phone (D28).
+- **On the way:** the Preview's API address pointed to a build of 14 December; the web app would have run in Washington (D27); Chrome showed "Dangerous site" on the reset link (Q117).
+- **NOT verified:** sign-up and setup live; the web pages on a real phone; whether Chrome warns on the public sign-in page.
+- **Spent:** USD 0 AI; 2 WhatsApp replies (Connect); 2 reset emails.
+- **Later the same day:** three Production settings added (two for the web app, `WA_BOT_NUMBER` for the API), then the push and the pull request, each with the user's yes.
+- **Next step:** the merge, with the user's yes, then the public site.

@@ -1,6 +1,6 @@
 // End-to-end proof of the B06 chain against local Supabase: token → role → RLS → money as text.
 import { beforeAll, describe, expect, it } from "vitest";
-import { ErrorResponse, TransactionSummary } from "@kitabo/contracts";
+import { ErrorResponse, MeResponse, TransactionSummary } from "@kitabo/contracts";
 import { LIMITS } from "../../src/limits.ts";
 import { localApp, localStack, seed, signUp } from "./helpers.ts";
 
@@ -9,8 +9,8 @@ let t: Ctx;
 
 async function setup() {
   const stack = localStack();
-  const [aOwner, aViewer, bOwner, limited] = await Promise.all(
-    ["a-owner", "a-viewer", "b-owner", "limited"].map((l) => signUp(stack, l)),
+  const [aOwner, aViewer, bOwner, limited, nobody] = await Promise.all(
+    ["a-owner", "a-viewer", "b-owner", "limited", "nobody"].map((l) => signUp(stack, l)),
   );
   const ids = {
     biz_a: crypto.randomUUID(), biz_b: crypto.randomUUID(),
@@ -19,7 +19,7 @@ async function setup() {
     txn_a: crypto.randomUUID(), txn_b: crypto.randomUUID(),
   };
   seed({ ...ids, a_owner: aOwner!.id, a_viewer: aViewer!.id, b_owner: bOwner!.id, run: crypto.randomUUID().slice(0, 8) });
-  return { ...localApp(stack), ids, aOwner: aOwner!, aViewer: aViewer!, limited: limited! };
+  return { ...localApp(stack), ids, aOwner: aOwner!, aViewer: aViewer!, bOwner: bOwner!, limited: limited!, nobody: nobody! };
 }
 
 const get = (path: string, token: string) => t.app.request(path, { headers: { Authorization: `Bearer ${token}` } });
@@ -28,6 +28,30 @@ const txnPath = (biz: string, id: string) => `/v1/businesses/${biz}/transactions
 beforeAll(async () => {
   t = await setup();
 }, 60_000);
+
+describe("GET /v1/me (local Supabase, F04)", { timeout: 30_000 }, () => {
+  const me = async (token: string) => MeResponse.parse(await (await get("/v1/me", token)).json());
+
+  it("gives an owner their own shop once, though they may read their members' rows", async () => {
+    expect(await me(t.aOwner.token)).toEqual({
+      shops: [{ business_id: t.ids.biz_a, name: "IT Shop A", role: "owner" }],
+      whatsapp: { phone_masked: "2567XXXXX101" },
+    });
+  });
+
+  it("gives another member of that shop their own role and number, and another shop's owner only theirs", async () => {
+    expect(await me(t.aViewer.token)).toEqual({
+      shops: [{ business_id: t.ids.biz_a, name: "IT Shop A", role: "sacco_viewer" }],
+      whatsapp: { phone_masked: "2567XXXXX102" },
+    });
+    expect((await me(t.bOwner.token)).shops.map((s) => s.business_id)).toEqual([t.ids.biz_b]);
+  });
+
+  it("answers someone with no profile and no shop, and never sends the phone's hash", async () => {
+    expect(await me(t.nobody.token)).toEqual({ shops: [], whatsapp: { phone_masked: null } });
+    expect(await (await get("/v1/me", t.aOwner.token)).text()).not.toContain("a-owner");
+  });
+});
 
 describe("GET /v1/businesses/:businessId/transactions/:id (local Supabase)", { timeout: 30_000 }, () => {
   it("gives owner A their transaction with the exact amount as a string", async () => {

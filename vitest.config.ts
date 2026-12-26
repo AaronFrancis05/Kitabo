@@ -1,6 +1,9 @@
+import { join } from "node:path";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+  // Next itself answers this import; outside Next it is an empty file.
+  resolve: { alias: { "server-only": join(import.meta.dirname, "apps/web/node_modules/next/dist/compiled/server-only/empty.js") } },
   test: {
     include: [
       "apps/*/test/**/*.test.ts",

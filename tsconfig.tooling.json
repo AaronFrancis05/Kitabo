@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": { "types": ["node"], "allowJs": true, "checkJs": true },
-  "include": ["scripts", "tooling/test", "eslint.config.js", "playwright.config.ts", "vitest.config.ts", "vitest.api-db.config.ts"]
+  "include": ["scripts", "tooling/test", "eslint.config.js", "playwright.config.ts", "playwright.chain.config.ts", "vitest.config.ts", "vitest.api-db.config.ts"]
 }

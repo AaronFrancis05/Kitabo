@@ -10,8 +10,8 @@ import { OfflineBanner } from "./states.tsx";
 import { words } from "./words.ts";
 
 type Props = {
-  /** The page's one h1. */
-  title: string;
+  /** The page's one h1. Left out only when the content has its own. */
+  title?: string;
   /** For a child page: where Back goes. On a phone, Back and the title replace the shop's name. */
   back?: { href: string; to: string };
   /** Beside the title, such as a button. */
@@ -36,11 +36,13 @@ export function PageFrame({ title, back, aside, savedAt, children, shop, role, p
       </header>
       <main id="content" tabIndex={-1} className={styles.main}>
         {back ? null : online}
-        <div className={styles.title}>
-          {back ? <IconButton label={words.backTo(back.to)} icon={<ArrowLeftIcon size={20} />} href={back.href} /> : null}
-          <h1>{title}</h1>
-          {aside}
-        </div>
+        {title ? (
+          <div className={styles.title}>
+            {back ? <IconButton label={words.backTo(back.to)} icon={<ArrowLeftIcon size={20} />} href={back.href} /> : null}
+            <h1>{title}</h1>
+            {aside}
+          </div>
+        ) : null}
         {back ? online : null}
         {children}
       </main>

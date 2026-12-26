@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { API_URL } from "../../../playwright.config.ts";
+import { BACKEND } from "../../../playwright.config.ts";
 import { PREVIEW_PAGES } from "./pages.ts";
 
 /** Everything the browser blocked because of the CSP. */
@@ -18,7 +18,7 @@ test("pages carry a strict CSP with a fresh nonce", async ({ request }) => {
   const csp = a.headers()["content-security-policy"];
   expect(csp).toContain("default-src 'self'");
   expect(csp).toContain("frame-ancestors 'none'");
-  expect(csp).toContain(`connect-src 'self' ${API_URL};`);
+  expect(csp).toContain(`connect-src 'self' ${BACKEND};`);
   expect(csp).not.toMatch(/unsafe-inline|unsafe-eval|ws:/);
   expect(nonceOf(csp)?.length).toBeGreaterThanOrEqual(22); // 128 bits
   expect(nonceOf(b.headers()["content-security-policy"])).not.toBe(nonceOf(csp));

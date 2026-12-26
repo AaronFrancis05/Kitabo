@@ -3,7 +3,7 @@
  * nonce, so text from a statement or receipt can never become code, even if escaping fails.
  * A `style="…"` attribute sent by the server is blocked too; lint bans the prop (F01 D13).
  */
-export function contentSecurityPolicy(o: { nonce: string; apiOrigin: string; dev: boolean }): string {
+export function contentSecurityPolicy(o: { nonce: string; authOrigin: string; dev: boolean }): string {
   return [
     `default-src 'self'`,
     // React uses eval in development only, for error stacks (Next's CSP guide).
@@ -11,7 +11,8 @@ export function contentSecurityPolicy(o: { nonce: string; apiOrigin: string; dev
     `style-src 'self' ${o.dev ? "'unsafe-inline'" : `'nonce-${o.nonce}'`}`,
     `img-src 'self' data:`,
     `font-src 'self'`,
-    `connect-src 'self' ${o.apiOrigin}${o.dev ? " ws:" : ""}`,
+    // Supabase Auth, for the password. Not the API: only our server calls it (ADR-0054).
+    `connect-src 'self' ${o.authOrigin}${o.dev ? " ws:" : ""}`,
     `object-src 'none'`,
     `base-uri 'self'`,
     `form-action 'self'`,

@@ -7,10 +7,11 @@ export const FRESH_SESSION_S = 15 * 60;
 
 /**
  * The `amr` methods that count as signing in (ADR-0023): email + password, Google (`oauth`), and
- * the mailed links (`otp` for confirm-signup and password recovery, V120; `magiclink` in case GoTrue
- * names one so, V117). A second factor (`totp`, `mfa/*`) is not a sign-in.
+ * the mailed links. With PKCE, as the web uses them, Auth names those `email/signup` and `recovery`
+ * (V252); without it, `otp` (V120); `magiclink` in case GoTrue names one so (V117). A second factor
+ * (`totp`, `mfa/*`) is not a sign-in.
  */
-export const SIGN_IN_METHODS = ["password", "oauth", "otp", "magiclink"] as const;
+export const SIGN_IN_METHODS = ["password", "oauth", "otp", "magiclink", "email/signup", "recovery"] as const;
 
 /** Epoch seconds of the session's latest authentication by any of `methods`, or null if it has none. */
 export function lastAuthAt(amr: readonly AmrEntry[], ...methods: string[]): number | null {

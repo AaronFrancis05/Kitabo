@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
-import { PREVIEW_PAGES } from "./pages.ts";
+import { OPEN_PAGES, PREVIEW_PAGES, SIGNED_IN_PAGES } from "./pages.ts";
+import { signInFor } from "./people.ts";
 
 // a11y-spec line 8 and DESIGN.md "Large text": every part, on every width, in every way text grows.
 const WIDTHS = [320, 360, 390, 1280];
@@ -32,10 +33,15 @@ const faults = (page: Page, whole: boolean) =>
     return found;
   }, whole);
 
-for (const path of PREVIEW_PAGES) {
-  test(`${path} holds at 320 to 1280 px, with large text, wide spacing and longer words`, async ({ page }, info) => {
+for (const path of [...PREVIEW_PAGES, ...OPEN_PAGES, ...SIGNED_IN_PAGES]) {
+  test(`${path} holds at 320 to 1280 px, with large text, wide spacing and longer words`, async ({ page, baseURL }, info) => {
     test.setTimeout(60_000);
+    await signInFor(path, page.context(), baseURL);
     await page.goto(path, { waitUntil: "networkidle" });
+    if (path === "/connect") {
+      await page.getByRole("button", { name: "Get a code" }).click();
+      await page.getByText(/^Expires in/).waitFor(); // with the code, the QR code and Kitabo's number
+    }
     const check = async (what: string, widths: number[], whole = false) => {
       for (const width of widths) {
         await page.setViewportSize({ width, height: 844 });
