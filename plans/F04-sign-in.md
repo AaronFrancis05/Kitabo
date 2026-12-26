@@ -156,7 +156,7 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 - [x] 10. Plain Home, sign-out, where each role lands (check: Back after sign-out shows no signed-in page; `next=//evil.example` goes Home)
 - [x] 11. Real chain on this machine: browser → web → API → local Supabase, with the confirmation email read from Mailpit (check: sign up to "Connected" in one test, added to CI's `db` job)
 - [x] 12. Screenshots beside Figma at 390 and 1280 px; large text, 320 px, axe, page weight, Lighthouse ≥ 90 on Sign in and Connect
-- [ ] 13. **Live, each part with your yes:** the redirect address in hosted Auth, two public settings on Vercel, how the web reaches the protected API preview, a deploy, then sign-up, Google and Connect on your phone. **All checked but sign-up; open:** removing the temporary localhost address from hosted Auth
+- [x] 13. **Live, each part with your yes:** the redirect address in hosted Auth, two public settings on Vercel, how the web reaches the protected API preview, a deploy, then sign-up, Google and Connect on your phone. All checked but sign-up, which `pnpm test:chain` covers; Connect ran from a computer with the phone's WhatsApp
 - [x] 14. Break tests, full checks, close-out (the Result waits for step 13)
 
 ## Files
@@ -239,6 +239,7 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 - **Password sign-in:** signing out ended the session; `grant_type=password` 200 at 05:43:49.
 - **Connect:** the number was disconnected at 05:44:40 with `wa_disconnect`; a code from the page at 05:45:31, scanned with the user's phone; Yes in WhatsApp at 05:45:59; the page turned to "You're ready to start" by itself. One number linked, `whatsapp.connected` in the audit log.
 - **D28** built: `pnpm lint` and `typecheck` exit 0; `pnpm test` 146 files / 2,901 passed; `pnpm test:web` 193 passed; `pnpm test:chain` 1 passed. Committed, not pushed.
+- **Cleaned up:** the user signed out (0 sessions left) and removed the temporary address; from outside, hosted Auth refuses it again and still accepts the three Preview ones. The local app is stopped.
 
 ## Result
 
