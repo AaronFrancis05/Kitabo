@@ -1269,3 +1269,10 @@
 - **Decided by the user (2026-12-26):** Q110, an old statement sent again sets its wallet's starting balance; built before B26.
 - **Spent:** USD 0 AI; 0 WhatsApp sends.
 - **Next step:** merge PR #38, then plan Q110.
+
+## Session 220 · 2026-12-26 · Q110 planned (a resent statement sets the starting balance)
+- **Result:** [plan](../../plans/Q110-resent-statement.md) in review, on `q110-resent-statement` (from `b25-monthly-pdf`). No code.
+- **Found:** the stored lines already hold the starting balance, so no file is read again and locked PDFs need no password (read-only check on Frankfurt: both statements, 57 lines each, one answer each). The two statements have a gap between them, so using November's start hides December's balance: Q111.
+- **NOT verified:** nothing is built.
+- **Numbers:** 220 used because F04 holds 210–219.
+- **Next step:** the user answers D1 and approves; merge PR #38; build.
