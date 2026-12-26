@@ -33,6 +33,7 @@ Someone who opens `kitabo-web.vercel.app` learns what Kitabo does, sees the samp
 - **D11 The page moves, with Motion, GSAP, Lenis and Three.js** ([ADR-0055](../docs/adr/0055-landing-page-motion-libraries.md)). It replaces D7's "CSS only" and D10.
 - **D12 A full footer:** Explore, Your account, Legal and Contact, with "Kampala, Uganda" and a stand-in email, `hello@kitabo.example`, that reaches nobody (V262). `NEXT_PUBLIC_SUPPORT_EMAIL` replaces it, so D8's "Get help" is gone. The approved Figma frames still show the old footer.
 - **D13 After the second look (user):** "See how it works" is the outlined button with a solid face, because the photo showed through the plain one; the footer's links are never underlined and turn grey under the mouse. The approved Figma frames still show the plain button.
+- **D14 A lighter haze on the first and the last photo (user, third look):** 78% instead of 86% behind the words, with a softer edge and no visible band. The bar at the top keeps 86%.
 
 **Defaults picked:**
 

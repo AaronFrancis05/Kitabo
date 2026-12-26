@@ -196,7 +196,11 @@
  * e2e/landing.spec.ts measures 4.5:1 over the real photo.
  */
 .over {
-  --veil: color-mix(in srgb, var(--color-bg-page) 86%, transparent);
+  --veil: color-mix(in srgb, var(--color-bg-page) 86%, transparent); /* behind the bar at the top */
+
+  /* Behind the words, lighter so the photo shows (F03 D14). At 70% a phone's headline is down to 4.6:1. */
+  --haze: color-mix(in srgb, var(--color-bg-page) 78%, transparent);
+  --haze-soft: color-mix(in srgb, var(--haze) 55%, transparent);
 }
 
 .hero .behind::after {
@@ -212,7 +216,7 @@
   gap: var(--space-4);
   width: 100%;
   padding-block: var(--space-20) var(--space-8);
-  background: linear-gradient(to bottom, transparent, var(--veil) var(--space-20));
+  background: linear-gradient(to bottom, transparent, var(--haze) var(--space-20));
 }
 
 .close .words {
@@ -377,7 +381,12 @@
 
   .hero .behind::after {
     background:
-      linear-gradient(to right, var(--veil) calc(var(--start) + 45rem), transparent calc(var(--start) + 58rem)),
+      linear-gradient(
+        to right,
+        var(--haze) calc(var(--start) + 42rem),
+        var(--haze-soft) calc(var(--start) + 53rem),
+        transparent calc(var(--start) + 64rem)
+      ),
       linear-gradient(to bottom, var(--veil), transparent 130px);
   }
 
@@ -396,7 +405,14 @@
   .close .behind::after {
     position: absolute;
     inset: 0;
-    background: linear-gradient(to right, var(--color-bg-page), var(--veil) 9rem, transparent 22rem);
+    background: linear-gradient(
+      to right,
+      var(--color-bg-page),
+      var(--haze) 5rem,
+      var(--haze-soft) 11rem,
+      color-mix(in srgb, var(--haze) 18%, transparent) 16rem,
+      transparent 21rem
+    );
     content: "";
   }
 
