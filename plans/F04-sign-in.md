@@ -73,6 +73,8 @@ This becomes **ADR-0054**, which replaces ADR-0023 §2 only. Rejected as well: s
 - **D13 "Continue with Google" is a plain link** to a route of ours. Our CSP would block a form that ends on another site.
 - **D14 After signing in:** no shop → setup; owner or accountant → Home; staff → Transactions. A `next` address is followed only if it is on our own short list.
 - **D15 The browser may contact Supabase but no longer the API** (CSP `connect-src`). The terms and the privacy notice stay links to the API's public text pages.
+- **D17 The proxy refreshes with one plain request, not with auth-js,** which deletes the session when Supabase is busy and retries for 30 s when it is down (V253). The cookie holds tokens only, no name or email (`encode: "tokens-only"`).
+- **D18 The web app reads its settings when it runs,** so one build serves both kinds of browser test. It refuses to start unless the Supabase key begins with `sb_publishable_`.
 - **D16 Password sign-in needs JavaScript.** Google, sign-up, reset and setup work without it. The page says so when it is off.
 
 ## Context
@@ -134,8 +136,8 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 
 - [x] 1. ADR-0054 and its index row; flows §4, BUILD_PLAN and CLAUDE.md "Identity" and "HTTP" lines; SEC-09 and SEC-21 rows (check: no living document still says the browser calls the API)
 - [ ] 2. API: `GET /v1/me` and the two sign-in kinds (check: owner, staff, person with no shop, and another shop's member, on local Supabase; a real email-link session passes the 15-minute rule, and one 15 min + 1 s old doesn't)
-- [ ] 3. Web server side: env, session cookie, refresh in the proxy, API client, page guard, CSP (check: cookie flags read from the response; a 429 on refresh keeps the cookie; a dead session clears it; no token, email or code in captured logs)
-- [ ] 4. Test servers: a small stand-in for Auth and the API for `pnpm test:web`, so CI needs no Docker there (check: the F02 tests still pass)
+- [x] 3. Web server side: env, session cookie, refresh in the proxy, API client, page guard, CSP (check: cookie flags read from the response; a 429 on refresh keeps the cookie; a dead session clears it; no token, email or code in captured logs)
+- [x] 4. Test servers: a small stand-in for Auth and the API for `pnpm test:web`, so CI needs no Docker there (check: the F02 tests still pass)
 - [ ] 5. Sign in, with "Show password" and Google (check: 25 KB client only after a tap; a tap before the JavaScript is ready never puts the password in the address; the wrong-password message is announced)
 - [ ] 6. Create account, Check your email, `/auth/callback` (check: new and known address give the same page; the link in a second browser; a used link)
 - [ ] 7. Reset and New password (check: an old session can't open New password; other sessions end after the change)
@@ -179,6 +181,8 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 ## Progress
 
 2026-12-24 · session 210 · F02 confirmed on `main` (PR #37, merged during this session); frames read; Auth's email links tried on local Supabase (V252); plan written, approved by the user the same session, all of D1–D5.
+
+2026-12-26 · Steps 3 and 4 built before step 2 was ticked: Windows had reserved ports 54311–54410 after a restart, so local Supabase couldn't be reached. Step 2's code is written; its database test passed on 24 Dec before the last filter restore and must run once more. Step 3: 6 unit files, 236 passed. Step 4: `pnpm test:web` 103 passed.
 
 ## Result
 

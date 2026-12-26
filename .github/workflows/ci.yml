@@ -43,6 +43,8 @@ jobs:
         run: pnpm --filter @kitabo/web build
         env:
           NEXT_PUBLIC_API_URL: https://api.example.invalid
+          NEXT_PUBLIC_SUPABASE_URL: https://auth.example.invalid
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
           NEXT_TELEMETRY_DISABLED: "1"
 
   # Browser tests on a production build, in the runner's own Google Chrome (F01, V233).

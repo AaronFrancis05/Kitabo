@@ -8,6 +8,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
+import { WEB_ENV } from "../apps/web/e2e/env.ts";
 
 const LIGHTHOUSE = "lighthouse@13.9.1";
 const RUNS = 3;
@@ -28,7 +29,7 @@ const reports = mkdtempSync(join(tmpdir(), "kitabo-lighthouse-"));
 const server = spawn(process.execPath, [join(web, "node_modules", "next", "dist", "bin", "next"), "start", "-p", String(PORT)], {
   cwd: web,
   stdio: "ignore",
-  env: { ...process.env, KITABO_PREVIEW: "1", NEXT_PUBLIC_API_URL: "https://api.example.invalid", NEXT_TELEMETRY_DISABLED: "1" },
+  env: { ...process.env, ...WEB_ENV, KITABO_PREVIEW: "1" },
 });
 /** @type {import("@playwright/test").Browser | undefined} */
 let chrome;
