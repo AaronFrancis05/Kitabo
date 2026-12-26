@@ -156,7 +156,7 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 - [x] 10. Plain Home, sign-out, where each role lands (check: Back after sign-out shows no signed-in page; `next=//evil.example` goes Home)
 - [x] 11. Real chain on this machine: browser → web → API → local Supabase, with the confirmation email read from Mailpit (check: sign up to "Connected" in one test, added to CI's `db` job)
 - [x] 12. Screenshots beside Figma at 390 and 1280 px; large text, 320 px, axe, page weight, Lighthouse ≥ 90 on Sign in and Connect
-- [ ] 13. **Live, each part with your yes:** the redirect address in hosted Auth, two public settings on Vercel, how the web reaches the protected API preview, a deploy, then sign-up, Google and Connect on your phone. **Open:** new password, password sign-in and Connect (Q117)
+- [ ] 13. **Live, each part with your yes:** the redirect address in hosted Auth, two public settings on Vercel, how the web reaches the protected API preview, a deploy, then sign-up, Google and Connect on your phone. **All checked but sign-up; open:** removing the temporary localhost address from hosted Auth
 - [x] 14. Break tests, full checks, close-out (the Result waits for step 13)
 
 ## Files
@@ -234,18 +234,25 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 - **Reset by email:** the mail arrived, and hosted Auth accepted the link at 05:22:43 UTC (a `recovery` session). But Chrome covered `/auth/callback/reset` with a red "Dangerous site" page (Q117), so New password was not seen. No warnings or errors in our logs.
 - **Left:** the warning, a new password, a password sign-in, then disconnect and Connect.
 
+2026-12-26 · session 212 · Step 13, part 5 finished **from a build on this computer** (the user's choice, because Chrome's red page covers the Preview address, Q117, on their phone too). `http://localhost:3000` ran this branch with hosted Auth and the branch's real API preview; a small forwarder outside the repo held the preview's pass, so `apps/web` still had no secret. One temporary address was added to hosted Auth: `http://localhost:3000/auth/callback/reset`. Times are UTC, from hosted Auth's and the API's logs.
+- **New password:** link opened 05:41:58 with no red page; one password refused (422) at 05:42:12, the next saved at 05:42:47; Home showed the shop.
+- **Password sign-in:** signing out ended the session; `grant_type=password` 200 at 05:43:49.
+- **Connect:** the number was disconnected at 05:44:40 with `wa_disconnect`; a code from the page at 05:45:31, scanned with the user's phone; Yes in WhatsApp at 05:45:59; the page turned to "You're ready to start" by itself. One number linked, `whatsapp.connected` in the audit log.
+- **D28** built: `pnpm lint` and `typecheck` exit 0; `pnpm test` 146 files / 2,901 passed; `pnpm test:web` 193 passed; `pnpm test:chain` 1 passed. Committed, not pushed.
+
 ## Result
 
-**So far (2026-12-26, session 212). Not finished: step 13 is open.** Sign-in is deployed on Preview from `f7806f1`; there is no pull request, and the public site is unchanged.
+**2026-12-26, session 212.** Sign-in is deployed on Preview from `f7806f1`, and every live check but sign-up has passed. There is no pull request, and the public site is unchanged.
 
 | Live check | State |
 |---|---|
 | Three callback addresses in hosted Auth, others refused | works |
 | Web reaches the protected API with no stored key (D26) | works: Home shows the shop's name |
 | Google sign-in | works |
-| Reset email and its link | mail arrived, link accepted; Chrome's red page hid New password (Q117) |
-| New password, password sign-in | not checked live |
-| Connect WhatsApp from the web page | not checked live; the number is still connected |
+| Reset email and its link | works; on the Preview address Chrome's red page covers it (Q117) |
+| New password, password sign-in | work, from a local build against hosted Auth and the API preview |
+| Connect WhatsApp from the web page | works, from the same local build: QR code, Yes in WhatsApp, page follows by itself |
+| The web pages on a real phone | not checked; the phone only scanned the code and said Yes |
 | Sign-up and shop setup | not checked live, by the user's choice of account; `pnpm test:chain` covers them |
 
 **Evidence:** lint and typecheck exit 0; `pnpm test` 146 files / 2,901 passed; `pnpm test:web` 193 passed; `pnpm test:chain` 1 passed; the rest is in Progress.
@@ -257,8 +264,8 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 - Vercel lets one project into another's protected previews with a short-lived pass, so "no secrets in the web app" also holds on Preview (V258).
 - Every push deploys both apps, and a branch keeps one address (V259). Sign-in needs exactly that: a fixed address for hosted Auth's list.
 - A tester needs no Vercel account: a share link gets a browser past Vercel's login (checked on a computer, not a phone), on the pages Google and an email link return to as well.
-- Chrome can call a new sign-in page dangerous (Q117). Check for it on the first public address, before a shop owner sees it.
+- Chrome can call a new sign-in page dangerous (Q117). Check for it on the first public address, before a shop owner sees it. The warning belongs to the address: the same screens opened normally on `localhost`.
 
 ## Next session
 
-"F04 step 13, the rest (plans/F04-sign-in.md), branch f04-sign-in: finish the live check on Preview. Google sign-in works there. First ask me whether Chrome still shows its red warning (Q117). Then: new password by email, password sign-in, and, once those work, disconnect my number (approved) so I connect it again from the web. After that, ask me before each part: the push, the two Supabase settings on Production (needed before a merge), and the pull request."
+"F04, the merge (plans/F04-sign-in.md), branch f04-sign-in: the live check is done. Ask me before each part: the push, the two Supabase settings on kitabo-web Production (needed before a merge), the pull request, and the merge. Then open the public sign-in page and look for Chrome's warning (Q117)."

@@ -1286,10 +1286,10 @@
 - **Spent:** USD 0 AI; 0 WhatsApp sends.
 - **Next step:** step 13, each part with the user's yes.
 
-## Session 212 · 2026-12-26 · F04 on Preview (step 13, parts 1–4 and half of 5)
-- **Result:** Google sign-in works on the Preview of `f04-sign-in`, pushed at `f7806f1` with no pull request. Evidence is in the [plan](../../plans/F04-sign-in.md), Result.
-- **Decided by the user:** Vercel's Trusted Sources for the API preview (D26); the phone check uses their own account; their number may be disconnected once sign-in works; session closed with Chrome's warning unresolved.
+## Session 212 · 2026-12-26 · F04 on Preview (step 13)
+- **Result:** Google sign-in works on the Preview of `f04-sign-in`, pushed at `f7806f1` with no pull request. New password, password sign-in and Connect work from a build on this computer, with the real Auth, API and WhatsApp. Evidence is in the [plan](../../plans/F04-sign-in.md), Result.
+- **Decided by the user:** Vercel's Trusted Sources for the API preview (D26); the phone check uses their own account; their number may be disconnected once sign-in works; finish the check on `localhost`, because Chrome's warning covers the Preview address; two messages name the browser, not a phone (D28).
 - **On the way:** the Preview's API address pointed to a build of 14 December; the web app would have run in Washington (D27); Chrome showed "Dangerous site" on the reset link (Q117).
-- **NOT verified:** New password, password sign-in and Connect live; sign-up and setup live; a real phone (the user checked on a computer).
-- **Spent:** USD 0 AI; 0 WhatsApp sends; 1 reset email.
-- **Next step:** see whether the warning is gone, then finish step 13.
+- **NOT verified:** sign-up and setup live; the web pages on a real phone; whether Chrome warns on the public sign-in page.
+- **Spent:** USD 0 AI; 2 WhatsApp replies (Connect); 2 reset emails.
+- **Next step:** push, the two Production settings, the pull request and the merge, each with the user's yes.
