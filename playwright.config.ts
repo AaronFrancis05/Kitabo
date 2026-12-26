@@ -1,5 +1,16 @@
 import { defineConfig } from "@playwright/test";
-import { BACKEND, BACKEND_PORT, WEB_ENV } from "./apps/web/e2e/env.ts";
+
+/** Where the stand-in for Supabase Auth and the API runs (apps/web/e2e/backend.ts). */
+const BACKEND_PORT = 3190;
+export const BACKEND = `http://localhost:${BACKEND_PORT}`;
+
+/** What the web app is built and run with for its browser tests. No real address, and no real key. */
+export const WEB_ENV = {
+  NEXT_PUBLIC_API_URL: BACKEND,
+  NEXT_PUBLIC_SUPABASE_URL: BACKEND,
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_stand_in",
+  NEXT_TELEMETRY_DISABLED: "1",
+};
 
 // Browser tests for apps/web, on a production build. Run them with `pnpm test:web`, which builds first.
 // They drive the installed Google Chrome, here and on the CI runner, so nothing is downloaded (V233).

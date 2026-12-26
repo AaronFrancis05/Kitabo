@@ -4,7 +4,7 @@
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { join } from "node:path";
-import { WEB_ENV } from "../apps/web/e2e/env.ts";
+import { WEB_ENV } from "../playwright.config.ts";
 
 const root = join(import.meta.dirname, "..");
 const web = join(root, "apps", "web");

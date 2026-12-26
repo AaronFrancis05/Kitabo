@@ -8,7 +8,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
-import { WEB_ENV } from "../apps/web/e2e/env.ts";
+import { WEB_ENV } from "../playwright.config.ts";
 
 const LIGHTHOUSE = "lighthouse@13.9.1";
 const RUNS = 3;

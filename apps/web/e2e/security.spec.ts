@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { BACKEND } from "./env.ts";
+import { BACKEND } from "../../../playwright.config.ts";
 import { PREVIEW_PAGES } from "./pages.ts";
 
 /** Everything the browser blocked because of the CSP. */
