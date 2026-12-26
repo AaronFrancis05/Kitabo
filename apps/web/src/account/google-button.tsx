@@ -1,5 +1,5 @@
-import { googleSans } from "../fonts.ts";
 import { cx } from "../ui/cx.ts";
+import { googleSans } from "./google-font.ts";
 import mark from "./google-g.png";
 import styles from "./google-button.module.css";
 import { paths, type ReturnTo } from "./paths.ts";

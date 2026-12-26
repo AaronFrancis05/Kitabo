@@ -82,7 +82,7 @@ This becomes **ADR-0054**, which replaces ADR-0023 §2 only. Rejected as well: s
 - **D22 "Send the link again" waits a minute, by our own clock.** Supabase's pause applies only to an address that has an account, so passing it on would give the account away (D9).
 - **D23 After a reset request the person sees "Check your email" too,** with words of its own: "If … has an account, look there for a link. It works for 1 hour, on this phone and in this browser." Figma has no frame for it, so it is shown at step 9.
 - **D24 The plain Home is the approved "Home / P Nothing yet"** (79:713), without the receipts row (D5.2). Its button is "Connect your WhatsApp" until a number is connected. "Open WhatsApp" after that waits for F05: only the API knows the bot's number.
-- **D25 The other places say "This page isn't ready yet"**, from one route, `app/[place]`, so no menu link leads to "not found". A feature takes its place off that list when it adds its own folder. Someone whose role has no such place goes to where they land. An accountant can't connect a number, so Connect sends them to Home.
+- **D25 The other places say "This page isn't ready yet"**, from one component, `src/shell/coming-page.tsx`, with a small page for each, so no menu link leads to "not found". A feature replaces its own small page. Someone whose role has no such place goes to where they land. An accountant can't connect a number, so Connect sends them to Home.
 
 ## Context
 

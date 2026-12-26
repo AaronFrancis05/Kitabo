@@ -31,12 +31,3 @@ export const literataExt = localFont({
     },
   ],
 });
-
-/** Google Sans Flex Medium, with only the letters of "Continue with Google" (V131, V255). OFL-1.1, app/fonts/LICENSE-google-sans-flex. */
-export const googleSans = localFont({
-  src: "../app/fonts/google-sans-flex-button.woff2",
-  weight: "500",
-  display: "swap",
-  variable: "--font-google",
-  adjustFontFallback: "Arial",
-});
