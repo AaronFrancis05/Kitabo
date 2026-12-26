@@ -1292,4 +1292,5 @@
 - **On the way:** the Preview's API address pointed to a build of 14 December; the web app would have run in Washington (D27); Chrome showed "Dangerous site" on the reset link (Q117).
 - **NOT verified:** sign-up and setup live; the web pages on a real phone; whether Chrome warns on the public sign-in page.
 - **Spent:** USD 0 AI; 2 WhatsApp replies (Connect); 2 reset emails.
-- **Next step:** push, the two Production settings, the pull request and the merge, each with the user's yes.
+- **Later the same day:** three Production settings added (two for the web app, `WA_BOT_NUMBER` for the API), then the push and the pull request, each with the user's yes.
+- **Next step:** the merge, with the user's yes, then the public site.

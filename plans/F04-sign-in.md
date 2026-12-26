@@ -258,7 +258,7 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 
 **Evidence:** lint and typecheck exit 0; `pnpm test` 146 files / 2,901 passed; `pnpm test:web` 193 passed; `pnpm test:chain` 1 passed; the rest is in Progress.
 
-**Before a merge:** a merge to `main` deploys the public `kitabo-web.vercel.app`. Production there lacks `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and the app won't start without them. Q110's branch (PR #39) also changes `docs/facts.md`, `memory.md` and `sessions.md`, so whoever merges second fixes those three.
+**Before a merge:** a merge to `main` deploys the public `kitabo-web.vercel.app`. Production got its settings on 2026-12-26 with the user's yes, read back equal: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` on `kitabo-web`, and `WA_BOT_NUMBER` on `kitabo-api`, without which Connect shows an error. The bot itself still answers from Preview, on the same database. They count from the next Production deploy. Q110's branch (PR #39) also changes `docs/facts.md`, `memory.md` and `sessions.md`, so whoever merges second fixes those three.
 
 ## What we learned
 
@@ -269,4 +269,4 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 
 ## Next session
 
-"F04, the merge (plans/F04-sign-in.md), branch f04-sign-in: the live check is done. Ask me before each part: the push, the two Supabase settings on kitabo-web Production (needed before a merge), the pull request, and the merge. Then open the public sign-in page and look for Chrome's warning (Q117)."
+"F04, the merge (plans/F04-sign-in.md), branch f04-sign-in: the live check is done. It is pushed with a pull request open, and Production has its settings. Ask me before the merge. Then check sign-in and Connect on the public site, and look for Chrome's warning (Q117)."

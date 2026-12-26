@@ -3,7 +3,7 @@
 > Imported into every session by [CLAUDE.md](CLAUDE.md). **Current status only, under 8 KB.** A finished item leaves "Now". The Evidence cell is one short line; the full evidence is in the plan's Result. Status: `todo` · `in-progress` · `done` · `blocked`. Branch: `<id>-<slug>`.
 
 ## Now
-- **Frontend started.** Stage D is on `main`; direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)), screens on pages `10`–`17` of the [Figma file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA). F01 and F02 are on `main`; **F04 works live, unmerged**; Chrome's red page covers its Preview (Q117). Production needs 2 settings before a merge. Faults left open are listed [by feature](design/review/report.md#still-open-by-feature).
+- **Frontend started.** Stage D is on `main`; direction A ([ADR-0024](docs/adr/0024-visual-direction-counter-book.md)), screens on pages `10`–`17` of the [Figma file](https://www.figma.com/design/NzSyyzAwgFzot9Ou5fzCCA). F01 and F02 are on `main`; **F04 works live, unmerged**; Chrome's red page covers its Preview (Q117). Production has its settings. Faults left open are listed [by feature](design/review/report.md#still-open-by-feature).
 - **Backend:** B23 is live on Preview and Frankfurt; its screens are F04 and F13. **B24 on hold** (user): built, on Frankfurt, no live send yet. Its Monday cron queues from 28 Dec: check the queue before turning the drain on.
 - **B31** is live. **B25** is live on Preview and Frankfurt, PR #38 merged; its AI comment is off. **Before B26:** a resent old statement sets the starting balance (Q110: decided, not built). One `wa.summary` waits in `notify` for the next message.
 - **Meta** (V201, V212): replies cost money beyond 1,000 a month per number; LIMITED until business verification.
@@ -23,7 +23,7 @@ B25's block, next free: **ADR-0053, V244, Q111**. F04's: V used up, Q118–Q119,
 - 5 MTN + 5 Airtel statements (Q10), 20 receipt photos (Q11), a check of the Luganda number words (Q36).
 
 ## Last session
-**2026-12-26 · session 212 · F04 on Preview.** **Next:** push, PR, merge.
+**2026-12-26 · session 212 · F04 on Preview.** **Next:** the merge, with a yes.
 
 ## Feature registry
 
