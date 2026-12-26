@@ -219,6 +219,13 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 
 2026-12-26 · Step 14, all on the merged code: lint and typecheck exit 0; `pnpm test` 146 files / 2,900 passed; `pnpm test:web` 193 passed; `pnpm test:api-db` 22 files / 91 passed; API build exit 0; `pnpm test:chain` 1 passed. **Breaks:** (a), (b), (d) and (e) in one build, 4 of 4 tests FAIL, each at its own check; (c) lint and `check-service-role.mjs` both exit 1; (f) in step 11. All restored. Break (b) had no test that could catch it, so `connect.spec.ts` got one: a form that names someone else's shop.
 
+2026-12-26 · session 212 · Step 13, parts 1 to 3 done, each with the user's yes; **nothing pushed yet**. The branch's fixed address is `kitabo-web-git-f04-sign-in-aaron-francis.vercel.app` (V259).
+- **Part 1, hosted Auth (user, dashboard):** the three exact callback addresses added. From outside, a made-up link returns to each of the three; `/evil` on the same host and `evil.example` go to the Site URL.
+- **Part 2, `kitabo-web`, Preview only:** `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` added; `NEXT_PUBLIC_API_URL` pointed to a build of 14 Dec and now points to this branch's API. **Production has no Supabase settings: add them before merging, because a merge deploys the public site.**
+- **Part 3, `kitabo-api`:** Trusted Sources lets in `kitabo-web`, preview to preview; Vercel's login stays on (D26). Proven only once deployed.
+- Checks: lint and typecheck exit 0; `pnpm test` 146 files / 2,901 passed; `pnpm test:web` 193 passed.
+- **For the phone check:** hosted Auth has 1 account (the user's), with a shop. A true sign-up needs a second address that is in the Supabase team (V113).
+
 ## Result
 
 ## What we learned
