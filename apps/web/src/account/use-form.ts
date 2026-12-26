@@ -9,6 +9,8 @@ export type FormState = {
   wallets?: string[];
   /** Wrong with the whole form, not one field. */
   problem?: string;
+  /** Connecting needs a sign-in from the last 15 minutes. */
+  signInAgain?: boolean;
   /** It worked, and the page stays. */
   done?: string;
 };

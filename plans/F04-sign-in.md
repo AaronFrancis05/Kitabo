@@ -199,6 +199,8 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 
 2026-12-26 · Step 2: `pnpm test:api-db apps/api/test/db/` 11 passed, then `fresh-session` 4 passed once its mail port was set (15 in all). Another session keeps local Supabase on ports 5532x while Windows holds 5432x; no file changes: `SUPABASE_API_PORT=55321 SUPABASE_DB_PORT=55322 SUPABASE_LOCAL_SMTP_PORT=55324` before the command is enough.
 
+2026-12-26 · Step 9 built, **not ticked: waiting for the user's yes** on `design/f04/connect-computer.png` (D5.3), `connect-get-a-code.png` (D5.4) and `check-email-after-reset.png` (D23). `connect.spec.ts` 12 tests; axe finds nothing on Set up and Connect (2 of 2 runs). Beside frames 104:472, 104:564, 104:615 and 104:676: the same, but for the agreed receipts text. This Chrome has no QR reader, so the QR code still has to be scanned once with a real phone. After the yes: draw the three in Figma. The four places in the bar answer 404 until step 10.
+
 ## Result
 
 ## What we learned
