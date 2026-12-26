@@ -46,6 +46,11 @@
   list-style: none;
 }
 
+.checks ul {
+  display: grid;
+  gap: var(--space-1);
+}
+
 .line {
   display: flex;
   flex-wrap: wrap;

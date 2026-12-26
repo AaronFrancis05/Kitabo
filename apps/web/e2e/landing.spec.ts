@@ -128,6 +128,17 @@ test("nothing is wider than a small phone, also with text at 200%", async ({ pag
   expect(await wider()).toBeLessThanOrEqual(0);
 });
 
+test("the proof section reads in order: heading, payment, note, with the proof beside or between", async ({ page }) => {
+  for (const width of [390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const section = page.locator("#proof");
+    const parts = [section.getByRole("heading", { level: 2 }), section.getByRole("link"), section.getByText(/^If a statement/)];
+    const tops = await Promise.all(parts.map(async (part) => (await part.boundingBox())!.y));
+    expect(tops, `${width} px`).toEqual(tops.toSorted((a, b) => a - b));
+  }
+});
+
 test("there is no button for a video or film that isn't there, and no shooting note", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("video")).toHaveCount(0);

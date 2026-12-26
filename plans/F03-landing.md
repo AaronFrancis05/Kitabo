@@ -97,7 +97,10 @@ USD 0 AI, 0 WhatsApp sends, no new dependency or service. Nothing hosted changes
   - Photos on a phone: 180 KB before scrolling (two photos), 593 KB for the whole page. On a computer 1,161 KB for the whole page.
   - **Not met as written:** a phone loads two photos before scrolling, not one. `content-visibility` held back the third; Chrome still fetches the second, which starts just under the first screen. Holding it back takes script (D10).
   - The photos sit in `apps/web/src/landing/photos/` and are imported, so each gets a hashed name that browsers keep for good. Files in `public/` are asked for again on every visit.
-- [ ] 6. Compare with Figma at 390, 768 and 1440 px; list each difference here and fix it. (check: side-by-side screenshots)
+- [x] 6. Compare with Figma at 390, 768 and 1440 px; list each difference here and fix it. (check: side-by-side screenshots)
+  - s214, frames `155:775` and `155:1047` beside the build. **Fixed:** on desktop the payment card stood above its heading (a test now holds the order); headings wrapped differently; the check lines, the tax label and the two halves of Questions on a phone were 4 to 8 px off.
+  - **Left, on purpose:** no "Pause video", "Play the film", shooting notes or "Technical details" (D5, D6). A light layer behind words on a photo; at the close on desktop the photo starts beside the words. The first screen is never taller than the window, so the button is always on it. The payment card has the thin border every list has (F02). Big headlines run about 2% wider, because we load Literata without its optical sizes (F01 D8, V232): the 58 KB more isn't worth it on a phone.
+  - There is no 768 px frame. Between 640 and 1,023 px the page keeps phone type and puts pictures side by side.
 - [ ] 7. Close the page: `inspect.mjs --allow still-page`, impeccable audit and polish, `web-design-guidelines`, then Lighthouse. (check: axe 0; our own JavaScript 0 KB, or the figure explained; Lighthouse mobile ≥ 90)
 - [ ] 8. Full checks, records, and the user's look at it on this computer. (check: the commands under Verification)
 

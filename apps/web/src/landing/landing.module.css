@@ -8,7 +8,6 @@
   font-weight: 500;
   line-height: var(--type-display-l-line-height);
   letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 
 .title {
@@ -16,7 +15,6 @@
   font-weight: 500;
   line-height: var(--type-heading-l-line-height);
   letter-spacing: -0.01em;
-  text-wrap: balance;
 }
 
 .sub {
@@ -106,7 +104,6 @@
 }
 
 .point > .estimate {
-  margin-top: var(--space-1);
   color: var(--color-text-secondary);
 }
 
@@ -208,6 +205,13 @@
 
 .film {
   height: 360px;
+}
+
+/* One list on a phone, so the second half follows as closely as any other question. */
+@media (max-width: 39.99em) {
+  .questions > :last-child {
+    margin-top: calc(var(--space-6) - var(--space-8));
+  }
 }
 
 @media (min-width: 40em) {
@@ -380,8 +384,16 @@
     gap: var(--space-8) var(--space-20);
   }
 
-  .proof > :first-child {
+  .proof > :nth-child(1) {
     grid-row: 2;
+  }
+
+  .proof > :nth-child(2) {
+    grid-row: 3;
+  }
+
+  .proof > :nth-child(4) {
+    grid-row: 4;
   }
 
   .proof .title {
