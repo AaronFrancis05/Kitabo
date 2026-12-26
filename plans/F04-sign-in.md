@@ -266,6 +266,7 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 - Every push deploys both apps, and a branch keeps one address (V259). Sign-in needs exactly that: a fixed address for hosted Auth's list.
 - A tester needs no Vercel account: a share link gets a browser past Vercel's login (checked on a computer, not a phone), on the pages Google and an email link return to as well.
 - Chrome can call a new sign-in page dangerous (Q117). Check for it on the first public address, before a shop owner sees it. The warning belongs to the address: the same screens opened normally on `localhost`.
+- Typecheck can pass here and fail on GitHub: `next-env.d.ts` is generated and git-ignored, so a clean copy lacks it (PR #40's first run). `apps/web/tsconfig.json` now names Next's image types itself.
 
 ## Next session
 
