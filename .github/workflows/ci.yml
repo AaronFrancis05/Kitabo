@@ -106,6 +106,7 @@ jobs:
       - run: pnpm db:start
       - run: pnpm db:test
       - run: pnpm test:api-db
+      - run: pnpm test:chain
       - if: always()
         run: pnpm db:stop --no-backup
 

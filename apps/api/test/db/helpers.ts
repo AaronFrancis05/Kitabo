@@ -36,7 +36,7 @@ export function localStack(): LocalStack {
 }
 
 /** The local stack's secret key, for the Auth admin calls below. Names built from pieces: SEC-24 scans tests. */
-function localAdminKey(): string {
+export function localAdminKey(): string {
   const out = execFileSync("pnpm", ["dlx", "supabase@3.6.0", "status", "-o", "json"], {
     cwd: ROOT,
     encoding: "utf8",

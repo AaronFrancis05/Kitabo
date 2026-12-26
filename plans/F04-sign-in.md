@@ -151,7 +151,7 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 - [x] 8. Set up your shop (check: both error sentences; longest name; double tap; consent never ticked in advance)
 - [x] 9. Connect: all states, reload, expiry, sign in again, computer version (check: a reload keeps the code; the code is read letter by letter; **stop: pictures of D5.3 and D5.4 for your yes**, then Figma)
 - [x] 10. Plain Home, sign-out, where each role lands (check: Back after sign-out shows no signed-in page; `next=//evil.example` goes Home)
-- [ ] 11. Real chain on this machine: browser → web → API → local Supabase, with the confirmation email read from Mailpit (check: sign up to "Connected" in one test, added to CI's `db` job)
+- [x] 11. Real chain on this machine: browser → web → API → local Supabase, with the confirmation email read from Mailpit (check: sign up to "Connected" in one test, added to CI's `db` job)
 - [ ] 12. Screenshots beside Figma at 390 and 1280 px; large text, 320 px, axe, page weight, Lighthouse ≥ 90 on Sign in and Connect
 - [ ] 13. **Live, each part with your yes:** the redirect address in hosted Auth, two public settings on Vercel, how the web reaches the protected API preview, a deploy, then sign-up, Google and Connect on your phone
 - [ ] 14. Break tests, full checks, close-out
@@ -206,6 +206,8 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 2026-12-26 · Step 9 approved: the user said yes to all three pictures and scanned the QR code with a phone (it opened WhatsApp with "Connect 6RMK-JVNN"). In Figma, page `11 Account`: `Connect WhatsApp / W Waiting` 251:1069, `/ P Start` 251:1158, `Check your email / P After a reset` 251:1208. The Connect-code card (39:364) has two new variants, Start and Waiting on a computer. The password hint and the receipts text (D5.1, D5.2) are corrected on Create account, New password and Connected.
 
 2026-12-26 · Step 10: `home.spec.ts` 9 tests: each role lands where D14 says and every menu link opens; after Sign out, Back twice shows only Sign in, and another open tab stops working at its next tap. Axe, tap size, weight, Connect, Set up and Sign in again: 76 passed. Our own JavaScript: Home 6.5 KB, Connect 11.2 KB, Transactions 6.5 KB (limit 20).
+
+2026-12-26 · Step 11: `pnpm test:chain` 1 passed (20 s), and in CI's `db` job. Browser → web → API → local Supabase, emails from Mailpit; only Meta is played, by `apps/api/test/system/chain/server.ts`. A 72-character password, sign-up to "Connected", sign in again, reset, and neither log holds the address, a password, the code or a token. **Break (f):** without `email/signup` in the 15-minute rule it fails at "set up the shop, and get a code"; restored. Local Auth lets a link return to any port of its own site's host, and sends any other site to the site address, so `config.jsonc` needed no change; the hosted list still needs the three exact addresses (step 13).
 
 ## Result
 
