@@ -1,6 +1,6 @@
 # B25 · Monthly profit and cash-flow PDF
 
-Status: in-progress
+Status: done
 
 <!-- review → approved → in-progress → done, or dropped. Only the user approves. -->
 
@@ -191,8 +191,8 @@ No phone number, customer name or tax figure appears.
 - [x] 12. Full checks and the breaks below; privacy notice, threat model (SEC-15 → B34, SEC-40 in part) and context map → all checks pass, breaks (a)–(e) proven; see Progress, session 208
 
 **Live and close-out**
-- [ ] 13. Ask before each part: migration to Frankfurt; Preview; then "report" for two months from the owner's phone and one API download, compared with a hand sum
-- [ ] 14. Close-out
+- [x] 13. Ask before each part: migration to Frankfurt; Preview; then "report" for two months from the owner's phone and one API download, compared with a hand sum → all four parts done, every figure equal (Progress, 2026-12-26)
+- [x] 14. Close-out
 
 ## Files
 
@@ -272,15 +272,33 @@ Made while building steps 9–12 (session 208):
   - Part 1, Frankfurt: `20261224140001` applied, 34 migrations local = remote. RLS on `reports` and `report_comments`, bucket private, the 7 report functions run as service_role only (anon 0, authenticated 0), no new advisor warnings.
   - Part 2, Preview: the first deploy answered 500 to everything. Vercel sends `VERCEL_GIT_COMMIT_SHA` as an empty string when the CLI deploys from a git worktree, and the boot check refused it. Fixed with a test (`65fddb3`). `dpl_FnpduDL1kFndUmAeFqiBLCHHpmfG` is healthy: `/health` 200 in fra1, draft-5 served, no sign-in 401, unsigned webhook 401, wrong token 403, handshake 200, unsigned drain 401.
   - Meta's alias stays on the B31 preview until one PDF made on Vercel has been checked (part 4 first).
+  - Part 4, the API: the owner signed in from their own terminal. November → 200 in 5.7 s; again → 0.8 s and the same id; a shop that isn't theirs → 404. The PDF equals a sum made in SQL before it was opened: sales, costs, profit and all three wallets. Meta's alias then moved to the new preview, and every outside check passed through it.
+- 2026-12-26 · session 208 · **Step 13 done.** Part 3, WhatsApp: "report November" and "report December" from the owner's phone, both `read`, free service replies, 0 send errors. The PDF left 11 s after the first message (cold start) and 6 s after the second. November reused the API's report; December was new, "up to the 26th". December's stored PDF equals a fresh SQL sum: sales, other income, three costs, profit and all three wallets. The owner says both are easy to read on the phone.
+  - **A side effect I didn't foresee.** Every WhatsApp message also runs the waiting jobs, even with the drain off (`WEBHOOK_KICK_QUEUES`). The first "report" gave B31's old voice note its third and last try: Sunbird timed out after 20 s (Q48), so the note is now `failed`, with no payment recorded, and USD 0.00097 was logged. Its "couldn't read" reply waits in `notify` for the next message. The admin alert had no address on Preview (`no_admin_address`).
 
 ## Result
 
-Filled at close-out.
+**Done on 2026-12-26 (s208).** An owner writes "report November" and gets that month's PDF on WhatsApp in 6 to 11 s. The same report downloads through `POST /v1/businesses/:businessId/reports/monthly` for F09. It shows profit, money in each wallet, and what each sale is proved by. Staff and other shops are refused. Asking again with nothing changed gives the same file.
+
+**Live:** Frankfurt has `20261224140001`. Preview `dpl_FnpduDL1kFndUmAeFqiBLCHHpmfG` serves it, and Meta's alias points there. Two WhatsApp PDFs and one API download equal separate SQL sums. Production has nothing yet, and nothing is pushed.
+
+**Switched off:** the AI comment. It has never run on a model. Progress (session 208) lists what it needs first.
+
+**Not verified:** a document outside the 24-hour window (Q108); reading on other shops' phones (Q109); a staff member's refusal on the live system (tests only).
+
+**Left for later:** starting balances from statements read before B25 (Q110). F09 builds the web screen.
+
+**Spent:** USD 0.00097, one Sunbird retry of an older voice note, against a plan of USD 0. B25's own code called no model. 2 WhatsApp PDFs of the 5 allowed, both free.
 
 ## What we learned
 
-Filled at close-out.
+- Vercel sends `VERCEL_GIT_COMMIT_SHA` as an empty string when the CLI deploys from a git worktree. Treat an empty variable as missing, and pass `--env GIT_SHA=$(git rev-parse HEAD)` so `/health` still names the commit.
+- "Drain off" stops only the timer. Every WhatsApp message runs whatever waits in `ingest`, `notify` and `extract`, so look in the queues before a live test and say what will run.
+- Make the comparison sums before opening the PDF, or the PDF teaches you what to expect.
+- A database test that writes `ai_usage` must delete its rows, because pgTAP `050` adds up today's spend.
 
 ## Next session
 
-"B25 session 4: read plans/B25-monthly-pdf.md. On branch `b25-monthly-pdf`, do step 13, asking me before each part: the migration on Frankfurt, a Preview deploy, 'report' for two months from my phone, one API download compared with a hand sum. Then step 14, the close-out."
+"Open B25's PR: on branch `b25-monthly-pdf`, merge `main` in (conflicts: facts, sessions, memory, `package.json`, the lockfile and `check-service-role.test.ts`), rerun the full checks, then push and open the PR."
+
+After that, B26 (loan pack + share links) builds on this report. Settle Q110 first.

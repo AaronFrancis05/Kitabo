@@ -1226,6 +1226,9 @@
   - A bare "pdf" no longer asks for a report: owners send that word about statements.
   - On this laptop each `docker exec` took about 1.2 s, so a full `test:api-db` took 21 minutes.
 - **NOT verified:** the comment on a real model; a real send (Q108); a phone screen (Q109); anything on the hosted database.
-- **Numbers:** 207 is left for F02's build. B25's V236–V237 clash with F02's and become V242–V243 at merge.
-- **Spent:** USD 0 AI; 0 WhatsApp sends.
-- **Next step:** B25 step 13, a yes for each part.
+- **Numbers:** 207 is left for F02's build. B25's V236–V237 clashed with F02's and are now V242–V243.
+- **Later in s208 (2026-12-24 and 26), steps 13–14, each live part approved by the user:** migration `20261224140001` on Frankfurt; Preview `dpl_FnpduDL1kFndUmAeFqiBLCHHpmfG` with Meta's alias on it; one API download (the owner signed in) and "report November" and "report December" from the owner's phone, both read. All figures equal separate SQL sums. The first Preview answered 500: an empty `VERCEL_GIT_COMMIT_SHA` from a worktree deploy (`65fddb3`).
+  - **Unplanned:** a WhatsApp message also runs waiting jobs, so B31's old voice note got its last try, timed out at Sunbird and is now `failed`. A reply about it waits for the next message.
+  - **NOT verified:** a document outside the 24-hour window (Q108); other shops' phones (Q109). **Open:** starting balances from older statements (Q110).
+- **Spent:** USD 0.00097 (that Sunbird retry); 2 WhatsApp PDFs, free.
+- **Next step:** the user asks for B25's PR; merge `main` in first.
