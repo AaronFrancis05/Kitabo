@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { BrowserContext, Page } from "@playwright/test";
 import { BACKEND } from "../../../playwright.config.ts";
 import type { Person } from "./backend.ts";
-import { SHOP_PAGES } from "./pages.ts";
+import { SIGNED_IN_PAGES } from "./pages.ts";
 
 export const PASSWORD = "Kitabo-2026!";
 export const SHOP: Person["shops"][number] = { business_id: "0b8f7f3e-6a55-4c3e-9b54-3f6f0a1f8f10", name: "Sample Shop", role: "owner" };
@@ -52,9 +52,9 @@ export async function signedIn(context: BrowserContext, baseURL: string, email: 
   return { access_token, refresh_token, expires_at };
 }
 
-/** Signs a new shop owner in, when the page is one of a shop's. */
-export async function ownerAt(path: string, context: BrowserContext, baseURL: string | undefined) {
-  if (SHOP_PAGES.includes(path)) await signedIn(context, baseURL!, (await newPerson({ shops: [SHOP] })).email);
+/** Signs a new owner in, when the page needs it. On Set up, one who has no shop yet. */
+export async function signInFor(path: string, context: BrowserContext, baseURL: string | undefined) {
+  if (SIGNED_IN_PAGES.includes(path)) await signedIn(context, baseURL!, (await newPerson({ shops: path === "/setup" ? [] : [SHOP] })).email);
 }
 
 export const sessionCookie = async (page: Page) => (await page.context().cookies()).find((c) => c.name === "kitabo-session");

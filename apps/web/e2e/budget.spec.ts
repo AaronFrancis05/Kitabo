@@ -1,7 +1,7 @@
 import { gzipSync } from "node:zlib";
 import { expect, type Page, test } from "@playwright/test";
-import { BUSY_PAGE, EMPTY_PAGE, OPEN_PAGES, PREVIEW_PAGES, SHOP_PAGES } from "./pages.ts";
-import { ownerAt } from "./people.ts";
+import { BUSY_PAGE, EMPTY_PAGE, OPEN_PAGES, PREVIEW_PAGES, SIGNED_IN_PAGES } from "./pages.ts";
+import { signInFor } from "./people.ts";
 
 // ADR-0052: what we add to a page, and what Next and React bring (V234). KB = 1,000 bytes, gzipped.
 const OURS_KB = 20;
@@ -29,8 +29,8 @@ test(`the framework hasn't grown, and each page adds at most ${OURS_KB} KB of ou
   expect(framework).toBeGreaterThan(100); // the measurement itself works
   expect(framework).toBeLessThan(FRAMEWORK_KB + FRAMEWORK_GROWTH_KB);
 
-  for (const path of [...PREVIEW_PAGES, BUSY_PAGE, ...OPEN_PAGES, ...SHOP_PAGES]) {
-    await ownerAt(path, context, baseURL);
+  for (const path of [...PREVIEW_PAGES, BUSY_PAGE, ...OPEN_PAGES, ...SIGNED_IN_PAGES]) {
+    await signInFor(path, context, baseURL);
     const ours = (await scriptKb(await context.newPage(), path)) - framework;
     console.log(`  ${path} ${ours.toFixed(1)} KB of our own`);
     expect.soft(ours, path).toBeLessThanOrEqual(OURS_KB);

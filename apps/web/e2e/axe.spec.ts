@@ -1,7 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { OPEN_PAGES, PREVIEW_PAGES, SHOP_PAGES } from "./pages.ts";
-import { newPerson, ownerAt, SHOP, signedIn } from "./people.ts";
+import { OPEN_PAGES, PREVIEW_PAGES, SIGNED_IN_PAGES } from "./pages.ts";
+import { newPerson, signInFor, SHOP, signedIn } from "./people.ts";
 
 async function check(page: Page) {
   for (const width of [390, 1280]) {
@@ -11,10 +11,10 @@ async function check(page: Page) {
   }
 }
 
-for (const path of [...PREVIEW_PAGES, ...OPEN_PAGES, ...SHOP_PAGES]) {
+for (const path of [...PREVIEW_PAGES, ...OPEN_PAGES, ...SIGNED_IN_PAGES]) {
   test(`axe finds nothing on ${path}, on a phone and on desktop`, async ({ page, baseURL }) => {
     test.setTimeout(60_000);
-    await ownerAt(path, page.context(), baseURL);
+    await signInFor(path, page.context(), baseURL);
     await page.goto(path, { waitUntil: "networkidle" });
     await check(page);
   });
