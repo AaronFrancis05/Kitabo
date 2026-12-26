@@ -16,7 +16,7 @@ Phone: Kitabo · Sign in. The button sits under the headline.
 
 Kitabo keeps your shop’s books on WhatsApp. Send your Mobile Money statements, receipts and voice notes, and it tells you what you really earned.
 
-**[Create your account]** · See how it works · Pause video (desktop only)
+**[Create your account]** · [See how it works] · Pause video (desktop only)
 
 ## 2. The problem
 **## Money moves all day. What stays?**

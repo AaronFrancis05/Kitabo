@@ -65,7 +65,7 @@ export function Landing(links: FooterLinks) {
             <p className={styles.lead}>{hero.lead}</p>
             <div className={styles.actions}>
               <Button href={paths.signUp}>{words.create}</Button>
-              <Button variant="quiet" href="#how">{hero.more}</Button>
+              <Button variant="secondary" href="#how">{hero.more}</Button>
             </div>
           </div>
         </section>

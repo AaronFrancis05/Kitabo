@@ -1310,6 +1310,7 @@
 - **Decided by the user:** all eight recommended photos; "all of them" for the top and the close, so the recommended pair went in.
 - **On the way:** the contrast test first passed on a photo that wasn't showing; the card stood above its heading on desktop until the frames were laid beside the page. Before scrolling, a phone fetches three photos (213 KB), not one as the plan asked.
 - **After the first look (user):** motion with four libraries (ADR-0055) and a full footer with a stand-in email. The libraries first cost 13 Lighthouse points; fetching them at the visitor's first move, and no opening zoom on phones, brought it back.
+- **After the second look (user):** "See how it works" became the outlined, solid button; the footer's links lost their underline (D13).
 - **NOT verified:** a real phone, Safari, Firefox, a screen reader, anything hosted; the reset link on the public address (Q117, not tried yet).
 - **Spent:** USD 0 AI; 0 WhatsApp sends; about 145 Firecrawl credits for the photo search.
 - **Next step:** the user's look, then push, pull request and merge.

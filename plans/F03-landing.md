@@ -32,6 +32,7 @@ Someone who opens `kitabo-web.vercel.app` learns what Kitabo does, sees the samp
 
 - **D11 The page moves, with Motion, GSAP, Lenis and Three.js** ([ADR-0055](../docs/adr/0055-landing-page-motion-libraries.md)). It replaces D7's "CSS only" and D10.
 - **D12 A full footer:** Explore, Your account, Legal and Contact, with "Kampala, Uganda" and a stand-in email, `hello@kitabo.example`, that reaches nobody (V262). `NEXT_PUBLIC_SUPPORT_EMAIL` replaces it, so D8's "Get help" is gone. The approved Figma frames still show the old footer.
+- **D13 After the second look (user):** "See how it works" is the outlined button with a solid face, because the photo showed through the plain one; the footer's links are never underlined and turn grey under the mouse. The approved Figma frames still show the plain button.
 
 **Defaults picked:**
 
@@ -157,9 +158,11 @@ Push, pull request and merge each wait for the user's yes. The merge puts the pa
 
 ## Result
 
-**2026-12-26, session 214.** The landing page is built on this computer: nine sections with the approved words, ten Unsplash photos, the sample shop's weekly message, and one payment beside its proof. It is plain HTML with no script of ours. Nothing is pushed or deployed.
+**2026-12-26, session 214.** The landing page is built on this computer: nine sections with the approved words, ten Unsplash photos, the sample shop's weekly message, and one payment beside its proof. It is complete as plain HTML; motion is added at the visitor's first move (step 9). Nothing is pushed or deployed.
 
-**Evidence:** `pnpm lint` and `pnpm typecheck` exit 0; `pnpm test` 146 files / 2,907 passed; `pnpm test:web` 220 passed (7.9m), with `/` at 0.0 KB of our own JavaScript; `node scripts/lighthouse.mjs /` median 97; `node design/d6/check-figures.mjs` 959 figures, 0 wrong.
+**Evidence, with the motion, the footer and D13:** `pnpm lint` and `pnpm typecheck` exit 0; `pnpm test` 146 files / 2,909 passed; `pnpm test:web` 231 passed (6.8m), then the motion, footer and contrast tests three times each, 51 passed; `/` at 0.4 KB of ours at first, then 49.6 KB on a phone and 57.3 KB on a computer, plus Three.js; Lighthouse as in step 9, not measured again after D13 (the laptop was on battery).
+
+**Evidence before the motion:** `pnpm lint` and `pnpm typecheck` exit 0; `pnpm test` 146 files / 2,907 passed; `pnpm test:web` 220 passed (7.9m), with `/` at 0.0 KB of our own JavaScript; `node scripts/lighthouse.mjs /` median 97; `node design/d6/check-figures.mjs` 959 figures, 0 wrong.
 
 **Guards proved by breaking them** (one build, then restored): a changed deck word, a changed sample figure (invariant 3) and a removed tax label (invariant 14) each failed its own test.
 

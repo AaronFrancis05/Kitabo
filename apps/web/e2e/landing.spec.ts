@@ -363,6 +363,27 @@ test("the footer sends people to the shop's own places, the law and a contact", 
   await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(0);
 });
 
+test("the footer's links are never underlined, and still answer the mouse", async ({ page }) => {
+  await page.goto("/");
+  const links = page.getByRole("contentinfo").getByRole("link");
+  const look = (link: Locator) => link.evaluate((el) => ({ line: getComputedStyle(el).textDecorationLine, color: getComputedStyle(el).color }));
+  expect(await links.count()).toBeGreaterThanOrEqual(11);
+  for (const link of await links.all()) {
+    const before = await look(link);
+    expect(before.line).toBe("none");
+    await link.hover();
+    await expect.poll(async () => (await look(link)).color).not.toBe(before.color);
+    expect((await look(link)).line).toBe("none");
+  }
+});
+
+test("both buttons on the first photo have a solid face, so no photo shows through their words", async ({ page }) => {
+  await page.goto("/");
+  const buttons = page.locator("h1 ~ div > a");
+  await expect(buttons).toHaveCount(2);
+  for (const face of await buttons.evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor))) expect(face).toMatch(/^rgb\(/); // rgba is see-through
+});
+
 /** The lowest contrast of a text's colour with anything the photo and its light layer put behind it. */
 async function worstContrast(page: Page, text: Locator): Promise<number> {
   await text.evaluate((el) => el.scrollIntoView({ block: "center" }));
@@ -400,7 +421,7 @@ for (const width of [360, 390, 768, 1024, 1440, 1920]) {
     await wake(page); // measured with the photos zoomed, as visitors see them
     // The words keep their place, so what is measured is only what lies behind them.
     await page.locator("header :is(p, a), main section :is(h1, h2, p, a)").evaluateAll((els: HTMLElement[]) => els.forEach((el) => (el.style.visibility = "hidden")));
-    const over = { first: ["header p", "header div > a", "h1", "h1 + p", "a[href='#how']"], last: ["h2", "h2 + p"] };
+    const over = { first: ["header p", "header div > a", "h1", "h1 + p"], last: ["h2", "h2 + p"] };
     const ratios: Record<string, number> = {};
     for (const [place, words] of Object.entries(over)) {
       const section = page.locator(`main section:${place}-of-type`);
