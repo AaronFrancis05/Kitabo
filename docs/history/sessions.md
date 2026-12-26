@@ -1259,3 +1259,13 @@
   - **NOT verified:** a document outside the 24-hour window (Q108); other shops' phones (Q109). **Open:** starting balances from older statements (Q110).
 - **Spent:** USD 0.00097 (that Sunbird retry); 2 WhatsApp PDFs, free.
 - **Next step:** the user asks for B25's PR; merge `main` in first.
+
+## Session 209 · 2026-12-26 · B25's PR opened
+- **Result:** `main` (F01, F02) merged into `b25-monthly-pdf` (`e655f65`); [PR #38](https://github.com/AaronFrancis05/Kitabo/pull/38) open.
+- **Verified:** lint, typecheck, api build, audit 0; unit 2,845 passed; `pnpm db:test` 40 / 1,601 PASS; `test:api-db` 22 / 85 passed, 1 skipped; `test:web` 101 of 103, the other two (`controls.spec.ts`, 20 s limit) passed when that file ran again alone; Docker image builds, `/health` 200.
+- **On the way:**
+  - Windows had reserved TCP 54311–54410 after a restart, so the local Supabase published no ports. An uncommitted change of every 5432x to 5532x in `supabase/config.jsonc` got round it; the tests follow `supabase status`.
+  - `db:reset` beside `test:web` saturated the disk: the reset timed out and two browser tests failed. Run one after the other, both passed.
+- **Decided by the user (2026-12-26):** Q110, an old statement sent again sets its wallet's starting balance; built before B26.
+- **Spent:** USD 0 AI; 0 WhatsApp sends.
+- **Next step:** merge PR #38, then plan Q110.

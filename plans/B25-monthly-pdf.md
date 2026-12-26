@@ -280,7 +280,7 @@ Made while building steps 9–12 (session 208):
 
 **Done on 2026-12-26 (s208).** An owner writes "report November" and gets that month's PDF on WhatsApp in 6 to 11 s. The same report downloads through `POST /v1/businesses/:businessId/reports/monthly` for F09. It shows profit, money in each wallet, and what each sale is proved by. Staff and other shops are refused. Asking again with nothing changed gives the same file.
 
-**Live:** Frankfurt has `20261224140001`. Preview `dpl_FnpduDL1kFndUmAeFqiBLCHHpmfG` serves it, and Meta's alias points there. Two WhatsApp PDFs and one API download equal separate SQL sums. Production has nothing yet, and nothing is pushed.
+**Live:** Frankfurt has `20261224140001`. Preview `dpl_FnpduDL1kFndUmAeFqiBLCHHpmfG` serves it, and Meta's alias points there. Two WhatsApp PDFs and one API download equal separate SQL sums. Production has nothing yet.
 
 **Switched off:** the AI comment. It has never run on a model. Progress (session 208) lists what it needs first.
 
@@ -302,6 +302,4 @@ Made while building steps 9–12 (session 208):
 
 ## Next session
 
-"Open B25's PR: on branch `b25-monthly-pdf`, merge `main` in (conflicts: facts, sessions, memory, `package.json`, the lockfile and `check-service-role.test.ts`), rerun the full checks, then push and open the PR."
-
-After that, B26 (loan pack + share links) builds on this report. Settle Q110 first.
+[PR #38](https://github.com/AaronFrancis05/Kitabo/pull/38) is open (session 209, `main` merged in). Once it is merged: "Plan Q110: an old statement sent again sets its wallet's starting balance. Start from 'Left for later' in plans/B25-monthly-pdf.md." B26 (loan pack + share links) comes after it.
