@@ -105,6 +105,8 @@ test("every link leads somewhere", async ({ page, request, baseURL }) => {
   for (const href of new Set(hrefs)) {
     if (href.startsWith("#")) await expect(page.locator(href), href).toHaveCount(1);
     else if (href.startsWith("/")) expect((await request.get(new URL(href, baseURL).href)).status(), href).toBe(200);
+    // The stand-in address must be one that can never be a stranger's (V262).
+    else if (href.startsWith("mailto:")) expect(href).toBe("mailto:hello@kitabo.example");
     else expect(href).toMatch(/\/legal\/(terms|privacy)$/); // text pages of the API
   }
 });
@@ -199,6 +201,168 @@ test("without JavaScript, or with reduced motion, it is the same page", async ({
   expect(still.wipe).toBe("none");
 });
 
+/** The files of the four libraries: anything fetched as a script once the page has loaded (ADR-0055). */
+function lateScripts(page: Page): string[] {
+  const late: string[] = [];
+  let loaded = false;
+  page.on("load", () => (loaded = true));
+  page.on("request", (r) => {
+    if (loaded && r.resourceType() === "script") late.push(r.url());
+  });
+  return late;
+}
+
+/** The visitor's first move, which starts the motion, away from the first photo's water. */
+async function wake(page: Page) {
+  const moving = async () => {
+    await page.keyboard.press("Shift"); // again if the page wasn't listening yet, as a visitor would
+    return page.locator("html").getAttribute("class");
+  };
+  await expect.poll(moving, { timeout: 12_000 }).toContain("lenis"); // the third of four parts
+  await page.waitForLoadState("networkidle");
+}
+
+const seeThrough = (page: Page) => page.locator("[data-reveal]").evaluateAll((els) => els.filter((el) => getComputedStyle(el).opacity !== "1").length);
+
+test("texts arrive as someone scrolls, and every one ends up whole", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  await wake(page);
+  expect(await seeThrough(page)).toBeGreaterThan(20); // still to come
+  await expect(page.locator("h1")).toHaveCSS("opacity", "1");
+  for (const part of await page.locator("[data-reveal]").all()) await part.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await expect.poll(() => seeThrough(page)).toBe(0);
+  const styled = () => page.locator("[data-reveal]").evaluateAll((els: HTMLElement[]) => els.filter((el) => el.style.length > 0).length);
+  await expect.poll(styled).toBe(0); // and nothing of the motion stays on them
+});
+
+test("photos zoom with the scroll, and the wide one opens to its full width", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  await wake(page);
+  const read = (index: number) => page.locator("main picture").nth(index).evaluate((el) => ({ zoom: Number(getComputedStyle(el.querySelector("img")!).scale), clip: getComputedStyle(el).clipPath }));
+  const to = (index: number, block: ScrollLogicalPosition) => page.locator("main picture").nth(index).evaluate((el, b) => el.scrollIntoView({ block: b }), block);
+  const wide = 6;
+  await to(wide, "end");
+  await expect.poll(async () => (await read(wide)).zoom).not.toBe(1);
+  const before = await read(wide);
+  await to(wide, "start");
+  await expect.poll(async () => (await read(wide)).clip).toMatch(/^inset\(0(px|%)?( 0(px|%)?)?\)$/);
+  const after = await read(wide);
+  expect(after.zoom).not.toBe(before.zoom);
+  expect(Math.min(before.zoom, after.zoom)).toBeGreaterThanOrEqual(1); // never smaller than its place
+});
+
+test("the mouse makes ripples on the first photo, and then the plain photo is back", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 820 });
+  await page.goto("/", { waitUntil: "networkidle" });
+  await wake(page);
+  const water = page.locator("main section").first().locator("canvas");
+  await expect(water).toHaveCount(0); // not fetched for someone who doesn't move the mouse there
+  await page.mouse.move(900, 600);
+  await page.mouse.move(1000, 640, { steps: 4 });
+  await expect(water).toHaveCount(1);
+  await page.mouse.click(1200, 700);
+  await expect(water).toBeVisible();
+  await expect(water).toBeHidden({ timeout: 6_000 });
+});
+
+test("the ripples never bend the trader's face", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 820 });
+  await page.goto("/", { waitUntil: "networkidle" });
+  await wake(page);
+  await page.waitForTimeout(1_500); // the entrance is over
+  await page.mouse.move(1300, 600);
+  await page.mouse.move(1340, 640, { steps: 4 });
+  const water = page.locator("main canvas");
+  await expect(water).toHaveCount(1);
+  await expect(water).toBeHidden({ timeout: 6_000 });
+  const [face, stall] = [{ x: 875, y: 150, width: 110, height: 170 }, { x: 1180, y: 420, width: 110, height: 170 }];
+  const look = () => Promise.all([page.screenshot({ clip: face }), page.screenshot({ clip: stall })]);
+  /** How much a colour changed on average, from 0 to 255. */
+  const change = (before: Buffer, after: Buffer) =>
+    page.evaluate(async (files) => {
+      const [a, b] = await Promise.all(
+        files.map(async (file) => {
+          const image = new Image();
+          image.src = `data:image/png;base64,${file}`;
+          await image.decode();
+          const draw = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height }).getContext("2d")!;
+          draw.drawImage(image, 0, 0);
+          return [...draw.getImageData(0, 0, image.width, image.height).data];
+        }),
+      );
+      return a!.reduce((sum, v, i) => sum + Math.abs(v - b![i]!), 0) / a!.length;
+    }, [before.toString("base64"), after.toString("base64")]);
+
+  const still = await look();
+  await page.mouse.click(1080, 330); // between the two
+  await page.waitForTimeout(350);
+  const moved = await look();
+  const [onFace, onStall] = [await change(still[0], moved[0]), await change(still[1], moved[1])];
+  console.log(`  mean change of a colour: face ${onFace.toFixed(2)}, stall ${onStall.toFixed(2)}`);
+  expect(onStall).toBeGreaterThan(1); // the water did move
+  expect(onFace).toBeLessThan(1);
+});
+
+test("the wheel glides, and the page's own links still arrive", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 820 });
+  await page.goto("/", { waitUntil: "networkidle" });
+  await wake(page);
+  await page.mouse.move(400, 300);
+  await page.mouse.wheel(0, 600);
+  await page.waitForTimeout(60);
+  const early = await page.evaluate(() => scrollY);
+  await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(600);
+  expect(early).toBeLessThan(600);
+  await page.mouse.wheel(0, -600);
+  await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(0);
+  await page.getByRole("banner").getByRole("link", { name: "Questions" }).click();
+  await expect.poll(() => page.locator("#questions").evaluate((el) => Math.abs(Math.round(el.getBoundingClientRect().top)))).toBeLessThanOrEqual(2);
+});
+
+test("with reduced motion or data saving, no library is fetched and nothing waits to appear", async ({ browser, baseURL }) => {
+  test.setTimeout(45_000); // three visits, one after another
+  const check = async (options: Parameters<typeof browser.newContext>[0], saveData = false) => {
+    const context = await browser.newContext({ baseURL, ...options });
+    if (saveData) await context.addInitScript(() => Object.defineProperty(navigator, "connection", { value: { saveData: true } }));
+    const page = await context.newPage();
+    const late = lateScripts(page);
+    await page.goto("/", { waitUntil: "networkidle" });
+    const early = late.length;
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press("Shift"); // again if the page wasn't listening yet
+      await page.waitForTimeout(250);
+    }
+    await page.waitForLoadState("networkidle");
+    const result = { early, late: late.length, hidden: await seeThrough(page), entrance: await page.locator("h1").evaluate((el) => getComputedStyle(el).animationName) };
+    await context.close();
+    return result;
+  };
+  const [usual, still, saving] = [await check({}), await check({ reducedMotion: "reduce" }), await check({}, true)];
+  expect(usual.early).toBe(0); // nor before the visitor's first move
+  expect(usual.late).toBeGreaterThan(1); // the count works
+  expect(still).toEqual({ early: 0, late: 0, hidden: 0, entrance: "none" });
+  expect(saving).toMatchObject({ late: 0, hidden: 0 });
+});
+
+test("turning reduced motion on stops everything where it is", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  await wake(page);
+  expect(await seeThrough(page)).toBeGreaterThan(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(() => seeThrough(page)).toBe(0);
+  await page.locator("#how").scrollIntoViewIfNeeded();
+  expect(await page.locator("main picture img").evaluateAll((els) => els.filter((el) => !["none", "1"].includes(getComputedStyle(el).scale)).length)).toBe(0);
+});
+
+test("the footer sends people to the shop's own places, the law and a contact", async ({ page }) => {
+  await page.goto("/");
+  const footer = page.getByRole("contentinfo");
+  for (const name of ["Explore", "Your account", "Legal", "Contact"]) await expect(footer.getByRole("heading", { name, exact: true })).toBeVisible();
+  await expect(footer.getByRole("link", { name: "Terms" })).toHaveAttribute("href", /\/legal\/terms$/);
+  await footer.getByRole("link", { name: "Back to top" }).click();
+  await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(0);
+});
+
 /** The lowest contrast of a text's colour with anything the photo and its light layer put behind it. */
 async function worstContrast(page: Page, text: Locator): Promise<number> {
   await text.evaluate((el) => el.scrollIntoView({ block: "center" }));
@@ -230,8 +394,10 @@ async function worstContrast(page: Page, text: Locator): Promise<number> {
 
 for (const width of [360, 390, 768, 1024, 1440, 1920]) {
   test(`words on a photo reach 4.5:1 at ${width} px, whatever is behind them`, async ({ page }) => {
+    test.setTimeout(40_000);
     await page.setViewportSize({ width, height: 820 });
     await page.goto("/", { waitUntil: "networkidle" });
+    await wake(page); // measured with the photos zoomed, as visitors see them
     // The words keep their place, so what is measured is only what lies behind them.
     await page.locator("header :is(p, a), main section :is(h1, h2, p, a)").evaluateAll((els: HTMLElement[]) => els.forEach((el) => (el.style.visibility = "hidden")));
     const over = { first: ["header p", "header div > a", "h1", "h1 + p", "a[href='#how']"], last: ["h2", "h2 + p"] };
@@ -244,7 +410,7 @@ for (const width of [360, 390, 768, 1024, 1440, 1920]) {
         const photo = el.querySelector("img")!;
         return photo.naturalWidth > 0 ? Math.round((100 * photo.getBoundingClientRect().height) / el.getBoundingClientRect().height) : 0;
       });
-      await expect.poll(covered, "% of the section that its photo covers").toBe(100);
+      await expect.poll(covered, "% of the section that its photo covers").toBeGreaterThanOrEqual(100); // more when zoomed
       for (const selector of words) {
         const text = selector.startsWith("header") ? page.locator(selector).last() : section.locator(selector).last();
         ratios[selector] = Math.round(10 * (await worstContrast(page, text))) / 10;

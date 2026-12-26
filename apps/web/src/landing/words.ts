@@ -97,5 +97,22 @@ export const words = {
     lead: "Create your account, connect your WhatsApp, and send your first statement.",
   },
 
-  footer: { about: "Books for your shop", terms: "Terms", privacy: "Privacy", rights: "© 2026 Kitabo" },
+  footer: {
+    about: "Books for your shop",
+    lead: "Send it on WhatsApp. See what you really earned, with the proof behind every number.",
+    explore: "Explore",
+    send: "What you can send",
+    account: "Your account",
+    forgot: "Reset your password",
+    legal: "Legal",
+    terms: "Terms",
+    privacy: "Privacy",
+    contact: "Contact",
+    /** A stand-in until Kitabo has an address: mail to .example reaches nobody (V262). NEXT_PUBLIC_SUPPORT_EMAIL replaces it. */
+    demoEmail: "hello@kitabo.example",
+    place: "Kampala, Uganda",
+    rights: "© 2026 Kitabo",
+    estimate: "Tax figures are estimates, not tax advice.",
+    top: "Back to top",
+  },
 } as const;

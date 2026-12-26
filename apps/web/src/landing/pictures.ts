@@ -21,14 +21,20 @@ import voicePhone from "./photos/voice-phone.webp";
 import voiceWide from "./photos/voice-wide.webp";
 
 /** `alt` says what is in the photo. Never that the person uses Kitabo: they don't. */
-export type Photo = { alt: string; phone: StaticImageData; wide: StaticImageData };
+export type Photo = {
+  alt: string;
+  phone: StaticImageData;
+  wide: StaticImageData;
+  /** Where the faces are on the wide file: the middle, from its left and top, and the radius in heights. Ripples never bend them. */
+  faces?: readonly (readonly [x: number, y: number, radius: number])[];
+};
 
 /**
  * The photo in each place, for now from Unsplash (F03 D2). To swap one, replace its two files, and
  * its line here and in assets/images/manifest.json. Next gives each file a name that changes with it.
  */
 export const pictures = {
-  hero: { alt: "A trader smiling behind her banana stall in a covered market", phone: heroPhone, wide: heroWide },
+  hero: { alt: "A trader smiling behind her banana stall in a covered market", phone: heroPhone, wide: heroWide, faces: [[0.648, 0.283, 0.16], [0.16, 0.53, 0.15], [0.29, 0.49, 0.1], [0.495, 0.57, 0.07]] },
   problem: { alt: "A shopkeeper at the counter of a small shop packed with clothes and crafts", phone: problemPhone, wide: problemWide },
   statement: { alt: "A hand holding a phone", phone: statementPhone, wide: statementWide },
   receipt: { alt: "A crumpled paper receipt", phone: receiptPhone, wide: receiptWide },

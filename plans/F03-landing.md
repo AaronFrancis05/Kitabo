@@ -28,6 +28,11 @@ Someone who opens `kitabo-web.vercel.app` learns what Kitabo does, sees the samp
 - **D3 No line about invitations** under the button. Search engines are still asked not to list the site until launch (L5).
 - **D4 Someone signed in goes straight to their shop,** as on Sign in and Create account. If the API can't be reached, they see the landing page.
 
+**The user's changes after the first look (2026-12-26, s214):**
+
+- **D11 The page moves, with Motion, GSAP, Lenis and Three.js** ([ADR-0055](../docs/adr/0055-landing-page-motion-libraries.md)). It replaces D7's "CSS only" and D10.
+- **D12 A full footer:** Explore, Your account, Legal and Contact, with "Kampala, Uganda" and a stand-in email, `hello@kitabo.example`, that reaches nobody (V262). `NEXT_PUBLIC_SUPPORT_EMAIL` replaces it, so D8's "Get help" is gone. The approved Figma frames still show the old footer.
+
 **Defaults picked:**
 
 - **D5 The two video places show a photo,** with no "Pause video" and no "Play the film", because there is nothing to play. The sentence that introduces the film stays: it is approved wording, and the three steps under it tell the same story.
@@ -105,6 +110,11 @@ USD 0 AI, 0 WhatsApp sends, no new dependency or service. Nothing hosted changes
   - s214: `node scripts/lighthouse.mjs /` → 97, 97, 89: median 97 (LCP 2.4 s, CLS 0). In Git Bash put `MSYS_NO_PATHCONV=1` before it, or `/` becomes a Windows path. axe 0 at 390 and 1280 px; 0.0 KB of our own JavaScript.
   - Fixed after the detectors and guidelines: the colour bands no longer use a page-wide shadow; a skip link (`ui/skip-link.tsx`, shared with `PageFrame`); no paragraph ends on a single word.
   - `inspect.mjs --allow still-page` still names these, kept because the approved frames draw them or the plan allows them: the outlined chat, bubble and list, the line under the chat's top, the card colour, the light layer behind words, no video yet. `literataExt` "not loaded" is a false alarm: that file loads only for letters such as ŋ (V232). The guidelines' Title Case rule is skipped (design.md).
+- [x] 9. Motion and the footer (D11, D12). (check: nothing fetched before the first move, with reduced motion or with data saving; contrast; Lighthouse ≥ 90)
+  - s214: before the first move 0.4 KB of ours; after it 49.6 KB on a phone and 57.2 KB on a computer, plus Three.js (about 137 KB) once the mouse crosses the first photo.
+  - Lighthouse 90, 93, 95: median 93. Side by side in the same hour the page without motion scored 93 (5 runs each), so today's 97 is the computer's better hour. Two things had cost points and are gone: starting the libraries at `load` (84), and zooming the first photo on a phone as it opens (about 4).
+  - A phone slowed four times scrolls at 60 frames a second; two to four pauses of 0.1 to 0.2 s when the motion starts.
+  - The ripple bent the trader's face, so faces are marked in `pictures.ts` and stay still; the close photo, nearly all face, has none.
 - [ ] 8. Full checks, records, and the user's look at it on this computer. (check: the commands under Verification)
   - s214: checks and records done (Result). Left: the user’s look.
 
