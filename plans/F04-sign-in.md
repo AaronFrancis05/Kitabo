@@ -228,6 +228,11 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 
 2026-12-26 · session 212 · Step 13, part 4 done with the user's yes: `f04-sign-in` pushed at `f7806f1`, no pull request. Web `dpl_GDrsvY1CSrPQAQvuN2nF9P3CXDNP` and API `dpl_BprHDSBJb5o3eJeeDHzADWZrYkKb` READY, both `fra1`. Without a login both answer 302. API: `/health` 200 at that commit, `/v1/me` with no sign-in 401, unsigned webhook 401, foreign origin 403. `pnpm test:chain` 1 passed before the push. `/signin` 200 with its CSP; `/auth/google` returns to this branch's callback. **Still to prove:** the web reaching the API (needs a signed-in person), then the phone check.
 
+2026-12-26 · session 212 · Step 13, part 5 under way (the user's own account; disconnecting the number is approved **once sign-in works**, not done yet). The user gets past Vercel's login with a share link that ends 27 Dec, 04:08 UTC.
+- **Google sign-in works live,** and Home shows the shop's name, so the web reaches the protected API through Trusted Sources (D26 proven).
+- **Reset by email:** the mail arrived, and hosted Auth accepted the link at 05:22:43 UTC (a `recovery` session). But Chrome covered `/auth/callback/reset` with a red "Dangerous site" page (Q117), so New password was not seen. No warnings or errors in our logs.
+- **Left:** the warning, a new password, a password sign-in, then disconnect and Connect.
+
 ## Result
 
 ## What we learned
