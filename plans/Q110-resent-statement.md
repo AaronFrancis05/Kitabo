@@ -143,7 +143,7 @@ AI: USD 0; no model is called. WhatsApp: 2 replies to messages the owner sends a
 
 - **Q111 (new):** one start per wallet can't show balances on both sides of a gap. A loan pack covers many months, so decide this before B26.
 - Only Airtel statements exist in real data. AI-read statements with a separate fee are covered by pgTAP rows only.
-- PR #38's `evals` check was failing on GitHub when it merged. Not looked into here; this plan changes no AI code.
+- PR #38's `evals` check passes on GitHub (seen 2026-12-26). It doesn't run for this plan, which changes no AI code.
 
 ## Progress
 
