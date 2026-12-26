@@ -79,7 +79,7 @@ export const words = {
   /** The same, on Reset. */
   resetNotes: {
     "old-link": "That link has been used, or is too old. Ask for a new one here.",
-    "other-browser": "Open the link on the phone and browser where you asked for it, or ask for a new one here.",
+    "other-browser": "Open the link in the same browser where you asked for it, or ask for a new one here.",
   },
 } as const;
 

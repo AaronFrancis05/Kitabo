@@ -65,7 +65,7 @@ This becomes **ADR-0054**, which replaces ADR-0023 §2 only. Rejected as well: s
 **Defaults picked**
 - **D6 A busy minute never signs anyone out.** `auth-js` deletes an expired session when Supabase answers "too many requests" (V253). Our proxy refreshes 10 minutes early, and removes the cookie only when Supabase says the session is really gone. Otherwise the page says "Try again in a minute".
 - **D7 Session cookie:** HttpOnly, Secure, SameSite=Lax, whole site, kept 30 days after the last use. Any response that sets it is marked `private, no-store`.
-- **D8 Email links use PKCE,** so nobody can slip a person into someone else's account with a prepared link. The price: the link must open in the browser that asked. In another one, sign-up says "Your email is confirmed. Sign in to go on", and a reset says "Open the link on the phone and browser where you asked for it, or ask for a new one here".
+- **D8 Email links use PKCE,** so nobody can slip a person into someone else's account with a prepared link. The price: the link must open in the browser that asked. In another one, sign-up says "Your email is confirmed. Sign in to go on", and a reset says "Open the link in the same browser where you asked for it, or ask for a new one here".
 - **D9 Nothing on our screens tells whether an account exists** (Q52, our half). "Check your email" is the same for a new and a known address, and so is the reset page. Someone calling Supabase directly can still find out; that waits for the CAPTCHA (L1).
 - **D10 The connect code survives a reload.** Phones drop the tab while the owner is in WhatsApp, and a new code would cancel the one they just sent. The code is kept for its 10 minutes in an HttpOnly cookie, limited to `/connect`. The database still stores only its hash.
 - **D11 The page checks the connection every 3 s, only while it is on screen,** and at once when the owner comes back from WhatsApp. "Check again" is a link, for when JavaScript fails.
@@ -80,11 +80,12 @@ This becomes **ADR-0054**, which replaces ADR-0023 §2 only. Rejected as well: s
 - **D20 Three exact addresses for coming back:** `/auth/callback/signup`, `/auth/callback/reset` and `/auth/callback/google`. Each failure can then say the right thing, and Supabase's list needs no wildcard.
 - **D21 `/signin?again=1` shows the form to someone already signed in.** Connect needs it for the 15-minute rule; without it they would bounce straight back.
 - **D22 "Send the link again" waits a minute, by our own clock.** Supabase's pause applies only to an address that has an account, so passing it on would give the account away (D9).
-- **D23 After a reset request the person sees "Check your email" too,** with words of its own: "If … has an account, look there for a link. It works for 1 hour, on this phone and in this browser." Figma has no frame for it, so it is shown at step 9.
+- **D23 After a reset request the person sees "Check your email" too,** with words of its own: "If … has an account, look there for a link. It works for 1 hour, in this browser only." Figma has no frame for it, so it is shown at step 9.
 - **D24 The plain Home is the approved "Home / P Nothing yet"** (79:713), without the receipts row (D5.2). Its button is "Connect your WhatsApp" until a number is connected. "Open WhatsApp" after that waits for F05: only the API knows the bot's number.
 - **D25 The other places say "This page isn't ready yet"**, from one component, `src/shell/coming-page.tsx`, with a small page for each, so no menu link leads to "not found". A feature replaces its own small page. Someone whose role has no such place goes to where they land. An accountant can't connect a number, so Connect sends them to Home.
 - **D26 The web reaches the API preview through Vercel's Trusted Sources** (user, 2026-12-26; V258). `callApi` passes on the short-lived pass that Vercel puts on each request, so `apps/web` still holds no secret and the API preview stays closed. Rejected: the bypass key (a secret in the web app) and an open preview.
 - **D27 The web app names its region, `fra1`, in `apps/web/vercel.json`.** Without it Vercel would run it in Washington, and ADR-0054 counts on both apps being in Frankfurt.
+- **D28 The two email-link messages name the browser, not a phone** (user, 2026-12-26). People also use Kitabo on a computer, and what counts is the browser (D8, D23). Changed in the app, its test and Figma 251:1214.
 
 ## Context
 

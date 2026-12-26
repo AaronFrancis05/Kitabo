@@ -78,7 +78,7 @@ test("the link in another browser says where to open it", async ({ page, browser
   const second = await (await browser.newContext({ baseURL })).newPage();
   await second.goto(await person.link());
   await expect(second).toHaveURL("/reset?note=other-browser");
-  await expect(second.getByText("Open the link on the phone and browser where you asked for it")).toBeVisible();
+  await expect(second.getByText("Open the link in the same browser where you asked for it")).toBeVisible();
 });
 
 test("a weak password and the old one are refused at the field", async ({ page }) => {

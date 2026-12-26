@@ -19,7 +19,7 @@ export default async function CheckEmail() {
       title={words.checkEmail}
       lead={
         reset
-          ? `If ${waiting.email} has an account, look there for a link. It works for 1 hour, on this phone and in this browser.`
+          ? `If ${waiting.email} has an account, look there for a link. It works for 1 hour, in this browser only.`
           : `Look for a link in ${waiting.email}. It works for 1 hour. No email? You may already have an account. If so, sign in.`
       }
     >
