@@ -1279,3 +1279,7 @@
 - **Spent:** USD 0; 0 WhatsApp sends.
 - **Numbers:** 220 used because F04 holds 210–219.
 - **Next step:** step 6, live, each part with the user's yes.
+- **Later in s220, step 6, each live part approved by the user:** `20261226100001` on Frankfurt; Preview `dpl_HymFk28rgWcGSTNnFtqvKkvr48xB` with Meta's alias on it. The first PDF sent was a different one with no payments, so it got the plain reply. December's statement then set Airtel's start to 2 December, and the report's closing balance equals a separate SQL sum and the last printed balance; no payment added.
+- **Decision (user):** November's statement isn't sent. Moving a start back to an earlier date is tested, but NOT verified live.
+- **Spent in all:** USD 0; 5 WhatsApp sends of 5, free.
+- **Next step:** decide Q111, then plan B26.

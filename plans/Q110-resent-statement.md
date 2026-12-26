@@ -1,6 +1,6 @@
 # Q110 · An old statement sent again sets its wallet's starting balance
 
-Status: in-progress
+Status: done
 
 <!-- review → approved → in-progress → done, or dropped. Only the user approves. -->
 
@@ -110,12 +110,12 @@ AI: USD 0; no model is called. WhatsApp: 2 replies to messages the owner sends a
   - a locked PDF → start set, no password question.
 - [x] 4. Docs: domain §3, flows §10, context map, Q110 closed (check: `wc` budgets hold)
 - [x] 5. Full checks (Verification)
-- [ ] 6. **Live, each part needs the user's yes:**
+- [x] 6. **Live, each part needs the user's yes:**
   - look in the `ingest`, `extract` and `notify` queues first and say what will run: one `wa.summary` waits, and B24's Monday cron adds jobs from 28 December;
   - migration on Frankfurt **before** the code, then advisors;
   - Preview deploy, and Meta's alias moved to it;
   - the owner sends December's statement again → December's report shows the Airtel balance;
-  - then November's → both reports as D1 says. Balances are compared with separate SQL sums made before opening the PDFs.
+  - ~~then November's → both reports as D1 says.~~ **Dropped by the user (2026-12-26);** its reply would have been a 6th send. Balances are compared with separate SQL sums made before opening the PDFs.
 
 ## Files
 
@@ -159,12 +159,25 @@ AI: USD 0; no model is called. WhatsApp: 2 replies to messages the owner sends a
     - First try (04:08 UTC): the owner sent another PDF, 2 KB with no payments (first sent 23 December), so the plain duplicate reply was right.
     - **December, checked in SQL (04:14 UTC):** the 67,112-byte statement was recognised as a duplicate and Airtel now starts on 2026-12-02. In the new report (`f77cc2e1`) the Airtel closing balance equals the start plus the 57 rows since, and the last printed balance (14 December); the opening is blank because the start is after the 1st; the totals are the same as before. No transaction or proof row was added or changed. Queues empty.
     - Sends: 5 of 5 used (2 duplicate replies, 1 old summary, 2 reports), all free service messages.
-    - Left: November's statement, not received by 04:16 UTC. Its reply is a 6th send, so it needs the user's yes. Then check the start is 2026-11-02 and no row was added.
+    - November's statement: the user chose not to send it. A last look at 04:22 UTC: no new message, Airtel's start still 2026-12-02, no transaction added, queues empty.
 
 ## Result
 
+**Done on 2026-12-26 (s220).** An owner whose statement was read before B25 sends the same PDF again. Kitabo adds no payment, sets the wallet's starting balance from the lines it already stored, and says so. No AI call, no password.
+
+**Live:** Frankfurt has `20261226100001`. Preview `dpl_HymFk28rgWcGSTNnFtqvKkvr48xB` serves it, and Meta's alias points there. December's statement, sent again from the owner's phone, set Airtel's start to 2 December, and the new December report's closing balance equals both a separate SQL sum and the last printed balance. Production has nothing yet.
+
+**Not verified live:** an earlier statement moving a start back (November; the user chose not to send it), and the "can't tell me how much you started with" reply. Both are covered by pgTAP or integration tests only. AI-read statements with a separate fee are covered by pgTAP rows only.
+
+**What this leaves for the shop:** November's report still has no Airtel balance. If the owner does resend November, December's balance is hidden until a statement for 15 November to 1 December arrives (D1, Q111).
+
+**Spent:** USD 0 AI. 5 WhatsApp sends of the 5 allowed, all free.
+
 ## What we learned
+
+- Two files can look the same in a chat. When a live check gives an unexpected reply, compare the file's size and hash with the stored source before looking at the code.
+- Count every reply a live check causes, repeats and waiting messages included, before giving the user the steps. A wrong file and one repeated question used the spare sends.
 
 ## Next session
 
-"Q110 live check: step 6 of plans/Q110-resent-statement.md, on branch q110-resent-statement."
+"Decide Q111 (a wallet's balance across a gap between two statements), then plan B26, the loan pack and share links. Start from Q111 in docs/facts.md and the Result of plans/Q110-resent-statement.md."
