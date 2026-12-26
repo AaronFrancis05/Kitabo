@@ -3,25 +3,6 @@
   scroll-padding: 4.5rem 0 7rem;
 }
 
-.skip {
-  position: fixed;
-  z-index: 4;
-  top: var(--space-2);
-  left: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-inverse);
-  color: var(--color-text-on-inverse);
-}
-
-.skip:not(:focus) {
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
 .header {
   position: sticky;
   z-index: 1;

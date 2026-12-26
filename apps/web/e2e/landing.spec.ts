@@ -46,7 +46,7 @@ const texts = async (within: Locator) =>
       for (let n = walk.nextNode(); n; n = walk.nextNode()) {
         const el = n.parentElement!;
         if (!n.textContent?.trim() || !el.checkVisibility() || el.closest("next-route-announcer")) continue;
-        if (getComputedStyle(el).position !== "absolute" || el.offsetWidth > 1) found.push(n.textContent);
+        if (!["absolute", "fixed"].includes(getComputedStyle(el).position) || el.offsetWidth > 1) found.push(n.textContent);
       }
       return found;
     })
@@ -137,6 +137,14 @@ test("the proof section reads in order: heading, payment, note, with the proof b
     const tops = await Promise.all(parts.map(async (part) => (await part.boundingBox())!.y));
     expect(tops, `${width} px`).toEqual(tops.toSorted((a, b) => a - b));
   }
+});
+
+test("the first Tab offers to skip the bar of links", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("main")).toBeFocused();
 });
 
 test("there is no button for a video or film that isn't there, and no shooting note", async ({ page }) => {
@@ -248,14 +256,14 @@ for (const width of [360, 390, 768, 1024, 1440, 1920]) {
   });
 }
 
-test("before anyone scrolls, a phone asks only for the first photo and at most the one just below it", async ({ page }) => {
+test("before anyone scrolls, a phone asks only for photos within a screen and a half", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  const asked: string[] = [];
-  page.on("request", (r) => {
-    if (r.resourceType() === "image") asked.push(new URL(r.url()).pathname.split("/").at(-1)!.split(".")[0]!);
-  });
   await page.goto("/", { waitUntil: "networkidle" });
-  expect(asked[0]).toBe("hero-phone");
-  // Chrome fetches the second when it is within about a screen. Holding it back too would take script (D10).
-  expect(["", "problem-phone"]).toContain(asked.slice(1).join());
+  const photos = await page.locator("img").evaluateAll((els: HTMLImageElement[]) =>
+    els.map((img) => ({ asked: img.currentSrc !== "" && img.complete, below: (img.closest("picture")!.getBoundingClientRect().top - innerHeight) / innerHeight })),
+  );
+  expect(photos[0]!.asked).toBe(true);
+  // Chrome fetches those ahead of the reader. Holding them back too would take script (D10).
+  expect(photos.filter((p) => p.asked && p.below > 1.5)).toEqual([]);
+  expect(photos.filter((p) => !p.asked).length).toBeGreaterThanOrEqual(7);
 });

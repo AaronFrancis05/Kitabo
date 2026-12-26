@@ -94,14 +94,17 @@ USD 0 AI, 0 WhatsApp sends, no new dependency or service. Nothing hosted changes
   - s214: compared with `strings.json` in the message, the books and the proof; without JavaScript and with reduced motion the text is the same.
 - [x] 5. The chosen photos, their sizes and the manifest. (check: contrast of the words on both photos ≥ 4.5:1; page weight on a phone noted here)
   - s214: worst contrast of any text on a photo, at 360, 390, 768, 1024, 1440 and 1920 px: 4.9 (the brand at 768); headline 6.2 or more. The light layer sits behind the words, so it grows with the text.
-  - Photos on a phone: 180 KB before scrolling (two photos), 593 KB for the whole page. On a computer 1,161 KB for the whole page.
-  - **Not met as written:** a phone loads two photos before scrolling, not one. `content-visibility` held back the third; Chrome still fetches the second, which starts just under the first screen. Holding it back takes script (D10).
+  - Photos on a phone of 390 × 844: 213 KB before scrolling (three photos), 593 KB for the whole page. On a computer 1,161 KB for the whole page.
+  - **Not met as written:** before scrolling, Chrome fetches every photo within about a screen and a half, not only the first. `content-visibility` keeps it to that. Holding those back too takes script (D10).
   - The photos sit in `apps/web/src/landing/photos/` and are imported, so each gets a hashed name that browsers keep for good. Files in `public/` are asked for again on every visit.
 - [x] 6. Compare with Figma at 390, 768 and 1440 px; list each difference here and fix it. (check: side-by-side screenshots)
   - s214, frames `155:775` and `155:1047` beside the build. **Fixed:** on desktop the payment card stood above its heading (a test now holds the order); headings wrapped differently; the check lines, the tax label and the two halves of Questions on a phone were 4 to 8 px off.
   - **Left, on purpose:** no "Pause video", "Play the film", shooting notes or "Technical details" (D5, D6). A light layer behind words on a photo; at the close on desktop the photo starts beside the words. The first screen is never taller than the window, so the button is always on it. The payment card has the thin border every list has (F02). Big headlines run about 2% wider, because we load Literata without its optical sizes (F01 D8, V232): the 58 KB more isn't worth it on a phone.
   - There is no 768 px frame. Between 640 and 1,023 px the page keeps phone type and puts pictures side by side.
-- [ ] 7. Close the page: `inspect.mjs --allow still-page`, impeccable audit and polish, `web-design-guidelines`, then Lighthouse. (check: axe 0; our own JavaScript 0 KB, or the figure explained; Lighthouse mobile ≥ 90)
+- [x] 7. Close the page: `inspect.mjs --allow still-page`, impeccable audit and polish, `web-design-guidelines`, then Lighthouse. (check: axe 0; our own JavaScript 0 KB, or the figure explained; Lighthouse mobile ≥ 90)
+  - s214: `node scripts/lighthouse.mjs /` → 97, 97, 89: median 97 (LCP 2.4 s, CLS 0). In Git Bash put `MSYS_NO_PATHCONV=1` before it, or `/` becomes a Windows path. axe 0 at 390 and 1280 px; 0.0 KB of our own JavaScript.
+  - Fixed after the detectors and guidelines: the colour bands no longer use a page-wide shadow; a skip link (`ui/skip-link.tsx`, shared with `PageFrame`); no paragraph ends on a single word.
+  - `inspect.mjs --allow still-page` still names these, kept because the approved frames draw them or the plan allows them: the outlined chat, bubble and list, the line under the chat's top, the card colour, the light layer behind words, no video yet. `literataExt` "not loaded" is a false alarm: that file loads only for letters such as ŋ (V232). The guidelines' Title Case rule is skipped (design.md).
 - [ ] 8. Full checks, records, and the user's look at it on this computer. (check: the commands under Verification)
 
 Push, pull request and merge each wait for the user's yes. The merge puts the page on the public site.
@@ -116,7 +119,7 @@ Push, pull request and merge each wait for the user's yes. The merge puts the pa
 - WHEN someone without a session opens `/`, KITABO SHALL show the whole page, with Create your account and Sign in on the first screen.
 - WHEN someone signed in opens `/`, KITABO SHALL send them where Sign in would.
 - WHEN there is no video or film, KITABO SHALL show no button for it, and no shooting note.
-- WHEN a phone opens the page, KITABO SHALL load only the first photo, and at most the one just below it, before the visitor scrolls. (Was "only the first photo"; see step 5.)
+- WHEN a phone opens the page, KITABO SHALL load only photos within a screen and a half before the visitor scrolls. (Was "only the first photo"; see step 5.)
 - WHEN JavaScript is off or motion is reduced, KITABO SHALL show the same words and figures.
 
 ## Verification

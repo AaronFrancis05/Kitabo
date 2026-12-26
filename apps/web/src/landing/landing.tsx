@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { paths } from "../account/paths.ts";
 import { Button } from "../ui/button.tsx";
 import { cx } from "../ui/cx.ts";
+import { SkipLink } from "../ui/skip-link.tsx";
 import { words as shared } from "../ui/words.ts";
 import { Chat } from "./chat.tsx";
 import { Footer, type FooterLinks, TopBar } from "./frame.tsx";
@@ -53,8 +54,9 @@ export function Landing(links: FooterLinks) {
   const half = Math.ceil(answers.length / 2);
   return (
     <>
+      <SkipLink />
       <TopBar />
-      <main>
+      <main id="content" tabIndex={-1} className={styles.page}>
         <section className={cx(styles.over, styles.hero)}>
           <Picture photo={pictures.hero} className={styles.behind} first />
           <div className={styles.words}>
