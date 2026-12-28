@@ -1,8 +1,7 @@
 /* The place keeps its size and its stone, so nothing jumps and the words stay readable without the photo. */
 .picture {
-  /* motion/zoom.ts moves these with the scroll */
+  /* motion/zoom.ts moves the first photo with this, and the water over it */
   --zoom: 1;
-  --closed: 0%;
 
   position: relative;
   display: block;
@@ -18,10 +17,6 @@
   height: 100%;
   object-fit: cover;
   scale: var(--zoom);
-}
-
-.opens {
-  clip-path: inset(0 var(--closed));
 }
 
 /* A browser fetches a lazy photo long before it is near. Skipping the place until then saves the reader's data. */

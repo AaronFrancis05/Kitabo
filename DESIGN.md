@@ -152,7 +152,7 @@ Durations and curves are the Figma `Motion` variables. Animate only `transform`,
 
 - **Money never counts up or rolls.** Charts have no entrance animation. Nothing animates when a screen first loads.
 - A tap during an animation must work.
-- Landing page (ADR-0055): the first screen arrives in CSS. From the visitor's first move, texts rise into view (Motion), photos zoom slowly with the scroll and the wide one opens to its full width (GSAP), the wheel glides (Lenis), and the mouse ripples the first photo, never a face (Three.js). The band in the proof example stays the CSS scene of the signature idea. The page is complete without any of it, and with reduced motion or data saving nothing is fetched. The background video pauses with a button and stays off on phones and with reduced motion. No area of the page is dark (ADR-0024).
+- Landing page (ADR-0055): the first screen arrives in CSS. From the visitor's first move, headings rise line by line from behind a mask and texts follow (Motion), each photo opens from the side that suits its place, then drifts with the scroll, and the wide one grows from a window to its full width (GSAP), the wheel glides (Lenis), and the mouse ripples the first photo, never a face (Three.js). The band in the proof example stays the CSS scene of the signature idea. The page is complete without any of it, and with reduced motion or data saving nothing is fetched. The background video pauses with a button and stays off on phones and with reduced motion. No area of the page is dark (ADR-0024).
 
 ## Do's and Don'ts
 - Do show the source beside the claim. Don't add trust badges, invented numbers or made-up customers.

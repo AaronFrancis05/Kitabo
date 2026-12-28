@@ -218,7 +218,7 @@ async function wake(page: Page) {
     await page.keyboard.press("Shift"); // again if the page wasn't listening yet, as a visitor would
     return page.locator("html").getAttribute("class");
   };
-  await expect.poll(moving, { timeout: 12_000 }).toContain("lenis"); // the third of four parts
+  await expect.poll(moving, { timeout: 12_000 }).toContain("lenis"); // the fourth of five parts
   await page.waitForLoadState("networkidle");
 }
 
@@ -226,6 +226,9 @@ const seeThrough = (page: Page) => page.locator("[data-reveal]").evaluateAll((el
 
 test("texts arrive as someone scrolls, and every one ends up whole", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
+  /** What each text is made of. Titles are cut into lines while they rise, and must be put back. */
+  const made = () => page.locator("[data-reveal]").evaluateAll((els) => els.map((el) => el.innerHTML.replaceAll(' style=""', "")));
+  const before = await made();
   await wake(page);
   expect(await seeThrough(page)).toBeGreaterThan(20); // still to come
   await expect(page.locator("h1")).toHaveCSS("opacity", "1");
@@ -238,22 +241,48 @@ test("texts arrive as someone scrolls, and every one ends up whole", async ({ pa
   await expect.poll(() => seeThrough(page)).toBe(0);
   const styled = () => page.locator("[data-reveal]").evaluateAll((els: HTMLElement[]) => els.filter((el) => el.style.length > 0).length);
   await expect.poll(styled).toBe(0); // and nothing of the motion stays on them
+  await expect.poll(made).toEqual(before);
 });
 
-test("photos zoom with the scroll, and the wide one opens to its full width", async ({ page }) => {
+test("each photo opens as it is reached, with its picture showing from the start", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
   await wake(page);
-  const read = (index: number) => page.locator("main picture").nth(index).evaluate((el) => ({ zoom: Number(getComputedStyle(el.querySelector("img")!).scale), clip: getComputedStyle(el).clipPath }));
-  const to = (index: number, block: ScrollLogicalPosition) => page.locator("main picture").nth(index).evaluate((el, b) => el.scrollIntoView({ block: b }), block);
-  const wide = 6;
-  await to(wide, "end");
-  await expect.poll(async () => (await read(wide)).zoom).not.toBe(1);
-  const before = await read(wide);
-  await to(wide, "start");
-  await expect.poll(async () => (await read(wide)).clip).toMatch(/^inset\(0(px|%)?( 0(px|%)?)?\)$/);
-  const after = await read(wide);
-  expect(after.zoom).not.toBe(before.zoom);
-  expect(Math.min(before.zoom, after.zoom)).toBeGreaterThanOrEqual(1); // never smaller than its place
+  const frames = await page.locator("picture[data-opens]:not([data-opens=window])").all();
+  expect(frames.length).toBeGreaterThanOrEqual(7);
+  for (const [i, frame] of frames.entries()) {
+    const look = () => frame.evaluate((el) => ({ clip: getComputedStyle(el).clipPath, inside: getComputedStyle(el).contentVisibility, loaded: el.querySelector("img")!.naturalWidth > 0 }));
+    const { clip } = await look();
+    if (i === 0) expect(clip).toContain("100%"); // still shut; a later one may have opened beside the one before it
+    await frame.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    // Skipped contents (content-visibility: auto) made Chrome open an empty place and add the photo at the end (D18).
+    await expect.poll(async () => (await look()).inside, `photo ${i + 1}`).toBe("visible");
+    await expect.poll(async () => (await look()).clip, `photo ${i + 1}`).toBe("none");
+    expect((await look()).loaded, `photo ${i + 1}`).toBe(true);
+  }
+});
+
+test("photos drift with the scroll without showing an edge, and the wide one grows to its full width", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  await wake(page);
+  const wide = page.locator("picture[data-opens=window]");
+  const read = () => wide.evaluate((el) => {
+    const [frame, photo] = [el.getBoundingClientRect(), el.querySelector("img")!.getBoundingClientRect()];
+    return {
+      size: photo.width / frame.width,
+      gap: Math.max(photo.left - frame.left, photo.top - frame.top, frame.right - photo.right, frame.bottom - photo.bottom),
+      clip: getComputedStyle(el).clipPath,
+    };
+  });
+  const seen: Awaited<ReturnType<typeof read>>[] = [];
+  for (const away of [0.8, 0.5, 0.2, 0, -0.3]) {
+    await wide.evaluate((el, part) => scrollTo(0, el.getBoundingClientRect().top + scrollY - part * innerHeight), away);
+    await page.waitForTimeout(300);
+    seen.push(await read());
+  }
+  expect(seen[0]!.clip).toMatch(/^inset\([1-9]/); // a small window at first
+  expect(seen.at(-1)!.clip).toMatch(/^inset\(0(px|%)?( 0(px|%)?)*\)$/);
+  expect(new Set(seen.map((s) => s.size.toFixed(3))).size).toBeGreaterThan(2); // it moves
+  for (const { gap } of seen) expect(gap).toBeLessThanOrEqual(0); // and always covers its place
 });
 
 test("the mouse makes ripples on the first photo, and then the plain photo is back", async ({ page }) => {
@@ -356,7 +385,11 @@ test("turning reduced motion on stops everything where it is", async ({ page }) 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(() => seeThrough(page)).toBe(0);
   await page.locator("#how").scrollIntoViewIfNeeded();
-  expect(await page.locator("main picture img").evaluateAll((els) => els.filter((el) => !["none", "1"].includes(getComputedStyle(el).scale)).length)).toBe(0);
+  const moved = () => page.locator("main picture, main picture img").evaluateAll((els) => els.filter((el) => {
+    const { scale, transform, clipPath } = getComputedStyle(el);
+    return !["none", "1"].includes(scale) || (transform !== "none" && !new DOMMatrix(transform).isIdentity) || clipPath !== "none";
+  }).length);
+  expect(await moved()).toBe(0); // no photo is left shut, closer or shifted
 });
 
 test("the footer sends people to the shop's own places, the law and a contact", async ({ page }) => {
@@ -478,6 +511,7 @@ for (const width of [360, 390, 768, 1024, 1440, 1920]) {
         return photo.naturalWidth > 0 ? Math.round((100 * photo.getBoundingClientRect().height) / el.getBoundingClientRect().height) : 0;
       });
       await expect.poll(covered, "% of the section that its photo covers").toBeGreaterThanOrEqual(100); // more when zoomed
+      await expect.poll(() => section.locator("picture").evaluate((el) => getComputedStyle(el).clipPath), "the photo is open").toBe("none");
       for (const selector of words) {
         const text = selector.startsWith("header") ? page.locator(selector).last() : section.locator(selector).last();
         ratios[selector] = Math.round(10 * (await worstContrast(page, text))) / 10;

@@ -20,7 +20,7 @@ export const Chat = () => (
       </div>
       <div className={styles.messages}>
         <p className={cx("type-caption", styles.day)}>{week.sentOn}</p>
-        <div className={cx("type-body-m", styles.bubble)}>
+        <div className={cx("type-body-m", styles.bubble)} data-message>
           <p>{words.chat.week(week.range)}</p>
           <p>{words.chat.earned(amount(week.earned))}</p>
           <p>{words.chat.moneyIn(amount(week.moneyIn))}</p>

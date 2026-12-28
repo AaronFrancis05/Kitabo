@@ -55,9 +55,12 @@
   --side: var(--space-4);
 
   /* Longer than the shared Motion tokens, for this page only (ADR-0055). motion/times.ts reads them too. */
-  --enter: 1400ms;
-  --reveal: 800ms;
+  --enter: 1600ms;
+  --reveal: 900ms;
+  --open: 1300ms;
   --step: 90ms;
+  --ease-glide: cubic-bezier(0.16, 1, 0.3, 1); /* quick to start, slow to settle */
+  --ease-open: cubic-bezier(0.65, 0, 0.15, 1); /* for a photo that opens */
 }
 
 .page:focus {
@@ -143,28 +146,46 @@
 /* The first screen arrives by itself, in CSS: the libraries aren't here yet (ADR-0055). */
 @media (prefers-reduced-motion: no-preference) {
   .hero .words > * {
-    animation: arrive var(--reveal) var(--ease-out) backwards;
+    animation: arrive var(--reveal) var(--ease-glide) backwards;
+  }
+
+  /* The headline rises from behind a mask, as the later ones do. */
+  .hero .headline {
+    animation-name: uncover;
   }
 
   .hero .words > :nth-child(2) {
-    animation-delay: var(--step);
+    animation-delay: calc(2 * var(--step));
   }
 
   .hero .words > :nth-child(3) {
-    animation-delay: calc(2 * var(--step));
+    animation-delay: calc(4 * var(--step));
   }
 }
 
 /* Not on a phone: moving a photo that fills the screen cost it 4 Lighthouse points (s214). */
 @media (prefers-reduced-motion: no-preference) and (min-width: 40em) {
   .hero img {
-    animation: settle var(--enter) var(--ease-out) backwards;
+    animation: settle var(--enter) var(--ease-glide) backwards;
   }
 }
 
 @keyframes settle {
   from {
     transform: scale(1.12);
+  }
+}
+
+/* The mask stays where the headline will stand: it moves up exactly as the words do. */
+@keyframes uncover {
+  from {
+    clip-path: inset(-10% -5% 100% -5%);
+    transform: translateY(115%);
+  }
+
+  to {
+    clip-path: inset(-10% -5% -15% -5%);
+    transform: none;
   }
 }
 
@@ -521,5 +542,9 @@
 @media print {
   .page [data-reveal] {
     opacity: 1 !important;
+  }
+
+  .page picture {
+    clip-path: none !important;
   }
 }

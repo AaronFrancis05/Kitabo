@@ -6,7 +6,7 @@ const breathe = () => new Promise((done) => setTimeout(done, 0));
 
 /** Starts every part that suits this device, one after another. */
 export function move(): () => void {
-  const parts: (() => Promise<{ start: Part }>)[] = [() => import("./reveal.ts"), () => import("./zoom.ts")];
+  const parts: (() => Promise<{ start: Part }>)[] = [() => import("./reveal.ts"), () => import("./open.ts"), () => import("./zoom.ts")];
   if (matchMedia("(hover: hover) and (pointer: fine)").matches) parts.push(() => import("./glide.ts"), () => import("./ripple.ts"));
 
   const stops: (() => void)[] = [];

@@ -17,15 +17,15 @@ Sizes, gzipped, measured alone on 2026-12-26 with esbuild: Motion's small `anima
 
 | Library | Job | Where |
 |---|---|---|
-| Motion | Headings and texts arrive as they come into view | everywhere |
-| GSAP ScrollTrigger | Photos zoom slowly in or out with the scroll; the wide market photo opens to its full width | everywhere |
+| Motion | Headings and texts arrive line by line as they come into view; photos open from one side | everywhere |
+| GSAP, with ScrollTrigger and SplitText | Knows when a photo is reached; photos drift and zoom slowly with the scroll; the wide market photo grows from a window to its full width; cuts texts into lines and joins them again | everywhere |
 | Lenis | Mouse-wheel scrolling glides | computers with a mouse |
 | Three.js | Water ripples follow the mouse over the first photo, never over a face | computers with a mouse, fetched when the mouse first moves over it |
 
 - **The page comes first.** Nothing is fetched until the page has loaded and the visitor first scrolls, touches, moves the mouse or presses a key; then the parts start one after another. Starting them at `load` took Lighthouse mobile from 97 to 84 (blocking time 490–840 ms, 2026-12-26). The first screen's own entrance is CSS, because no library can be there in time; on a phone only its words move, because zooming a photo that fills the screen cost 4 points.
 - **Nothing depends on it.** The HTML is complete and visible. With reduced motion or data saving on, nothing is fetched at all.
 - **Everything else in ADR-0025 stands:** the dashboard uses no animation library, a number opening to its proof stays the signature move, and money never counts up or rolls.
-- **Times** the tokens lack (`--enter`, `--reveal`, `--step`) live in `landing.module.css` and nowhere else, until they are added to Figma's `Motion` collection.
+- **Times** the tokens lack (`--enter`, `--reveal`, `--open`, `--step`) and curves (`--ease-glide`, `--ease-open`) live in `landing.module.css` and nowhere else, until they are added to Figma's `Motion` collection.
 
 ## Options considered
 | Option | For | Against |
