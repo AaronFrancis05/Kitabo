@@ -309,30 +309,36 @@ test("the ripples never bend the trader's face", async ({ page }) => {
   const water = page.locator("main canvas");
   await expect(water).toHaveCount(1);
   await expect(water).toBeHidden({ timeout: 6_000 });
-  const [face, stall] = [{ x: 875, y: 150, width: 110, height: 170 }, { x: 1180, y: 420, width: 110, height: 170 }];
-  const look = () => Promise.all([page.screenshot({ clip: face }), page.screenshot({ clip: stall })]);
-  /** How much a colour changed on average, from 0 to 255. */
-  const change = (before: Buffer, after: Buffer) =>
-    page.evaluate(async (files) => {
-      const [a, b] = await Promise.all(
-        files.map(async (file) => {
-          const image = new Image();
-          image.src = `data:image/png;base64,${file}`;
-          await image.decode();
-          const draw = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height }).getContext("2d")!;
-          draw.drawImage(image, 0, 0);
-          return [...draw.getImageData(0, 0, image.width, image.height).data];
-        }),
-      );
-      return a!.reduce((sum, v, i) => sum + Math.abs(v - b![i]!), 0) / a!.length;
-    }, [before.toString("base64"), after.toString("base64")]);
-
-  const still = await look();
+  const places = [{ x: 875, y: 150, width: 110, height: 170 }, { x: 1180, y: 420, width: 110, height: 170 }]; // the face, and the stall
+  // Read from the water in every frame of one ripple. A screenshot comes too late on a computer without a graphics card.
+  await water.evaluate((canvas: HTMLCanvasElement, spots) => {
+    const read = () => spots.map(({ x, y, width, height }) => {
+      const draw = Object.assign(document.createElement("canvas"), { width, height }).getContext("2d")!;
+      const box = canvas.getBoundingClientRect();
+      const scale = canvas.width / box.width;
+      draw.drawImage(canvas, (x - box.left) * scale, (y - box.top) * scale, width * scale, height * scale, 0, 0, width, height);
+      return draw.getImageData(0, 0, width, height).data;
+    });
+    /** The most that a colour of each place changed on average, from 0 to 255, against the calm last frame. */
+    const watched = new Promise<number[]>((done) => {
+      const frames: Uint8ClampedArray[][] = [];
+      const next = () => {
+        if (!canvas.hidden) {
+          frames.push(read());
+          requestAnimationFrame(next);
+          return;
+        }
+        const calm = frames.at(-1)!;
+        done(spots.map((_, i) => Math.max(...frames.map((frame) => frame[i]!.reduce((sum, v, j) => sum + Math.abs(v - calm[i]![j]!), 0) / calm[i]!.length))));
+      };
+      // After the water's own listener, so each frame is read once it is drawn.
+      addEventListener("pointerdown", () => requestAnimationFrame(next), { once: true });
+    });
+    Object.assign(window, { watched });
+  }, places);
   await page.mouse.click(1080, 330); // between the two
-  await page.waitForTimeout(350);
-  const moved = await look();
-  const [onFace, onStall] = [await change(still[0], moved[0]), await change(still[1], moved[1])];
-  console.log(`  mean change of a colour: face ${onFace.toFixed(2)}, stall ${onStall.toFixed(2)}`);
+  const [onFace = 99, onStall = 0] = await page.evaluate(() => (window as unknown as { watched: Promise<number[]> }).watched);
+  console.log(`  most change of a colour: face ${onFace.toFixed(2)}, stall ${onStall.toFixed(2)}`);
   expect(onStall).toBeGreaterThan(1); // the water did move
   expect(onFace).toBeLessThan(1);
 });

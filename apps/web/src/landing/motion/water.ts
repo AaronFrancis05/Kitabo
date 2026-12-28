@@ -106,7 +106,7 @@ export async function pour(picture: HTMLElement): Promise<Water> {
   let before = 0;
   let next = 0;
   const draw = (now: number) => {
-    const passed = Math.min((now - before) / 1000, 0.05);
+    const passed = Math.max(now - before, 0) / 1000; // real time: on a slow computer a ripple has fewer frames, never a longer life
     before = now;
     let rippling = false;
     for (const drop of drops) {

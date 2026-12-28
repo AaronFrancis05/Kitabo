@@ -187,6 +187,7 @@ Push, pull request and merge each wait for the user's yes. The merge puts the pa
 - `loading="lazy"` alone fetches photos far ahead. With `content-visibility: auto` on a place of fixed size, Chrome waits until about a screen and a half.
 - **A screenshot hides a painting fault.** Photos opened as empty blocks (`content-visibility: auto` skipped what was inside), yet every screenshot showed them whole, because taking one makes Chrome paint. Only a film of real scrolling (Chrome's screencast) showed it.
 - **`IntersectionObserver` measures what `clip-path` leaves.** A photo shut to zero width was never "in view" after a jump, 9 times of 9. Use ScrollTrigger, which measures the place.
+- **GitHub's computer has no graphics card, and that found a real fault** (first run of PR #41: 235 of 237). The ripple's clock was capped per frame, so on a slow computer a 2-second ripple ran on for more than 6. It now follows real time. To repeat it here, start Chrome with `--use-angle=swiftshader --enable-unsafe-swiftshader --disable-gpu`.
 - Motion writes its last step onto what it moved, and `cancel()` doesn't take it off. Remove those styles by hand.
 - Unsplash's image server cuts and compresses a photo from its address (`rect`, `w`, `h`, `fm=webp`, `q`), so no image tool is needed here. Twenty requests at once time out on this network; three at a time work.
 
