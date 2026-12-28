@@ -8,6 +8,7 @@ import { Chat } from "./chat.tsx";
 import { Footer, type FooterLinks, TopBar } from "./frame.tsx";
 import styles from "./landing.module.css";
 import { Moving } from "./moving.tsx";
+import onPhoto from "./on-photo.module.css";
 import { Picture } from "./picture.tsx";
 import { type Photo, pictures } from "./pictures.ts";
 import { InTheBooks, ProofExample } from "./proof-example.tsx";
@@ -58,7 +59,7 @@ export function Landing(links: FooterLinks) {
       <SkipLink />
       <TopBar />
       <main id="content" tabIndex={-1} className={styles.page}>
-        <section className={cx(styles.over, styles.hero)}>
+        <section className={cx(styles.over, onPhoto.buttons, styles.hero)}>
           <Picture photo={pictures.hero} className={styles.behind} first />
           <div className={styles.words}>
             <h1 className={styles.headline}>{hero.title}</h1>
@@ -126,7 +127,7 @@ export function Landing(links: FooterLinks) {
           <Answers list={answers.slice(half)} />
         </section>
 
-        <section className={cx(styles.over, styles.close)}>
+        <section className={cx(styles.over, onPhoto.buttons, styles.close)}>
           <Picture photo={pictures.close} className={styles.behind} />
           <div className={styles.words}>
             <h2 className={styles.closing} data-reveal="title">{close.title}</h2>

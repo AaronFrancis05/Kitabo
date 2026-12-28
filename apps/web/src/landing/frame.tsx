@@ -4,11 +4,12 @@ import { AppLink } from "../ui/app-link.tsx";
 import { Button } from "../ui/button.tsx";
 import { cx } from "../ui/cx.ts";
 import styles from "./frame.module.css";
+import onPhoto from "./on-photo.module.css";
 import { words } from "./words.ts";
 
 /** Over the first photo. A phone shows only the brand and Sign in: the button is under the headline. */
 export const TopBar = () => (
-  <header id="top" className={styles.top}>
+  <header id="top" className={cx(styles.top, onPhoto.buttons)}>
     <div className={styles.bar}>
       <p className="type-heading-m">{words.brand}</p>
       <nav className={styles.places} aria-label={words.places}>

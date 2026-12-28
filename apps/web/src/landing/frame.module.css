@@ -82,7 +82,7 @@
   color: var(--color-text-primary);
   text-decoration: none;
   overflow-wrap: anywhere;
-  transition: color var(--duration-press) var(--ease-out);
+  transition: color var(--duration-state) var(--ease-out);
 }
 
 .place {

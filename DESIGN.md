@@ -142,7 +142,8 @@ Durations and curves are the Figma `Motion` variables. Animate only `transform`,
 |---|---|---|---|
 | **A number opens into its proof** (signature) | The tapped amount travels to the top of the proof while the sheet rises. Then the band wipes across the matched line | `open` + `ease/move` for the amount, `open` + `ease/out` for the sheet, then `state` for the band | Cross-fade; the band is already there |
 | Closing the proof | The same in reverse, from the Close button. Browser Back closes it at once (V132) | `close` + `ease/out` | Cross-fade |
-| Press, hover | Background colour only. Hover only for a mouse | `press` | Same |
+| Press | Background colour only | `press` | Same |
+| Hover | Colours only, and only for a mouse. Over a photo, a button's own colour gets stronger, never dark | `state`; `open` over a photo | Same |
 | Segment, checkbox, "Technical details", Connect card status | A short fade in place | `state` | Same |
 | Loading to data | The blocks fade into the values, and nothing shifts | `state` | Same |
 | An answered item leaves the list | It fades, and the items below move up | `state` + `ease/move` | It fades; the rest jump into place |

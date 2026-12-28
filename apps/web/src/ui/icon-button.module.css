@@ -10,7 +10,7 @@
   background: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--duration-press) var(--ease-out);
+  transition: background-color var(--duration-state) var(--ease-out);
 }
 
 .secondary {

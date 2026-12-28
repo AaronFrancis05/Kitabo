@@ -229,7 +229,12 @@ test("texts arrive as someone scrolls, and every one ends up whole", async ({ pa
   await wake(page);
   expect(await seeThrough(page)).toBeGreaterThan(20); // still to come
   await expect(page.locator("h1")).toHaveCSS("opacity", "1");
-  for (const part of await page.locator("[data-reveal]").all()) await part.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  // Two frames at each text, as with real scrolling: on a busy computer a burst of jumps can pass one between two frames, unseen.
+  for (const part of await page.locator("[data-reveal]").all())
+    await part.evaluate((el) => new Promise((seen) => {
+      el.scrollIntoView({ block: "center" });
+      requestAnimationFrame(() => requestAnimationFrame(seen));
+    }));
   await expect.poll(() => seeThrough(page)).toBe(0);
   const styled = () => page.locator("[data-reveal]").evaluateAll((els: HTMLElement[]) => els.filter((el) => el.style.length > 0).length);
   await expect.poll(styled).toBe(0); // and nothing of the motion stays on them
@@ -382,6 +387,47 @@ test("both buttons on the first photo have a solid face, so no photo shows throu
   const buttons = page.locator("h1 ~ div > a");
   await expect(buttons).toHaveCount(2);
   for (const face of await buttons.evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor))) expect(face).toMatch(/^rgb\(/); // rgba is see-through
+});
+
+test("the mouse makes every button over a photo stronger in its own colour, never dark", async ({ page }) => {
+  test.setTimeout(40_000);
+  await page.setViewportSize({ width: 1366, height: 633 });
+  await page.goto("/", { waitUntil: "networkidle" });
+  /** The painted fill and words: opacity, brightness, colourfulness (0 is grey), and the contrast between them. */
+  const look = (el: Locator) => el.evaluate((a) => {
+    const { backgroundColor, color, transitionDuration, transitionProperty } = getComputedStyle(a);
+    const draw = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d")!;
+    const paint = (value: string) => {
+      draw.clearRect(0, 0, 1, 1);
+      draw.fillStyle = value;
+      draw.fillRect(0, 0, 1, 1);
+      const [r = 0, g = 0, b = 0, alpha = 0] = draw.getImageData(0, 0, 1, 1).data;
+      const [lr = 0, lg = 0, lb = 0] = [r, g, b].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+      return { alpha, light: 0.2126 * lr + 0.7152 * lg + 0.0722 * lb, colourful: Math.max(r, g, b) - Math.min(r, g, b) };
+    };
+    const fill = paint(backgroundColor);
+    const words = paint(color).light;
+    const contrast = (Math.max(fill.light, words) + 0.05) / (Math.min(fill.light, words) + 0.05);
+    return { ...fill, color, contrast, transitionDuration, transitionProperty };
+  });
+  const buttons = await page.locator("header a, h1 ~ div > a, main section:last-of-type a").all();
+  expect(buttons.length).toBe(8);
+  for (const button of buttons) {
+    const rest = await look(button);
+    expect(rest.transitionProperty).toContain("background-color");
+    expect(parseFloat(rest.transitionDuration)).toBeGreaterThanOrEqual(0.2);
+    const green = rest.alpha === 255 && rest.light < 0.4;
+    await button.hover();
+    await expect.poll(async () => {
+      const { alpha, colourful } = await look(button);
+      return alpha === 255 && colourful >= (green ? rest.colourful * 1.5 : 20);
+    }).toBe(true);
+    await page.waitForTimeout(400); // the fade is over
+    const over = await look(button);
+    expect(over.color).toBe(rest.color);
+    expect(over.light).toBeGreaterThan(green ? rest.light * 0.6 : 0.5);
+    expect(over.contrast).toBeGreaterThanOrEqual(4.5);
+  }
 });
 
 /** The lowest contrast of a text's colour with anything the photo and its light layer put behind it. */

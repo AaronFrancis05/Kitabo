@@ -394,24 +394,36 @@
     object-position: 5% 35%;
   }
 
-  .over.close .behind {
-    inset-inline-start: max(38%, var(--start) + 36rem);
+  /* The person stands in the middle of this photo, so it starts under the words: that keeps the headline off the face. */
+  .close {
+    --from: max(60rem - 50%, var(--start) + 17rem); /* the photo's left edge */
+    --to: calc(var(--start) + 54rem); /* where the light ends */
   }
 
-  .close img {
+  .close .behind {
+    background: var(--color-bg-page);
+  }
+
+  .over.close img {
+    inset-inline-start: var(--from);
+    width: calc(100% - var(--from));
     object-position: 35% 20%;
   }
 
+  /* One slow, even curve across the photo, with no edge or band to see (F03 D16). */
   .close .behind::after {
     position: absolute;
     inset: 0;
     background: linear-gradient(
       to right,
-      var(--color-bg-page),
-      var(--haze) 5rem,
-      var(--haze-soft) 11rem,
-      color-mix(in srgb, var(--haze) 18%, transparent) 16rem,
-      transparent 21rem
+      var(--color-bg-page) var(--from),
+      color-mix(in srgb, var(--color-bg-page) 95%, transparent) calc(0.85 * var(--from) + 0.15 * var(--to)),
+      color-mix(in srgb, var(--color-bg-page) 84%, transparent) calc(0.70 * var(--from) + 0.30 * var(--to)),
+      color-mix(in srgb, var(--color-bg-page) 68%, transparent) calc(0.55 * var(--from) + 0.45 * var(--to)),
+      color-mix(in srgb, var(--color-bg-page) 48%, transparent) calc(0.40 * var(--from) + 0.60 * var(--to)),
+      color-mix(in srgb, var(--color-bg-page) 27%, transparent) calc(0.25 * var(--from) + 0.75 * var(--to)),
+      color-mix(in srgb, var(--color-bg-page) 10%, transparent) calc(0.12 * var(--from) + 0.88 * var(--to)),
+      transparent var(--to)
     );
     content: "";
   }
