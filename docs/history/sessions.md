@@ -1293,4 +1293,25 @@
 - **NOT verified:** sign-up and setup live; the web pages on a real phone; whether Chrome warns on the public sign-in page.
 - **Spent:** USD 0 AI; 2 WhatsApp replies (Connect); 2 reset emails.
 - **Later the same day:** three Production settings added (two for the web app, `WA_BOT_NUMBER` for the API), then the push and the pull request, each with the user's yes.
-- **Next step:** the merge, with the user's yes, then the public site.
+- **Merged with the user's yes:** PR #40, `3b2c9c2`. Password and Google sign-in work on the public site. The reset link there waits for the hourly email limit.
+- **Then:** the user chose F03 next, with photos and video to come later, in a new session. Findings are in [its plan](../../plans/F03-landing.md); no code.
+- **Next step:** try that link (Q117), then plan F03.
+
+## Session 213 · 2026-12-26 · F03 planned
+- **Result:** the [plan](../../plans/F03-landing.md) is approved. No code.
+- **Decided by the user:** the approved words go live as they are, although six claims don't work yet; Unsplash photos for now; no line about invitations; signed-in people go straight to their shop; build in a new session.
+- **On the way:** a stranger can't finish signing up today (mailer, Google's test mode, WhatsApp test number); it is in the plan's risks.
+- **NOT verified:** the reset link on the public address (Q117); no Unsplash photo has been looked at.
+- **Spent:** USD 0 AI; 0 WhatsApp sends.
+- **Next step:** build F03 from step 1.
+
+## Session 214 · 2026-12-26 · F03 built, nothing pushed
+- **Result:** the landing page works on this computer: approved words, ten Unsplash photos, the weekly message and one payment with its proof, no script of ours. Lighthouse mobile 97. Evidence is in the [plan](../../plans/F03-landing.md), Result.
+- **Decided by the user:** all eight recommended photos; "all of them" for the top and the close, so the recommended pair went in.
+- **On the way:** the contrast test first passed on a photo that wasn't showing; the card stood above its heading on desktop until the frames were laid beside the page. Before scrolling, a phone fetches three photos (213 KB), not one as the plan asked.
+- **After the first look (user):** motion with four libraries (ADR-0055) and a full footer with a stand-in email. The libraries first cost 13 Lighthouse points; fetching them at the visitor's first move, and no opening zoom on phones, brought it back.
+- **After the second look (user):** "See how it works" became the outlined, solid button; the footer's links lost their underline (D13). Then a lighter, softer haze on the first and last photos (D14), and buttons that fade to a stronger shade of their own colour over a photo (D15; an ink fill was tried and refused as too dark), and a last photo that starts under the words and fades slowly into the page (D16). Last, the user's own logo on every page and as the tab icon (D17).
+- **After the sixth look (user):** smoother motion from better references: photos open each in their own way, texts arrive line by line (D18). Films of real scrolling showed empty photo places that screenshots hid, and a new test found one photo that never opened after a jump; both are fixed.
+- **NOT verified:** a real phone, Safari, Firefox, a screen reader, anything hosted; the reset link on the public address (Q117, not tried yet).
+- **Spent:** USD 0 AI; 0 WhatsApp sends; about 145 Firecrawl credits for the photo search.
+- **Next step:** the user's look, then push, pull request and merge.

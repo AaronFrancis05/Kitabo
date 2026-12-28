@@ -35,6 +35,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Every page. Built files need no CSP of their own.
-  matcher: "/((?!_next/static|_next/image|favicon.ico).*)",
+  // Every page. Built files need no CSP of their own, and an icon must not renew the session beside its page.
+  matcher: "/((?!_next/static|_next/image|favicon.ico$|icon.svg$|apple-icon.png$).*)",
 };

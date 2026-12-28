@@ -1,6 +1,6 @@
 # ADR-0025: Native motion with one signature move: a number opens into its proof
 
-- **Status:** accepted
+- **Status:** accepted; for the landing page only, "no animation library" and "CSS only" are replaced by [ADR-0055](0055-landing-page-motion-libraries.md) (2026-12-26)
 - **Date:** 2026-12-22
 - **Feature(s):** D5–D7, D-review, F01–F16
 - **Deciders:** user + Claude session 99

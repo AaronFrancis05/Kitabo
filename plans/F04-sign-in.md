@@ -1,6 +1,6 @@
 # F04 · Sign-in, shop setup and Connect WhatsApp
 
-Status: in-progress
+Status: done (merged 2026-12-26, PR #40)
 
 **Request:** "Plan F04 (sign-in). F02 is done on branch f02-ui-primitives; check first that it is on main. Read .claude/rules/design.md, DESIGN.md, the F04 row of docs/context-map.md, the F02 plan's Decisions and the parts in apps/web/src/ui. Settle first whether the browser or our web server calls the API. Stop for approval before building."
 **Builds on:** B23 (API and accounts), F01, F02 · **Gate:** D2 (passed 2026-12-24) · **Branch:** `f04-sign-in`, cut from `main` with F02 on it (PR #37, `0e40b4e`)
@@ -241,9 +241,14 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 - **D28** built: `pnpm lint` and `typecheck` exit 0; `pnpm test` 146 files / 2,901 passed; `pnpm test:web` 193 passed; `pnpm test:chain` 1 passed. Committed, not pushed.
 - **Cleaned up:** the user signed out (0 sessions left) and removed the temporary address; from outside, hosted Auth refuses it again and still accepts the three Preview ones. The local app is stopped.
 
+2026-12-26 · session 212 · **Merged with the user's yes: PR #40, `3b2c9c2`.** Its first run failed typecheck on a clean copy (`next-env.d.ts`); fixed in `bf856b5`, then every check passed. Production: web `dpl_BgUUPRhz11j6rSC76i9RDfhT1J8K` and API `dpl_EGsHTQgxs5gLNziGunZrJk9sScQv` READY, both `fra1`.
+- **From outside:** API `/health` 200 at `3b2c9c2`; `/v1/me` and Connect without a sign-in 401; Sign in, sign-up and reset 200; Home and Connect send a visitor to Sign in; `/preview` 404; hosted Auth accepts the three public callback addresses.
+- **By the user, in Chrome on a computer:** password sign-in (06:10:47 UTC) and Google twice (06:11:30, 06:11:40) on `kitabo-web.vercel.app`, no red page.
+- **Reset link there: not checked yet.** The third email within an hour was refused (429, V113), and the page said so.
+
 ## Result
 
-**2026-12-26, session 212.** Sign-in is deployed on Preview from `f7806f1`, and every live check but sign-up has passed. There is no pull request, and the public site is unchanged.
+**2026-12-26, session 212.** Sign-in is deployed on Preview from `f7806f1`, and every live check but sign-up has passed. It was merged the same day (PR #40) and is live on `kitabo-web.vercel.app`.
 
 | Live check | State |
 |---|---|
@@ -253,12 +258,14 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 | Reset email and its link | works; on the Preview address Chrome's red page covers it (Q117) |
 | New password, password sign-in | work, from a local build against hosted Auth and the API preview |
 | Connect WhatsApp from the web page | works, from the same local build: QR code, Yes in WhatsApp, page follows by itself |
+| Public site: password and Google sign-in | work, no red page |
+| Public site: the reset link, and a new Connect code | not checked yet |
 | The web pages on a real phone | not checked; the phone only scanned the code and said Yes |
 | Sign-up and shop setup | not checked live, by the user's choice of account; `pnpm test:chain` covers them |
 
 **Evidence:** lint and typecheck exit 0; `pnpm test` 146 files / 2,901 passed; `pnpm test:web` 193 passed; `pnpm test:chain` 1 passed; the rest is in Progress.
 
-**Before a merge:** a merge to `main` deploys the public `kitabo-web.vercel.app`. Production got its settings on 2026-12-26 with the user's yes, read back equal: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` on `kitabo-web`, and `WA_BOT_NUMBER` on `kitabo-api`, without which Connect shows an error. The bot itself still answers from Preview, on the same database. They count from the next Production deploy. Q110's branch (PR #39) also changes `docs/facts.md`, `memory.md` and `sessions.md`, so whoever merges second fixes those three.
+**Production settings:** Production got its settings on 2026-12-26 with the user's yes, read back equal: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` on `kitabo-web`, and `WA_BOT_NUMBER` on `kitabo-api`, without which Connect shows an error. The bot itself still answers from Preview, on the same database. Q110's branch (PR #39) also changes `docs/facts.md`, `memory.md` and `sessions.md`, so whoever merges second fixes those three.
 
 ## What we learned
 
@@ -270,4 +277,4 @@ AI: USD 0. WhatsApp: 0 while building; the live check is a few free replies insi
 
 ## Next session
 
-"F04, the merge (plans/F04-sign-in.md), branch f04-sign-in: the live check is done. It is pushed with a pull request open, and Production has its settings. Ask me before the merge. Then check sign-in and Connect on the public site, and look for Chrome's warning (Q117)."
+F03, the landing page: the prompt is in [its plan](F03-landing.md).

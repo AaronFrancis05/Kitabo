@@ -1,0 +1,146 @@
+.top {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+}
+
+.bar,
+.inside {
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: max(var(--space-4), env(safe-area-inset-left)) max(var(--space-4), env(safe-area-inset-right));
+}
+
+.bar {
+  display: flex;
+  gap: var(--space-6);
+  align-items: center;
+  padding-block: var(--space-2);
+}
+
+.places,
+.wideOnly {
+  display: none;
+}
+
+.account {
+  display: flex;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+.footer {
+  background: var(--color-bg-tile);
+}
+
+.inside {
+  display: grid;
+  gap: var(--space-10);
+  padding-block: var(--space-12) max(var(--space-4), env(safe-area-inset-bottom));
+}
+
+.brand {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  max-width: 24rem;
+}
+
+.name {
+  padding-bottom: var(--space-4);
+}
+
+.quiet,
+.last {
+  color: var(--color-text-secondary);
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, auto)); /* as wide as their words, so an address keeps to one line */
+  gap: var(--space-8) var(--space-4);
+  justify-content: space-between;
+}
+
+.group {
+  min-width: 0;
+}
+
+.group ul {
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--size-control);
+  min-height: var(--size-control);
+  color: var(--color-text-primary);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: color var(--duration-state) var(--ease-out);
+}
+
+.place {
+  padding-block: var(--space-2);
+}
+
+.last {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-6);
+  align-items: center;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.last > :last-child {
+  margin-inline-start: auto;
+}
+
+@media (hover: hover) {
+  .link:hover {
+    color: var(--color-text-secondary);
+  }
+}
+
+@media (min-width: 40em) {
+  .bar,
+  .inside {
+    padding-inline: var(--space-8);
+  }
+
+  .groups {
+    grid-template-columns: repeat(4, minmax(0, auto));
+  }
+}
+
+@media (min-width: 64em) {
+  .bar,
+  .inside {
+    padding-inline: var(--space-16);
+  }
+
+  .bar {
+    padding-block: var(--space-4);
+  }
+
+  .inside {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: var(--space-16) var(--space-20);
+    padding-block: var(--space-20) var(--space-6);
+  }
+
+  .last {
+    grid-column: 1 / -1;
+  }
+
+  .places {
+    display: flex;
+  }
+
+  .wideOnly {
+    display: block;
+  }
+}

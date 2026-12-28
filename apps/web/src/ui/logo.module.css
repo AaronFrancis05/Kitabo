@@ -1,0 +1,36 @@
+/* Sized in rem, so it grows with the reader's text. */
+.logo,
+.mark {
+  display: block;
+  flex: none;
+  width: auto;
+  height: 2rem;
+}
+
+.large {
+  height: 3rem;
+}
+
+.mark {
+  height: 1.5rem;
+}
+
+.ink {
+  fill: var(--color-text-primary);
+}
+
+.green {
+  fill: var(--color-action-primary);
+}
+
+.line {
+  fill: var(--color-chart-comparison);
+}
+
+@media (forced-colors: active) {
+  .ink,
+  .green,
+  .line {
+    fill: CanvasText;
+  }
+}

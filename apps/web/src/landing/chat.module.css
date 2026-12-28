@@ -1,0 +1,68 @@
+.message {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  max-width: 24.375rem;
+}
+
+.chat {
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-bg-page);
+}
+
+.header {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--color-border-subtle);
+  background: var(--color-bg-card);
+}
+
+.header svg {
+  flex: none;
+}
+
+.face {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-tile);
+}
+
+.quiet,
+.day,
+.time {
+  color: var(--color-text-secondary);
+}
+
+.messages {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  justify-items: start;
+  padding: var(--space-4) var(--space-4) var(--space-6);
+}
+
+.day {
+  justify-self: center;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-tile);
+}
+
+.bubble {
+  max-width: 18.75rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-sm);
+  background: var(--color-bg-card);
+}
+
+.time {
+  margin-top: var(--space-1);
+  text-align: end;
+}

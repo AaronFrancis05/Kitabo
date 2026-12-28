@@ -14,7 +14,13 @@
   text-decoration: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--duration-press) var(--ease-out);
+  transition: var(--button-time, var(--duration-state)) var(--ease-out);
+  transition-property: background-color, border-color, color;
+}
+
+/* A press answers at once. */
+.button:active {
+  transition-duration: var(--duration-press);
 }
 
 .button svg {
@@ -39,12 +45,12 @@
 
 @media (hover: hover) {
   .primary:hover {
-    background: var(--color-action-primary-hover);
+    background: var(--button-primary-hover, var(--color-action-primary-hover));
   }
 
   .secondary:hover,
   .quiet:hover {
-    background: var(--color-bg-row-hover);
+    background: var(--button-hover, var(--color-bg-row-hover));
   }
 
   .danger:hover {
@@ -53,12 +59,12 @@
 }
 
 .primary:active {
-  background: var(--color-action-primary-pressed);
+  background: var(--button-primary-press, var(--color-action-primary-pressed));
 }
 
 .secondary:active,
 .quiet:active {
-  background: var(--color-bg-field);
+  background: var(--button-press, var(--color-bg-field));
 }
 
 .danger:active {

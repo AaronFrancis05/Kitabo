@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cx } from "../ui/cx.ts";
+import { Logo } from "../ui/logo.tsx";
 import { OnlineStatus } from "../ui/online-status.tsx";
 import { OfflineBanner } from "../ui/states.tsx";
 import styles from "./account-page.module.css";
@@ -18,7 +19,7 @@ type Props = {
 export const AccountPage = ({ title, lead, note, aside, children }: Props) => (
   <>
     <header className={styles.brand}>
-      <p className="type-heading-m">Kitabo</p>
+      <p><Logo /></p>
       {aside}
     </header>
     <main className={styles.page}>

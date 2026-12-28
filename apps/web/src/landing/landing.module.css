@@ -1,0 +1,550 @@
+/*
+ * Three widths: a phone, 40em (pictures side by side, still phone type), and 64em (the 1440 frame).
+ * Text sizes are the approved ones for each; the type-* classes hold the ones that never change.
+ */
+.headline,
+.closing {
+  font-size: var(--type-display-l-size);
+  font-weight: 500;
+  line-height: var(--type-display-l-line-height);
+  letter-spacing: -0.02em;
+}
+
+.title {
+  font-size: var(--type-heading-l-size);
+  font-weight: 500;
+  line-height: var(--type-heading-l-line-height);
+  letter-spacing: -0.01em;
+}
+
+.sub {
+  font-size: var(--type-heading-s-size);
+  font-weight: 500;
+  line-height: var(--type-heading-s-line-height);
+}
+
+.lead {
+  max-width: 40rem;
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line-height);
+}
+
+.headline,
+.closing,
+.title,
+.sub {
+  overflow-wrap: break-word;
+}
+
+/* No last line of one word. */
+.lead,
+.point > p,
+.answer > p,
+.proof > p {
+  text-wrap: pretty;
+}
+
+.headline,
+.answer > h3 {
+  text-wrap: balance;
+}
+
+/* Sections. Each is as wide as the screen, with its content in a 90rem column. */
+
+.page {
+  --side: var(--space-4);
+
+  /* Longer than the shared Motion tokens, for this page only (ADR-0055). motion/times.ts reads them too. */
+  --enter: 1600ms;
+  --reveal: 900ms;
+  --open: 1300ms;
+  --step: 90ms;
+  --ease-glide: cubic-bezier(0.16, 1, 0.3, 1); /* quick to start, slow to settle */
+  --ease-open: cubic-bezier(0.65, 0, 0.15, 1); /* for a photo that opens */
+}
+
+.page:focus {
+  outline: none;
+}
+
+.section,
+.words {
+  --column: calc(50% - 45rem + var(--side));
+
+  padding-inline: max(var(--side), var(--column), env(safe-area-inset-left)) max(var(--side), var(--column), env(safe-area-inset-right));
+}
+
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  padding-block: var(--space-12);
+}
+
+.tile {
+  background: var(--color-bg-tile);
+}
+
+.heading,
+.point,
+.problems,
+.answers,
+.answer,
+.shown,
+.steps,
+.ways,
+.stories,
+.problem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+
+.heading,
+.point {
+  gap: var(--space-2);
+}
+
+.problem,
+.ways,
+.stories {
+  gap: var(--space-8);
+}
+
+.problems,
+.answers,
+.steps {
+  gap: var(--space-6);
+}
+
+.answer {
+  gap: var(--space-1);
+}
+
+.shown {
+  gap: var(--space-4);
+}
+
+.point > p {
+  max-width: 35rem;
+}
+
+.point > .estimate {
+  color: var(--color-text-secondary);
+}
+
+/* Words over a photo: the first screen and the close */
+
+.over {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  isolation: isolate;
+}
+
+/* The first screen arrives by itself, in CSS: the libraries aren't here yet (ADR-0055). */
+@media (prefers-reduced-motion: no-preference) {
+  .hero .words > * {
+    animation: arrive var(--reveal) var(--ease-glide) backwards;
+  }
+
+  /* The headline rises from behind a mask, as the later ones do. */
+  .hero .headline {
+    animation-name: uncover;
+  }
+
+  .hero .words > :nth-child(2) {
+    animation-delay: calc(2 * var(--step));
+  }
+
+  .hero .words > :nth-child(3) {
+    animation-delay: calc(4 * var(--step));
+  }
+}
+
+/* Not on a phone: moving a photo that fills the screen cost it 4 Lighthouse points (s214). */
+@media (prefers-reduced-motion: no-preference) and (min-width: 40em) {
+  .hero img {
+    animation: settle var(--enter) var(--ease-glide) backwards;
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: scale(1.12);
+  }
+}
+
+/* The mask stays where the headline will stand: it moves up exactly as the words do. */
+@keyframes uncover {
+  from {
+    clip-path: inset(-10% -5% 100% -5%);
+    transform: translateY(115%);
+  }
+
+  to {
+    clip-path: inset(-10% -5% -15% -5%);
+    transform: none;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+
+/* At most the drawn height, and never taller than the screen, so the button is on it. */
+.hero {
+  min-height: min(780px, 100svh);
+  padding-top: 60px;
+}
+
+.close {
+  min-height: 640px;
+}
+
+.over .behind {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+
+/*
+ * A light layer, never a dark one, only where words are. It grows with them, so it holds at any text size.
+ * e2e/landing.spec.ts measures 4.5:1 over the real photo.
+ */
+.over {
+  --veil: color-mix(in srgb, var(--color-bg-page) 86%, transparent); /* behind the bar at the top */
+
+  /* Behind the words, lighter so the photo shows (F03 D14). At 70% a phone's headline is down to 4.6:1. */
+  --haze: color-mix(in srgb, var(--color-bg-page) 78%, transparent);
+  --haze-soft: color-mix(in srgb, var(--haze) 55%, transparent);
+}
+
+.hero .behind::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, var(--veil), transparent 120px);
+  content: "";
+}
+
+.words {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  width: 100%;
+  padding-block: var(--space-20) var(--space-8);
+  background: linear-gradient(to bottom, transparent, var(--haze) var(--space-20));
+}
+
+.close .words {
+  padding-bottom: var(--space-12);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+/* What you really earned */
+
+.earnedPhoto {
+  height: 400px;
+}
+
+.earnedWords {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  padding: var(--space-8) max(var(--space-4), env(safe-area-inset-right)) var(--space-12) max(var(--space-4), env(safe-area-inset-left));
+}
+
+/* Proof */
+
+.proof {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.example {
+  margin-block: var(--space-2);
+}
+
+/* Heights of the photos on a phone */
+
+.problemPhoto {
+  height: 320px;
+}
+
+.wayPhoto,
+.storyPhoto {
+  height: 240px;
+}
+
+.film {
+  height: 360px;
+}
+
+/* One list on a phone, so the second half follows as closely as any other question. */
+@media (max-width: 39.99em) {
+  .questions > :last-child {
+    margin-top: calc(var(--space-6) - var(--space-8));
+  }
+}
+
+@media (min-width: 40em) {
+  .page {
+    --side: var(--space-8);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .ways,
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+
+  .stories,
+  .questions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-6);
+  }
+
+  .questions > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .earned {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 8fr);
+  }
+
+  .earnedPhoto {
+    height: auto;
+    min-height: 100%;
+  }
+
+  .earnedWords {
+    align-content: center;
+    padding: var(--space-12) var(--space-8);
+  }
+
+  .problemPhoto,
+  .film {
+    height: 420px;
+  }
+}
+
+@media (min-width: 64em) {
+  .headline {
+    font-size: var(--type-display-xl-size);
+    line-height: var(--type-display-xl-line-height);
+  }
+
+  .title {
+    font-size: var(--type-display-l-size);
+    line-height: var(--type-display-l-line-height);
+    letter-spacing: -0.02em;
+  }
+
+  .sub {
+    font-size: var(--type-heading-m-size);
+    line-height: var(--type-heading-m-line-height);
+    letter-spacing: -0.01em;
+  }
+
+  .lead {
+    font-size: var(--type-body-l-size);
+    line-height: var(--type-body-l-line-height);
+  }
+
+  .page {
+    --side: var(--space-16);
+  }
+
+  .section {
+    gap: var(--space-12);
+    padding-block: var(--space-20);
+  }
+
+  .heading {
+    gap: var(--space-4);
+  }
+
+  .hero {
+    min-height: min(820px, 100svh);
+    padding-top: 76px;
+  }
+
+  .words,
+  .close .words {
+    gap: var(--space-6);
+    padding-bottom: var(--space-16);
+  }
+
+  /* The words move beside the person, so the light comes from the left, where the words start. */
+  .words {
+    background: none;
+  }
+
+  .over {
+    --start: max(0px, 50% - 45rem); /* where the 90rem column begins */
+  }
+
+  .hero .behind::after {
+    background:
+      linear-gradient(
+        to right,
+        var(--haze) calc(var(--start) + 42rem),
+        var(--haze-soft) calc(var(--start) + 53rem),
+        transparent calc(var(--start) + 64rem)
+      ),
+      linear-gradient(to bottom, var(--veil), transparent 130px);
+  }
+
+  .hero img {
+    object-position: 5% 35%;
+  }
+
+  /* The person stands in the middle of this photo, so it starts under the words: that keeps the headline off the face. */
+  .close {
+    --from: max(60rem - 50%, var(--start) + 17rem); /* the photo's left edge */
+    --to: calc(var(--start) + 54rem); /* where the light ends */
+  }
+
+  .close .behind {
+    background: var(--color-bg-page);
+  }
+
+  .over.close img {
+    inset-inline-start: var(--from);
+    width: calc(100% - var(--from));
+    object-position: 35% 20%;
+  }
+
+  /* One slow, even curve across the photo, with no edge or band to see (F03 D16). */
+  .close .behind::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to right,
+      var(--color-bg-page) var(--from),
+      color-mix(in srgb, var(--color-bg-page) 95%, transparent) calc(0.85 * var(--from) + 0.15 * var(--to)),
+      color-mix(in srgb, var(--color-bg-page) 84%, transparent) calc(0.70 * var(--from) + 0.30 * var(--to)),
+      color-mix(in srgb, var(--color-bg-page) 68%, transparent) calc(0.55 * var(--from) + 0.45 * var(--to)),
+      color-mix(in srgb, var(--color-bg-page) 48%, transparent) calc(0.40 * var(--from) + 0.60 * var(--to)),
+      color-mix(in srgb, var(--color-bg-page) 27%, transparent) calc(0.25 * var(--from) + 0.75 * var(--to)),
+      color-mix(in srgb, var(--color-bg-page) 10%, transparent) calc(0.12 * var(--from) + 0.88 * var(--to)),
+      transparent var(--to)
+    );
+    content: "";
+  }
+
+  .problem {
+    grid-template-columns: minmax(0, 25fr) minmax(0, 14fr);
+    gap: var(--space-16);
+    align-items: center;
+  }
+
+  .problems {
+    gap: var(--space-10);
+  }
+
+  .problemPhoto {
+    height: 600px;
+  }
+
+  .ways {
+    grid-template-columns: minmax(0, 17fr) minmax(0, 13fr) minmax(0, 9fr);
+    gap: var(--space-8);
+  }
+
+  .wayPhoto {
+    height: 400px;
+  }
+
+  .earned {
+    min-height: 820px;
+  }
+
+  .earnedWords {
+    gap: var(--space-8);
+    max-width: 48rem;
+    padding: var(--space-20) var(--space-16) var(--space-20) var(--space-20);
+  }
+
+  /* The words, the row and the note stay together in the middle, beside the proof. */
+  .proof {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    grid-template-rows: 1fr auto auto auto 1fr;
+    gap: var(--space-8) var(--space-20);
+  }
+
+  .proof > :nth-child(1) {
+    grid-row: 2;
+  }
+
+  .proof > :nth-child(2) {
+    grid-row: 3;
+  }
+
+  .proof > :nth-child(4) {
+    grid-row: 4;
+  }
+
+  .proof .title {
+    max-width: 32.5rem;
+  }
+
+  .example {
+    grid-row: 1 / -1;
+    grid-column: 2;
+    align-self: center;
+    margin-block: 0;
+  }
+
+  .film {
+    height: 660px;
+  }
+
+  .steps {
+    gap: var(--space-8);
+  }
+
+  .stories {
+    grid-template-columns: minmax(0, 47fr) minmax(0, 33fr);
+    gap: var(--space-8);
+  }
+
+  .storyPhoto {
+    height: 480px;
+  }
+
+  .questions {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) minmax(0, 3fr);
+  }
+
+  .questions > :first-child {
+    grid-column: auto;
+  }
+}
+
+/* On paper nothing is still waiting to arrive. */
+@media print {
+  .page [data-reveal] {
+    opacity: 1 !important;
+  }
+
+  .page picture {
+    clip-path: none !important;
+  }
+}

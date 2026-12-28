@@ -12,7 +12,7 @@ import tseslint from "typescript-eslint";
  * @typedef {{ paths?: PathRule[], patterns?: PatternRule[] }} Part
  */
 
-/** @type {{ [K in "noApps" | "noSystem" | "entrySystemFacade" | "noPlatform" | "web" | "apiNoWeb" | "noLlmSdk" | "noInternal" | "noNode" | "countryPack"]: Part }} */
+/** @type {{ [K in "noApps" | "noSystem" | "entrySystemFacade" | "noPlatform" | "web" | "apiNoWeb" | "noLlmSdk" | "noMotion" | "noInternal" | "noNode" | "countryPack"]: Part }} */
 const R = {
   // Nothing imports an app (ADR-0001).
   noApps: {
@@ -53,6 +53,12 @@ const R = {
       { group: ["@kitabo/domain/*", "!@kitabo/domain/display"], message: "apps/web may import only @kitabo/domain/display (ADR-0001)." },
       // A relative path that climbs out of apps/web into the api has no "apps/" in it.
       { regex: "^(\\.\\./)+api(/|$)", message: "apps/web may not import apps/api (ADR-0001)." },
+    ],
+  },
+  // The landing page alone has animation libraries, and fetches them at the visitor's first move (ADR-0055).
+  noMotion: {
+    patterns: [
+      { group: ["motion", "motion/*", "framer-motion", "framer-motion/*", "gsap", "gsap/*", "lenis", "lenis/*", "three", "three/*"], message: "Animation libraries belong in apps/web/src/landing/motion/** (ADR-0025, ADR-0055)." },
     ],
   },
   // ...and the same climb from apps/api into the web app.
@@ -164,7 +170,8 @@ export default defineConfig(
   { files: [TS], rules: { ...imports(R.noApps, R.noLlmSdk, R.noSystem), "no-restricted-syntax": ["error", ...noSecretKey] } },
   // packages/ai alone may import the LLM SDKs; the key-name rule above still applies here.
   { files: ["packages/ai/**/" + TS.slice(3)], rules: imports(R.noApps, R.noSystem) },
-  { files: ["apps/web/**/" + TS.slice(3)], rules: { ...imports(R.noApps, R.noLlmSdk, R.noSystem, R.web), "no-restricted-syntax": ["error", ...noSecretKey, ...webMarkup] } },
+  { files: ["apps/web/**/" + TS.slice(3)], rules: { ...imports(R.noApps, R.noLlmSdk, R.noSystem, R.web, R.noMotion), "no-restricted-syntax": ["error", ...noSecretKey, ...webMarkup] } },
+  { files: ["apps/web/src/landing/motion/**/" + TS.slice(3)], rules: imports(R.noApps, R.noLlmSdk, R.noSystem, R.web) },
   { files: ["packages/{contracts,tokens,icons}/**/" + TS.slice(3)], rules: imports(R.noApps, R.noLlmSdk, R.noSystem, R.noInternal) },
   {
     files: ["packages/domain/src/**/" + TS.slice(3)],

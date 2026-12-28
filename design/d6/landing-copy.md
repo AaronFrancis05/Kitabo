@@ -16,7 +16,7 @@ Phone: Kitabo · Sign in. The button sits under the headline.
 
 Kitabo keeps your shop’s books on WhatsApp. Send your Mobile Money statements, receipts and voice notes, and it tells you what you really earned.
 
-**[Create your account]** · See how it works · Pause video (desktop only)
+**[Create your account]** · [See how it works] · Pause video (desktop only)
 
 ## 2. The problem
 **## Money moves all day. What stays?**
@@ -119,7 +119,15 @@ Create your account, connect your WhatsApp, and send your first statement.
 **[Create your account]**
 
 ## Footer
-Books for your shop · Terms · Privacy · Sign in · © 2026 Kitabo
+**## Books for your shop**
+
+Send it on WhatsApp. See what you really earned, with the proof behind every number.
+
+Explore · What you can send · Proof · How it works · Questions
+Your account · Create your account · Sign in · Reset your password
+Legal · Terms · Privacy
+Contact · hello@kitabo.example · Kampala, Uganda
+© 2026 Kitabo · Tax figures are estimates, not tax advice. · Back to top
 
 ## Shot list
 Each place on the frames has a note that says what to shoot. The notes are for whoever shoots it and never show on the live page; in Figma, "Show brief" on `Media slot` hides them. Sizes are the place on the 1440 page. Shoot at twice that size.
@@ -140,6 +148,7 @@ Each place on the frames has a note that says what to shoot. The notes are for w
 
 - One real shop and one real owner in every shot, with written consent. Never AI-generated people (PRODUCT.md). No real customer's number, name or message in a recording.
 - Each file goes into `assets/images/manifest.json` with its source, licence and photographer.
+- **For now (F03, 2026-12-26)** the page shows free Unsplash photos in these places, and no video or film. The people in them don't use Kitabo, so no text may say so. To swap one, see `apps/web/src/landing/pictures.ts`.
 
 ## For the browser (F03)
 - Title: Kitabo: know your real profit
@@ -163,7 +172,7 @@ The page describes the finished product. Each line below isn't true for real cus
 | Kitabo's team access log, delete in Settings | B28, B29, F13 |
 | Price answer | Q12, Q18 |
 | The film and the screen recording | the real product working as shown; no staged replies |
-| Footer | the final Terms and Privacy (L4), a contact address, a domain (Q51) |
+| Footer | the final Terms and Privacy (L4), a domain (Q51), and a real contact address: `hello@kitabo.example` is a stand-in that reaches nobody. Set `NEXT_PUBLIC_SUPPORT_EMAIL` |
 
 ## Left out on purpose
 Customers, user counts, ratings, partner or lender logos, any price or trial length, “approved by”, and any promise that a loan will be granted. The tax saving (with and without records) is also left out: as an advert it is a savings claim based on rates nobody has checked.

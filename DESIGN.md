@@ -122,6 +122,7 @@ Cards are flat: one stone on another, with a thin border where they need an edge
 Controls and cards 4, overlays 8 to 12, loading blocks and small swatches 2. Pills only for state badges and chips.
 
 ## Components
+- **Logo** (`ui/logo.tsx`, from `assets/brand/kitabo-logo.svg`): `Logo` is the symbol beside the name, 32 px high in a bar and 48 px in the landing page's footer; `LogoMark` is the symbol alone. Never redraw, recolour or stretch it. The icons in `apps/web/app` are the symbol on `bg-page`.
 - Every control is at least 44 × 44, with default, hover, pressed, focus, disabled and loading states.
 - One status mark per row. A confirmed row carries none.
 - **What opens shows it.** Every payment row ends in the small right arrow, and main figures have "See these payments" under them. What folds open in place has a down arrow.
@@ -142,7 +143,8 @@ Durations and curves are the Figma `Motion` variables. Animate only `transform`,
 |---|---|---|---|
 | **A number opens into its proof** (signature) | The tapped amount travels to the top of the proof while the sheet rises. Then the band wipes across the matched line | `open` + `ease/move` for the amount, `open` + `ease/out` for the sheet, then `state` for the band | Cross-fade; the band is already there |
 | Closing the proof | The same in reverse, from the Close button. Browser Back closes it at once (V132) | `close` + `ease/out` | Cross-fade |
-| Press, hover | Background colour only. Hover only for a mouse | `press` | Same |
+| Press | Background colour only | `press` | Same |
+| Hover | Colours only, and only for a mouse. Over a photo, a button's own colour gets stronger, never dark | `state`; `open` over a photo | Same |
 | Segment, checkbox, "Technical details", Connect card status | A short fade in place | `state` | Same |
 | Loading to data | The blocks fade into the values, and nothing shifts | `state` | Same |
 | An answered item leaves the list | It fades, and the items below move up | `state` + `ease/move` | It fades; the rest jump into place |
@@ -150,7 +152,7 @@ Durations and curves are the Figma `Motion` variables. Animate only `transform`,
 
 - **Money never counts up or rolls.** Charts have no entrance animation. Nothing animates when a screen first loads.
 - A tap during an animation must work.
-- Landing page: one CSS-only scene showing the signature idea. The page is complete without it. The background video pauses with a button and stays off on phones and with reduced motion. No area of the page is dark (ADR-0024).
+- Landing page (ADR-0055): the first screen arrives in CSS. From the visitor's first move, headings rise line by line from behind a mask and texts follow (Motion), each photo opens from the side that suits its place, then drifts with the scroll, and the wide one grows from a window to its full width (GSAP), the wheel glides (Lenis), and the mouse ripples the first photo, never a face (Three.js). The band in the proof example stays the CSS scene of the signature idea. The page is complete without any of it, and with reduced motion or data saving nothing is fetched. The background video pauses with a button and stays off on phones and with reduced motion. No area of the page is dark (ADR-0024).
 
 ## Do's and Don'ts
 - Do show the source beside the claim. Don't add trust badges, invented numbers or made-up customers.

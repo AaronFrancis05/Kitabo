@@ -1,0 +1,8 @@
+/* Buttons over a photo: the pale hover hardly shows there, so the mouse makes each button's own colour stronger, never dark (F03 D15). Read by ui/button.module.css. */
+.buttons {
+  --button-time: var(--duration-open);
+  --button-hover: var(--color-bg-field);
+  --button-press: color-mix(in srgb, var(--color-bg-field) 88%, var(--color-text-primary));
+  --button-primary-hover: color-mix(in srgb, var(--color-action-primary) 35%, var(--color-state-match-fg)); /* the same green, richer */
+  --button-primary-press: var(--color-state-match-fg);
+}
