@@ -18,7 +18,7 @@
     "@kitabo/contracts": "workspace:*",
     "@kitabo/country-packs": "workspace:*",
     "@kitabo/domain": "workspace:*",
-    "@supabase/supabase-js": "2.120.0",
+    "@supabase/supabase-js": "2.121.0",
     "@vercel/functions": "4.0.0",
     "hono": "5.0.3",
     "jose": "6.3.1",
