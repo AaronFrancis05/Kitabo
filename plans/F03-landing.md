@@ -121,7 +121,7 @@ USD 0 AI, 0 WhatsApp sends, no new dependency or service. Nothing hosted changes
   - Lighthouse 90, 93, 95: median 93. Side by side in the same hour the page without motion scored 93 (5 runs each), so today's 97 is the computer's better hour. Two things had cost points and are gone: starting the libraries at `load` (84), and zooming the first photo on a phone as it opens (about 4).
   - A phone slowed four times scrolls at 60 frames a second; two to four pauses of 0.1 to 0.2 s when the motion starts.
   - The ripple bent the trader's face, so faces are marked in `pictures.ts` and stay still; the close photo, nearly all face, has none.
-- [ ] 8. Full checks, records, and the user's look at it on this computer. (check: the commands under Verification)
+- [x] 8. Full checks, records, and the user's look at it on this computer. (check: the commands under Verification) s214: the user looked, then said to push and merge (2026-12-28).
   - s214: checks and records done (Result). Left: the user’s look.
 
 Push, pull request and merge each wait for the user's yes. The merge puts the page on the public site.
