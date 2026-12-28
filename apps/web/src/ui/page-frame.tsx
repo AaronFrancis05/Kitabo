@@ -2,6 +2,7 @@ import { ArrowLeftIcon } from "@kitabo/icons";
 import type { ComponentProps, ReactNode } from "react";
 import { cx } from "./cx.ts";
 import { IconButton } from "./icon-button.tsx";
+import { Logo } from "./logo.tsx";
 import { Nav } from "./nav.tsx";
 import { OnlineStatus } from "./online-status.tsx";
 import styles from "./page-frame.module.css";
@@ -30,7 +31,7 @@ export function PageFrame({ title, back, aside, savedAt, children, shop, role, p
       <SkipLink />
       <header className={styles.header}>
         <div className={styles.bar}>
-          <span className={cx("type-heading-m", styles.brand)}>Kitabo</span>
+          <span className={styles.brand}><Logo /></span>
           <Nav {...{ role, paths, current, helpCount }} />
           <div className={styles.shop}><ShopMenu {...{ shop, role, paths, supportEmail, signOut }} /></div>
         </div>

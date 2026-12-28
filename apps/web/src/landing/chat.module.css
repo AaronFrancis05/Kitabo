@@ -23,14 +23,14 @@
   flex: none;
 }
 
-.letter {
+.face {
   display: grid;
   flex: none;
   place-items: center;
   width: 40px;
   height: 40px;
   border-radius: var(--radius-full);
-  background: var(--color-bg-field);
+  background: var(--color-bg-tile);
 }
 
 .quiet,

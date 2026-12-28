@@ -47,10 +47,7 @@
 }
 
 .name {
-  font-size: var(--type-display-l-size);
-  font-weight: 500;
-  line-height: var(--type-display-l-line-height);
-  letter-spacing: -0.02em;
+  padding-bottom: var(--space-4);
 }
 
 .quiet,
@@ -133,11 +130,6 @@
     grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
     gap: var(--space-16) var(--space-20);
     padding-block: var(--space-20) var(--space-6);
-  }
-
-  .name {
-    font-size: var(--type-display-xl-size);
-    line-height: var(--type-display-xl-line-height);
   }
 
   .last {

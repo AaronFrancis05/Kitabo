@@ -3,6 +3,7 @@ import { paths } from "../account/paths.ts";
 import { AppLink } from "../ui/app-link.tsx";
 import { Button } from "../ui/button.tsx";
 import { cx } from "../ui/cx.ts";
+import { Logo } from "../ui/logo.tsx";
 import styles from "./frame.module.css";
 import onPhoto from "./on-photo.module.css";
 import { words } from "./words.ts";
@@ -11,7 +12,7 @@ import { words } from "./words.ts";
 export const TopBar = () => (
   <header id="top" className={cx(styles.top, onPhoto.buttons)}>
     <div className={styles.bar}>
-      <p className="type-heading-m">{words.brand}</p>
+      <p><Logo /></p>
       <nav className={styles.places} aria-label={words.places}>
         <Button variant="quiet" href="#how">{words.how}</Button>
         <Button variant="quiet" href="#proof">{words.proof}</Button>
@@ -48,7 +49,7 @@ export function Footer({ terms, privacy, supportEmail }: FooterLinks) {
     <footer className={styles.footer}>
       <div className={styles.inside}>
         <div className={styles.brand} data-reveal>
-          <p className={styles.name}>{words.brand}</p>
+          <p className={styles.name}><Logo large /></p>
           <h2 className="type-heading-s">{footer.about}</h2>
           <p className={cx("type-body-m", styles.quiet)}>{footer.lead}</p>
         </div>

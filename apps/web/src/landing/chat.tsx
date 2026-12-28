@@ -1,5 +1,6 @@
 import { ArrowLeftIcon } from "@kitabo/icons";
 import { cx } from "../ui/cx.ts";
+import { LogoMark } from "../ui/logo.tsx";
 import { amount } from "./amount.ts";
 import styles from "./chat.module.css";
 import { week } from "./sample.ts";
@@ -11,7 +12,7 @@ export const Chat = () => (
     <div className={styles.chat}>
       <div className={styles.header}>
         <ArrowLeftIcon size={24} />
-        <span className={cx("type-label-m", styles.letter)} aria-hidden="true">{words.brand.charAt(0)}</span>
+        <span className={styles.face}><LogoMark /></span>
         <div>
           <p className="type-label-m">{words.brand}</p>
           <p className={cx("type-caption", styles.quiet)}>{words.chat.kind}</p>

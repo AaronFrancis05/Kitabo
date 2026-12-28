@@ -122,6 +122,7 @@ Cards are flat: one stone on another, with a thin border where they need an edge
 Controls and cards 4, overlays 8 to 12, loading blocks and small swatches 2. Pills only for state badges and chips.
 
 ## Components
+- **Logo** (`ui/logo.tsx`, from `assets/brand/kitabo-logo.svg`): `Logo` is the symbol beside the name, 32 px high in a bar and 48 px in the landing page's footer; `LogoMark` is the symbol alone. Never redraw, recolour or stretch it. The icons in `apps/web/app` are the symbol on `bg-page`.
 - Every control is at least 44 × 44, with default, hover, pressed, focus, disabled and loading states.
 - One status mark per row. A confirmed row carries none.
 - **What opens shows it.** Every payment row ends in the small right arrow, and main figures have "See these payments" under them. What folds open in place has a down arrow.
